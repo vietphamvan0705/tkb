@@ -808,24 +808,37 @@
     touch-action: pan-x pan-y !important;
     -webkit-overflow-scrolling: touch;
   }
-  /* Đảm bảo bảng Kiểm tra TKB vừa khít 100% màn hình, không làm trượt/cắt card */
+  /* Đảm bảo bảng Kiểm tra & Trực ban đọc trọn vẹn, không gãy ST/T, không cắt chữ, không cao thừa khi 0 dòng */
   #auditDutySection table {
     width: 100% !important;
     min-width: 0 !important;
-    table-layout: fixed !important;
+    table-layout: auto !important;
+    height: auto !important;
   }
   #auditDutySection table th,
   #auditDutySection table td {
-    padding: 6px 5px !important;
-    font-size: 11.5px !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
+    padding: 6px 4px !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
     white-space: normal !important;
+    height: auto !important;
+    vertical-align: middle !important;
   }
   #auditDutySection table th:first-child,
   #auditDutySection table td:first-child {
-    width: 34px !important;
+    width: auto !important;
+    min-width: 36px !important;
+    white-space: nowrap !important;
     text-align: center !important;
+  }
+  #auditDutySection div:has(> table) {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y !important;
   }
   #auditDutySection .audit-card,
   #auditDutySection > div {
