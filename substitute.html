@@ -275,19 +275,96 @@
       }
       .brand p { display: none !important; }
       .nav-tabs {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        touch-action: pan-x pan-y !important;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        overflow: visible !important;
+        padding-bottom: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
         box-sizing: border-box !important;
       }
-      .nav-tab { flex: 0 0 auto !important; white-space: nowrap !important; font-size: 12px !important; padding: 6px 10px !important; }
-      .nav-tab.active { font-size: 12.5px !important; padding: 6px 12px !important; }
+      .nav-tab {
+        width: 100% !important;
+        text-align: center !important;
+        white-space: normal !important;
+        font-size: 11.5px !important;
+        line-height: 1.25 !important;
+        padding: 8px 6px !important;
+        min-height: 38px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .nav-tab.active {
+        font-size: 11.5px !important;
+        padding: 8px 6px !important;
+      }
+      /* Cân đối thanh Phiên bản (Đợt dạy thay) thành lưới 2 cột đều nhau */
+      #version-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      #version-bar > div:first-child {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #version-bar > div:first-child > span:first-child {
+        grid-column: span 2 !important;
+      }
+      #version-select,
+      #btn-ver-original,
+      #btn-ver-combined,
+      #btn-ver-new,
+      #btn-ver-rename,
+      #btn-ver-delete {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+        padding: 7px 6px !important;
+        font-size: 11.5px !important;
+      }
+      #version-mode-badge {
+        text-align: center !important;
+        width: 100% !important;
+      }
+      /* Cân đối khu chọn GV / Lớp & các nút bên dưới bảng Dạy thay */
+      #view-teacher-controls,
+      #view-class-controls,
+      #teacher-search,
+      #teacher-select,
+      #class-select {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .mode-pills {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        width: 100% !important;
+      }
+      .mode-pills .pill {
+        width: 100% !important;
+        text-align: center !important;
+        justify-content: center !important;
+      }
+      #btn-reset-sim,
+      #btn-swap-session,
+      #btn-toggle-theme {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        justify-content: center !important;
+        padding: 7px 6px !important;
+        font-size: 11.5px !important;
+        white-space: nowrap !important;
+      }
       main {
         padding: 8px 8px 28px !important;
         width: 100% !important;

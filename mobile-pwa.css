@@ -676,6 +676,64 @@
     padding: 10px !important;
     overflow-x: hidden !important;
   }
+  /* Bỏ hẳn Phân công Coi thi trên điện thoại (giữ nguyên trên PC) */
+  .mm-item[data-mm-tab="proctoring"],
+  #proctoringSection {
+    display: none !important;
+  }
+
+  /* Cân đối đều tăm tắp thanh subtab: Dự giờ (3 cột), Trực ban (2x2) */
+  #freeSubNavBar .free-subtabs-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+    width: 100% !important;
+  }
+  #auditStickyNavBar .free-subtabs-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+    width: 100% !important;
+  }
+  #freeSubNavBar .free-subtab-btn,
+  #auditStickyNavBar .free-subtab-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+    padding: 8px 4px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    position: relative !important;
+  }
+  #freeSubNavBar .free-subtab-ico,
+  #auditStickyNavBar .free-subtab-ico {
+    font-size: 16px !important;
+    line-height: 1 !important;
+  }
+  #freeSubNavBar .free-subtab-label,
+  #auditStickyNavBar .free-subtab-label {
+    display: block !important;
+    text-align: center !important;
+    word-break: break-word !important;
+  }
+  #obsSubtabCountBadge {
+    position: absolute !important;
+    top: 4px !important;
+    right: 6px !important;
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+  }
+
   .free-subtab-bar,
   .subtab-bar {
     display: flex !important;
