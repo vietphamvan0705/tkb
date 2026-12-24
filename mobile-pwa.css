@@ -714,9 +714,13 @@
     padding: 10px !important;
     overflow-x: hidden !important;
   }
-  /* Bỏ hẳn Phân công Coi thi trên điện thoại (giữ nguyên trên PC) */
+  /* Bỏ hẳn Phân công Coi thi, Gửi Email, Hộp kéo thả file .fet & 2 subtab Trực ban phụ trên điện thoại (giữ nguyên trên PC) */
   .mm-item[data-mm-tab="proctoring"],
-  #proctoringSection {
+  .mm-item[data-mm-tab="email"],
+  #proctoringSection,
+  #heroDropCard,
+  #auditStickyNavBar .free-subtab-btn[data-audit-subtab="load"],
+  #auditStickyNavBar .free-subtab-btn[data-audit-subtab="tools"] {
     display: none !important;
   }
 
