@@ -292,16 +292,30 @@
         font-size: 11.5px !important;
         line-height: 1.25 !important;
         padding: 8px 6px !important;
-        min-height: 38px !important;
+        min-height: 40px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        gap: 6px !important;
       }
       .nav-tab.active {
         font-size: 11.5px !important;
         padding: 8px 6px !important;
       }
-      /* Cân đối thanh Phiên bản (Đợt dạy thay) thành lưới 2 cột đều nhau */
+      /* Đưa thanh chọn Phiên bản / Đợt xuống DƯỚI bảng TKB để mở tab là thấy ngay lịch dạy thay */
+      #tab-board {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      #tab-board > .workspace-grid {
+        order: 1 !important;
+      }
+      #tab-board > .toolbar-card {
+        order: 2 !important;
+        margin-bottom: 0 !important;
+      }
+      /* Cân đối thanh Phiên bản (Đợt dạy thay) thành lưới 2 cột đều nhau, ẩn nút ít dùng trên ĐT */
       #version-bar {
         display: flex !important;
         flex-direction: column !important;
@@ -316,6 +330,11 @@
       }
       #version-bar > div:first-child > span:first-child {
         grid-column: span 2 !important;
+        text-align: center !important;
+      }
+      #btn-ver-rename,
+      #btn-ver-delete {
+        display: none !important;
       }
       #version-select,
       #btn-ver-original,

@@ -331,18 +331,9 @@
     display: none !important;
   }
 
-  /* Đưa thanh trạng thái TKB lên ngay dưới topbar — 1 dòng mỏng gọn */
+  /* Ẩn thanh trạng thái TKB bị trùng với dropdown vàng chọn phiên trên mobile */
   .global-tkb-bar {
-    order: 0 !important;
-    flex-wrap: nowrap !important;
-    padding: 5px 10px !important;
-    gap: 6px !important;
-    min-height: 36px !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-    border-top: none !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+    display: none !important;
   }
   .global-tkb-bar-info {
     flex: 0 1 auto !important;
@@ -677,9 +668,7 @@
     min-width: 0 !important;
     box-sizing: border-box !important;
     padding: 10px !important;
-    overflow-x: auto !important;
-    touch-action: pan-x pan-y !important;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden !important;
   }
   /* Bỏ hẳn Phân công Coi thi trên điện thoại (giữ nguyên trên PC) */
   .mm-item[data-mm-tab="proctoring"],
@@ -704,6 +693,7 @@
     padding-bottom: 0 !important;
     width: 100% !important;
   }
+  /* Cân giữa & thoáng đều cho tất cả nút subtab trên mobile */
   #freeSubNavBar .free-subtab-btn,
   #auditStickyNavBar .free-subtab-btn {
     width: 100% !important;
@@ -715,8 +705,8 @@
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    gap: 3px !important;
-    padding: 8px 4px !important;
+    gap: 4px !important;
+    padding: 9px 6px !important;
     font-size: 11px !important;
     line-height: 1.25 !important;
     white-space: normal !important;
@@ -818,9 +808,28 @@
     touch-action: pan-x pan-y !important;
     -webkit-overflow-scrolling: touch;
   }
-  /* Đảm bảo các bảng nhiều cột đủ rộng để vuốt ngang, không cắt/rớt từng chữ */
+  /* Đảm bảo bảng Kiểm tra TKB vừa khít 100% màn hình, không làm trượt/cắt card */
   #auditDutySection table {
-    min-width: 560px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+  #auditDutySection table th,
+  #auditDutySection table td {
+    padding: 6px 5px !important;
+    font-size: 11.5px !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+  }
+  #auditDutySection table th:first-child,
+  #auditDutySection table td:first-child {
+    width: 34px !important;
+    text-align: center !important;
+  }
+  #auditDutySection .audit-card,
+  #auditDutySection > div {
+    overflow-x: hidden !important;
   }
   #proctoringSection table {
     min-width: 560px !important;
