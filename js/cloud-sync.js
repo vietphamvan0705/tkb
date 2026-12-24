@@ -284,6 +284,7 @@
         lastUpdatedAt: Number(res.updatedAt || Date.now()),
         lastDeviceName: String(res.deviceName || cfg.deviceName)
       });
+      clearDirty();
       refreshMetaView({
         hasData: true,
         version: res.version,
@@ -299,12 +300,115 @@
     }
   }
 
-  async function handlePull() {
+  function setDotState(state, titleText) {
+    const btn = document.getElementById('btnCloudSyncTop');
+    if (!btn) return;
+    const dot = btn.querySelector('.cloud-sync-dot');
+    if (dot) {
+      const palette = {
+        synced: '#34d399',      // xanh lá: đã đồng bộ
+        dirty: '#f87171',       // đỏ: có thay đổi chưa đẩy
+        remoteNew: '#facc15',   // vàng: trên Cloud có bản mới hơn
+        unconfigured: '#fbbf24' // vàng nhạt: chưa cấu hình
+      };
+      dot.style.background = palette[state] || palette.unconfigured;
+    }
+    if (titleText) btn.title = titleText;
+  }
+
+  let _isDirty = false;
+  let _remoteNewMeta = null;
+  let _lastAutoCheckAt = 0;
+
+  function markDirty() {
+    const cfg = loadCfg();
+    if (!cfg.url || cfg.token.length < 6) return;
+    _isDirty = true;
+    try { localStorage.setItem('tkb_cloud_sync_dirty_v1', '1'); } catch (_) {}
+    if (!_remoteNewMeta) {
+      setDotState('dirty', 'Có thay đổi trên máy này chưa đẩy lên Cloud — bấm để đồng bộ');
+    }
+  }
+
+  function clearDirty() {
+    _isDirty = false;
+    _remoteNewMeta = null;
+    try { localStorage.removeItem('tkb_cloud_sync_dirty_v1'); } catch (_) {}
+    updateStatusBadge();
+  }
+
+  function showRemoteUpdateBanner(serverMeta) {
+    if (!serverMeta || !serverMeta.version) return;
+    if (document.getElementById('cloudRemoteBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'cloudRemoteBanner';
+    bar.className = 'pwa-update-banner cloud-remote-banner';
+    bar.setAttribute('role', 'status');
+    const dev = serverMeta.deviceName ? ` từ ${serverMeta.deviceName}` : '';
+    const cnt = serverMeta.sessionCount ? ` • ${serverMeta.sessionCount} phiên TKB` : '';
+    bar.innerHTML = `
+      <div class="pwa-upd-text">
+        <strong>☁️ Có dữ liệu mới (v${serverMeta.version}${dev})</strong>
+        <span>${formatTime(serverMeta.updatedAt)}${cnt}</span>
+      </div>
+      <div class="pwa-upd-actions">
+        <button type="button" class="pwa-upd-btn-ok" id="btnCloudRemotePullNow">Tải về ngay</button>
+        <button type="button" class="pwa-upd-btn-later" id="btnCloudRemoteLater">Để sau</button>
+      </div>
+    `;
+    document.body.appendChild(bar);
+    bar.querySelector('#btnCloudRemoteLater').addEventListener('click', () => bar.remove());
+    bar.querySelector('#btnCloudRemotePullNow').addEventListener('click', async () => {
+      const b = bar.querySelector('#btnCloudRemotePullNow');
+      if (b) { b.disabled = true; b.textContent = 'Đang tải...'; }
+      bar.remove();
+      openModal();
+      await handlePull(true);
+    });
+  }
+
+  async function autoCheckCloudSilently(forceCheck) {
+    const cfg = loadCfg();
+    if (!cfg.url || !cfg.token || cfg.token.length < 6) return;
+    const now = Date.now();
+    if (!forceCheck && now - _lastAutoCheckAt < 60000) return;
+    _lastAutoCheckAt = now;
+    try {
+      const res = await callApi(cfg, { action: 'syncStatus' });
+      if (!res || !res.ok || !res.hasData) return;
+      if (Number(res.version || 0) > Number(cfg.lastVersion || 0)) {
+        _remoteNewMeta = res;
+        setDotState('remoteNew', `Trên Cloud có bản mới v${res.version} — bấm để tải về`);
+        showRemoteUpdateBanner(res);
+      }
+    } catch (_) {}
+  }
+
+  function installDirtyListeners() {
+    try { _isDirty = localStorage.getItem('tkb_cloud_sync_dirty_v1') === '1'; } catch (_) {}
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.id === 'btnCloudSyncTop' || btn.dataset.syncAction) return;
+      const id = (btn.id || '').toLowerCase();
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      if (/(save|luu|chot|delete|xoa|add|them|apply)/.test(id) || /(lưu|chốt|xóa phiên|áp dụng)/.test(txt)) {
+        markDirty();
+      }
+    }, true);
+    global.addEventListener('storage', (e) => {
+      if (!e.key || EXCLUDE_LS_KEYS.has(e.key) || e.key === 'tkb_cloud_sync_dirty_v1' || e.key === 'tkb_pwa_seen_cache_v1') return;
+      if (SYNC_PREFIXES.some((p) => e.key.startsWith(p))) markDirty();
+    });
+  }
+
+  async function handlePull(skipConfirm) {
     const cfg = readFormCfg();
-    const ok = confirm(
-      'Tải dữ liệu từ Google Drive về thiết bị này?\n\nLưu ý: Phiên TKB & cài đặt hiện tại trên máy này sẽ được thay bằng bản trên Cloud.'
-    );
-    if (!ok) return;
+    if (!skipConfirm) {
+      const ok = confirm(
+        'Tải dữ liệu từ Google Drive về thiết bị này?\n\nLưu ý: Phiên TKB & cài đặt hiện tại trên máy này sẽ được thay bằng bản trên Cloud.'
+      );
+      if (!ok) return;
+    }
     toggleBusy(true);
     setStatus('Đang tải dữ liệu từ Google Drive...', 'info');
     try {
@@ -320,6 +424,7 @@
         lastUpdatedAt: Number(res.updatedAt || Date.now()),
         lastDeviceName: String(res.deviceName || '')
       });
+      clearDirty();
       refreshMetaView({
         hasData: true,
         version: res.version,
@@ -440,13 +545,17 @@
     const btn = document.getElementById('btnCloudSyncTop');
     if (!btn) return;
     const cfg = loadCfg();
-    const dot = btn.querySelector('.cloud-sync-dot');
-    if (dot) {
-      dot.style.background = cfg.url && cfg.token.length >= 6 ? '#34d399' : '#fbbf24';
+    if (!cfg.url || cfg.token.length < 6) {
+      setDotState('unconfigured', 'Thiết lập đồng bộ dữ liệu PC ↔ Điện thoại qua Google Drive');
+    } else if (_remoteNewMeta) {
+      setDotState('remoteNew', `Trên Cloud có bản mới v${_remoteNewMeta.version} — bấm để tải về`);
+    } else if (_isDirty) {
+      setDotState('dirty', 'Có thay đổi trên máy này chưa đẩy lên Cloud — bấm để đồng bộ');
+    } else {
+      setDotState('synced', cfg.lastVersion > 0
+        ? `Đã đồng bộ (v${cfg.lastVersion} • ${formatTime(cfg.lastUpdatedAt)})`
+        : 'Sẵn sàng đồng bộ Cloud');
     }
-    btn.title = cfg.lastVersion > 0
-      ? `Đồng bộ Cloud (v${cfg.lastVersion} • ${formatTime(cfg.lastUpdatedAt)})`
-      : 'Thiết lập đồng bộ dữ liệu PC ↔ Điện thoại qua Google Drive';
   }
 
   function injectTopbarButton() {
@@ -461,7 +570,12 @@
     btn.innerHTML = '<span class="cloud-sync-dot" style="width:7px;height:7px;border-radius:999px;background:#fbbf24;display:inline-block;"></span><span>☁️ Đồng bộ</span>';
     btn.addEventListener('click', openModal);
     center.appendChild(btn);
+    installDirtyListeners();
     updateStatusBadge();
+    setTimeout(() => autoCheckCloudSilently(true), 2500);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') autoCheckCloudSilently(false);
+    });
   }
 
   if (document.readyState === 'loading') {

@@ -139,7 +139,7 @@
     const btn = document.querySelector(`.main-nav-tab[data-main-tab="${tabKey}"]`);
     if (btn) {
       btn.click();
-      global.scrollTo({ top: 0, behavior: 'smooth' });
+      global.scrollTo(0, 0);
     }
     syncBottomNavActive(tabKey);
     closeMoreSheet();

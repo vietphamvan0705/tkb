@@ -274,8 +274,10 @@
     overflow-x: hidden !important;
     overflow-y: auto !important;
     touch-action: pan-y !important;
+    overscroll-behavior: none !important;
     overscroll-behavior-x: none !important;
-    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none !important;
+    -webkit-overflow-scrolling: auto !important;
   }
 
   body {

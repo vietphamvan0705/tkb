@@ -1,0 +1,237 @@
+/**
+ * Hôm nay của trường — Dashboard nhanh 1 chạm trên Điện thoại & Web
+ * Hiển thị nhanh theo ngày/giờ hiện tại: buổi học, tổng số lớp/GV, số phương án dạy thay đang lưu
+ * và các lối tắt 1 chạm sang Trực ban, Dự giờ, Dạy thay, Tra cứu nhanh.
+ */
+(function (global) {
+  'use strict';
+
+  const DAY_NAMES = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+  function getActiveSessionLabel() {
+    const sel = document.getElementById('selActiveSession');
+    if (sel && sel.value) {
+      const opt = sel.options[sel.selectedIndex];
+      return opt ? opt.textContent.trim() : '';
+    }
+    return '';
+  }
+
+  function countEntities() {
+    const cls = (document.getElementById('countClasses')?.textContent || '0').trim();
+    const tea = (document.getElementById('countTeachers')?.textContent || '0').trim();
+    return { classes: cls, teachers: tea };
+  }
+
+  function countSubstitutePlans() {
+    try {
+      const raw = localStorage.getItem('tkb_tool_drafts_v1');
+      if (!raw) return 0;
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object') return 0;
+      let total = 0;
+      Object.values(obj).forEach((arr) => {
+        if (Array.isArray(arr)) total += arr.length;
+      });
+      return total;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function countObsLogs() {
+    const badge = document.getElementById('obsSubtabCountBadge');
+    const n = parseInt((badge && badge.textContent) || '0', 10);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function detectCurrentSlotLabel() {
+    const now = new Date();
+    const dayName = DAY_NAMES[now.getDay()] || '';
+    const mins = now.getHours() * 60 + now.getMinutes();
+    let session = 'Ngoài giờ';
+    let period = '';
+    // Khung giờ THPT tham khảo (có thể xem chính xác trong Trực ban)
+    if (mins >= 420 && mins < 465) { session = 'Sáng'; period = 'Tiết 1'; }
+    else if (mins >= 465 && mins < 515) { session = 'Sáng'; period = 'Tiết 2'; }
+    else if (mins >= 515 && mins < 575) { session = 'Sáng'; period = 'Tiết 3'; }
+    else if (mins >= 575 && mins < 625) { session = 'Sáng'; period = 'Tiết 4'; }
+    else if (mins >= 625 && mins < 675) { session = 'Sáng'; period = 'Tiết 5'; }
+    else if (mins >= 810 && mins < 855) { session = 'Chiều'; period = 'Tiết 1'; }
+    else if (mins >= 855 && mins < 905) { session = 'Chiều'; period = 'Tiết 2'; }
+    else if (mins >= 905 && mins < 965) { session = 'Chiều'; period = 'Tiết 3'; }
+    else if (mins >= 965 && mins < 1015) { session = 'Chiều'; period = 'Tiết 4'; }
+    else if (mins >= 1015 && mins < 1065) { session = 'Chiều'; period = 'Tiết 5'; }
+    const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString('vi-VN');
+    return { dayName, timeStr, dateStr, session, period };
+  }
+
+  function goTab(key) {
+    close();
+    const btn = document.querySelector(`.main-nav-tab[data-main-tab="${key}"]`);
+    if (btn) btn.click();
+    if (global.MobilePWA && typeof global.MobilePWA.switchMainTab === 'function') {
+      global.MobilePWA.switchMainTab(key);
+    }
+  }
+
+  let _el = null;
+
+  function ensureModal() {
+    if (_el) return _el;
+    const wrap = document.createElement('div');
+    wrap.id = 'todaySummaryBackdrop';
+    wrap.className = 'cloud-sync-backdrop';
+    wrap.innerHTML = `
+      <div class="cloud-sync-modal" role="dialog" aria-modal="true" aria-labelledby="todaySummaryTitle">
+        <div class="cloud-sync-header">
+          <div>
+            <h3 id="todaySummaryTitle">⚡ Hôm nay của trường</h3>
+            <p id="todaySummarySub">—</p>
+          </div>
+          <button type="button" class="cloud-sync-close" id="btnCloseTodaySummary" aria-label="Đóng">✕</button>
+        </div>
+        <div class="cloud-sync-body" id="todaySummaryBody"></div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) close();
+    });
+    wrap.querySelector('#btnCloseTodaySummary').addEventListener('click', close);
+    _el = wrap;
+    return wrap;
+  }
+
+  function render() {
+    const el = ensureModal();
+    const slot = detectCurrentSlotLabel();
+    const sessName = getActiveSessionLabel() || 'Chưa chọn phiên TKB';
+    const counts = countEntities();
+    const subCount = countSubstitutePlans();
+    const obsCount = countObsLogs();
+
+    el.querySelector('#todaySummarySub').textContent =
+      `${slot.dayName}, ${slot.dateStr} • ${slot.timeStr} (${slot.session}${slot.period ? ' - ' + slot.period : ''})`;
+
+    const body = el.querySelector('#todaySummaryBody');
+    body.innerHTML = `
+      <div class="cloud-sync-meta-card" style="background:#eff6ff;border-color:#93c5fd;">
+        <div class="cloud-sync-meta-label" style="color:#1e3a8a;">Phiên TKB đang mở</div>
+        <div class="cloud-sync-meta-val" style="color:#1e3a8a;word-break:break-word;">${sessName}</div>
+      </div>
+
+      <div class="cloud-sync-meta-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+        <div class="cloud-sync-meta-card">
+          <div class="cloud-sync-meta-label">Lớp học</div>
+          <div class="cloud-sync-meta-val" style="font-size:18px;color:#1d4ed8;">${counts.classes}</div>
+        </div>
+        <div class="cloud-sync-meta-card">
+          <div class="cloud-sync-meta-label">Giáo viên</div>
+          <div class="cloud-sync-meta-val" style="font-size:18px;color:#059669;">${counts.teachers}</div>
+        </div>
+        <div class="cloud-sync-meta-card">
+          <div class="cloud-sync-meta-label">Nhật ký dự giờ</div>
+          <div class="cloud-sync-meta-val" style="font-size:18px;color:#b45309;">${obsCount} lượt</div>
+        </div>
+        <div class="cloud-sync-meta-card">
+          <div class="cloud-sync-meta-label">Ghi nhớ dạy thay</div>
+          <div class="cloud-sync-meta-val" style="font-size:18px;color:#7c3aed;">${subCount} mục</div>
+        </div>
+      </div>
+
+      <div class="today-quick-grid">
+        <button type="button" class="today-qbtn" data-tq-tab="audit">📋 Trực ban tiết này</button>
+        <button type="button" class="today-qbtn" data-tq-tab="free">🔍 GV trống tiết</button>
+        <button type="button" class="today-qbtn" data-tq-tab="substitute">🔄 Dạy thay</button>
+        <button type="button" class="today-qbtn" data-tq-tab="export">🖼️ Xem TKB</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:800;" id="btnTodayQuickSearch">🔎 Tra cứu nhanh</button>
+        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:800;" id="btnTodayNotes">📌 Ghi chú tuần</button>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-tq-tab]').forEach((b) => {
+      b.addEventListener('click', () => goTab(b.dataset.tqTab));
+    });
+    body.querySelector('#btnTodayQuickSearch').addEventListener('click', () => {
+      close();
+      document.getElementById('btnGlobalQuickSearch')?.click();
+    });
+    body.querySelector('#btnTodayNotes').addEventListener('click', () => {
+      close();
+      document.getElementById('btnQuickNotes')?.click();
+    });
+  }
+
+  function open() {
+    render();
+    ensureModal().classList.add('open');
+  }
+
+  function close() {
+    if (_el) _el.classList.remove('open');
+  }
+
+  function injectGradeChips() {
+    if (document.getElementById('mobileGradeFilterBar')) return;
+    const filterBox = document.querySelector('.panel-left .sidebar-filter-box');
+    const searchInput = document.getElementById('searchInput');
+    if (!filterBox || !searchInput) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'mobileGradeFilterBar';
+    bar.className = 'grade-chips-bar';
+    bar.innerHTML = `
+      <button type="button" class="grade-chip active" data-grade="">Tất cả</button>
+      <button type="button" class="grade-chip" data-grade="10">K10</button>
+      <button type="button" class="grade-chip" data-grade="11">K11</button>
+      <button type="button" class="grade-chip" data-grade="12">K12</button>
+    `;
+    filterBox.prepend(bar);
+
+    bar.querySelectorAll('.grade-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        bar.querySelectorAll('.grade-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        // Chuyển sang tab Lớp học trước nếu đang ở Giáo viên
+        const tabCls = document.getElementById('tabClasses');
+        if (tabCls && !tabCls.classList.contains('active')) tabCls.click();
+        searchInput.value = chip.dataset.grade || '';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  }
+
+  function injectTodayMenuItem() {
+    const grid = document.querySelector('#mobileMoreSheet .mobile-more-grid');
+    if (!grid || document.getElementById('btnMoreTodaySummary')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnMoreTodaySummary';
+    btn.className = 'mm-item';
+    btn.style.cssText = 'grid-column:span 2;background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd;color:#1e3a8a;';
+    btn.innerHTML = '<span>⚡</span>Hôm nay của trường (Tổng quan nhanh)';
+    btn.addEventListener('click', () => {
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
+      open();
+    });
+    grid.prepend(btn);
+  }
+
+  function init() {
+    injectGradeChips();
+    setTimeout(injectTodayMenuItem, 120);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  global.TodaySummary = { open, close };
+})(window);
