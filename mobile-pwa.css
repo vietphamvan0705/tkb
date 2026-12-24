@@ -217,7 +217,7 @@
 /* ---- Mobile Bottom Nav & More Sheet (ẩn trên PC) ---- */
 .mobile-bottom-nav,
 .mobile-more-backdrop,
-.mobile-share-fab,
+.mobile-share-inline,
 .mobile-zalo-notice {
   display: none;
 }
@@ -741,9 +741,24 @@
     touch-action: pan-x pan-y !important;
     -webkit-overflow-scrolling: touch;
   }
-  /* Đảm bảo bảng Phân công phòng coi thi đủ rộng để vuốt ngang, không cắt tên GV */
+  /* Đảm bảo các bảng nhiều cột đủ rộng để vuốt ngang, không cắt/rớt từng chữ */
+  #freeTeachersSection table {
+    min-width: 520px !important;
+  }
+  #auditDutySection table {
+    min-width: 560px !important;
+  }
   #proctoringSection table {
     min-width: 560px !important;
+  }
+  /* Không cắt tiêu đề card Thiết kế Bảng TKB ở tab Danh bạ & Cài đặt */
+  .settings-inspector-card,
+  .settings-inspector-card > *,
+  #sendCenterModal.inline-tab-mode .accordion-header,
+  #sendCenterModal.inline-tab-mode .accordion-item {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
   table {
     font-size: 12px !important;
@@ -874,24 +889,71 @@
     color: #1e3a8a;
   }
 
-  /* Nút chia sẻ ảnh TKB nổi trên mobile (chỉ hiện khi ở tab TKB) */
-  body.mobile-tab-export-active .mobile-share-fab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    position: fixed;
-    right: 14px;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    background: #1d4ed8;
-    color: #ffffff;
-    border: none;
-    border-radius: 999px;
-    padding: 10px 15px;
-    font-size: 13px;
-    font-weight: 800;
-    box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35);
-    z-index: 9400;
-    cursor: pointer;
+  /* Lược bỏ các nút chỉ cần trên PC (giữ giao diện ĐT gọn nhẹ, nhanh) */
+  #btnGlobalOpenDirectEditor,
+  #btnGlobalLoadNewTkb,
+  #btnDownload13Templates,
+  #btnEmptySample,
+  #zoomSelect,
+  #btnOpenHidePeriodsModal,
+  #singleExportSectionLabel,
+  #btnQuickSaveExcel,
+  #btnQuickPrintPdf,
+  .batch-export-block,
+  .free-subtab-all,
+  #btnExportGroupFreeExcel,
+  #btnExportGroupFreeWord,
+  #btnExportFreeExcel,
+  #btnExportFreeWord,
+  #btnExportFreeMatrixExcel,
+  #btnExportFreeMatrixWord,
+  #btnExportDutyExcel,
+  #btnExportDutyWord,
+  #btnExportAuditExcel,
+  #btnExportLoadExcel,
+  #btnExportOvertimeExcel,
+  #btnExportLbgExcel,
+  #btnExportLbgWord,
+  #btnExportWeeklyDutyWord,
+  #btnExportSubBalanceExcel,
+  #btnExportDailyDistExcel {
+    display: none !important;
+  }
+
+  /* Nút chia sẻ ảnh TKB nằm gọn ngay trong cụm nút dưới ảnh (không đè nội dung) */
+  .mobile-share-inline {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    background: linear-gradient(135deg, #059669, #0d9488) !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+  }
+
+  /* Sắp 4 nút thao tác chính ở tab TKB thành lưới 2x2 gọn đẹp */
+  .studio-toolbar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .studio-toolbar .nav-stepper,
+  .studio-toolbar #quickHideVirtualWrap {
+    grid-column: span 2 !important;
+  }
+  .studio-toolbar #btnCopyClipboard,
+  .studio-toolbar #btnCopyZaloText,
+  .studio-toolbar #btnQuickSavePng,
+  .studio-toolbar #btnMobileShareTkb {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 9px 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
   }
 
   .mobile-zalo-notice {

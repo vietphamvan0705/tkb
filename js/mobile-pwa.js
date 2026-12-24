@@ -288,18 +288,37 @@
 
   function injectMobileShareButton() {
     if (document.getElementById('btnMobileShareTkb')) return;
-    const canvas = document.getElementById('previewCanvas');
-    if (!canvas) return;
-    const host = canvas.closest('.preview-stage, .canvas-wrap, .workspace, .preview-area') || canvas.parentElement;
-    if (!host) return;
-    const fab = document.createElement('button');
-    fab.type = 'button';
-    fab.id = 'btnMobileShareTkb';
-    fab.className = 'mobile-share-fab';
-    fab.title = 'Chia sẻ ảnh TKB trực tiếp sang Zalo hoặc ứng dụng khác';
-    fab.innerHTML = '📤 Chia sẻ ảnh';
-    fab.addEventListener('click', shareCurrentCanvasPng);
-    host.appendChild(fab);
+    const toolbar = document.querySelector('#previewToolbar .studio-toolbar');
+    const savePngBtn = document.getElementById('btnQuickSavePng');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnMobileShareTkb';
+    btn.className = 'btn btn-sm btn-primary mobile-share-inline';
+    btn.title = 'Chia sẻ ảnh TKB trực tiếp sang Zalo hoặc ứng dụng khác';
+    btn.innerHTML = '📤 Chia sẻ ảnh';
+    btn.addEventListener('click', shareCurrentCanvasPng);
+
+    if (toolbar) {
+      if (savePngBtn && savePngBtn.parentElement === toolbar) {
+        savePngBtn.insertAdjacentElement('afterend', btn);
+      } else {
+        toolbar.appendChild(btn);
+      }
+    }
+  }
+
+  function cleanMobileLabels() {
+    const searchBtn = document.getElementById('btnGlobalQuickSearch');
+    if (searchBtn) {
+      if (!searchBtn.dataset.desktopLabel) {
+        searchBtn.dataset.desktopLabel = searchBtn.innerHTML;
+      }
+      if (global.innerWidth <= 900) {
+        searchBtn.textContent = '🔎 Tra cứu';
+      } else {
+        searchBtn.innerHTML = searchBtn.dataset.desktopLabel;
+      }
+    }
   }
 
   function injectZaloPcMobileNotice() {
@@ -317,7 +336,11 @@
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
-    global.addEventListener('resize', updateMobileClass);
+    cleanMobileLabels();
+    global.addEventListener('resize', () => {
+      updateMobileClass();
+      cleanMobileLabels();
+    });
     buildMobileNav();
     injectMobileShareButton();
     injectZaloPcMobileNotice();
