@@ -248,7 +248,7 @@
     min-height: 46px !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    padding: 8px 10px !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px 10px !important;
     gap: 6px !important;
     overflow: visible !important;
     width: 100% !important;
@@ -311,12 +311,15 @@
   .topbar-center #btnQuickNotes,
   .topbar-center #btnCloudSyncTop {
     order: 2 !important;
-    padding: 4px 10px !important;
+    padding: 5px 6px !important;
     font-size: 11.5px !important;
     line-height: 1.2 !important;
-    flex: 1 1 auto !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
     justify-content: center !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   .file-status-pill {
     display: none !important;
