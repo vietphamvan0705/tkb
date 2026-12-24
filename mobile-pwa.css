@@ -156,6 +156,64 @@
   line-height: 1.55;
 }
 
+/* ---- Banner thông báo có phiên bản mới (chạy trên cả Web PC & Điện thoại) ---- */
+.pwa-update-banner {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18px;
+  width: min(460px, calc(100vw - 24px));
+  background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
+  z-index: 9995;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.pwa-upd-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+.pwa-upd-text strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+.pwa-upd-text span {
+  font-size: 12px;
+  opacity: 0.92;
+}
+.pwa-upd-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.pwa-upd-btn-ok {
+  border: none;
+  background: #facc15;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.pwa-upd-btn-later {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
 /* ---- Mobile Bottom Nav & More Sheet (ẩn trên PC) ---- */
 .mobile-bottom-nav,
 .mobile-more-backdrop,
@@ -687,6 +745,11 @@
   textarea {
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+
+  /* Đẩy banner cập nhật lên trên thanh Bottom Nav trên điện thoại */
+  .pwa-update-banner {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* Đẩy thông báo Toast lên trên thanh Bottom Nav, không che nút */

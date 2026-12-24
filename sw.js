@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v5';
+const CACHE_NAME = 'tkb-allinone-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -48,7 +48,15 @@ self.addEventListener('activate', (event) => {
           .filter((k) => k !== CACHE_NAME && k.startsWith('tkb-allinone-pwa-'))
           .map((k) => caches.delete(k))
       )
-    ).then(() => self.clients.claim())
+    ).then(() => self.clients.claim()).then(() =>
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => {
+          try {
+            client.postMessage({ type: 'TKB_SW_UPDATED', cacheName: CACHE_NAME });
+          } catch (_) {}
+        });
+      })
+    )
   );
 });
 

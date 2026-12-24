@@ -13,6 +13,75 @@
     return !!global.__FET_DESKTOP_BRIDGE__;
   }
 
+  const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
+
+  function showUpdateBanner(newCacheName) {
+    if (document.getElementById('pwaUpdateBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'pwaUpdateBanner';
+    bar.className = 'pwa-update-banner';
+    bar.setAttribute('role', 'alert');
+    bar.innerHTML = `
+      <div class="pwa-upd-text">
+        <strong>✨ Đã có phiên bản mới!</strong>
+        <span>Cập nhật để nhận giao diện &amp; tính năng mới nhất.</span>
+      </div>
+      <div class="pwa-upd-actions">
+        <button type="button" class="pwa-upd-btn-ok" id="btnPwaUpdateNow">Cập nhật ngay</button>
+        <button type="button" class="pwa-upd-btn-later" id="btnPwaUpdateLater">Để sau</button>
+      </div>
+    `;
+    document.body.appendChild(bar);
+
+    bar.querySelector('#btnPwaUpdateLater').addEventListener('click', () => {
+      bar.remove();
+    });
+    bar.querySelector('#btnPwaUpdateNow').addEventListener('click', async () => {
+      const btn = bar.querySelector('#btnPwaUpdateNow');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang cập nhật...';
+      }
+      try {
+        if (newCacheName) localStorage.setItem(SEEN_SW_KEY, newCacheName);
+      } catch (_) {}
+      try {
+        if ('caches' in global) {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.update();
+        }
+      } catch (_) {}
+      global.location.reload();
+    });
+  }
+
+  async function checkForNewVersion() {
+    if (isDesktopExe()) return;
+    try {
+      const resp = await fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) return;
+      const text = await resp.text();
+      const m = text.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+      if (!m || !m[1]) return;
+      const remoteCache = m[1];
+      let seen = '';
+      try { seen = localStorage.getItem(SEEN_SW_KEY) || ''; } catch (_) {}
+      if (!seen) {
+        try { localStorage.setItem(SEEN_SW_KEY, remoteCache); } catch (_) {}
+        return;
+      }
+      if (seen !== remoteCache) {
+        showUpdateBanner(remoteCache);
+      }
+    } catch (_) {}
+  }
+
   function registerServiceWorker() {
     if (isDesktopExe()) return;
     if (!('serviceWorker' in navigator)) return;
@@ -20,8 +89,30 @@
     const host = global.location.hostname;
     const isLocal = host === 'localhost' || host === '127.0.0.1';
     if (proto !== 'https:' && !isLocal) return;
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      const data = event && event.data;
+      if (!data || data.type !== 'TKB_SW_UPDATED') return;
+      let seen = '';
+      try { seen = localStorage.getItem(SEEN_SW_KEY) || ''; } catch (_) {}
+      if (seen && data.cacheName && seen !== data.cacheName) {
+        showUpdateBanner(data.cacheName);
+      } else if (!seen && data.cacheName) {
+        try { localStorage.setItem(SEEN_SW_KEY, data.cacheName); } catch (_) {}
+      }
+    });
+
     global.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        try { reg.update(); } catch (_) {}
+      }).catch(() => {});
+      setTimeout(checkForNewVersion, 1200);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkForNewVersion();
+      }
     });
   }
 
@@ -240,6 +331,8 @@
 
   global.MobilePWA = {
     switchMainTab,
-    shareCurrentCanvasPng
+    shareCurrentCanvasPng,
+    checkForNewVersion,
+    showUpdateBanner
   };
 })(window);
