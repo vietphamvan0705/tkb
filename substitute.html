@@ -261,7 +261,7 @@
         margin: 0 !important;
       }
       header {
-        padding: 8px 10px !important;
+        padding: 10px 10px !important;
         width: 100% !important;
         max-width: 100vw !important;
         overflow: hidden !important;
@@ -272,14 +272,28 @@
         max-width: 100% !important;
         min-width: 0 !important;
         overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .brand {
+        width: 100% !important;
+        text-align: center !important;
+      }
+      .brand h1 {
+        text-align: center !important;
       }
       .brand p { display: none !important; }
       .nav-tabs {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 6px !important;
+        gap: 8px !important;
         overflow: visible !important;
-        padding-bottom: 0 !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
@@ -287,6 +301,9 @@
       }
       .nav-tab {
         width: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        border-width: 2px !important;
         text-align: center !important;
         white-space: normal !important;
         font-size: 11.5px !important;
@@ -301,6 +318,8 @@
       .nav-tab.active {
         font-size: 11.5px !important;
         padding: 8px 6px !important;
+        border-width: 2px !important;
+        margin: 0 !important;
       }
       /* Đưa thanh chọn Phiên bản / Đợt xuống DƯỚI bảng TKB để mở tab là thấy ngay lịch dạy thay */
       #tab-board {
