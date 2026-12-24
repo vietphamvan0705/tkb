@@ -332,11 +332,364 @@
     zaloPanel.prepend(banner);
   }
 
+  function stripVi(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase();
+  }
+
+  let _pickerEl = null;
+
+  function ensureMobilePicker() {
+    if (_pickerEl) return _pickerEl;
+    const wrap = document.createElement('div');
+    wrap.id = 'mobileSelectPickerBackdrop';
+    wrap.className = 'mp-backdrop';
+    wrap.innerHTML = `
+      <div class="mp-sheet" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
+        <div class="mp-head">
+          <div class="mp-title" id="mpTitle">Chọn mục</div>
+          <button type="button" class="mp-close" id="btnCloseMp" aria-label="Đóng">✕</button>
+        </div>
+        <div class="mp-search-wrap" id="mpSearchWrap" style="display:none;">
+          <input type="search" id="mpSearchInput" class="mp-search" placeholder="🔍 Tìm nhanh..." autocomplete="off" />
+        </div>
+        <div class="mp-list" id="mpList"></div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) closeMobilePicker();
+    });
+    wrap.querySelector('#btnCloseMp').addEventListener('click', closeMobilePicker);
+    _pickerEl = wrap;
+    return wrap;
+  }
+
+  function closeMobilePicker() {
+    if (_pickerEl) _pickerEl.classList.remove('open');
+  }
+
+  function inferSelectTitle(sel) {
+    if (sel.id) {
+      const lbl = document.querySelector(`label[for="${sel.id}"]`);
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.replace(/[:\s]+$/, '').trim();
+    }
+    const titleAttr = (sel.getAttribute('title') || '').trim();
+    if (titleAttr) return titleAttr;
+    const firstOpt = sel.options && sel.options[0];
+    if (firstOpt && !firstOpt.value) {
+      return firstOpt.textContent.replace(/^[-\s]+|[-\s]+$/g, '').trim() || 'Chọn mục';
+    }
+    return 'Chọn mục';
+  }
+
+  function openMobilePickerForSelect(sel) {
+    if (!sel || sel.disabled || sel.multiple) return;
+    if (_pickerEl && _pickerEl.classList.contains('open')) return;
+    const el = ensureMobilePicker();
+    const modeBar = el.querySelector('#mpEntityModeBar');
+    if (modeBar) modeBar.style.display = 'none';
+    const titleEl = el.querySelector('#mpTitle');
+    const searchWrap = el.querySelector('#mpSearchWrap');
+    const searchInp = el.querySelector('#mpSearchInput');
+    if (searchInp) searchInp.placeholder = '🔍 Tìm nhanh...';
+    const listEl = el.querySelector('#mpList');
+
+    titleEl.textContent = inferSelectTitle(sel);
+
+    // Đọc cấu trúc optgroup + option giữ nguyên thứ tự
+    const sections = [];
+    let currentGroup = { label: '', items: [] };
+    Array.from(sel.children).forEach((child) => {
+      if (child.tagName === 'OPTGROUP') {
+        if (currentGroup.items.length) sections.push(currentGroup);
+        currentGroup = { label: '', items: [] };
+        const grp = {
+          label: child.label || '',
+          items: Array.from(child.children)
+            .filter((o) => o.tagName === 'OPTION')
+            .map((o) => ({
+              value: o.value,
+              text: o.textContent.trim(),
+              disabled: !!o.disabled,
+              selected: o.value === sel.value
+            }))
+        };
+        if (grp.items.length) sections.push(grp);
+      } else if (child.tagName === 'OPTION') {
+        currentGroup.items.push({
+          value: child.value,
+          text: child.textContent.trim(),
+          disabled: !!child.disabled,
+          selected: child.value === sel.value
+        });
+      }
+    });
+    if (currentGroup.items.length) sections.push(currentGroup);
+
+    const totalOpts = sections.reduce((sum, s) => sum + s.items.length, 0);
+    searchWrap.style.display = totalOpts >= 8 ? 'block' : 'none';
+    searchInp.value = '';
+
+    function renderList(filterRaw) {
+      const q = stripVi(filterRaw || '').trim();
+      listEl.innerHTML = '';
+      let matchedCount = 0;
+
+      sections.forEach((sec) => {
+        const filtered = q
+          ? sec.items.filter((it) => stripVi(it.text).includes(q))
+          : sec.items;
+        if (!filtered.length) return;
+        matchedCount += filtered.length;
+
+        if (sec.label) {
+          const gEl = document.createElement('div');
+          gEl.className = 'mp-group';
+          gEl.textContent = sec.label;
+          listEl.appendChild(gEl);
+        }
+
+        filtered.forEach((it) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mp-option' + (it.selected ? ' selected' : '');
+          btn.disabled = it.disabled;
+          const spanTxt = document.createElement('span');
+          spanTxt.textContent = it.text || '(Trống)';
+          btn.appendChild(spanTxt);
+          if (it.selected) {
+            const chk = document.createElement('span');
+            chk.className = 'mp-check';
+            chk.textContent = '✓';
+            btn.appendChild(chk);
+          }
+          btn.addEventListener('click', () => {
+            if (sel.value !== it.value) {
+              sel.value = it.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              sel.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            closeMobilePicker();
+          });
+          listEl.appendChild(btn);
+        });
+      });
+
+      if (!matchedCount) {
+        const empty = document.createElement('div');
+        empty.className = 'mp-empty';
+        empty.textContent = 'Không tìm thấy mục phù hợp.';
+        listEl.appendChild(empty);
+      }
+    }
+
+    renderList('');
+    searchInp.oninput = () => renderList(searchInp.value);
+
+    el.classList.add('open');
+    // Cuộn tới mục đang chọn
+    setTimeout(() => {
+      const selItem = listEl.querySelector('.mp-option.selected');
+      if (selItem && selItem.scrollIntoView) {
+        selItem.scrollIntoView({ block: 'center' });
+      }
+    }, 30);
+  }
+
+  function openEntityQuickPicker() {
+    const entityList = document.getElementById('entityListContainer');
+    const searchInpMain = document.getElementById('searchInput');
+    const tabClasses = document.getElementById('tabClasses');
+    const tabTeachers = document.getElementById('tabTeachers');
+    if (!entityList) return;
+
+    const el = ensureMobilePicker();
+    const titleEl = el.querySelector('#mpTitle');
+    const searchWrap = el.querySelector('#mpSearchWrap');
+    const searchInp = el.querySelector('#mpSearchInput');
+    const listEl = el.querySelector('#mpList');
+
+    // Thêm thanh chuyển nhanh Lớp học / Giáo viên trong picker nếu chưa có
+    let modeBar = el.querySelector('#mpEntityModeBar');
+    if (!modeBar) {
+      modeBar = document.createElement('div');
+      modeBar.id = 'mpEntityModeBar';
+      modeBar.className = 'mp-mode-bar';
+      modeBar.innerHTML = `
+        <button type="button" class="mp-mode-btn" data-mp-mode="class">Lớp học</button>
+        <button type="button" class="mp-mode-btn" data-mp-mode="teacher">Giáo viên</button>
+      `;
+      searchWrap.insertAdjacentElement('beforebegin', modeBar);
+    }
+    modeBar.style.display = 'grid';
+
+    // Xóa tạm ô lọc phụ để đọc đầy đủ danh sách Lớp / GV
+    const clearMainFilter = () => {
+      if (searchInpMain && searchInpMain.value) {
+        searchInpMain.value = '';
+        searchInpMain.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const chips = document.querySelectorAll('#mobileGradeFilterBar .grade-chip');
+      chips.forEach((c) => c.classList.toggle('active', (c.dataset.grade || '') === ''));
+    };
+
+    const readCurrentItems = () => {
+      return Array.from(entityList.querySelectorAll('.entity-item')).map((row, idx) => ({
+        idx,
+        name: (row.querySelector('.entity-name')?.textContent || '').trim(),
+        sub: (row.querySelector('.entity-subcode')?.textContent || '').trim(),
+        meta: (row.querySelector('.entity-meta')?.textContent || '').trim(),
+        active: row.classList.contains('active'),
+        row
+      }));
+    };
+
+    const renderEntityList = (filterRaw) => {
+      const isTeacherTab = !!(tabTeachers && tabTeachers.classList.contains('active'));
+      const clsCount = (document.getElementById('countClasses')?.textContent || '').trim();
+      const teaCount = (document.getElementById('countTeachers')?.textContent || '').trim();
+      titleEl.textContent = isTeacherTab ? `Chọn nhanh Giáo viên (${teaCount})` : `Chọn nhanh Lớp học (${clsCount})`;
+
+      const bCls = modeBar.querySelector('[data-mp-mode="class"]');
+      const bTea = modeBar.querySelector('[data-mp-mode="teacher"]');
+      bCls.textContent = clsCount ? `Lớp học (${clsCount})` : 'Lớp học';
+      bTea.textContent = teaCount ? `Giáo viên (${teaCount})` : 'Giáo viên';
+      bCls.classList.toggle('active', !isTeacherTab);
+      bTea.classList.toggle('active', isTeacherTab);
+
+      clearMainFilter();
+      const items = readCurrentItems();
+      const q = stripVi(filterRaw || '').trim();
+      const filtered = q
+        ? items.filter((it) => stripVi(`${it.name} ${it.sub}`).includes(q))
+        : items;
+
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'mp-empty';
+        empty.textContent = 'Không tìm thấy kết quả phù hợp.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((it) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mp-option' + (it.active ? ' selected' : '');
+        const left = document.createElement('div');
+        left.style.cssText = 'display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;';
+        const nameEl = document.createElement('span');
+        nameEl.textContent = it.name;
+        left.appendChild(nameEl);
+        if (it.sub) {
+          const subEl = document.createElement('span');
+          subEl.textContent = it.sub;
+          subEl.style.cssText = 'font-size:11.5px;font-weight:500;color:#64748b;';
+          left.appendChild(subEl);
+        }
+        btn.appendChild(left);
+
+        const right = document.createElement('div');
+        right.style.cssText = 'display:flex;align-items:center;gap:8px;flex-shrink:0;';
+        if (it.meta) {
+          const metaEl = document.createElement('span');
+          metaEl.textContent = it.meta;
+          metaEl.style.cssText = 'font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;';
+          right.appendChild(metaEl);
+        }
+        if (it.active) {
+          const chk = document.createElement('span');
+          chk.className = 'mp-check';
+          chk.textContent = '✓';
+          right.appendChild(chk);
+        }
+        btn.appendChild(right);
+
+        btn.addEventListener('click', () => {
+          it.row.click();
+          closeMobilePicker();
+        });
+        listEl.appendChild(btn);
+      });
+    };
+
+    modeBar.querySelector('[data-mp-mode="class"]').onclick = () => {
+      if (tabClasses) tabClasses.click();
+      searchInp.value = '';
+      renderEntityList('');
+    };
+    modeBar.querySelector('[data-mp-mode="teacher"]').onclick = () => {
+      if (tabTeachers) tabTeachers.click();
+      searchInp.value = '';
+      renderEntityList('');
+    };
+
+    searchWrap.style.display = 'block';
+    searchInp.value = '';
+    searchInp.placeholder = '🔍 Nhập tên GV hoặc lớp (không cần dấu)...';
+    searchInp.oninput = () => renderEntityList(searchInp.value);
+
+    renderEntityList('');
+    el.classList.add('open');
+    setTimeout(() => {
+      const selItem = listEl.querySelector('.mp-option.selected');
+      if (selItem && selItem.scrollIntoView) selItem.scrollIntoView({ block: 'center' });
+    }, 30);
+  }
+
+  function wireCurrentEntityLabelPicker() {
+    const lbl = document.getElementById('currentEntityLabel');
+    if (!lbl || lbl.dataset.mpWired) return;
+    lbl.dataset.mpWired = '1';
+    lbl.classList.add('mobile-entity-trigger');
+    lbl.title = 'Bấm để mở danh sách chọn nhanh Lớp / Giáo viên';
+    lbl.addEventListener('click', () => {
+      if (global.innerWidth <= 900) {
+        openEntityQuickPicker();
+      }
+    });
+  }
+
+  function installMobileSelectInterceptor() {
+    document.addEventListener('mousedown', (e) => {
+      if (global.innerWidth > 900) return;
+      const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+      if (!sel || sel.disabled || sel.multiple) return;
+      e.preventDefault();
+      sel.blur();
+      openMobilePickerForSelect(sel);
+    }, true);
+
+    document.addEventListener('touchstart', (e) => {
+      if (global.innerWidth > 900) return;
+      const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+      if (!sel || sel.disabled || sel.multiple) return;
+      sel.dataset.mpTouchStart = String(Date.now());
+    }, { capture: true, passive: true });
+
+    document.addEventListener('click', (e) => {
+      if (global.innerWidth > 900) return;
+      const sel = e.target && e.target.closest ? e.target.closest('select') : null;
+      if (!sel || sel.disabled || sel.multiple) return;
+      e.preventDefault();
+      e.stopPropagation();
+      sel.blur();
+      openMobilePickerForSelect(sel);
+    }, true);
+  }
+
   function init() {
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
+    installMobileSelectInterceptor();
     global.addEventListener('resize', () => {
       updateMobileClass();
       cleanMobileLabels();
@@ -344,6 +697,7 @@
     buildMobileNav();
     injectMobileShareButton();
     injectZaloPcMobileNotice();
+    wireCurrentEntityLabelPicker();
   }
 
   if (document.readyState === 'loading') {
