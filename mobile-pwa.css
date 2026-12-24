@@ -214,6 +214,48 @@
   cursor: pointer;
 }
 
+.cloud-remote-banner {
+  background: linear-gradient(135deg, #065f46, #059669) !important;
+}
+
+/* ---- Lọc nhanh theo Khối (K10 / K11 / K12) & Dashboard Hôm nay ---- */
+.grade-chips-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.grade-chip {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.grade-chip.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.today-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.today-qbtn {
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 11px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
 /* ---- Mobile Bottom Nav & More Sheet (ẩn trên PC) ---- */
 .mobile-bottom-nav,
 .mobile-more-backdrop,
