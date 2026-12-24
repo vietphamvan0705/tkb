@@ -1,0 +1,26 @@
+{
+  "name": "TKB All-in-One",
+  "short_name": "TKB All-in-One",
+  "description": "Quản lý Thời khóa biểu, Dự giờ, Trực ban, Dạy thay, Coi thi và đồng bộ PC ↔ Điện thoại",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
