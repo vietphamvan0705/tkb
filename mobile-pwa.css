@@ -381,6 +381,75 @@
     border-radius: 6px;
     padding: 2px 6px;
   }
+  .thc-my-pill.is-now {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #ffffff;
+  }
+  .thc-my-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .thc-my-item {
+    background: #ffffff;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .thc-my-item-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .thc-my-name {
+    font-size: 12px;
+    color: #0f172a;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thc-my-cnt {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  .thc-my-cnt.has {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .thc-my-unpin {
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .thc-my-none {
+    font-size: 11px;
+    color: #64748b;
+    font-style: italic;
+  }
   .thc-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1877,6 +1946,33 @@
     text-align: center;
     font-size: 13.5px;
     color: #64748b;
+  }
+  .mp-footer-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+  }
+  .mp-footer-btn {
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .mp-footer-clear {
+    border: 1.5px solid #fca5a5;
+    background: #fff1f2;
+    color: #b91c1c;
+  }
+  .mp-footer-done {
+    border: 1.5px solid #1d4ed8;
+    background: #1d4ed8;
+    color: #ffffff;
   }
 
   /* CHUYỂN BẢNG "KIỂM TRA DỮ LIỆU TKB" (Cảnh báo lịch dạy dày, Tiết thủng, Trùng giờ) THÀNH THẺ DỌC DỄ ĐỌC */

@@ -395,7 +395,7 @@
           <button type="button" class="mp-close" id="btnCloseMp" aria-label="Đóng">✕</button>
         </div>
         <div class="mp-search-wrap" id="mpSearchWrap" style="display:none;">
-          <input type="search" id="mpSearchInput" class="mp-search" placeholder="🔍 Tìm nhanh..." autocomplete="off" />
+          <input type="text" inputmode="search" id="mpSearchInput" class="mp-search" placeholder="🔍 Tìm nhanh..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </div>
         <div class="mp-list" id="mpList"></div>
       </div>
@@ -530,7 +530,13 @@
     }
 
     renderList('');
-    searchInp.oninput = () => renderList(searchInp.value);
+    let mpComposing = false;
+    searchInp.oncompositionstart = () => { mpComposing = true; };
+    searchInp.oncompositionend = () => { mpComposing = false; renderList(searchInp.value); };
+    searchInp.oninput = (e) => {
+      if (mpComposing || (e && e.isComposing)) return;
+      renderList(searchInp.value);
+    };
 
     el.classList.add('open');
     // Cuộn tới mục đang chọn
@@ -603,7 +609,6 @@
       bCls.classList.toggle('active', !isTeacherTab);
       bTea.classList.toggle('active', isTeacherTab);
 
-      clearMainFilter();
       const items = readCurrentItems();
       const q = stripVi(filterRaw || '').trim();
       const filtered = q
@@ -662,19 +667,28 @@
 
     modeBar.querySelector('[data-mp-mode="class"]').onclick = () => {
       if (tabClasses) tabClasses.click();
+      clearMainFilter();
       searchInp.value = '';
       renderEntityList('');
     };
     modeBar.querySelector('[data-mp-mode="teacher"]').onclick = () => {
       if (tabTeachers) tabTeachers.click();
+      clearMainFilter();
       searchInp.value = '';
       renderEntityList('');
     };
 
+    clearMainFilter();
     searchWrap.style.display = 'block';
     searchInp.value = '';
-    searchInp.placeholder = '🔍 Nhập tên GV hoặc lớp (không cần dấu)...';
-    searchInp.oninput = () => renderEntityList(searchInp.value);
+    searchInp.placeholder = '🔍 Nhập tên GV hoặc lớp...';
+    let entComposing = false;
+    searchInp.oncompositionstart = () => { entComposing = true; };
+    searchInp.oncompositionend = () => { entComposing = false; renderEntityList(searchInp.value); };
+    searchInp.oninput = (e) => {
+      if (entComposing || (e && e.isComposing)) return;
+      renderEntityList(searchInp.value);
+    };
 
     renderEntityList('');
     el.classList.add('open');

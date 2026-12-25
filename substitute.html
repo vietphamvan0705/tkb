@@ -1011,6 +1011,8 @@
             <select id="version-select" style="width:auto; min-width:190px; max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700;"></select>
             <button class="btn btn-outline btn-sm" id="btn-ver-combined" title="Tổng hợp tất cả các đợt nhật ký (Sau khi dạy thay)" style="padding:4px 9px; font-size:12px;">🌐 Tổng hợp tất cả (Sau dạy thay)</button>
             <button class="btn btn-primary btn-sm" id="btn-ver-new" style="padding:4px 9px; font-size:12px; background:#059669;">+ Tạo đợt mới</button>
+            <button class="btn btn-primary btn-sm" id="btn-import-tiendo" style="padding:4px 9px; font-size:12px; background:#0284c7;" title="Nạp dạy thay, học bù, đổi môn, đổi giờ, đổi buổi từ file JSON sao lưu của phần mềm Tiến độ – Giờ dạy">📥 Nạp Tiến độ GD</button>
+            <input type="file" id="tiendo-file-input" accept=".json" class="hidden" />
             <button class="btn btn-outline btn-sm" id="btn-ver-rename" style="padding:4px 8px; font-size:12px;" title="Đổi tên đợt nhật ký đang chọn">✏️ Đổi tên</button>
             <button class="btn btn-outline btn-sm" id="btn-ver-delete" style="padding:4px 8px; font-size:12px; color:var(--danger); border-color:#fecaca;" title="Xóa đợt nhật ký đang chọn">🗑️ Xóa đợt</button>
             <div id="ver-rename-wrap" class="hidden" style="display:flex; align-items:center; gap:4px;">
@@ -1459,6 +1461,80 @@
       </div>
       <div class="modal-footer" style="padding:8px 16px;">
         <button id="btn-choice-cancel" class="btn btn-outline btn-sm">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM TRƯỚC & NẠP DỮ LIỆU TỪ TIẾN ĐỘ - GIỜ DẠY (.JSON) -->
+  <div id="tiendo-import-modal" class="modal-backdrop hidden" style="z-index:210;">
+    <div class="modal-box" style="max-width:960px; max-height:92vh; width:96vw; display:flex; flex-direction:column;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0284c7,#1d4ed8); color:#fff; border-radius:12px 12px 0 0;">
+        <div>
+          <div style="font-size:15.5px; font-weight:800;">📥 Nạp Dạy thay / Học bù / Đổi giờ từ Tiến độ – Giờ dạy</div>
+          <div id="tiendo-modal-sub" style="font-size:12px; opacity:0.92; margin-top:2px;">Đọc 1 chiều từ file sao lưu JSON — không làm thay đổi dữ liệu gốc</div>
+        </div>
+        <button id="tiendo-modal-close" class="btn btn-outline btn-sm" style="font-size:15px; padding:2px 9px; background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">×</button>
+      </div>
+      <div class="modal-body" style="padding:12px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:9px 12px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label style="font-size:12.5px; font-weight:700; color:#0c4a6e;">Chọn tuần:</label>
+            <select id="tiendo-week-select" style="width:auto; min-width:170px; padding:4px 8px; font-size:12.5px; font-weight:700;"></select>
+            <select id="tiendo-type-filter" style="width:auto; min-width:140px; padding:4px 8px; font-size:12.5px;">
+              <option value="all">Tất cả các loại</option>
+              <option value="sub">Dạy thay</option>
+              <option value="add">Học bù / Dạy bù</option>
+              <option value="changeSubj">Đổi môn</option>
+              <option value="swap">Đổi giờ / Đổi buổi</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="tiendo-btn-select-valid" class="btn btn-outline btn-sm" style="font-size:12px; border-color:#0284c7; color:#0369a1;">✓ Chọn mục sẵn sàng</button>
+            <button type="button" id="tiendo-btn-select-all" class="btn btn-outline btn-sm" style="font-size:12px;">Chọn tất cả</button>
+            <button type="button" id="tiendo-btn-deselect-all" class="btn btn-outline btn-sm" style="font-size:12px;">Bỏ chọn hết</button>
+          </div>
+        </div>
+
+        <div id="tiendo-stats-bar" style="display:flex; flex-wrap:wrap; gap:6px; font-size:12px;"></div>
+
+        <div style="border:1px solid var(--border); border-radius:8px; overflow:auto; max-height:42vh;">
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
+            <thead style="position:sticky; top:0; background:#f8fafc; z-index:2;">
+              <tr style="border-bottom:1px solid var(--border); text-align:left;">
+                <th style="padding:7px 8px; width:34px; text-align:center;"><input type="checkbox" id="tiendo-chk-head" /></th>
+                <th style="padding:7px 8px; width:120px;">Loại</th>
+                <th style="padding:7px 8px; width:72px;">Lớp</th>
+                <th style="padding:7px 8px; width:150px;">Thời điểm</th>
+                <th style="padding:7px 8px;">Chi tiết (Gốc → Mới)</th>
+                <th style="padding:7px 8px; width:155px;">Đối chiếu TKB</th>
+              </tr>
+            </thead>
+            <tbody id="tiendo-preview-body"></tbody>
+          </table>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <label style="font-size:12.5px; font-weight:700; color:var(--text);">Cách lưu vào AllInOne:</label>
+            <select id="tiendo-import-mode" style="width:auto; min-width:260px; padding:4px 8px; font-size:12.5px; font-weight:600;">
+              <option value="new_and_activate">Tạo đợt riêng &amp; Áp dụng ngay (Khuyên dùng)</option>
+              <option value="new_only">Chỉ tạo đợt riêng (chưa chuyển sang ngay)</option>
+              <option value="merge_current">Gộp thêm vào đợt hiện tại đang mở</option>
+            </select>
+            <input type="text" id="tiendo-ver-name" placeholder="Tên đợt mới..." style="flex:1; min-width:200px; padding:4px 8px; font-size:12.5px;" />
+          </div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; cursor:pointer; color:#334155;">
+            <input type="checkbox" id="tiendo-opt-add-absences" checked />
+            <span>Tự động ghi GV bị dạy thay (mục <strong>Dạy thay</strong>) vào danh sách <strong>GV báo nghỉ</strong> (không ghi đối với <em>Đổi môn</em> và <em>Học bù</em>)</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div id="tiendo-footer-summary" style="font-size:12.5px; font-weight:700; color:#0369a1;"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="tiendo-btn-cancel" class="btn btn-outline btn-sm">Hủy</button>
+          <button type="button" id="tiendo-btn-confirm" class="btn btn-primary btn-sm" style="background:#0284c7; font-weight:700;">📥 Nạp các mục đã chọn</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2956,15 +3032,40 @@
     function applyPlanActionToSim(action) {
       if (!action) return;
       if (action.type === "sub") {
-        const item = simSchedule.find(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === action.period);
+        const item = simSchedule.find(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === Number(action.period));
         if (item) {
           item.origSubject = item.origSubject || item.subject;
-          item.subject = getSubSubjectLabel(action.toTeacher, item);
+          item.subject = action.subject ? action.subject : getSubSubjectLabel(action.toTeacher, item);
           item.replacedFrom = item.teacher;
           item.teacher = action.toTeacher;
           item.isSub = true;
         }
         plannedSlotKeys.add(`${action.className}__${slotKey(action.day, action.session, action.period)}`);
+        simCount++;
+      } else if (action.type === "add") {
+        const pNum = Number(action.period);
+        const existing = simSchedule.find(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === pNum);
+        if (existing) {
+          existing.origSubject = existing.origSubject || existing.subject;
+          existing.subject = action.subject || existing.subject;
+          existing.replacedFrom = existing.teacher;
+          existing.teacher = action.toTeacher;
+          existing.isSub = true;
+          existing.isMakeup = true;
+        } else {
+          simSchedule.push({
+            className: action.className,
+            day: action.day,
+            session: action.session,
+            period: pNum,
+            subject: action.subject || "Dạy bù",
+            origSubject: "",
+            teacher: action.toTeacher,
+            isSub: true,
+            isMakeup: true
+          });
+        }
+        plannedSlotKeys.add(`${action.className}__${slotKey(action.day, action.session, pNum)}`);
         simCount++;
       } else if (action.type === "ontn") {
         const tKey = slotKey(action.day, action.session, action.period);
@@ -2988,9 +3089,17 @@
         plannedSlotKeys.add(`${action.busyClassName}__${tKey}`);
         simCount++;
       } else if (action.type === "swap") {
-        const a = simSchedule.find(x => x.className === action.className && x.day === action.a.day && x.session === action.a.session && x.period === action.a.period);
-        const b = simSchedule.find(x => x.className === action.className && x.day === action.b.day && x.session === action.b.session && x.period === action.b.period);
-        if (a && b) { [a.subject, b.subject] = [b.subject, a.subject]; [a.teacher, b.teacher] = [b.teacher, a.teacher]; a.isSwap = true; b.isSwap = true; }
+        const a = simSchedule.find(x => x.className === action.className && x.day === action.a.day && x.session === action.a.session && x.period === Number(action.a.period));
+        const b = simSchedule.find(x => x.className === action.className && x.day === action.b.day && x.session === action.b.session && x.period === Number(action.b.period));
+        if (a && b) {
+          [a.subject, b.subject] = [b.subject, a.subject];
+          [a.teacher, b.teacher] = [b.teacher, a.teacher];
+          a.isSwap = true; b.isSwap = true;
+        } else if (a) {
+          a.day = action.b.day; a.session = action.b.session; a.period = Number(action.b.period); a.isSwap = true;
+        } else if (b) {
+          b.day = action.a.day; b.session = action.a.session; b.period = Number(action.a.period); b.isSwap = true;
+        }
         plannedSlotKeys.add(`${action.className}__${slotKey(action.a.day, action.a.session, action.a.period)}`);
         simCount++;
       } else if (action.type === "swapSession") {
@@ -3435,9 +3544,11 @@
                 const subjCls = getSubjectThemeClass(item.subject);
                 const mainLbl = viewMode === "teacher" ? item.className : (isOn ? item.subject.slice(4) : item.subject);
                 const subLbl = viewMode === "teacher" ? (isOn ? item.subject.slice(4) : item.subject) : item.teacher;
-                const badgeRight = item.isSub
-                  ? '<span class="badge badge-green" style="font-size:9px; padding:1px 5px;">Thay</span>'
-                  : (isOn ? '<span class="slot-ontn-tag">ÔnTN</span>' : (isMergedCell ? '<span class="badge badge-blue" style="font-size:9px; padding:1px 5px;">Ghép</span>' : ''));
+                const badgeRight = item.isMakeup
+                  ? '<span class="badge badge-blue" style="font-size:9px; padding:1px 5px; background:#0284c7; color:#fff;">Bù</span>'
+                  : (item.isSub
+                    ? '<span class="badge badge-green" style="font-size:9px; padding:1px 5px;">Thay</span>'
+                    : (isOn ? '<span class="slot-ontn-tag">ÔnTN</span>' : (isMergedCell ? '<span class="badge badge-blue" style="font-size:9px; padding:1px 5px;">Ghép</span>' : '')));
                 const compactStyle = isMergedCell ? ' style="min-height:0; padding:4px 7px;"' : '';
                 return `<button class="slot-btn ${subjCls} ${isSel?'selected':''} ${hasPlan?'has-plan':''} ${isOn?'is-ontn':''} ${item.isSub?'is-sub-slot':''}"${compactStyle} data-day="${d}" data-session="${s}" data-period="${p}" data-class="${item.className}" data-teacher="${item.teacher}"><div class="slot-top"><span class="slot-main">${mainLbl}</span>${badgeRight}</div><span class="slot-sub">${subLbl}</span></button>`;
               }).join('');
@@ -4685,11 +4796,12 @@
             });
           });
         } else {
-          const origSub = m.origSubject || findOrigSubjectForRow(m.day, m.session, m.period, m.className) || m.subject || "";
+          const isMakeupKind = m.kind === "Học bù / Dạy bù" || m.kind === "Dạy bù";
+          const origSub = isMakeupKind ? "" : (m.origSubject || findOrigSubjectForRow(m.day, m.session, m.period, m.className) || m.subject || "");
           rows.push({
             day: m.day || "", session: m.session || "", period: m.period || "",
             className: m.className || "", subject: m.subject || "", origSubject: origSub,
-            isDiffSubj: m.kind === "Đổi tiết" || (normalizeSubject(m.subject || "") !== normalizeSubject(origSub)),
+            isDiffSubj: isMakeupKind || m.kind === "Đổi tiết" || (normalizeSubject(m.subject || "") !== normalizeSubject(origSub)),
             kind: m.kind || "",
             fromTeacher: m.fromTeacher || "", reason: m.reason || "",
             toTeacher: m.toTeacher || "",
@@ -5156,12 +5268,14 @@
       let y = infoY + 66;
       prepared.forEach(({ it, subjLines, detailLines, hasTransfer, rowH }) => {
         const isSessionSwap = it.kind === "Đổi buổi" || it.kind === "Đổi tiết đồng loạt";
+        const isMakeupCard = it.kind === "Học bù / Dạy bù" || it.kind === "Dạy bù";
+        const isChangeSubjCard = it.kind === "Đổi môn";
         const isSwap = isSessionSwap || it.kind === "Đổi tiết" || it.kind === "Đổi tiết (Mới)" || it.kind === "Đổi tiết (Chuyển)";
         const isAbsentNotice = it.kind === "Báo nghỉ — Đã xếp thay" || it.kind === "Tiết liên quan";
         const isOn = !isAbsentNotice && (it.subject || "").startsWith("ÔNTN");
-        const accent = isAbsentNotice ? "#7c3aed" : (isSessionSwap ? "#0d9488" : (isSwap ? "#2563eb" : (isOn ? "#d97706" : "#059669")));
-        const softBg = isAbsentNotice ? "#f5f3ff" : (isSessionSwap ? "#f0fdfa" : (isSwap ? "#eff6ff" : (isOn ? "#fffbeb" : "#f0fdf4")));
-        const borderCol = isAbsentNotice ? "#ddd6fe" : (isSessionSwap ? "#99f6e4" : (isSwap ? "#93c5fd" : (isOn ? "#fcd34d" : "#86efac")));
+        const accent = isMakeupCard ? "#0284c7" : (isChangeSubjCard ? "#7c3aed" : (isAbsentNotice ? "#7c3aed" : (isSessionSwap ? "#0d9488" : (isSwap ? "#2563eb" : (isOn ? "#d97706" : "#059669")))));
+        const softBg = isMakeupCard ? "#f0f9ff" : (isChangeSubjCard ? "#f5f3ff" : (isAbsentNotice ? "#f5f3ff" : (isSessionSwap ? "#f0fdfa" : (isSwap ? "#eff6ff" : (isOn ? "#fffbeb" : "#f0fdf4")))));
+        const borderCol = isMakeupCard ? "#7dd3fc" : (isChangeSubjCard ? "#ddd6fe" : (isAbsentNotice ? "#ddd6fe" : (isSessionSwap ? "#99f6e4" : (isSwap ? "#93c5fd" : (isOn ? "#fcd34d" : "#86efac")))));
 
         drawRoundedRect(ctx, padX, y, W - padX * 2, rowH, 14);
         ctx.fillStyle = softBg; ctx.fill();
@@ -5319,6 +5433,31 @@
             `✅ ĐÃ XẾP NGƯỜI THAY: ${dWithDate} | ${m.session} - Tiết ${m.period}\n   ↳ Lớp ${m.className} (${m.subject}) — ${toH.cap} ${toName} dạy thay`,
             { kind: "Báo nghỉ — Đã xếp thay", day: m.day, session: m.session, period: m.period, className: m.className, subject: m.subject, detail: `${toH.cap} ${toName} dạy thay tiết của ${fromH.lower}` }
           );
+        } else if (m.kind === "Học bù / Dạy bù" || m.kind === "Dạy bù") {
+          const dWithDate = formatDayWithDate(m.day, false);
+          pushMsg(
+            m.toTeacher, "Học bù / Dạy bù",
+            `📚 HỌC BÙ / DẠY BÙ: ${dWithDate} | ${m.session} - Tiết ${m.period}\n   ↳ Lớp ${m.className} — Môn ${m.subject}${m.reason ? ` (${m.reason})` : ""}`,
+            { kind: "Học bù / Dạy bù", day: m.day, session: m.session, period: m.period, className: m.className, subject: m.subject, detail: m.reason || "Dạy bù theo kế hoạch" }
+          );
+        } else if (m.kind === "Đổi môn") {
+          const dWithDate = formatDayWithDate(m.day, false);
+          const fromH = getTeacherHonorific(m.fromTeacher);
+          const toH = getTeacherHonorific(m.toTeacher);
+          const fromName = getDisplayTeacherName(m.fromTeacher);
+          const toName = getDisplayTeacherName(m.toTeacher);
+          pushMsg(
+            m.toTeacher, "Đổi môn",
+            `🔀 ĐỔI MÔN (Dạy mới): ${dWithDate} | ${m.session} - Tiết ${m.period}\n   ↳ Lớp ${m.className} — Môn ${m.subject} (đổi từ ${m.origSubject || ""} của ${fromH.lower} ${fromName})`,
+            { kind: "Đổi môn", day: m.day, session: m.session, period: m.period, className: m.className, subject: m.subject, detail: `Đổi từ ${m.origSubject || ""} (${fromName})` }
+          );
+          if (m.fromTeacher && m.fromTeacher !== m.toTeacher) {
+            pushMsg(
+              m.fromTeacher, "Đổi môn",
+              `🔀 ĐỔI MÔN (Chuyển tiết): ${dWithDate} | ${m.session} - Tiết ${m.period}\n   ↳ Lớp ${m.className} (${m.origSubject || ""}) — chuyển sang môn ${m.subject} (${toH.cap} ${toName} dạy)`,
+              { kind: "Đổi môn", day: m.day, session: m.session, period: m.period, className: m.className, subject: m.origSubject || m.subject, detail: `Chuyển sang ${m.subject} (${toH.cap} ${toName})` }
+            );
+          }
         } else if (m.kind === "Đổi tiết") {
           const dWithDate = formatDayWithDate(m.day, false);
           const bDay = m.bDay || m.day, bDayWithDate = formatDayWithDate(bDay, false), bSess = m.bSession || m.session, bPer = m.bPeriod || "", bSubj = m.bSubject || "";
@@ -5735,11 +5874,24 @@
       const mCtx = document.createElement("canvas").getContext("2d");
 
       const prepared = expanded.map((r, idx) => {
+        const isMakeup = r.kind === "Học bù / Dạy bù" || r.kind === "Dạy bù";
+        const isBulk = r.kind === "Đổi buổi" || r.kind === "Đổi tiết đồng loạt";
+        const isChgSubj = r.kind === "Đổi môn";
         mCtx.font = "800 18.5px 'Segoe UI', Arial, sans-serif";
-        const mainLine = `GV thay: ${r.toTeacher}  •  Môn: ${r.subject}`;
+        const mainLine = isMakeup
+          ? `GV dạy bù: ${r.toTeacher}  •  Môn: ${r.subject}`
+          : (isBulk
+            ? `${r.kind}: ${r.note || ""}`
+            : (isChgSubj
+              ? `GV mới: ${r.toTeacher}  •  Môn: ${r.subject}${r.origSubject ? ` (từ ${r.origSubject})` : ""}`
+              : `GV thay: ${r.toTeacher}  •  Môn: ${r.subject}`));
         const mainLines = wrapCanvasText(mCtx, mainLine, innerW);
         mCtx.font = "600 15.5px 'Segoe UI', Arial, sans-serif";
-        const subText = `GV nghỉ/chuyển: ${r.fromTeacher}${r.reason ? ` (${r.reason})` : ""} — ${r.note || ""}`;
+        const subText = isMakeup
+          ? `${r.reason ? `${r.reason} — ` : ""}${r.note || ""}`
+          : (isBulk
+            ? `Lớp ${r.className}`
+            : `GV nghỉ/chuyển: ${r.fromTeacher}${r.reason ? ` (${r.reason})` : ""} — ${r.note || ""}`);
         const subLines = wrapCanvasText(mCtx, subText, innerW);
         const rowH = 46 + mainLines.length * 25 + subLines.length * 22 + 22;
         return { r, idx, mainLines, subLines, rowH };
@@ -5781,12 +5933,14 @@
 
       let y = headerH + 24;
       prepared.forEach(({ r, idx, mainLines, subLines, rowH }) => {
-        const isSwap = r.kind === "Đổi tiết";
+        const isMakeup = r.kind === "Học bù / Dạy bù" || r.kind === "Dạy bù";
+        const isChgSubj = r.kind === "Đổi môn";
+        const isSwap = r.kind === "Đổi tiết" || r.kind === "Đổi buổi" || r.kind === "Đổi tiết đồng loạt";
         const isOn = r.kind.includes("ÔnTN");
         const isRel = r.kind.includes("Liên quan");
-        const accent = isRel ? "#7c3aed" : (isSwap ? "#2563eb" : (isOn ? "#d97706" : "#059669"));
-        const softBg = isRel ? "#f5f3ff" : (isSwap ? "#eff6ff" : (isOn ? "#fffbeb" : "#f0fdf4"));
-        const borderCol = isRel ? "#ddd6fe" : (isSwap ? "#93c5fd" : (isOn ? "#fcd34d" : "#86efac"));
+        const accent = isMakeup ? "#0284c7" : (isChgSubj || isRel ? "#7c3aed" : (isSwap ? "#2563eb" : (isOn ? "#d97706" : "#059669")));
+        const softBg = isMakeup ? "#f0f9ff" : (isChgSubj || isRel ? "#f5f3ff" : (isSwap ? "#eff6ff" : (isOn ? "#fffbeb" : "#f0fdf4")));
+        const borderCol = isMakeup ? "#7dd3fc" : (isChgSubj || isRel ? "#ddd6fe" : (isSwap ? "#93c5fd" : (isOn ? "#fcd34d" : "#86efac")));
 
         drawRoundedRect(ctx, padX, y, W - padX * 2, rowH, 14);
         ctx.fillStyle = softBg; ctx.fill();
@@ -5854,9 +6008,21 @@
       const W = 720, padX = 28, innerW = W - padX * 2 - 52, headerH = 114, infoH = 62, footerH = 50;
       const mCtx = document.createElement("canvas").getContext("2d");
       const prepared = list.map(r => {
-        const isSwap = r.kind === "Đổi tiết";
-        const mainTxt = isSwap ? `ĐỔI TIẾT — ${r.subject}` : `Học môn: ${r.subject}${r.isDiffSubj && r.origSubject && r.origSubject !== r.subject ? ` (đổi từ ${r.origSubject})` : ""}`;
-        const subTxt = isSwap ? (r.note || "") : `GV ${r.toTeacher} dạy thay GV ${r.fromTeacher}`;
+        const isMakeup = r.kind === "Học bù / Dạy bù" || r.kind === "Dạy bù";
+        const isChgSubj = r.kind === "Đổi môn";
+        const isSwap = r.kind === "Đổi tiết" || r.kind === "Đổi buổi" || r.kind === "Đổi tiết đồng loạt";
+        const mainTxt = isMakeup
+          ? `Học bù: ${r.subject}`
+          : (isSwap
+            ? `${(r.kind || "ĐỔI TIẾT").toUpperCase()}${r.subject ? ` — ${r.subject}` : ""}`
+            : `Học môn: ${r.subject}${r.isDiffSubj && r.origSubject && r.origSubject !== r.subject ? ` (đổi từ ${r.origSubject})` : ""}`);
+        const subTxt = isMakeup
+          ? `GV ${r.toTeacher} dạy bù${r.reason ? ` (${r.reason})` : ""}`
+          : (isSwap
+            ? (r.note || "")
+            : (isChgSubj
+              ? `GV ${r.toTeacher} dạy môn ${r.subject} (đổi từ GV ${r.fromTeacher})`
+              : `GV ${r.toTeacher} dạy thay GV ${r.fromTeacher}`));
         mCtx.font = "800 19px 'Segoe UI', Arial, sans-serif";
         const mainLines = wrapCanvasText(mCtx, mainTxt, innerW);
         mCtx.font = "600 16px 'Segoe UI', Arial, sans-serif";
@@ -6047,8 +6213,11 @@
           if (r.kind === "Đổi buổi" || r.kind === "Đổi tiết đồng loạt") return `🗓️ ${r.kind}: ${r.note}`;
           const toName = getDisplayTeacherName(r.toTeacher);
           const fromName = getDisplayTeacherName(r.fromTeacher);
+          if (r.kind === "Học bù / Dạy bù" || r.kind === "Dạy bù") {
+            return `📅 ${dd} | ${r.session} - Tiết ${r.period}:\n   ↳ Học bù môn ${r.subject} (GV ${toName})`;
+          }
           if (r.isDiffSubj && r.origSubject && r.origSubject !== r.subject) {
-            return `📅 ${dd} | ${r.session} - Tiết ${r.period}:\n   ↳ Đổi môn: ${r.origSubject} ➔ ${r.subject} (GV ${toName} dạy thay GV ${fromName})`;
+            return `📅 ${dd} | ${r.session} - Tiết ${r.period}:\n   ↳ Đổi môn: ${r.origSubject} ➔ ${r.subject} (GV ${toName} dạy${fromName ? ` thay GV ${fromName}` : ""})`;
           }
           return `📅 ${dd} | ${r.session} - Tiết ${r.period}:\n   ↳ Giữ nguyên môn ${r.subject} (GV ${toName} dạy thay GV ${fromName})`;
         });
@@ -7330,6 +7499,739 @@
         renderBoard(); renderSlotDetail();
       };
     }
+
+    // ==================== NẠP DỮ LIỆU TỪ TIẾN ĐỘ - GIỜ DẠY (.JSON) ====================
+    const escapeHtml = (s) => String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+    const TIENDO_DAYS = ["HAI", "BA", "TƯ", "NĂM", "SÁU", "BẢY"];
+    let tiendoImportState = {
+      fileName: "",
+      rawData: null,
+      weeks: [],
+      selectedWeek: null,
+      entries: []
+    };
+
+    function tiendoSlotIdxToSlot(slotIdx) {
+      const idx = Number(slotIdx);
+      if (!Number.isFinite(idx) || idx < 0) return null;
+      if (idx < 30) {
+        return { day: TIENDO_DAYS[Math.floor(idx / 5)], session: "Sáng", period: (idx % 5) + 1 };
+      }
+      if (idx >= 35 && idx < 65) {
+        return { day: TIENDO_DAYS[Math.floor((idx - 35) / 5)], session: "Chiều", period: ((idx - 35) % 5) + 1 };
+      }
+      return null;
+    }
+
+    function tiendoParseCellVal(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      // Bỏ phần chú thích trong ngoặc vuông kiểu "Toán-Tr.Hiếu [H.Hiếu dạy thay]"
+      const clean = s.replace(/\s*\[[^\]]*\]\s*/g, " ").trim();
+      const dashIdx = clean.lastIndexOf("-");
+      if (dashIdx <= 0 || dashIdx >= clean.length - 1) {
+        return { subject: clean, teacher: "" };
+      }
+      return {
+        subject: clean.slice(0, dashIdx).trim(),
+        teacher: clean.slice(dashIdx + 1).trim()
+      };
+    }
+
+    function tiendoStripAccents(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+    }
+
+    function tiendoMatchTeacher(rawName, contextSubject = "", contextClass = "") {
+      const s = String(rawName || "").trim();
+      if (!s) return { name: "", raw: "", matched: false };
+      if (teacherList.includes(s)) return { name: s, raw: s, matched: true };
+      const low = s.toLowerCase();
+      const hitExact = teacherList.find(t => String(t).trim().toLowerCase() === low);
+      if (hitExact) return { name: hitExact, raw: s, matched: true };
+      const normNoSp = low.replace(/\s+/g, "");
+      const hitNoSp = teacherList.find(t => String(t).trim().toLowerCase().replace(/\s+/g, "") === normNoSp);
+      if (hitNoSp) return { name: hitNoSp, raw: s, matched: true };
+
+      const q = tiendoStripAccents(s).replace(/\s+/g, " ");
+      const getFull = (t) => String((teacherFullNames && teacherFullNames[t]) || t || "").trim();
+      const normSubjCtx = contextSubject ? normalizeSubject(contextSubject) : "";
+
+      const pickBest = (cands, prefFirst = "") => {
+        if (!cands.length) return null;
+        if (cands.length === 1) return cands[0];
+        if (contextClass && normSubjCtx) {
+          const byClsSubj = cands.filter(t => baseSchedule.some(b => b.teacher === t && b.className === contextClass && normalizeSubject(b.subject) === normSubjCtx));
+          if (byClsSubj.length === 1) return byClsSubj[0];
+        }
+        if (normSubjCtx) {
+          const bySubj = cands.filter(t => {
+            const set = teacherSubjects && teacherSubjects[t];
+            if (!set) return false;
+            return Array.from(set).some(sb => normalizeSubject(sb) === normSubjCtx);
+          });
+          if (bySubj.length === 1) return bySubj[0];
+          if (bySubj.length > 1) cands = bySubj;
+        }
+        if (contextClass) {
+          const byCls = cands.filter(t => baseSchedule.some(b => b.teacher === t && b.className === contextClass));
+          if (byCls.length === 1) return byCls[0];
+        }
+        if (prefFirst) {
+          const byFirst = cands.find(t => {
+            const pts = tiendoStripAccents(getFull(t)).split(/\s+/).filter(Boolean);
+            return pts.length && pts[0].startsWith(prefFirst);
+          });
+          if (byFirst) return byFirst;
+        }
+        return cands[0];
+      };
+
+      // 1. Khớp họ tên đầy đủ không dấu
+      const hitFull = teacherList.find(t => tiendoStripAccents(getFull(t)).replace(/\s+/g, " ") === q || tiendoStripAccents(t).replace(/\s+/g, " ") === q);
+      if (hitFull) return { name: hitFull, raw: s, matched: true };
+
+      // 2. Khớp tên viết tắt có dấu chấm (vd: "H.Cường", "Tr.Hiếu", "H.Hiếu", "L.Phương", "Ng.Loan", "T.Thủy")
+      const dotMatch = q.match(/^([a-z]+)\.\s*(.+)$/);
+      if (dotMatch) {
+        const pref = dotMatch[1];
+        const lastPart = dotMatch[2].trim();
+        const cands = teacherList.filter(t => {
+          const parts = tiendoStripAccents(getFull(t)).split(/\s+/).filter(Boolean);
+          if (!parts.length) return false;
+          const tail = parts[parts.length - 1];
+          const tail2 = parts.length >= 2 ? `${parts[parts.length - 2]} ${tail}` : tail;
+          if (tail !== lastPart && tail2 !== lastPart) return false;
+          return parts.slice(0, -1).some(p => p.startsWith(pref));
+        });
+        const best = pickBest(cands, pref);
+        if (best) return { name: best, raw: s, matched: true };
+      }
+
+      // 3. Khớp tên kèm ký tự môn ở cuối (vd: "ThanhĐ" -> Nguyễn Thị Thanh dạy Địa)
+      const subjHintMatch = s.match(/^(.+?)([A-ZĐ])$/);
+      if (subjHintMatch && subjHintMatch[1].length >= 2) {
+        const baseName = tiendoStripAccents(subjHintMatch[1]).trim();
+        const subjChar = tiendoStripAccents(subjHintMatch[2]).trim();
+        const cands = teacherList.filter(t => {
+          const parts = tiendoStripAccents(getFull(t)).split(/\s+/).filter(Boolean);
+          return parts.length && parts[parts.length - 1] === baseName;
+        });
+        if (cands.length === 1) return { name: cands[0], raw: s, matched: true };
+        if (cands.length > 1) {
+          const bySubjChar = cands.filter(t => {
+            const set = teacherSubjects && teacherSubjects[t];
+            if (!set) return false;
+            return Array.from(set).some(sb => tiendoStripAccents(sb).split(/[^a-z]+/).some(w => w.startsWith(subjChar)));
+          });
+          const best = pickBest(bySubjChar.length ? bySubjChar : cands);
+          if (best) return { name: best, raw: s, matched: true };
+        }
+      }
+
+      // 4. Khớp tên cuối (vd: "Đại", "Kiên", "Hoài", "Tuân", "Kim Thanh", "Thúy Hiền")
+      const tailCands = teacherList.filter(t => {
+        const dn = tiendoStripAccents(getFull(t)).replace(/\s+/g, " ");
+        return dn === q || dn.endsWith(" " + q);
+      });
+      if (tailCands.length >= 1) {
+        const best = pickBest(tailCands);
+        if (best) return { name: best, raw: s, matched: true };
+      }
+
+      return { name: s, raw: s, matched: false };
+    }
+
+    function tiendoFormatTeacherDisplay(tRes) {
+      if (!tRes) return "";
+      if (tRes.matched && tRes.raw && tRes.name !== tRes.raw) {
+        return `${escapeHtml(tRes.raw)} <span style="font-size:11px; color:#059669; font-weight:600;">(→ ${escapeHtml(tRes.name)})</span>`;
+      }
+      return escapeHtml(tRes.name || tRes.raw || "");
+    }
+
+    function tiendoMatchClass(rawCls) {
+      const s = String(rawCls || "").trim();
+      if (!s) return { name: "", matched: false };
+      if (classList.includes(s)) return { name: s, matched: true };
+      const low = s.toLowerCase();
+      const hit = classList.find(c => String(c).trim().toLowerCase() === low);
+      if (hit) return { name: hit, matched: true };
+      return { name: s, matched: false };
+    }
+
+    function tiendoCollectExistingKeys() {
+      const sourceIds = new Set();
+      const slotKeys = new Set();
+      const sch = getActiveScheduleItem();
+      const vers = sch && Array.isArray(sch.versions) ? sch.versions : [];
+      vers.forEach(v => {
+        (v.plan || []).forEach(p => {
+          const m = p && p.meta ? p.meta : {};
+          const a = p && p.action ? p.action : {};
+          if (m.sourceId) sourceIds.add(String(m.sourceId));
+          if (a.type === "sub" || a.type === "add") {
+            slotKeys.add(`${a.className}__${slotKey(a.day, a.session, a.period)}`);
+          } else if (a.type === "swap" && a.a) {
+            slotKeys.add(`${a.className}__${slotKey(a.a.day, a.a.session, a.a.period)}`);
+          } else if (a.type === "swapSession" && a.a && a.b) {
+            slotKeys.add(`SWAP_SESS__${a.a.day}_${a.a.session}__${a.b.day}_${a.b.session}`);
+            slotKeys.add(`SWAP_SESS__${a.b.day}_${a.b.session}__${a.a.day}_${a.a.session}`);
+          }
+        });
+      });
+      return { sourceIds, slotKeys };
+    }
+
+    function tiendoBuildEntriesForWeek(rawData, weekNum) {
+      const logs = Array.isArray(rawData && rawData.swapLog) ? rawData.swapLog : [];
+      const filtered = logs.filter(x => Number(x && x.weekNum) === Number(weekNum));
+      const { sourceIds, slotKeys } = tiendoCollectExistingKeys();
+      const results = [];
+
+      filtered.forEach((item, idx) => {
+        const srcId = String(item.id || `td_${weekNum}_${idx}`);
+        const isAlreadyImported = sourceIds.has(srcId);
+        const rawType = String(item.type || "").trim();
+        const actLabel = String(item.actionLabel || "").trim();
+
+        // 1. Đổi 2 buổi học (bulk_swap)
+        if (rawType === "bulk_swap") {
+          const pairs = Array.isArray(item.bulkSwapPairs) ? item.bulkSwapPairs : [];
+          if (!pairs.length) {
+            results.push({
+              uid: srcId, category: "swap", typeLabel: "Đổi 2 buổi",
+              className: item.scopeLabel || "Toàn trường", timeLabel: item.slotLabel || "—",
+              detailHtml: "Không có dữ liệu chi tiết buổi hoán đổi",
+              status: "error", statusText: "❌ Thiếu dữ liệu", checked: false, entry: null
+            });
+            return;
+          }
+          const aSlot = tiendoSlotIdxToSlot(pairs[0].slotA);
+          const bSlot = tiendoSlotIdxToSlot(pairs[0].slotB);
+          if (!aSlot || !bSlot) {
+            results.push({
+              uid: srcId, category: "swap", typeLabel: "Đổi 2 buổi",
+              className: item.scopeLabel || "Toàn trường", timeLabel: item.slotLabel || "—",
+              detailHtml: "Buổi hoán đổi không thuộc Thứ 2–Thứ 7",
+              status: "error", statusText: "❌ Ngoài T2–T7", checked: false, entry: null
+            });
+            return;
+          }
+          const clsSet = new Set();
+          pairs.forEach(pr => {
+            const mc = tiendoMatchClass(pr.className);
+            if (mc.name) clsSet.add(mc.name);
+          });
+          const classesArr = Array.from(clsSet);
+          const aTxt = `${DAY_LABELS[aSlot.day] || aSlot.day} ${aSlot.session}`;
+          const bTxt = `${DAY_LABELS[bSlot.day] || bSlot.day} ${bSlot.session}`;
+          const sessKey = `SWAP_SESS__${aSlot.day}_${aSlot.session}__${bSlot.day}_${bSlot.session}`;
+          const isDupSlot = slotKeys.has(sessKey);
+          const scopeText = classesArr.length >= classList.length ? `Cả trường (${classesArr.length} lớp)` : `${classesArr.length} lớp`;
+          const planEntry = {
+            text: `Đổi buổi (${scopeText}): ${aTxt} ⇄ ${bTxt}`,
+            meta: {
+              kind: "Đổi buổi",
+              a: aTxt, b: bTxt,
+              aObj: { day: aSlot.day, session: aSlot.session },
+              bObj: { day: bSlot.day, session: bSlot.session },
+              classes: classesArr,
+              note: item.slotLabel || `Hoán đổi ${aTxt} ⇄ ${bTxt}`,
+              source: "tiendo-gioday", sourceId: srcId, weekNum: Number(weekNum)
+            },
+            action: {
+              type: "swapSession",
+              a: { day: aSlot.day, session: aSlot.session },
+              b: { day: bSlot.day, session: bSlot.session },
+              classes: classesArr
+            }
+          };
+          const status = isAlreadyImported ? "dup_id" : (isDupSlot ? "dup_slot" : "ok");
+          results.push({
+            uid: srcId, category: "swap", typeLabel: "Đổi 2 buổi",
+            className: scopeText, timeLabel: `${aTxt} ⇄ ${bTxt}`,
+            detailHtml: `Hoán đổi toàn bộ tiết giữa <strong>${escapeHtml(aTxt)}</strong> và <strong>${escapeHtml(bTxt)}</strong>`,
+            status,
+            statusText: status === "dup_id" ? "⚠️ Đã nạp trước đó" : (status === "dup_slot" ? "⚠️ Đã có PA đổi buổi" : "✅ Sẵn sàng"),
+            checked: status === "ok",
+            entry: planEntry,
+            canAddAbsence: false
+          });
+          return;
+        }
+
+        // 2. Hoán đổi giờ trong cùng lớp (swap)
+        if (rawType === "swap") {
+          const mc = tiendoMatchClass(item.className);
+          const sA = tiendoSlotIdxToSlot(item.slotIdx);
+          const sB = tiendoSlotIdxToSlot(item.targetSlotIdx);
+          if (!mc.name || !sA || !sB) {
+            results.push({
+              uid: srcId, category: "swap", typeLabel: "Đổi giờ",
+              className: item.className || "—", timeLabel: item.slotLabel || "—",
+              detailHtml: `${escapeHtml(item.oldVal || "")} ⇄ ${escapeHtml(item.newVal || "")}`,
+              status: "error", statusText: "❌ Lỗi vị trí tiết", checked: false, entry: null
+            });
+            return;
+          }
+          const pOld = tiendoParseCellVal(item.oldVal);
+          const pNew = tiendoParseCellVal(item.newVal);
+          const tOld = tiendoMatchTeacher(pOld ? pOld.teacher : "", pOld ? pOld.subject : "", mc.name);
+          const tNew = tiendoMatchTeacher(pNew ? pNew.teacher : "", pNew ? pNew.subject : "", mc.name);
+          const aTxt = `${DAY_LABELS[sA.day]} ${sA.session} T${sA.period}`;
+          const bTxt = `${DAY_LABELS[sB.day]} ${sB.session} T${sB.period}`;
+          const baseA = baseSchedule.find(x => x.className === mc.name && x.day === sA.day && x.session === sA.session && x.period === sA.period);
+          const mismatch = !mc.matched || (pOld && baseA && tOld.name && baseA.teacher !== tOld.name);
+          const isDupSlot = slotKeys.has(`${mc.name}__${slotKey(sA.day, sA.session, sA.period)}`);
+          const planEntry = {
+            text: `Đổi tiết lớp ${mc.name}: ${aTxt} (${item.oldVal || "Trống"}) ⇄ ${bTxt} (${item.newVal || "Trống"})`,
+            meta: {
+              kind: "Đổi tiết",
+              day: sA.day, session: sA.session, period: sA.period,
+              className: mc.name,
+              subject: (pNew && pNew.subject) || (pOld && pOld.subject) || "",
+              origSubject: (pOld && pOld.subject) || "",
+              fromTeacher: tOld.name, toTeacher: tNew.name,
+              note: `Đổi tiết ${aTxt} ⇄ ${bTxt}`,
+              source: "tiendo-gioday", sourceId: srcId, weekNum: Number(weekNum)
+            },
+            action: { type: "swap", className: mc.name, a: sA, b: sB }
+          };
+          const status = isAlreadyImported ? "dup_id" : (isDupSlot ? "dup_slot" : (mismatch ? "warn" : "ok"));
+          results.push({
+            uid: srcId, category: "swap", typeLabel: "Đổi giờ",
+            className: mc.name, timeLabel: `${aTxt} ⇄ ${bTxt}`,
+            detailHtml: `<span>${escapeHtml(item.oldVal || "(Trống)")}</span> → <strong>${escapeHtml(item.newVal || "(Trống)")}</strong>`,
+            status,
+            statusText: status === "dup_id" ? "⚠️ Đã nạp trước đó" : (status === "dup_slot" ? "⚠️ Đã có PA" : (status === "warn" ? `⚠️ Lệch TKB gốc${baseA ? ` (${baseA.subject}-${baseA.teacher})` : ""}` : "✅ Sẵn sàng")),
+            checked: status === "ok",
+            entry: planEntry,
+            canAddAbsence: false
+          });
+          return;
+        }
+
+        // 3. Chỉnh sửa từng tiết (edit: Học bù, Dạy thay, Đổi môn)
+        const mc = tiendoMatchClass(item.className);
+        const sl = tiendoSlotIdxToSlot(item.slotIdx);
+        const pOld = tiendoParseCellVal(item.oldVal);
+        const pNew = tiendoParseCellVal(item.newVal);
+        if (!mc.name || !sl || !pNew || !pNew.subject) {
+          results.push({
+            uid: srcId, category: "sub", typeLabel: actLabel || "Sửa tiết",
+            className: item.className || "—", timeLabel: item.slotLabel || "—",
+            detailHtml: `${escapeHtml(item.oldVal || "(Trống)")} → ${escapeHtml(item.newVal || "(Trống)")}`,
+            status: "error", statusText: "❌ Không thể nạp", checked: false, entry: null
+          });
+          return;
+        }
+        const timeTxt = `${DAY_LABELS[sl.day]} ${sl.session} T${sl.period}`;
+        const slotK = `${mc.name}__${slotKey(sl.day, sl.session, sl.period)}`;
+        const isDupSlot = slotKeys.has(slotK);
+        const baseHit = baseSchedule.find(x => x.className === mc.name && x.day === sl.day && x.session === sl.session && x.period === sl.period);
+
+        const isMakeup = !String(item.oldVal || "").trim() || /học\s*bù|dạy\s*bù/i.test(actLabel);
+        const isSub = !isMakeup && (Boolean(item.isTab6Sub) || /dạy\s*thay/i.test(actLabel));
+
+        if (isMakeup) {
+          const toT = tiendoMatchTeacher(pNew.teacher, pNew.subject, mc.name);
+          const warnTxt = !mc.matched ? "⚠️ Không có lớp này" : (!toT.matched ? `⚠️ Chưa thấy GV "${toT.name}"` : (baseHit ? `⚠️ Ô đang có ${baseHit.subject}-${baseHit.teacher}` : ""));
+          const status = isAlreadyImported ? "dup_id" : (isDupSlot ? "dup_slot" : (warnTxt ? "warn" : "ok"));
+          const planEntry = {
+            text: `Học bù lớp ${mc.name} (${timeTxt}): ${pNew.subject} - ${toT.name}`,
+            meta: {
+              kind: "Học bù / Dạy bù",
+              day: sl.day, session: sl.session, period: sl.period,
+              className: mc.name,
+              subject: pNew.subject, origSubject: "",
+              fromTeacher: "", toTeacher: toT.name,
+              reason: actLabel || "Học bù",
+              note: `${actLabel || "Học bù"}: ${pNew.subject} - ${toT.name}`,
+              source: "tiendo-gioday", sourceId: srcId, weekNum: Number(weekNum)
+            },
+            action: {
+              type: "add",
+              className: mc.name, day: sl.day, session: sl.session, period: sl.period,
+              subject: pNew.subject, toTeacher: toT.name
+            }
+          };
+          results.push({
+            uid: srcId, category: "add", typeLabel: actLabel || "Học bù",
+            className: mc.name, timeLabel: timeTxt,
+            detailHtml: `<span style="color:#64748b;">(Trống)</span> → <strong style="color:#0369a1;">${escapeHtml(pNew.subject)} - ${tiendoFormatTeacherDisplay(toT)}</strong>`,
+            status,
+            statusText: status === "dup_id" ? "⚠️ Đã nạp trước đó" : (status === "dup_slot" ? "⚠️ Đã có PA" : (warnTxt || "✅ Sẵn sàng")),
+            checked: status === "ok",
+            entry: planEntry,
+            canAddAbsence: false
+          });
+          return;
+        }
+
+        if (isSub) {
+          const subj = pNew.subject || (pOld ? pOld.subject : "");
+          const origSubj = (pOld && pOld.subject) || (baseHit ? baseHit.subject : subj);
+          const fromT = tiendoMatchTeacher(item.absentTeacher || (pOld ? pOld.teacher : ""), origSubj, mc.name);
+          const toT = tiendoMatchTeacher(item.subTeacher || pNew.teacher, subj, mc.name);
+          let warnTxt = "";
+          if (!mc.matched) warnTxt = "⚠️ Không có lớp này";
+          else if (!toT.matched) warnTxt = `⚠️ Chưa thấy GV "${toT.name}"`;
+          else if (!baseHit) warnTxt = "⚠️ Tiết này đang trống trên TKB gốc";
+          else if (fromT.name && baseHit.teacher !== fromT.name) warnTxt = `⚠️ Lệch TKB gốc (${baseHit.subject}-${baseHit.teacher})`;
+          const status = isAlreadyImported ? "dup_id" : (isDupSlot ? "dup_slot" : (warnTxt ? "warn" : "ok"));
+          const planEntry = {
+            text: `Dạy thay lớp ${mc.name} (${timeTxt}): ${toT.name} dạy thay ${fromT.name} (${subj})`,
+            meta: {
+              kind: "Dạy thay",
+              day: sl.day, session: sl.session, period: sl.period,
+              className: mc.name,
+              subject: subj, origSubject: origSubj,
+              fromTeacher: fromT.name, toTeacher: toT.name,
+              reason: actLabel || "Dạy thay (Tiến độ GD)",
+              note: `${toT.name} dạy thay ${fromT.name} (${subj})`,
+              source: "tiendo-gioday", sourceId: srcId, weekNum: Number(weekNum)
+            },
+            action: {
+              type: "sub",
+              className: mc.name, day: sl.day, session: sl.session, period: sl.period,
+              toTeacher: toT.name, subject: subj
+            }
+          };
+          results.push({
+            uid: srcId, category: "sub", typeLabel: "Dạy thay",
+            className: mc.name, timeLabel: timeTxt,
+            detailHtml: `<span>${escapeHtml(origSubj)} - ${tiendoFormatTeacherDisplay(fromT)}</span> → <strong style="color:#15803d;">${tiendoFormatTeacherDisplay(toT)} dạy thay</strong>`,
+            status,
+            statusText: status === "dup_id" ? "⚠️ Đã nạp trước đó" : (status === "dup_slot" ? "⚠️ Đã có PA" : (warnTxt || "✅ Sẵn sàng")),
+            checked: status === "ok",
+            entry: planEntry,
+            canAddAbsence: Boolean(fromT.name),
+            absenceInfo: fromT.name ? { teacher: fromT.name, day: sl.day, session: sl.session, reason: actLabel || "Dạy thay (Tiến độ GD)" } : null
+          });
+          return;
+        }
+
+        // Còn lại: Đổi môn
+        const origSubj = (pOld && pOld.subject) || (baseHit ? baseHit.subject : "");
+        const fromT = tiendoMatchTeacher(pOld ? pOld.teacher : "", origSubj, mc.name);
+        const toT = tiendoMatchTeacher(pNew.teacher, pNew.subject, mc.name);
+        let warnTxt = "";
+        if (!mc.matched) warnTxt = "⚠️ Không có lớp này";
+        else if (!toT.matched) warnTxt = `⚠️ Chưa thấy GV "${toT.name}"`;
+        else if (!baseHit) warnTxt = "⚠️ Tiết này đang trống trên TKB gốc";
+        else if (fromT.name && baseHit.teacher !== fromT.name) warnTxt = `⚠️ Lệch TKB gốc (${baseHit.subject}-${baseHit.teacher})`;
+        const status = isAlreadyImported ? "dup_id" : (isDupSlot ? "dup_slot" : (warnTxt ? "warn" : "ok"));
+        const planEntry = {
+          text: `Đổi môn lớp ${mc.name} (${timeTxt}): ${origSubj}-${fromT.name} → ${pNew.subject}-${toT.name}`,
+          meta: {
+            kind: "Đổi môn",
+            day: sl.day, session: sl.session, period: sl.period,
+            className: mc.name,
+            subject: pNew.subject, origSubject: origSubj,
+            fromTeacher: fromT.name, toTeacher: toT.name,
+            reason: actLabel || "Đổi môn (Tiến độ GD)",
+            note: `Đổi môn: ${origSubj}-${fromT.name} → ${pNew.subject}-${toT.name}`,
+            source: "tiendo-gioday", sourceId: srcId, weekNum: Number(weekNum)
+          },
+          action: {
+            type: "sub",
+            className: mc.name, day: sl.day, session: sl.session, period: sl.period,
+            toTeacher: toT.name, subject: pNew.subject, isSubjectChange: true
+          }
+        };
+        results.push({
+          uid: srcId, category: "changeSubj", typeLabel: actLabel || "Đổi môn",
+          className: mc.name, timeLabel: timeTxt,
+          detailHtml: `<span>${escapeHtml(origSubj)} - ${tiendoFormatTeacherDisplay(fromT)}</span> → <strong style="color:#7c3aed;">${escapeHtml(pNew.subject)} - ${tiendoFormatTeacherDisplay(toT)}</strong>`,
+          status,
+          statusText: status === "dup_id" ? "⚠️ Đã nạp trước đó" : (status === "dup_slot" ? "⚠️ Đã có PA" : (warnTxt || "✅ Sẵn sàng")),
+          checked: status === "ok",
+          entry: planEntry,
+          canAddAbsence: false
+        });
+      });
+
+      return results;
+    }
+
+    function renderTiendoPreviewTable() {
+      const tbody = $("tiendo-preview-body");
+      const filterType = $("tiendo-type-filter").value || "all";
+      const list = tiendoImportState.entries.filter(it => filterType === "all" || it.category === filterType);
+
+      const cntOk = tiendoImportState.entries.filter(x => x.status === "ok").length;
+      const cntWarn = tiendoImportState.entries.filter(x => x.status === "warn").length;
+      const cntDup = tiendoImportState.entries.filter(x => x.status === "dup_id" || x.status === "dup_slot").length;
+      const cntErr = tiendoImportState.entries.filter(x => x.status === "error").length;
+      const cntSel = tiendoImportState.entries.filter(x => x.checked && x.entry).length;
+
+      $("tiendo-stats-bar").innerHTML =
+        `<span class="badge badge-blue">Tổng: ${tiendoImportState.entries.length} mục</span>` +
+        `<span class="badge badge-green">✅ Sẵn sàng: ${cntOk}</span>` +
+        (cntWarn ? `<span class="badge" style="background:#fef3c7; color:#92400e;">⚠️ Cảnh báo lệch TKB: ${cntWarn}</span>` : "") +
+        (cntDup ? `<span class="badge badge-gray">⚠️ Đã nạp / Đã có PA: ${cntDup}</span>` : "") +
+        (cntErr ? `<span class="badge" style="background:#fee2e2; color:#991b1b;">❌ Lỗi: ${cntErr}</span>` : "");
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:18px; text-align:center; color:var(--text-muted);">Không có bản ghi nào khớp bộ lọc.</td></tr>`;
+      } else {
+        const badgeStyles = {
+          sub: "background:#dcfce7; color:#166534;",
+          add: "background:#e0f2fe; color:#075985;",
+          changeSubj: "background:#f3e8ff; color:#6b21a8;",
+          swap: "background:#fef3c7; color:#92400e;"
+        };
+        const statusStyles = {
+          ok: "color:#15803d; font-weight:700;",
+          warn: "color:#b45309; font-weight:700;",
+          dup_id: "color:#64748b; font-weight:600;",
+          dup_slot: "color:#b45309; font-weight:600;",
+          error: "color:#dc2626; font-weight:700;"
+        };
+        tbody.innerHTML = list.map(it => {
+          const disabled = !it.entry ? "disabled" : "";
+          const rowBg = it.status === "warn" ? "background:#fffbeb;" : (it.status === "error" ? "background:#fef2f2;" : (it.status === "dup_id" ? "background:#f8fafc; opacity:0.75;" : ""));
+          return `<tr style="border-bottom:1px solid #e2e8f0; ${rowBg}">
+            <td style="padding:6px 8px; text-align:center;"><input type="checkbox" class="tiendo-row-chk" data-uid="${escapeHtml(it.uid)}" ${it.checked && it.entry ? "checked" : ""} ${disabled} /></td>
+            <td style="padding:6px 8px;"><span class="badge" style="font-size:11px; ${badgeStyles[it.category] || ""}">${escapeHtml(it.typeLabel)}</span></td>
+            <td style="padding:6px 8px; font-weight:700;">${escapeHtml(it.className)}</td>
+            <td style="padding:6px 8px; white-space:nowrap;">${escapeHtml(it.timeLabel)}</td>
+            <td style="padding:6px 8px;">${it.detailHtml}</td>
+            <td style="padding:6px 8px; font-size:11.5px; ${statusStyles[it.status] || ""}">${escapeHtml(it.statusText)}</td>
+          </tr>`;
+        }).join("");
+        tbody.querySelectorAll(".tiendo-row-chk").forEach(chk => {
+          chk.onchange = () => {
+            const target = tiendoImportState.entries.find(x => x.uid === chk.dataset.uid);
+            if (target) target.checked = chk.checked;
+            updateTiendoFooterCount();
+          };
+        });
+      }
+      const headChk = $("tiendo-chk-head");
+      const selectable = list.filter(x => x.entry);
+      headChk.checked = selectable.length > 0 && selectable.every(x => x.checked);
+      updateTiendoFooterCount();
+    }
+
+    function updateTiendoFooterCount() {
+      const cntSel = tiendoImportState.entries.filter(x => x.checked && x.entry).length;
+      $("tiendo-footer-summary").textContent = `Đang chọn ${cntSel} / ${tiendoImportState.entries.length} mục để nạp`;
+      const btn = $("tiendo-btn-confirm");
+      btn.disabled = cntSel === 0;
+      btn.textContent = `📥 Nạp ${cntSel} mục đã chọn`;
+    }
+
+    function openTiendoImportModal(fileName, rawData) {
+      const sch = getActiveScheduleItem();
+      if (!sch || !baseSchedule.length) {
+        subAlert("Vui lòng nạp và mở một bộ TKB trong AllInOne trước khi nạp dữ liệu từ Tiến độ – Giờ dạy.", "Chưa có bộ TKB đang mở", "warn");
+        return;
+      }
+      const logs = Array.isArray(rawData && rawData.swapLog) ? rawData.swapLog : [];
+      if (!logs.length) {
+        subAlert("File JSON này không có bản ghi nào trong mục nhật ký thay đổi (swapLog).", "Không có dữ liệu thay đổi", "info");
+        return;
+      }
+      const weekMap = new Map();
+      const tkbWeeks = Array.isArray(rawData.tkbWeeks) ? rawData.tkbWeeks : [];
+      logs.forEach(x => {
+        const w = Number(x && x.weekNum);
+        if (!Number.isFinite(w)) return;
+        weekMap.set(w, (weekMap.get(w) || 0) + 1);
+      });
+      const weeks = Array.from(weekMap.keys()).sort((a, b) => b - a);
+      if (!weeks.length) {
+        subAlert("Không xác định được số tuần trong file JSON.", "Dữ liệu không hợp lệ", "warn");
+        return;
+      }
+
+      tiendoImportState.fileName = fileName;
+      tiendoImportState.rawData = rawData;
+      tiendoImportState.weeks = weeks;
+      tiendoImportState.selectedWeek = weeks[0];
+
+      const wSel = $("tiendo-week-select");
+      wSel.innerHTML = weeks.map(w => {
+        const wInfo = tkbWeeks.find(t => Number(t.weekNum) === w);
+        const dt = wInfo && wInfo.startDate ? ` (từ ${wInfo.startDate})` : "";
+        return `<option value="${w}">Tuần ${w}${dt} — ${weekMap.get(w)} mục</option>`;
+      }).join("");
+      wSel.value = String(weeks[0]);
+      $("tiendo-type-filter").value = "all";
+      $("tiendo-modal-sub").textContent = `File: ${fileName} • Đang đối chiếu với bộ TKB: "${sch.name}"`;
+
+      const modeSel = $("tiendo-import-mode");
+      const canMerge = activeVersionMode !== "original" && activeVersionMode !== "combined" && Boolean(getCurrentVersionObj());
+      const mergeOpt = modeSel.querySelector('option[value="merge_current"]');
+      if (mergeOpt) mergeOpt.disabled = !canMerge;
+      modeSel.value = "new_and_activate";
+
+      const updateVerName = () => {
+        const todayStr = new Date().toLocaleDateString("vi-VN");
+        $("tiendo-ver-name").value = `📥 Tiến độ GD - Tuần ${tiendoImportState.selectedWeek} (${todayStr})`;
+        $("tiendo-ver-name").disabled = modeSel.value === "merge_current";
+      };
+      updateVerName();
+      modeSel.onchange = () => { $("tiendo-ver-name").disabled = modeSel.value === "merge_current"; };
+
+      tiendoImportState.entries = tiendoBuildEntriesForWeek(rawData, weeks[0]);
+      renderTiendoPreviewTable();
+
+      wSel.onchange = () => {
+        tiendoImportState.selectedWeek = Number(wSel.value);
+        updateVerName();
+        tiendoImportState.entries = tiendoBuildEntriesForWeek(rawData, tiendoImportState.selectedWeek);
+        renderTiendoPreviewTable();
+      };
+
+      $("tiendo-import-modal").classList.remove("hidden");
+    }
+
+    async function executeTiendoImport() {
+      const sch = getActiveScheduleItem();
+      if (!sch) return;
+      const picked = tiendoImportState.entries.filter(x => x.checked && x.entry);
+      if (!picked.length) return;
+
+      const dupItems = picked.filter(x => x.status === "dup_id" || x.status === "dup_slot");
+      if (dupItems.length) {
+        const hasBulkDup = dupItems.some(x => x.entry && x.entry.action && x.entry.action.type === "swapSession");
+        const warnLines = [
+          `Bạn đang chọn ${dupItems.length} mục đã tồn tại phương án trước đó (trùng tiết / đã nạp).`,
+          hasBulkDup ? "⚠️ ĐẶC BIỆT: Có mục ĐỔI 2 BUỔI bị trùng — nếu nạp lại khi gộp tất cả các đợt sẽ hoán đổi 2 lần và tự triệt tiêu về TKB cũ!" : "",
+          "• Các tiết dạy thay trùng sẽ bị tính lặp 2 lần trong báo cáo & thống kê thừa giờ khi gộp đợt.",
+          "\nBạn có chắc chắn vẫn muốn nạp đè các mục trùng này không?"
+        ].filter(Boolean).join("\n");
+        const ok = await subConfirm(warnLines, "Cảnh báo nạp trùng phương án", "danger", "Vẫn nạp");
+        if (!ok) return;
+      }
+
+      const mode = $("tiendo-import-mode").value || "new_and_activate";
+      const addAbsences = $("tiendo-opt-add-absences").checked;
+      const vers = ensureScheduleVersions(sch);
+      const todayStr = new Date().toLocaleDateString("vi-VN");
+
+      let targetVer = null;
+      if (mode === "merge_current") {
+        targetVer = getCurrentVersionObj();
+        if (!targetVer) {
+          showToast("Không tìm thấy đợt hiện tại để gộp!");
+          return;
+        }
+      } else {
+        const verName = ($("tiendo-ver-name").value || "").trim() || `📥 Tiến độ GD - Tuần ${tiendoImportState.selectedWeek} (${todayStr})`;
+        targetVer = {
+          id: "v_" + Date.now(),
+          name: verName,
+          createdAt: todayStr,
+          plan: [],
+          absences: []
+        };
+        vers.push(targetVer);
+      }
+
+      if (!Array.isArray(targetVer.plan)) targetVer.plan = [];
+      if (!Array.isArray(targetVer.absences)) targetVer.absences = [];
+
+      let addedPlan = 0;
+      let addedAbs = 0;
+      picked.forEach(it => {
+        targetVer.plan.push(JSON.parse(JSON.stringify(it.entry)));
+        addedPlan++;
+        if (addAbsences && it.canAddAbsence && it.absenceInfo) {
+          const ab = it.absenceInfo;
+          const exists = targetVer.absences.some(a => a.teacher === ab.teacher && a.day === ab.day && a.session === ab.session);
+          if (!exists) {
+            targetVer.absences.push({ ...ab });
+            addedAbs++;
+          }
+        }
+      });
+
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      $("tiendo-import-modal").classList.add("hidden");
+
+      if (mode === "new_only") {
+        renderVersionBar();
+        refreshAllUI();
+        showToast(`✓ Đã tạo đợt riêng "${targetVer.name}" (${addedPlan} mục${addedAbs ? `, ${addedAbs} lượt nghỉ` : ""}).`);
+      } else {
+        switchVersionMode(targetVer.id, true);
+        refreshAllUI();
+        showToast(`✓ Đã nạp ${addedPlan} mục${addedAbs ? ` & ${addedAbs} lượt báo nghỉ` : ""} vào "${targetVer.name}"!`);
+      }
+    }
+
+    if ($("btn-import-tiendo") && $("tiendo-file-input")) {
+      $("btn-import-tiendo").onclick = () => {
+        $("tiendo-file-input").value = "";
+        $("tiendo-file-input").click();
+      };
+      $("tiendo-file-input").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            openTiendoImportModal(file.name, parsed);
+          } catch (err) {
+            subAlert("Không đọc được file JSON. Vui lòng chọn đúng file sao lưu (.json) xuất ra từ phần mềm Tiến độ – Giờ dạy.", "Lỗi đọc file JSON", "danger");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      };
+    }
+    if ($("tiendo-modal-close")) $("tiendo-modal-close").onclick = () => $("tiendo-import-modal").classList.add("hidden");
+    if ($("tiendo-btn-cancel")) $("tiendo-btn-cancel").onclick = () => $("tiendo-import-modal").classList.add("hidden");
+    if ($("tiendo-type-filter")) $("tiendo-type-filter").onchange = () => renderTiendoPreviewTable();
+    if ($("tiendo-chk-head")) {
+      $("tiendo-chk-head").onchange = (e) => {
+        const filterType = $("tiendo-type-filter").value || "all";
+        const checked = e.target.checked;
+        tiendoImportState.entries.forEach(it => {
+          if (!it.entry || (filterType !== "all" && it.category !== filterType)) return;
+          if (checked && (it.status === "dup_id" || it.status === "dup_slot")) return;
+          it.checked = checked;
+        });
+        renderTiendoPreviewTable();
+      };
+    }
+    if ($("tiendo-btn-select-valid")) {
+      $("tiendo-btn-select-valid").onclick = () => {
+        tiendoImportState.entries.forEach(it => { it.checked = (it.status === "ok" && Boolean(it.entry)); });
+        renderTiendoPreviewTable();
+      };
+    }
+    if ($("tiendo-btn-select-all")) {
+      $("tiendo-btn-select-all").onclick = () => {
+        tiendoImportState.entries.forEach(it => {
+          if (it.entry && it.status !== "dup_id" && it.status !== "dup_slot") it.checked = true;
+        });
+        renderTiendoPreviewTable();
+      };
+    }
+    if ($("tiendo-btn-deselect-all")) {
+      $("tiendo-btn-deselect-all").onclick = () => {
+        tiendoImportState.entries.forEach(it => { it.checked = false; });
+        renderTiendoPreviewTable();
+      };
+    }
+    if ($("tiendo-btn-confirm")) $("tiendo-btn-confirm").onclick = () => executeTiendoImport();
+    // ==================== HẾT MODULE NẠP TIẾN ĐỘ - GIỜ DẠY ====================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && selectedSlot && !$("tab-board").classList.contains("hidden")) {
         selectedSlot = null;

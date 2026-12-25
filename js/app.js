@@ -6532,10 +6532,32 @@
             const dI = dayKeyToIdx.get(action.day);
             const sI = sessLblToIdx.get(action.session);
             const rI = Number(action.period) - 1;
-            if (dI != null && sI != null && rI >= 0) {
+            if (!action.isSubjectChange && dI != null && sI != null && rI >= 0) {
               hit.teachers.forEach((oldT) => absentTeacherPeriods.add(`${oldT}||${dI}||${sI}||${rI}`));
             }
+            if (action.subject) hit.subject = action.subject;
             hit.teachers = [resolveTeacherName(action.toTeacher)].filter(Boolean);
+          }
+        } else if (action.type === 'add') {
+          const pNum = Number(action.period);
+          const toT = resolveTeacherName(action.toTeacher);
+          if (action.className && action.day && action.session && pNum > 0 && toT) {
+            const existing = records.find((x) => matchCls(x, action.className) && x.day === action.day && x.session === action.session && x.period === pNum);
+            if (existing) {
+              if (action.subject) existing.subject = action.subject;
+              existing.teachers = [toT];
+            } else {
+              records.push({
+                className: action.className,
+                classKey: normalizeClsKey(action.className),
+                origClassName: action.className,
+                day: action.day,
+                session: action.session,
+                period: pNum,
+                subject: action.subject || 'Dạy bù',
+                teachers: [toT]
+              });
+            }
           }
         } else if (action.type === 'ontn') {
           const dI = dayKeyToIdx.get(action.day);

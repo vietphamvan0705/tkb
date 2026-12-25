@@ -18,6 +18,8 @@
   let _activeSlotId = '';
   let _activeShiftIdx = 0;
   let _teacherQuery = '';
+  let _curRenderState = null;
+  let _curRenderSlots = [];
   let _refreshTimer = null;
 
   function stripVi(s) {
@@ -439,18 +441,62 @@
       ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill">${escapeHtml(h)}</span>`).join(' ')}</div>`
       : '';
 
-    const searchHtml = `
-      <div class="pmv-search-bar">
-        <input type="search" id="pmvTeacherSearch" class="pmv-search-inp" placeholder="🔍 Tìm GV coi phòng nào (không dấu)..." value="${escapeHtml(_teacherQuery)}" autocomplete="off" />
-        ${_teacherQuery ? '<button type="button" id="btnPmvClearSearch" class="pmv-clear-btn" aria-label="Xóa">✕</button>' : ''}
-      </div>
-    `;
+    _curRenderState = state;
+    _curRenderSlots = slots;
+
+    // Giữ cố định thanh tìm kiếm trong DOM để không bao giờ ngắt bộ gõ tiếng Việt (Telex/VNI)
+    let searchBar = body.querySelector('#pmvSearchBar');
+    let contentWrap = body.querySelector('#pmvRoomsContent');
+    if (!searchBar || !contentWrap) {
+      body.innerHTML = `
+        <div class="pmv-search-bar" id="pmvSearchBar">
+          <input type="text" inputmode="search" id="pmvTeacherSearch" class="pmv-search-inp" placeholder="🔍 Tìm GV coi phòng nào..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" id="btnPmvClearSearch" class="pmv-clear-btn" aria-label="Xóa" style="display:none;">✕</button>
+        </div>
+        <div id="pmvRoomsContent"></div>
+      `;
+      searchBar = body.querySelector('#pmvSearchBar');
+      contentWrap = body.querySelector('#pmvRoomsContent');
+      const searchInp = searchBar.querySelector('#pmvTeacherSearch');
+      const clearBtn = searchBar.querySelector('#btnPmvClearSearch');
+      let composing = false;
+
+      const syncResultsFromInput = () => {
+        _teacherQuery = searchInp.value;
+        clearBtn.style.display = _teacherQuery ? 'inline-flex' : 'none';
+        renderRoomAssignments(_curRenderState, _curRenderSlots, body);
+      };
+      searchInp.addEventListener('compositionstart', () => { composing = true; });
+      searchInp.addEventListener('compositionend', () => {
+        composing = false;
+        syncResultsFromInput();
+      });
+      searchInp.addEventListener('input', (e) => {
+        if (composing || (e && e.isComposing)) return;
+        syncResultsFromInput();
+      });
+      clearBtn.addEventListener('click', () => {
+        _teacherQuery = '';
+        searchInp.value = '';
+        clearBtn.style.display = 'none';
+        renderRoomAssignments(_curRenderState, _curRenderSlots, body);
+        searchInp.focus();
+      });
+    }
+
+    const searchInp = searchBar.querySelector('#pmvTeacherSearch');
+    const clearBtn = searchBar.querySelector('#btnPmvClearSearch');
+    if (searchInp && document.activeElement !== searchInp && searchInp.value !== _teacherQuery) {
+      searchInp.value = _teacherQuery;
+    }
+    if (clearBtn) {
+      clearBtn.style.display = _teacherQuery ? 'inline-flex' : 'none';
+    }
 
     if (_teacherQuery.trim()) {
-      body.innerHTML = `${searchHtml}${buildTeacherSearchResults(state, slots, _teacherQuery)}`;
+      contentWrap.innerHTML = buildTeacherSearchResults(state, slots, _teacherQuery);
     } else {
-      body.innerHTML = `
-        ${searchHtml}
+      contentWrap.innerHTML = `
         <div class="pmv-slot-picker">
           <select id="pmvSlotSelect" class="pmv-select" title="Chọn buổi thi để xem phân phòng">${optionsHtml}</select>
           ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
@@ -462,36 +508,18 @@
       `;
     }
 
-    const searchInp = body.querySelector('#pmvTeacherSearch');
-    if (searchInp) {
-      searchInp.addEventListener('input', () => {
-        _teacherQuery = searchInp.value;
-        const pos = searchInp.selectionStart || _teacherQuery.length;
-        renderRoomAssignments(state, slots, body);
-        const nextInp = body.querySelector('#pmvTeacherSearch');
-        if (nextInp) {
-          nextInp.focus();
-          try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
-        }
-      });
-    }
-    const clearBtn = body.querySelector('#btnPmvClearSearch');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        _teacherQuery = '';
-        renderRoomAssignments(state, slots, body);
-      });
-    }
-    body.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {
+    contentWrap.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {
       btn.addEventListener('click', () => {
         _activeSlotId = btn.dataset.pmvJumpSlot;
         _teacherQuery = '';
         _activeShiftIdx = 0;
+        if (searchInp) searchInp.value = '';
+        if (clearBtn) clearBtn.style.display = 'none';
         renderRoomAssignments(state, slots, body);
       });
     });
 
-    const sel = body.querySelector('#pmvSlotSelect');
+    const sel = contentWrap.querySelector('#pmvSlotSelect');
     if (sel) {
       sel.addEventListener('change', () => {
         _activeSlotId = sel.value;
@@ -499,7 +527,7 @@
         render();
       });
     }
-    body.querySelectorAll('[data-pmv-shift]').forEach((btn) => {
+    contentWrap.querySelectorAll('[data-pmv-shift]').forEach((btn) => {
       btn.addEventListener('click', () => {
         _activeShiftIdx = Number(btn.dataset.pmvShift) || 0;
         render();
@@ -582,7 +610,10 @@
     ensureModal().classList.add('open');
     if (_refreshTimer) clearInterval(_refreshTimer);
     _refreshTimer = setInterval(() => {
-      if (_modalEl && _modalEl.classList.contains('open')) render();
+      if (!_modalEl || !_modalEl.classList.contains('open')) return;
+      const activeEl = document.activeElement;
+      if ((activeEl && activeEl.id === 'pmvTeacherSearch') || _teacherQuery.trim()) return;
+      render();
     }, 30000);
   }
 
