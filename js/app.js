@@ -12816,6 +12816,29 @@
       });
     });
 
+    function setDirectorySubtab(tabKey) {
+      const pane = document.getElementById('scPaneDirectory');
+      if (!pane) return;
+      const target = (tabKey === 'contacts' || tabKey === 'backup') ? tabKey : 'design';
+      pane.setAttribute('data-dir-subtab', target);
+      pane.querySelectorAll('#dirSubtabBar .dir-subtab-btn[data-dir-tab]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-dir-tab') === target);
+      });
+      pane.scrollTop = 0;
+      if (window.innerWidth <= 900) window.scrollTo(0, 0);
+      if (target === 'design') {
+        renderSideSettingsPreview(Boolean(unsavedSettingsBackup));
+      }
+    }
+    window.setDirectorySubtab = setDirectorySubtab;
+    const dirSubtabBar = document.getElementById('dirSubtabBar');
+    if (dirSubtabBar && !dirSubtabBar.dataset.wired) {
+      dirSubtabBar.dataset.wired = '1';
+      dirSubtabBar.querySelectorAll('.dir-subtab-btn[data-dir-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => setDirectorySubtab(btn.getAttribute('data-dir-tab')));
+      });
+    }
+
     function renderSideSettingsPreview(isUnsaved) {
       const bodyEl = document.getElementById('settingsSidePreviewBody');
       const badgeEl = document.getElementById('settingsSideStatusBadge');

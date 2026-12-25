@@ -15,6 +15,54 @@
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
 
+  async function forceHardReload(newCacheName) {
+    if (isDesktopExe() || global.location.protocol === 'file:') {
+      global.location.reload();
+      return;
+    }
+    if (navigator.onLine === false) {
+      global.location.reload();
+      return;
+    }
+    try {
+      let targetCache = newCacheName || '';
+      if (!targetCache) {
+        const resp = await fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' });
+        if (resp && resp.ok) {
+          const txt = await resp.text();
+          const m = txt.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+          if (m && m[1]) targetCache = m[1];
+        }
+      }
+      if (targetCache) localStorage.setItem(SEEN_SW_KEY, targetCache);
+    } catch (_) {}
+    // Gỡ đăng ký Service Worker cũ trước khi dọn cache để tránh lỗi WebKit iOS đứt luồng gây trắng màn hình
+    try {
+      if ('serviceWorker' in navigator) {
+        if (typeof navigator.serviceWorker.getRegistrations === 'function') {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+        } else {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) await reg.unregister().catch(() => {});
+        }
+      }
+    } catch (_) {}
+    try {
+      if ('caches' in global) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k).catch(() => {})));
+      }
+    } catch (_) {}
+    try {
+      const u = new URL(global.location.href);
+      u.searchParams.set('r', String(Date.now()));
+      global.location.replace(u.toString());
+    } catch (_) {
+      global.location.reload();
+    }
+  }
+
   function showUpdateBanner(newCacheName) {
     if (document.getElementById('pwaUpdateBanner')) return;
     const bar = document.createElement('div');
@@ -42,34 +90,7 @@
         btn.disabled = true;
         btn.textContent = 'Đang cập nhật...';
       }
-      try {
-        if (newCacheName) localStorage.setItem(SEEN_SW_KEY, newCacheName);
-      } catch (_) {}
-      // Gỡ đăng ký Service Worker cũ trước khi dọn cache để tránh lỗi WebKit iOS đứt luồng gây trắng màn hình
-      try {
-        if ('serviceWorker' in navigator) {
-          if (typeof navigator.serviceWorker.getRegistrations === 'function') {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
-          } else {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (reg) await reg.unregister().catch(() => {});
-          }
-        }
-      } catch (_) {}
-      try {
-        if ('caches' in global) {
-          const keys = await caches.keys();
-          await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k).catch(() => {})));
-        }
-      } catch (_) {}
-      try {
-        const u = new URL(global.location.href);
-        u.searchParams.set('r', String(Date.now()));
-        global.location.replace(u.toString());
-      } catch (_) {
-        global.location.reload();
-      }
+      await forceHardReload(newCacheName);
     });
   }
 
@@ -231,6 +252,7 @@
           <button type="button" class="mm-item" data-mm-tab="proctoring"><span>📝</span>Phân công Coi thi</button>
           <button type="button" class="mm-item" data-mm-tab="email"><span>📧</span>Gửi Email</button>
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
+          <button type="button" class="mm-item mm-reload" data-mm-action="reload"><span>🔄</span>Tải lại trang (F5 / Cập nhật mới nhất)</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
       </div>
@@ -274,6 +296,10 @@
           const openBtn = document.getElementById('btnOpenSessionsModal');
           if (openBtn) openBtn.click();
           else switchMainTab('data');
+        }
+        if (act === 'reload') {
+          await forceHardReload();
+          return;
         }
         if (act === 'install' && _deferredInstallPrompt) {
           _deferredInstallPrompt.prompt();
@@ -1310,6 +1336,7 @@
     shareCurrentCanvasPng,
     checkForNewVersion,
     showUpdateBanner,
+    forceHardReload,
     openSelectPicker: openMobilePickerForSelect,
     openTkbZoomLightbox
   };

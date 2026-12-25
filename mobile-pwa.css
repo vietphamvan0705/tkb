@@ -4231,17 +4231,110 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 6px 10px !important;
   }
 
-  /* Inline mode của Email / Zalo / Danh bạ & Cài đặt */
+  /* Inline mode của Email / Zalo / Danh bạ & Cài đặt — tháo khóa height:100% để không bị đè / cắt nội dung */
   #sendCenterModal.inline-tab-mode {
     position: static !important;
     height: auto !important;
-    padding: 8px !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 8px 8px 24px !important;
     box-sizing: border-box !important;
+  }
+  #sendCenterModal.inline-tab-mode .modal-card-xl {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
   }
   #sendCenterModal.inline-tab-mode .modal-body,
   #sendCenterModal.inline-tab-mode .sc-body {
-    padding: 8px !important;
+    padding: 0 !important;
     overflow: visible !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory {
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    gap: 10px !important;
+    background: transparent !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory > * {
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .dir-subtab-bar {
+    gap: 6px !important;
+    padding: 5px !important;
+  }
+  .dir-subtab-btn {
+    min-height: 36px !important;
+    padding: 6px 4px !important;
+    font-size: 12px !important;
+  }
+  .dir-tab-long {
+    display: none !important;
+  }
+  .dir-tab-short {
+    display: inline !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .settings-inspector-card .acc-body {
+    grid-template-columns: 1fr !important;
+    overflow: visible !important;
+    padding: 10px !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .theme-pill {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 7px 8px !important;
+    font-size: 12px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .acc-save-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .acc-save-row .btn {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-backup-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-backup-actions .btn,
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-cloud-actions,
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-cloud-actions .btn,
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-reload-actions,
+  #sendCenterModal.inline-tab-mode #scPaneDirectory .dir-reload-actions .btn {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #sendCenterModal.inline-tab-mode #scPaneDirectory #scDirectoryList {
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 6px !important;
   }
 
   /* Căn đều 100% chiều rộng các cụm nút segmented trong Danh bạ, Cài đặt & Quản lý Phiên TKB */
@@ -5166,8 +5259,16 @@ body.mp-kb-open #pmvPresetWrap {
   .mm-item[data-mm-action="sessions"],
   .mm-item[data-mm-tab="data"] { order: 5 !important; }
   .mm-item[data-mm-tab="directory"] { order: 6 !important; }
-  .mm-item.mm-install {
+  .mm-item.mm-reload {
     order: 7 !important;
+    grid-column: span 2;
+    background: #f0f9ff !important;
+    border-color: #7dd3fc !important;
+    color: #0369a1 !important;
+    justify-content: center;
+  }
+  .mm-item.mm-install {
+    order: 8 !important;
     grid-column: span 2;
     background: #1d4ed8 !important;
     border-color: #1d4ed8 !important;

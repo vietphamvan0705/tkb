@@ -2680,6 +2680,9 @@ function escapeHtml(str) {
       dom.btnZaloQuickContacts.addEventListener('click', () => {
         modState.activeModalTab = 'directory';
         renderActiveTabContent();
+        if (typeof global.setDirectorySubtab === 'function') {
+          global.setDirectorySubtab('contacts');
+        }
       });
     }
 
