@@ -1415,6 +1415,167 @@
   }
 
   const RECENT_ENTITIES_KEY = 'tkb_recent_entities_v1';
+  const TKB_HIGHLIGHT_TODAY_KEY = 'tkb_highlight_today_v1';
+
+  function isTkbHighlightTodayOn() {
+    try {
+      const v = localStorage.getItem(TKB_HIGHLIGHT_TODAY_KEY);
+      if (v === '0' || v === 'false') return false;
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function setTkbHighlightTodayOn(val) {
+    try { localStorage.setItem(TKB_HIGHLIGHT_TODAY_KEY, val ? '1' : '0'); } catch (_) {}
+  }
+
+  function formatMinsHm(m) {
+    const t = ((Math.round(m) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  }
+
+  function getExactLiveClockInfo() {
+    if (!state.gridSpec) return null;
+    const now = new Date();
+    const jsDay = now.getDay(); // 0=CN, 1=T2..6=T7
+    const cols = state.gridSpec.columns || [];
+    const sessions = state.gridSpec.sessions || [];
+    if (!cols.length || !sessions.length) return null;
+    if (jsDay === 0) {
+      return { now, isSunday: true, dayIdx: -1, isLive: false, sessIdx: 0, periodIdx: 0, sessLabel: '', periodLabel: '', nextSlot: null };
+    }
+    const dayIdx = Math.min(cols.length - 1, Math.max(0, jsDay - 1));
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const cfg = getPeriodStartTimes();
+    const lunchS = parseTimeToMins(cfg.lunchStart, 11 * 60 + 30);
+    const eveS = parseTimeToMins(cfg.eveningStart, 17 * 60 + 35);
+
+    const allSlots = [];
+    const pushSess = (arr, sIdx, sessLabel, endCap, baseFallback) => {
+      const sObj = sessions[sIdx];
+      if (!sObj || !Array.isArray(sObj.rows)) return;
+      const starts = arr.map((t, i) => parseTimeToMins(t, baseFallback + i * 50));
+      starts.forEach((st, pIdx) => {
+        if (pIdx >= sObj.rows.length) return;
+        const nextSt = pIdx + 1 < starts.length ? starts[pIdx + 1] : null;
+        let end = st + 45;
+        if (nextSt !== null && nextSt < end) end = nextSt;
+        if (nextSt === null && endCap > st && endCap < end) end = endCap;
+        const pLbl = (sObj.rows[pIdx] && sObj.rows[pIdx].label) || String(pIdx + 1);
+        allSlots.push({ sessIdx: sIdx, periodIdx: pIdx, sessLabel, periodLabel: `T${pLbl}`, start: st, end, startHm: formatMinsHm(st) });
+      });
+    };
+    pushSess(cfg.morning, 0, 'Sáng', lunchS, 435);
+    pushSess(cfg.afternoon, 1, 'Chiều', eveS, 810);
+    allSlots.sort((a, b) => a.start - b.start);
+
+    const live = allSlots.find((s) => nowMins >= s.start && nowMins < s.end) || null;
+    const nextSlot = allSlots.find((s) => s.start > nowMins) || null;
+    return {
+      now,
+      isSunday: false,
+      dayIdx,
+      isLive: Boolean(live),
+      sessIdx: live ? live.sessIdx : (nextSlot ? nextSlot.sessIdx : 0),
+      periodIdx: live ? live.periodIdx : (nextSlot ? nextSlot.periodIdx : 0),
+      sessLabel: live ? live.sessLabel : '',
+      periodLabel: live ? live.periodLabel : '',
+      nextSlot
+    };
+  }
+
+  function syncTkbHighlightToggleBtnUI() {
+    const btn = document.getElementById('btnToggleTkbTodayHighlight');
+    if (!btn) return;
+    const on = isTkbHighlightTodayOn();
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? '🎯 Hôm nay ✓' : '🎯 Hôm nay';
+  }
+
+  function ensureTkbHighlightToggleBtn() {
+    const toolbar = document.querySelector('#previewToolbar .studio-toolbar');
+    if (!toolbar || document.getElementById('btnToggleTkbTodayHighlight')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnToggleTkbTodayHighlight';
+    btn.className = 'btn btn-sm btn-soft tkb-hl-today-btn';
+    btn.title = 'Tô sáng cột Hôm nay & ô Tiết hiện tại khi xem (không ảnh hưởng ảnh xuất / gửi Zalo)';
+    btn.addEventListener('click', () => {
+      const nextVal = !isTkbHighlightTodayOn();
+      setTkbHighlightTodayOn(nextVal);
+      syncTkbHighlightToggleBtnUI();
+      renderTkbLiveOverlay();
+    });
+    const virtualWrap = document.getElementById('quickHideVirtualWrap');
+    if (virtualWrap && virtualWrap.parentElement === toolbar) {
+      virtualWrap.insertAdjacentElement('afterend', btn);
+    } else {
+      toolbar.appendChild(btn);
+    }
+    syncTkbHighlightToggleBtnUI();
+  }
+
+  function renderTkbLiveOverlay() {
+    const wrapper = els.canvasWrapper;
+    const canvas = els.previewCanvas;
+    if (!wrapper || !canvas) return;
+    ensureTkbHighlightToggleBtn();
+    syncTkbHighlightToggleBtnUI();
+
+    let ov = document.getElementById('tkbLiveOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'tkbLiveOverlay';
+      ov.className = 'tkb-live-overlay';
+      ov.setAttribute('aria-hidden', 'true');
+      wrapper.appendChild(ov);
+    }
+
+    const meta = canvas.__tkbLayoutMeta;
+    const info = getExactLiveClockInfo();
+    if (!isTkbHighlightTodayOn() || !meta || !meta.width || !meta.height || !info || info.isSunday || info.dayIdx < 0) {
+      ov.innerHTML = '';
+      ov.style.display = 'none';
+      return;
+    }
+
+    const colRect = meta.dayColRects && meta.dayColRects[info.dayIdx];
+    if (!colRect) {
+      ov.innerHTML = '';
+      ov.style.display = 'none';
+      return;
+    }
+
+    const toPct = (v, tot) => `${((v / tot) * 100).toFixed(3)}%`;
+    const parts = [];
+    parts.push(
+      `<div class="tkb-ov-col" style="left:${toPct(colRect.left, meta.width)};top:${toPct(colRect.top, meta.height)};width:${toPct(colRect.width, meta.width)};height:${toPct(colRect.height, meta.height)};">` +
+        `<span class="tkb-ov-col-tag">HÔM NAY</span>` +
+      `</div>`
+    );
+
+    if (info.isLive) {
+      const cRect = meta.cellRects && meta.cellRects[`${info.sessIdx}|${info.periodIdx}|${info.dayIdx}`];
+      if (cRect) {
+        parts.push(
+          `<div class="tkb-ov-cell is-live" style="left:${toPct(cRect.left, meta.width)};top:${toPct(cRect.top, meta.height)};width:${toPct(cRect.width, meta.width)};height:${toPct(cRect.height, meta.height)};"></div>`
+        );
+      }
+    } else if (info.nextSlot) {
+      const nRect = meta.cellRects && meta.cellRects[`${info.nextSlot.sessIdx}|${info.nextSlot.periodIdx}|${info.dayIdx}`];
+      if (nRect) {
+        parts.push(
+          `<div class="tkb-ov-cell is-next" style="left:${toPct(nRect.left, meta.width)};top:${toPct(nRect.top, meta.height)};width:${toPct(nRect.width, meta.width)};height:${toPct(nRect.height, meta.height)};"></div>`
+        );
+      }
+    }
+
+    ov.innerHTML = parts.join('');
+    ov.style.display = 'block';
+  }
 
   function loadRecentEntities() {
     try {
@@ -1458,8 +1619,9 @@
     }
 
     bar.classList.add('has-items');
+    bar.style.setProperty('--rec-cols', String(valid.length));
     bar.innerHTML =
-      `<span class="tkb-recent-lbl">🕒 Gần đây:</span>` +
+      `<span class="tkb-recent-lbl" title="Xem gần đây">🕒</span>` +
       `<div class="tkb-recent-chips">${valid.map((it) => {
         const isAct = state.selectedType === it.type && state.selectedName === it.name;
         const ico = it.type === 'teacher' ? '👤' : '🏫';
@@ -1499,6 +1661,7 @@
     );
 
     applyCanvasZoom();
+    renderTkbLiveOverlay();
     recordRecentEntity(state.selectedType, entity);
   }
 
@@ -10018,69 +10181,159 @@
     if (old) old.remove();
     const backdrop = document.createElement('div');
     backdrop.id = 'globalQuickSearchBackdrop';
-    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.58);display:flex;align-items:flex-start;justify-content:center;padding:8vh 16px 16px;';
+    backdrop.className = 'gqs-backdrop';
     backdrop.innerHTML = `
-      <div style="background:#fff;border-radius:14px;width:min(700px,96vw);max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.35);">
-        <div style="padding:12px 14px;background:linear-gradient(90deg,#1e3a8a,#2563eb);display:flex;align-items:center;gap:10px;">
-          <input type="text" id="inpGlobalQuickSearch" placeholder="🔎 Gõ tên Giáo viên hoặc tên Lớp (vd: 10A1, Hùng, Toán)..." style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:13.5px;outline:none;font-weight:600;" />
-          <button type="button" id="btnCloseGlobalSearch" style="background:transparent;border:none;color:#fff;font-size:19px;cursor:pointer;line-height:1;">✕</button>
+      <div class="gqs-card" role="dialog" aria-modal="true" aria-label="Tra cứu tức thời Giáo viên và Lớp học">
+        <div class="gqs-head">
+          <input type="text" inputmode="search" id="inpGlobalQuickSearch" class="gqs-input" placeholder="🔎 Gõ tên GV hoặc Lớp (vd: Hiếu, Toán, 10A1)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" id="btnCloseGlobalSearch" class="gqs-close" aria-label="Đóng">✕</button>
         </div>
-        <div id="globalQuickSearchResults" style="padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:66vh;"></div>
+        <div class="gqs-filter-bar" id="gqsFilterBar">
+          <button type="button" class="gqs-ftab active" data-gqs-mode="all">Tất cả</button>
+          <button type="button" class="gqs-ftab" data-gqs-mode="live">🔴 Đang dạy</button>
+          <button type="button" class="gqs-ftab" data-gqs-mode="free">🟢 Đang trống</button>
+          <button type="button" class="gqs-ftab" data-gqs-mode="class">🏫 Lớp học</button>
+        </div>
+        <div id="globalQuickSearchResults" class="gqs-results"></div>
       </div>
     `;
     document.body.appendChild(backdrop);
 
     const close = () => backdrop.remove();
     document.getElementById('btnCloseGlobalSearch')?.addEventListener('click', close);
-    // Không tự đóng popup khi click vào vùng tối nền
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
-    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const liveInfo = getExactLiveClockInfo();
     const slot = getCurrentClockSlot();
     const dutyMap = loadWeeklyDutyMap();
     const procMap = (window.ProctoringManager && typeof window.ProctoringManager.getConvertedPeriodsMap === 'function')
       ? window.ProctoringManager.getConvertedPeriodsMap()
       : {};
     const sender = window.SenderAssistant;
-
     const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const cfg = getPeriodStartTimes();
+    const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
 
-    const getTeacherTodaySchedule = (tObj) => {
-      if (!state.gridSpec || !slot || !tObj || !tObj.timetable) return '';
+    const getPeriodStartHm = (sIdx, rIdx) => {
+      const arr = sIdx === 1 ? cfg.afternoon : cfg.morning;
+      const fb = (sIdx === 1 ? 810 : 435) + rIdx * 50;
+      const mins = parseTimeToMins(arr && arr[rIdx], fb);
+      return { mins, hm: formatMinsHm(mins) };
+    };
+
+    const getTeacherTodayInfo = (tObj) => {
+      const res = { liveState: 'off', liveText: '⚪ Ngoài giờ học', nextText: '', todayText: 'Hôm nay không có tiết dạy' };
+      if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !tObj || !tObj.timetable) {
+        if (liveInfo && liveInfo.isSunday) res.liveText = '☀️ Chủ Nhật — Nghỉ học';
+        return res;
+      }
+      const dIdx = liveInfo.dayIdx;
       const tCells = getTeacherEffectiveCells(tObj, adjInfo);
       const parts = [];
+      const upcoming = [];
+      let hasAnyToday = false;
+
       (state.gridSpec.sessions || []).forEach((s, sIdx) => {
         const sLbl = sIdx === 0 ? 'Sáng' : 'Chiều';
         const cells = (tCells && tCells[sIdx]) || [];
         const ps = [];
         cells.forEach((rowArr, rIdx) => {
-          const cell = rowArr && rowArr[slot.dayIdx];
+          const cell = rowArr && rowArr[dIdx];
           if (Array.isArray(cell) && cell.length) {
-            const cTxt = cell.map((e) => `${(e.students || []).join('/')} (${e.subject || ''}${e.changeTag ? ' - ' + e.changeTag : ''})`).join(', ');
+            hasAnyToday = true;
+            const clsStr = cell.map((e) => (e.students || []).join('/')).filter(Boolean).join(', ');
+            const subjStr = cell.map((e) => `${e.subject || ''}${e.changeTag ? ' - ' + e.changeTag : ''}`).filter(Boolean).join(', ');
+            const cTxt = clsStr ? `${clsStr}${subjStr ? ' (' + subjStr + ')' : ''}` : subjStr;
             ps.push(`T${rIdx + 1}: ${cTxt}`);
+            const tm = getPeriodStartHm(sIdx, rIdx);
+            if (tm.mins > nowMins) {
+              upcoming.push({ mins: tm.mins, text: `${sLbl} T${rIdx + 1} (${tm.hm}) — ${cTxt}` });
+            }
           }
         });
         if (ps.length) parts.push(`${sLbl}: ${ps.join(' • ')}`);
       });
-      return parts.join(' | ') || 'Hôm nay không có tiết dạy';
+
+      res.todayText = parts.join(' | ') || 'Hôm nay không có tiết dạy';
+      upcoming.sort((a, b) => a.mins - b.mins);
+      if (upcoming.length) res.nextText = `⏭️ Tiết tới: ${upcoming[0].text}`;
+
+      if (liveInfo.isLive) {
+        const curCell = (tCells && tCells[liveInfo.sessIdx] && tCells[liveInfo.sessIdx][liveInfo.periodIdx] && tCells[liveInfo.sessIdx][liveInfo.periodIdx][dIdx]) || [];
+        if (Array.isArray(curCell) && curCell.length) {
+          const clsStr = curCell.map((e) => (e.students || []).join('/')).filter(Boolean).join(', ');
+          const subjStr = curCell.map((e) => e.subject || '').filter(Boolean).join(', ');
+          res.liveState = 'live';
+          res.liveText = `🔴 Đang dạy ${liveInfo.periodLabel}: ${clsStr}${subjStr ? ' (' + subjStr + ')' : ''}`;
+        } else {
+          res.liveState = 'free';
+          res.liveText = hasAnyToday ? `🟢 Đang trống ${liveInfo.periodLabel}` : `🟢 Trống (nghỉ cả ngày)`;
+        }
+      } else if (upcoming.length) {
+        res.liveState = 'free';
+        res.liveText = `🕒 Đang nghỉ / chuyển tiết`;
+      } else {
+        res.liveState = 'off';
+        res.liveText = hasAnyToday ? '✓ Đã xong tiết hôm nay' : '⚪ Hôm nay không có tiết';
+      }
+      return res;
     };
 
-    const getClassTodaySchedule = (cObj) => {
-      if (!state.gridSpec || !slot || !cObj || !cObj.timetable) return '';
+    const getClassTodayInfo = (cObj) => {
+      const res = { liveState: 'off', liveText: '⚪ Ngoài giờ học', nextText: '', todayText: 'Hôm nay lớp nghỉ học' };
+      if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !cObj || !cObj.timetable) {
+        if (liveInfo && liveInfo.isSunday) res.liveText = '☀️ Chủ Nhật — Nghỉ học';
+        return res;
+      }
+      const dIdx = liveInfo.dayIdx;
       const parts = [];
+      const upcoming = [];
+      let hasAnyToday = false;
+
       (state.gridSpec.sessions || []).forEach((s, sIdx) => {
         const sLbl = sIdx === 0 ? 'Sáng' : 'Chiều';
         const ps = [];
         (s.rows || []).forEach((rowDef, rIdx) => {
-          const cell = getDutyEffectiveClassEntries(cObj, sIdx, rIdx, slot.dayIdx, adjInfo);
+          const cell = getDutyEffectiveClassEntries(cObj, sIdx, rIdx, dIdx, adjInfo);
           if (Array.isArray(cell) && cell.length) {
-            const cTxt = cell.map((e) => `${e.subject || ''}${e.teachers && e.teachers.length ? ' (' + e.teachers.join(', ') + ')' : ''}${e.changeTag ? ' [' + e.changeTag + ']' : ''}`).join(', ');
+            hasAnyToday = true;
+            const cTxt = cell.map((e) => `${e.subject || ''}${e.teachers && e.teachers.length ? ' (' + e.teachers.map((tn) => compactDutyTeacherName(tn)).join(', ') + ')' : ''}${e.changeTag ? ' [' + e.changeTag + ']' : ''}`).join(', ');
             ps.push(`T${rIdx + 1}: ${cTxt}`);
+            const tm = getPeriodStartHm(sIdx, rIdx);
+            if (tm.mins > nowMins) {
+              upcoming.push({ mins: tm.mins, text: `${sLbl} T${rIdx + 1} (${tm.hm}) — ${cTxt}` });
+            }
           }
         });
         if (ps.length) parts.push(`${sLbl}: ${ps.join(' • ')}`);
       });
-      return parts.join(' | ') || 'Hôm nay lớp nghỉ học';
+
+      res.todayText = parts.join(' | ') || 'Hôm nay lớp nghỉ học';
+      upcoming.sort((a, b) => a.mins - b.mins);
+      if (upcoming.length) res.nextText = `⏭️ Tiết tới: ${upcoming[0].text}`;
+
+      if (liveInfo.isLive) {
+        const curCell = getDutyEffectiveClassEntries(cObj, liveInfo.sessIdx, liveInfo.periodIdx, dIdx, adjInfo);
+        if (Array.isArray(curCell) && curCell.length) {
+          const cTxt = curCell.map((e) => `${e.subject || ''}${e.teachers && e.teachers.length ? ' — ' + e.teachers.map((tn) => compactDutyTeacherName(tn)).join(', ') : ''}`).join(', ');
+          res.liveState = 'live';
+          res.liveText = `🔴 Đang học ${liveInfo.periodLabel}: ${cTxt}`;
+        } else {
+          res.liveState = 'free';
+          res.liveText = `🟢 Đang trống ${liveInfo.periodLabel}`;
+        }
+      } else if (upcoming.length) {
+        res.liveState = 'free';
+        res.liveText = `🕒 Đang nghỉ / chuyển tiết`;
+      } else {
+        res.liveState = 'off';
+        res.liveText = hasAnyToday ? '✓ Đã xong giờ học hôm nay' : '⚪ Hôm nay nghỉ học';
+      }
+      return res;
     };
+
+    let activeMode = 'all';
 
     const renderResults = (query) => {
       const box = document.getElementById('globalQuickSearchResults');
@@ -10092,71 +10345,95 @@
       const tokens = norm(query).split(/\s+/).filter(Boolean);
       const hits = [];
 
-      (state.teachersList || []).forEach((t) => {
-        const disp = t.displayName || t.name;
-        const subjs = Array.from(getTeacherSubjectsSet(t)).join(', ');
-        const hay = norm(`${disp} ${t.name} ${subjs}`);
-        if (!tokens.length || tokens.every((tk) => hay.includes(tk))) {
-          const ct = (sender && sender.getContact) ? (sender.getContact('teacher', t.name) || {}) : {};
-          const dutySlots = [];
-          Object.entries(dutyMap).forEach(([k, arr]) => {
-            if (Array.isArray(arr) && arr.includes(t.name)) {
-              const [cIdx, sIdx] = k.split('|').map(Number);
-              const dLbl = (state.gridSpec.columns[cIdx] && state.gridSpec.columns[cIdx].label) || '';
-              dutySlots.push(`${sIdx === 1 ? 'Chiều' : 'Sáng'} ${dLbl}`);
-            }
-          });
-          hits.push({
-            kind: 'teacher',
-            rawName: t.name,
-            title: `👩‍🏫 ${disp}`,
-            badge: `${t.totalPeriods || 0} tiết/tuần${procMap[t.name] ? ` • Coi thi: ${procMap[t.name]}t qđ` : ''}`,
-            sub: subjs || 'Giáo viên',
-            today: getTeacherTodaySchedule(t),
-            extra: [
-              dutySlots.length ? `🛡️ Trực ban: ${dutySlots.join(', ')}` : '',
-              ct.zalo ? `💬 Zalo: ${ct.zalo}` : '',
-              ct.email ? `📧 ${ct.email}` : ''
-            ].filter(Boolean).join(' • ')
-          });
-        }
-      });
+      if (activeMode !== 'class') {
+        (state.teachersList || []).forEach((t) => {
+          const disp = t.displayName || t.name;
+          const subjs = Array.from(getTeacherSubjectsSet(t)).join(', ');
+          const hay = norm(`${disp} ${t.name} ${subjs}`);
+          if (!tokens.length || tokens.every((tk) => hay.includes(tk))) {
+            const info = getTeacherTodayInfo(t);
+            if (activeMode === 'live' && info.liveState !== 'live') return;
+            if (activeMode === 'free' && info.liveState !== 'free') return;
+            const ct = (sender && sender.getContact) ? (sender.getContact('teacher', t.name) || {}) : {};
+            const dutySlots = [];
+            Object.entries(dutyMap).forEach(([k, arr]) => {
+              if (Array.isArray(arr) && arr.includes(t.name)) {
+                const [cIdx, sIdx] = k.split('|').map(Number);
+                const dLbl = (state.gridSpec.columns[cIdx] && state.gridSpec.columns[cIdx].label) || '';
+                dutySlots.push(`${sIdx === 1 ? 'Chiều' : 'Sáng'} ${dLbl}`);
+              }
+            });
+            hits.push({
+              kind: 'teacher',
+              rawName: t.name,
+              title: `👩‍🏫 ${disp}`,
+              badge: `${t.totalPeriods || 0}t/tuần${procMap[t.name] ? ` • Coi thi: ${procMap[t.name]}t` : ''}`,
+              sub: subjs || 'Giáo viên',
+              liveState: info.liveState,
+              liveText: info.liveText,
+              nextText: info.nextText,
+              today: info.todayText,
+              extra: [
+                dutySlots.length ? `🛡️ Trực ban: ${dutySlots.join(', ')}` : '',
+                ct.zalo ? `💬 Zalo: ${ct.zalo}` : '',
+                ct.email ? `📧 ${ct.email}` : ''
+              ].filter(Boolean).join(' • ')
+            });
+          }
+        });
+      }
 
-      (state.classesList || []).forEach((c) => {
-        const disp = c.displayName || c.name;
-        const hay = norm(`${disp} ${c.name}`);
-        if (!tokens.length || tokens.every((tk) => hay.includes(tk))) {
-          hits.push({
-            kind: 'class',
-            rawName: c.name,
-            title: `🏫 Lớp ${disp}`,
-            badge: `${c.totalPeriods || 0} tiết/tuần`,
-            sub: 'Thời khóa biểu lớp học',
-            today: getClassTodaySchedule(c),
-            extra: ''
-          });
-        }
-      });
+      if (activeMode === 'all' || activeMode === 'class') {
+        (state.classesList || []).forEach((c) => {
+          const disp = c.displayName || c.name;
+          const hay = norm(`${disp} ${c.name}`);
+          if (!tokens.length || tokens.every((tk) => hay.includes(tk))) {
+            const info = getClassTodayInfo(c);
+            hits.push({
+              kind: 'class',
+              rawName: c.name,
+              title: `🏫 Lớp ${disp}`,
+              badge: `${c.totalPeriods || 0}t/tuần`,
+              sub: 'Lớp học',
+              liveState: info.liveState,
+              liveText: info.liveText,
+              nextText: info.nextText,
+              today: info.todayText,
+              extra: ''
+            });
+          }
+        });
+      }
+
+      // Ưu tiên người/lớp đang có tiết lên đầu khi đang trong giờ học
+      if (activeMode === 'all' && !tokens.length && liveInfo && liveInfo.isLive) {
+        const rank = { live: 0, free: 1, off: 2 };
+        hits.sort((a, b) => (rank[a.liveState] - rank[b.liveState]));
+      }
 
       if (!hits.length) {
-        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:18px;font-size:13px;">Không tìm thấy giáo viên hoặc lớp học nào khớp từ khóa.</div>';
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:18px;font-size:13px;">Không có kết quả phù hợp ở mục đang chọn.</div>';
         return;
       }
       const teaCnt = hits.filter((h) => h.kind === 'teacher').length;
       const clsCnt = hits.filter((h) => h.kind === 'class').length;
-      const summaryLine = `<div style="font-size:11.5px;font-weight:700;color:#475569;padding:0 2px;">Hiển thị đầy đủ: ${teaCnt} Giáo viên • ${clsCnt} Lớp học (tổng ${hits.length} kết quả)</div>`;
+      const liveSlotTag = (liveInfo && liveInfo.isLive)
+        ? ` • Đang ${liveInfo.sessLabel} ${liveInfo.periodLabel}`
+        : (slot && slot.statusLabel ? ` • ${slot.statusLabel}` : '');
+      const summaryLine = `<div class="gqs-summary">${teaCnt} GV • ${clsCnt} Lớp${escapeHtmlText(liveSlotTag)}</div>`;
       box.innerHTML = summaryLine + hits.map((h) => `
-        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;background:#f8fafc;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
-          <div style="min-width:0;flex:1;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:13.5px;color:#0f172a;">${escapeHtmlText(h.title)}</strong>
-              <span style="font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;">${escapeHtmlText(h.badge)}</span>
-              <span style="font-size:11.5px;color:#475569;">${escapeHtmlText(h.sub)}</span>
+        <div class="gqs-item is-${h.liveState}">
+          <div class="gqs-item-top">
+            <div class="gqs-item-title-wrap">
+              <strong class="gqs-item-title">${escapeHtmlText(h.title)}</strong>
+              <span class="gqs-item-badge">${escapeHtmlText(h.badge)}</span>
             </div>
-            <div style="font-size:12px;color:#0f766e;margin-top:4px;font-weight:600;">📅 Hôm nay: ${escapeHtmlText(h.today)}</div>
-            ${h.extra ? `<div style="font-size:11.5px;color:#334155;margin-top:3px;">${escapeHtmlText(h.extra)}</div>` : ''}
+            <button type="button" class="btn btn-sm btn-primary gqs-open-btn js-gsearch-open" data-kind="${h.kind}" data-name="${escapeHtmlText(h.rawName)}">TKB ↗</button>
           </div>
-          <button type="button" class="btn btn-sm btn-primary js-gsearch-open" data-kind="${h.kind}" data-name="${escapeHtmlText(h.rawName)}" style="white-space:nowrap;font-weight:700;">Xem TKB ↗</button>
+          <div class="gqs-live-badge is-${h.liveState}">${escapeHtmlText(h.liveText)}</div>
+          ${h.nextText ? `<div class="gqs-next-line">${escapeHtmlText(h.nextText)}</div>` : ''}
+          <div class="gqs-today-line">📅 ${escapeHtmlText(h.today)}</div>
+          ${h.extra ? `<div class="gqs-extra-line">${escapeHtmlText(h.extra)}</div>` : ''}
         </div>
       `).join('');
 
@@ -10167,18 +10444,36 @@
           state.selectedName = btn.dataset.name;
           close();
           document.querySelector('.main-nav-tab[data-main-tab="export"]')?.click();
+          if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
+            window.MobilePWA.syncBottomNavActive('export');
+          }
           renderEntitySidebar();
           renderCurrentPreview();
+          window.scrollTo(0, 0);
         });
       });
     };
 
     const inp = document.getElementById('inpGlobalQuickSearch');
+    backdrop.querySelectorAll('.gqs-ftab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeMode = tab.dataset.gqsMode || 'all';
+        backdrop.querySelectorAll('.gqs-ftab').forEach((b) => b.classList.toggle('active', b === tab));
+        renderResults(inp ? inp.value : '');
+      });
+    });
+
     renderResults('');
     if (inp) {
-      inp.focus();
-      inp.addEventListener('input', () => renderResults(inp.value));
+      let gqsComposing = false;
+      inp.addEventListener('compositionstart', () => { gqsComposing = true; });
+      inp.addEventListener('compositionend', () => { gqsComposing = false; renderResults(inp.value); });
+      inp.addEventListener('input', (e) => {
+        if (gqsComposing || (e && e.isComposing)) return;
+        renderResults(inp.value);
+      });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      setTimeout(() => { try { inp.focus(); } catch (_) {} }, 50);
     }
   }
 
@@ -13175,6 +13470,9 @@
           updateDutyRealtimeBadge();
         }
       }
+      if (els.workspace && els.workspace.classList.contains('active')) {
+        renderTkbLiveOverlay();
+      }
     }, 15000);
     if (els.selDutyGrade) {
       els.selDutyGrade.addEventListener('change', () => {
@@ -15401,6 +15699,7 @@
       activateSavedSession: (id) => activateSavedSession(id, false),
       openTkbFilePicker: () => { if (els.fileInput) els.fileInput.click(); },
       openQuickLoadTkbModal,
+      openQuickSearch: openGlobalQuickSearchModal,
       refreshQuickNotesBadge: updateQuickNotesBadge,
       openEntityInTkb: (entityType, rawName) => {
         const type = entityType === 'teacher' ? 'teacher' : 'class';

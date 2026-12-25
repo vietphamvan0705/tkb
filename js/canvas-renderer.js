@@ -1950,6 +1950,37 @@
       }
     }
 
+    // Lưu tọa độ chuẩn hóa các cột thứ & ô tiết (không vẽ lên canvas gốc để giữ ảnh xuất in luôn sạch)
+    try {
+      const dayColRects = [];
+      for (let c = 0; c < dayCount; c++) {
+        dayColRects.push({
+          left: padX + sessionColW + periodColW + c * dayColW,
+          top: tableTopY,
+          width: dayColW,
+          height: tableBottomY - tableTopY
+        });
+      }
+      const cellRects = {};
+      sessionLayouts.forEach((sl) => {
+        const sIdx = gridSpec.sessions.indexOf(sl.sess);
+        let accY = sl.topY;
+        for (let r = 0; r < sl.rowHeights.length; r++) {
+          const rh = sl.rowHeights[r];
+          for (let c = 0; c < dayCount; c++) {
+            cellRects[`${sIdx}|${r}|${c}`] = {
+              left: padX + sessionColW + periodColW + c * dayColW,
+              top: accY,
+              width: dayColW,
+              height: rh
+            };
+          }
+          accY += rh;
+        }
+      });
+      canvas.__tkbLayoutMeta = { width: W, height: totalH, dayColRects, cellRects };
+    } catch (_) {}
+
     return { width: canvas.width, height: canvas.height };
   }
 

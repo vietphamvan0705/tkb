@@ -354,10 +354,10 @@
         tgl.type = 'button';
         tgl.id = 'btnMobileToggleExports';
         tgl.className = 'btn btn-sm btn-soft mp-export-toggle-btn';
-        tgl.textContent = '📤 Gửi / Chia sẻ ▾';
+        tgl.textContent = '📤 Chia sẻ ▾';
         tgl.addEventListener('click', () => {
           const opened = toolbar.classList.toggle('mp-export-open');
-          tgl.textContent = opened ? '📤 Ẩn Gửi / Chia sẻ ▴' : '📤 Gửi / Chia sẻ ▾';
+          tgl.textContent = opened ? '📤 Ẩn gửi ▴' : '📤 Chia sẻ ▾';
         });
         const virtualWrap = document.getElementById('quickHideVirtualWrap');
         if (virtualWrap && virtualWrap.parentElement === toolbar) {
@@ -391,6 +391,16 @@
       } else {
         dutyNowBtn.textContent = dutyNowBtn.dataset.desktopLabel;
       }
+    }
+    const qhvSpan = document.querySelector('#quickHideVirtualWrap > span');
+    if (qhvSpan) {
+      const badge = document.getElementById('quickVirtualBadge');
+      const txtNode = Array.from(qhvSpan.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (txtNode) {
+        if (!qhvSpan.dataset.desktopTxt) qhvSpan.dataset.desktopTxt = txtNode.textContent;
+        txtNode.textContent = global.innerWidth <= 900 ? '👁️ Ẩn ảo ' : qhvSpan.dataset.desktopTxt;
+      }
+      if (badge) badge.style.display = global.innerWidth <= 900 ? 'none' : '';
     }
   }
 

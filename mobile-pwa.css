@@ -276,6 +276,293 @@
   cursor: pointer;
 }
 
+/* ---- Nút bật/tắt tô sáng Hôm nay & lớp phủ trực tiếp trên ảnh TKB (không ảnh hưởng ảnh xuất) ---- */
+.tkb-hl-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 5px 9px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tkb-hl-today-btn.is-active {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+#canvasWrapper {
+  position: relative;
+}
+.tkb-live-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 2;
+}
+.tkb-ov-col {
+  position: absolute;
+  box-sizing: border-box;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1.5px solid rgba(37, 99, 235, 0.55);
+  border-radius: 4px;
+}
+.tkb-ov-col-tag {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.25;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+}
+.tkb-ov-cell {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+.tkb-ov-cell.is-live {
+  background: rgba(239, 68, 68, 0.14);
+  border: 2px solid #dc2626;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+.tkb-ov-cell.is-next {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1.5px dashed #059669;
+}
+
+/* ---- Hộp Tra cứu tức thời GV / Lớp đang ở đâu (Global Quick Search) ---- */
+.gqs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top, 12px)) 10px 12px;
+  box-sizing: border-box;
+}
+.gqs-card {
+  background: #ffffff;
+  border-radius: 14px;
+  width: min(680px, 100%);
+  max-height: calc(var(--vv-height, 88dvh) - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+.gqs-head {
+  padding: 10px 12px;
+  background: linear-gradient(90deg, #1e3a8a, #2563eb);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.gqs-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+}
+.gqs-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gqs-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 8px 10px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.gqs-ftab {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 4px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gqs-ftab.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.gqs-results {
+  padding: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.gqs-summary {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  padding: 0 2px;
+}
+.gqs-item {
+  border: 1.5px solid #cbd5e1;
+  border-left: 4px solid #64748b;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gqs-item.is-live {
+  border-left-color: #dc2626;
+  background: #fffafb;
+}
+.gqs-item.is-free {
+  border-left-color: #059669;
+  background: #f8fffb;
+}
+.gqs-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gqs-item-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+.gqs-item-title {
+  font-size: 13.5px;
+  color: #0f172a;
+}
+.gqs-item-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  white-space: nowrap;
+}
+.gqs-open-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 800;
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+}
+.gqs-live-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 7px;
+  line-height: 1.3;
+}
+.gqs-live-badge.is-live {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.gqs-live-badge.is-free {
+  background: #dcfce7;
+  color: #065f46;
+}
+.gqs-live-badge.is-off {
+  background: #f1f5f9;
+  color: #475569;
+}
+.gqs-next-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #047857;
+}
+.gqs-today-line {
+  font-size: 11.5px;
+  color: #334155;
+  line-height: 1.35;
+}
+.gqs-extra-line {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* ---- Tab chuyển GV / Lớp trong hộp Ghim Lịch cá nhân ---- */
+.tp-mode-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 8px 12px 4px !important;
+  background: #ffffff !important;
+  flex-shrink: 0 !important;
+}
+.tp-mode-tab {
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 5px 8px !important;
+  border-radius: 9px !important;
+  border: 1.5px solid #93c5fd !important;
+  background: #eff6ff !important;
+  color: #1e3a8a !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.tp-mode-tab.active {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
 /* ---- Ẩn thanh Điều hành nhanh trùng lặp & dropdown chọn khối trùng (đã có hàng nút 1 chạm K10/K11/K12) ---- */
 #pcDailyOpsBar,
 #auditCard1 #selDutyGrade {
@@ -1081,6 +1368,44 @@
     align-items: center;
     justify-content: center;
   }
+  /* Thanh tìm nhanh GV / Lớp tức thời 1 chạm trên Trang chủ */
+  .thc-quick-lookup-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    text-align: left;
+  }
+  .thc-ql-txt {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .thc-ql-go {
+    font-size: 11px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
   .thc-my-next-pill {
     width: 100%;
     margin-top: 2px;
@@ -1093,10 +1418,29 @@
     font-weight: 700;
     text-align: left;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    box-sizing: border-box;
+  }
+  .thc-my-next-txt {
+    min-width: 0;
+    flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-sizing: border-box;
+  }
+  .thc-my-next-arr {
+    flex-shrink: 0;
+    font-weight: 900;
+    color: #047857;
+  }
+  .thc-my-item.is-class-item {
+    border-color: #93c5fd;
+  }
+  .thc-my-name-btn.is-class {
+    color: #1d4ed8;
   }
   /* Bộ chuyển 3 nút Hôm nay | Ngày mai | Cả tuần trải đều 100% chiều rộng */
   .thc-day-seg {
@@ -2694,10 +3038,10 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap !important;
   }
 
-  /* TAB TKB (.workspace): Phương án 2 — 1. Ảnh TKB tràn viền 100% -> 2. Ẩn tiết ảo | Gửi/Chia sẻ -> 3. Lớp học | Giáo viên -> 4. < Lớp/GV > */
+  /* TAB TKB (.workspace): Lưới 6 cột đều chia hết cho cả 3 nút (2+2+2) và 2 nút (3+3) */
   .workspace.active {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     align-content: start !important;
     align-items: stretch !important;
     gap: 6px !important;
@@ -3613,7 +3957,19 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 8px 10px !important;
   }
 
-  /* 4) Trực ban: #auditCard1 — gọn 1 hàng Thứ | Buổi | Tiết (ẩn dropdown chọn Khối trùng vì đã có nút 1 chạm K10/K11/K12) */
+  /* 4) Trực ban: #auditCard1 — căn thẳng mép trái 14px (= 4px border + 10px padding) khớp 100% với hàng K10/K11/K12 & danh sách lớp */
+  #auditDutySection .free-card-title {
+    padding-left: 10px !important;
+    padding-right: 14px !important;
+  }
+  #freeStickyFilterBar {
+    padding-left: 10px !important;
+    padding-right: 14px !important;
+  }
+  #freeResultContainer {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
   #auditCard1 .free-card-title > div:first-child {
     width: 100% !important;
     gap: 6px !important;
@@ -4862,18 +5218,18 @@ body.mp-kb-open #pmvPresetWrap {
     font-weight: 800 !important;
   }
 
-  /* Sắp gọn cụm điều khiển tab TKB theo Phương án 2:
-     Ảnh TKB (1) -> Ẩn tiết ảo (2) | Gửi/Chia sẻ (3) -> 4 nút xuất khi mở (4) -> Lớp học|GV (5) -> < Lớp/GV > (6) */
+  /* Sắp gọn cụm điều khiển tab TKB trên lưới 6 cột:
+     Ảnh TKB (1) -> [ Ẩn ảo (2) | Hôm nay (2) | Chia sẻ (2) ] -> 4 nút xuất 2x2 (3+3) -> Lớp học|GV (6) -> < Lớp/GV > (6) -> Gần đây (6) */
   .studio-toolbar #quickHideVirtualWrap {
     order: 2 !important;
-    grid-column: span 1 !important;
+    grid-column: span 2 !important;
     width: 100% !important;
     min-width: 0 !important;
     min-height: 36px !important;
     height: 36px !important;
-    padding: 4px 9px !important;
+    padding: 4px 7px !important;
     border-radius: 9px !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     background: #f0fdf4 !important;
     border: 1px solid #86efac !important;
     box-sizing: border-box !important;
@@ -4885,22 +5241,39 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap !important;
     min-width: 0 !important;
   }
-  .studio-toolbar #btnMobileToggleExports {
+  .studio-toolbar #btnToggleTkbTodayHighlight {
     order: 3 !important;
-    grid-column: span 1 !important;
+    grid-column: span 2 !important;
     display: flex !important;
     width: 100% !important;
     min-width: 0 !important;
     min-height: 36px !important;
     height: 36px !important;
-    padding: 4px 9px !important;
+    padding: 4px 6px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11.5px !important;
+    border-radius: 9px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  .studio-toolbar #btnMobileToggleExports {
+    order: 3 !important;
+    grid-column: span 2 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 4px 6px !important;
     align-items: center !important;
     justify-content: center !important;
     background: #eff6ff !important;
     border: 1px solid #93c5fd !important;
     color: #1e3a8a !important;
     font-weight: 800 !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
     border-radius: 9px !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
@@ -4914,7 +5287,7 @@ body.mp-kb-open #pmvPresetWrap {
     order: 6 !important;
     grid-column: 1 / -1 !important;
   }
-  /* Dải Xem gần đây gọn 1 hàng dưới bộ chuyển < Lớp/GV > trên điện thoại */
+  /* Dải Xem gần đây 1 hàng: icon 🕒 + các thẻ chia đều 100% chiều rộng khung */
   .studio-toolbar #tkbRecentBar {
     display: none !important;
   }
@@ -4925,45 +5298,44 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     gap: 6px !important;
     width: 100% !important;
-    padding: 5px 8px !important;
+    padding: 5px 7px !important;
     background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 9px !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
   }
   .tkb-recent-lbl {
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    color: #64748b !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
   .tkb-recent-chips {
-    display: flex !important;
-    align-items: center !important;
+    display: grid !important;
+    grid-template-columns: repeat(var(--rec-cols, 2), minmax(0, 1fr)) !important;
     gap: 5px !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .tkb-recent-chips::-webkit-scrollbar {
-    display: none;
+    width: 100% !important;
   }
   .tkb-recent-chip {
+    width: 100% !important;
+    min-width: 0 !important;
     border: 1px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #334155 !important;
-    border-radius: 999px !important;
-    padding: 3px 9px !important;
-    min-height: 26px !important;
-    font-size: 11.5px !important;
+    border-radius: 7px !important;
+    padding: 3px 5px !important;
+    min-height: 28px !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
     cursor: pointer !important;
+    box-sizing: border-box !important;
   }
   .tkb-recent-chip.active {
     background: #eff6ff !important;
@@ -4971,7 +5343,7 @@ body.mp-kb-open #pmvPresetWrap {
     color: #1d4ed8 !important;
     font-weight: 800 !important;
   }
-  /* Mặc định ẩn 4 nút Gửi / Xuất trên điện thoại cho thoáng, bấm nút Gửi / Chia sẻ mới bung ra ngay bên dưới nút */
+  /* Mặc định ẩn 4 nút Gửi / Xuất trên điện thoại cho thoáng, bấm nút Chia sẻ mới bung 2x2 đều nhau */
   .studio-toolbar:not(.mp-export-open) #btnCopyClipboard,
   .studio-toolbar:not(.mp-export-open) #btnCopyZaloText,
   .studio-toolbar:not(.mp-export-open) #btnQuickSavePng,
@@ -4983,7 +5355,7 @@ body.mp-kb-open #pmvPresetWrap {
   .studio-toolbar.mp-export-open #btnQuickSavePng,
   .studio-toolbar.mp-export-open #btnMobileShareTkb {
     order: 4 !important;
-    grid-column: span 1 !important;
+    grid-column: span 3 !important;
     display: inline-flex !important;
     width: 100% !important;
     height: 100% !important;
