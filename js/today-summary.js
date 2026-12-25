@@ -1042,6 +1042,26 @@
     }
   }
 
+  function getSubjectColorClass(subjText) {
+    const s = stripVi(subjText);
+    if (!s) return 'subj-act';
+    if (s.includes('ontn') || s.includes('on tn') || s.includes('on thi') || s.startsWith('on ')) return 'subj-ontn';
+    if (s.includes('toan')) return 'subj-math';
+    if (s.includes('van')) return 'subj-lit';
+    if (s.includes('anh') || s.includes('ngngu') || s.includes('ngoai ngu')) return 'subj-eng';
+    if (s.includes('ly') || s.includes('li') || s.includes('hoa') || s.includes('sinh') || s.includes('khtn')) return 'subj-sci';
+    if (s.includes('su') || s.includes('dia') || s.includes('gdkt') || s.includes('ktpl') || s.includes('gdcd')) return 'subj-soc';
+    if (s.includes('tin') || s.includes('cong nghe') || s === 'cn') return 'subj-tech';
+    return 'subj-act';
+  }
+
+  function formatCompactSubj(subjText) {
+    let s = String(subjText || '').trim();
+    if (!s) return '—';
+    s = s.replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ');
+    return s;
+  }
+
   function renderMyPinnedSchedulesHtml(pinnedList, currentSlot) {
     if (!pinnedList.length) {
       return `<div class="thc-my-empty">Chưa ghim GV — bấm <strong>Chọn GV</strong> (có thể chọn nhiều GV) để xem nhanh lịch hôm nay, ngày mai &amp; cả tuần.</div>`;
@@ -1056,20 +1076,25 @@
     const isWeekView = _schedViewMode === 'week';
     const isTodayView = _schedViewMode === 'today';
 
+    const renderColsHeader = (forWeek) =>
+      `<div class="thc-grid-cols-head"><span class="thc-grid-cols-spacer${forWeek ? ' is-week' : ''}"></span><div class="thc-grid-cols-labels"><span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span></div></div>`;
+
     const renderGridRow = (isAfternoon, mapObj, arr, weekDayTag, isTodayRow) => {
       if (!arr || !arr.length) return '';
       const cellsHtml = [];
       for (let p = 1; p <= 5; p++) {
         const it = mapObj[p];
         if (!it) {
-          cellsHtml.push(`<div class="thc-cell is-empty"><span class="thc-cell-t">T${p}</span></div>`);
+          cellsHtml.push(`<div class="thc-cell is-empty"><span class="thc-cell-dot">·</span></div>`);
         } else {
           const stCls = it.timeState !== 'normal' ? ` st-${it.timeState}` : '';
+          const subjCls = getSubjectColorClass(it.subjText);
+          const subjDisp = formatCompactSubj(it.subjText);
           const tip = `${weekDayTag ? weekDayTag + ' • ' : ''}T${p} (${it.startHm}) • ${it.text} — Bấm xem TKB lớp`;
           cellsHtml.push(
-            `<button type="button" class="thc-cell is-busy${stCls}" data-open-cls="${escapeHtml(it.primaryClass || '')}" title="${escapeHtml(tip)}">` +
-              `<span class="thc-cell-top"><span class="thc-cell-t">T${p}</span><strong class="thc-cell-cls">${escapeHtml(it.clsText)}</strong></span>` +
-              `<span class="thc-cell-subj">${escapeHtml(it.subjText || '—')}</span>` +
+            `<button type="button" class="thc-cell is-busy ${subjCls}${stCls}" data-open-cls="${escapeHtml(it.primaryClass || '')}" title="${escapeHtml(tip)}">` +
+              `<strong class="thc-cell-cls">${escapeHtml(it.clsText)}</strong>` +
+              `<span class="thc-cell-subj">${escapeHtml(subjDisp)}</span>` +
             `</button>`
           );
         }
@@ -1096,7 +1121,7 @@
         }
         if (totalWeek > 0) anyHasClasses = true;
         const bodyHtml = weekRows.length
-          ? `<div class="thc-grid-wrap">${weekRows.join('')}</div>`
+          ? `<div class="thc-grid-wrap">${renderColsHeader(true)}${weekRows.join('')}</div>`
           : `<div class="thc-my-none">Tuần này không có tiết dạy.</div>`;
         return `
           <div class="thc-my-item">
@@ -1111,7 +1136,7 @@
       }).join('');
 
       const legendHtml = anyHasClasses
-        ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>Đã qua</span></div>`
+        ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>✓ Đã qua</span></div>`
         : '';
       return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
     }
@@ -1134,7 +1159,7 @@
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
       const bodyHtml = sch.total > 0
-        ? `<div class="thc-grid-wrap">${renderGridRow(false, sch.sangMap, sch.sang, '', false)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false)}</div>`
+        ? `<div class="thc-grid-wrap">${renderColsHeader(false)}${renderGridRow(false, sch.sangMap, sch.sang, '', false)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false)}</div>`
         : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết dạy.</div>`;
       return `
         <div class="thc-my-item">
@@ -1150,7 +1175,7 @@
     }).join('');
 
     const legendHtml = (isTodayView && anyHasClasses)
-      ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>Đã qua</span></div>`
+      ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>✓ Đã qua</span></div>`
       : '';
 
     return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
