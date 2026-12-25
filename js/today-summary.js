@@ -531,7 +531,7 @@
   const PROC_KEY_INDEP = 'fet_proctoring_indep_v1';
   let _parsedSessionCache = { id: '', ctx: null };
   let _pinPickerEl = null;
-  let _schedDayOffset = 0; // 0 = Hôm nay, 1 = Ngày mai
+  let _schedViewMode = 'today'; // 'today' | 'tomorrow' | 'week'
   let _todoExpanded = false;
   let _todoAdding = false;
 
@@ -700,11 +700,27 @@
     return { code: raw, displayName: raw };
   }
 
-  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot) {
+  function getPeriodStartEndMins(isAfternoon, pNum) {
+    const cfg = loadPeriodTimesCfg();
+    const arr = isAfternoon ? cfg.afternoon : cfg.morning;
+    const idx = Math.max(0, Math.min(arr.length - 1, pNum - 1));
+    const starts = arr.map((t, i) => parseHmToMins(t, (isAfternoon ? 810 : 435) + i * 50));
+    const start = starts[idx] !== undefined ? starts[idx] : ((isAfternoon ? 810 : 435) + (pNum - 1) * 50);
+    const nextSt = (idx + 1 < starts.length) ? starts[idx + 1] : null;
+    const fallbackEnd = isAfternoon
+      ? parseHmToMins(cfg.eveningStart, 17 * 60 + 35)
+      : parseHmToMins(cfg.lunchStart, 11 * 60 + 30);
+    let end = start + 45;
+    if (nextSt !== null && nextSt < end) end = nextSt;
+    if (nextSt === null && fallbackEnd > start && fallbackEnd < end) end = fallbackEnd;
+    return { start, end, startHm: minsToHmStr(start) };
+  }
+
+  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot, isToday) {
     const info = resolveTeacherEntry(ctx, pinKey);
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) {
-      return { code: info.code, displayName: info.displayName, total: 0, sang: [], chieu: [] };
+      return { code: info.code, displayName: info.displayName, total: 0, sang: [], chieu: [], sangMap: {}, chieuMap: {} };
     }
     const tt = global.FETParser.buildEntityTimetable(
       ctx.fetData,
@@ -714,48 +730,88 @@
       ctx.resolver,
       { hideVirtualPeriods: ctx.hideVirtual }
     );
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
     const sang = [];
     const chieu = [];
+    const sangMap = {};
+    const chieuMap = {};
+    const allItems = [];
+
     (ctx.gridSpec.sessions || []).forEach((sess, sIdx) => {
       const isAfternoon = stripVi(sess.key || sess.label || sess.title || '').includes('chieu')
         || stripVi(sess.key || '').includes('afternoon')
         || sIdx === 1;
       const targetArr = isAfternoon ? chieu : sang;
+      const targetMap = isAfternoon ? chieuMap : sangMap;
       (sess.rows || []).forEach((row, rIdx) => {
         const entries = (tt.cells[sIdx] && tt.cells[sIdx][rIdx] && tt.cells[sIdx][rIdx][colIdx]) || [];
         if (!entries.length) return;
         const pMatch = String((row && (row.label || row.name)) || (rIdx + 1)).match(/(\d+)/);
         const pNum = pMatch ? Number(pMatch[1]) : (rIdx + 1);
         const pLabel = `T${pNum}`;
-        const seen = new Set();
-        const parts = [];
+        const clsList = [];
+        const subjList = [];
         let primaryClass = '';
         entries.forEach((en) => {
-          const cls = Array.isArray(en.students) && en.students.length ? en.students.join(', ') : '';
-          if (!primaryClass && Array.isArray(en.students) && en.students.length) {
-            primaryClass = String(en.students[0] || '').trim();
+          if (Array.isArray(en.students)) {
+            en.students.forEach((stName) => {
+              const s = String(stName || '').trim();
+              if (s) {
+                if (!primaryClass) primaryClass = s;
+                if (!clsList.includes(s)) clsList.push(s);
+              }
+            });
           }
-          const subj = en.subject || en.rawSubject || '';
-          const txt = cls && subj ? `${cls} • ${subj}` : (cls || subj || 'Có tiết');
-          if (!seen.has(txt)) {
-            seen.add(txt);
-            parts.push(txt);
-          }
+          const subj = String(en.subject || en.rawSubject || '').trim();
+          if (subj && !subjList.includes(subj)) subjList.push(subj);
         });
-        const isNow = Boolean(
-          currentSlot &&
-          currentSlot.period === `Tiết ${pNum}` &&
-          ((!isAfternoon && currentSlot.session === 'Sáng') || (isAfternoon && currentSlot.session === 'Chiều'))
-        );
-        targetArr.push({ pNum, pLabel, text: parts.join(' / '), primaryClass, isNow });
+        const clsText = clsList.join('/') || 'Lớp';
+        const subjText = subjList.join('/') || '';
+        const timing = getPeriodStartEndMins(isAfternoon, pNum);
+        let timeState = 'normal';
+        if (isToday) {
+          const isNowMatch = Boolean(
+            currentSlot &&
+            currentSlot.countdownTone === 'live' &&
+            currentSlot.period === `Tiết ${pNum}` &&
+            ((!isAfternoon && currentSlot.session === 'Sáng') || (isAfternoon && currentSlot.session === 'Chiều'))
+          );
+          if (isNowMatch || (nowMins >= timing.start && nowMins < timing.end)) timeState = 'now';
+          else if (nowMins >= timing.end) timeState = 'past';
+        }
+        const item = {
+          pNum,
+          pLabel,
+          clsText,
+          subjText,
+          text: subjText ? `${clsText} • ${subjText}` : clsText,
+          primaryClass,
+          startMins: timing.start,
+          startHm: timing.startHm,
+          timeState
+        };
+        targetArr.push(item);
+        targetMap[pNum] = item;
+        allItems.push(item);
       });
     });
+
+    // Đánh dấu tiết sắp tới đầu tiên trong ngày (viền xanh nổi bật)
+    if (isToday) {
+      allItems.sort((a, b) => a.startMins - b.startMins);
+      const nextItem = allItems.find((it) => it.timeState === 'normal' && it.startMins > nowMins);
+      if (nextItem) nextItem.timeState = 'next';
+    }
+
     return {
       code: info.code,
       displayName: info.displayName,
       total: sang.length + chieu.length,
       sang,
-      chieu
+      chieu,
+      sangMap,
+      chieuMap
     };
   }
 
@@ -988,33 +1044,97 @@
 
   function renderMyPinnedSchedulesHtml(pinnedList, currentSlot) {
     if (!pinnedList.length) {
-      return `<div class="thc-my-empty">Chưa ghim GV — bấm <strong>Chọn GV</strong> (có thể chọn nhiều GV) để xem nhanh lịch hôm nay &amp; ngày mai.</div>`;
-    }
-    const now = new Date();
-    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (_schedDayOffset === 1 ? 1 : 0));
-    const dow = targetDate.getDay();
-    const dayPrefix = _schedDayOffset === 1 ? 'Ngày mai' : 'Hôm nay';
-    if (dow === 0) {
-      return `<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết dạy chính khóa.</div>`;
+      return `<div class="thc-my-empty">Chưa ghim GV — bấm <strong>Chọn GV</strong> (có thể chọn nhiều GV) để xem nhanh lịch hôm nay, ngày mai &amp; cả tuần.</div>`;
     }
     const ctx = getActiveTimetableContext();
     if (!ctx) {
       return `<div class="thc-my-empty">Chưa có dữ liệu TKB — hãy chọn hoặc đồng bộ phiên TKB trước.</div>`;
     }
 
-    const slotForHighlight = _schedDayOffset === 0 ? currentSlot : null;
-    const renderRow = (label, arr) => arr.length
-      ? `<div class="thc-my-row"><span class="thc-my-ses">${label}</span><div class="thc-my-pills">${arr.map((h) => `<button type="button" class="thc-my-pill ${h.isNow ? 'is-now' : ''}" data-open-cls="${escapeHtml(h.primaryClass || '')}" title="Bấm xem nhanh TKB lớp"><strong>${escapeHtml(h.pLabel)}</strong> ${escapeHtml(h.text)}</button>`).join('')}</div></div>`
-      : '';
+    const now = new Date();
+    const todayDow = now.getDay();
+    const isWeekView = _schedViewMode === 'week';
+    const isTodayView = _schedViewMode === 'today';
 
+    const renderGridRow = (isAfternoon, mapObj, arr, weekDayTag, isTodayRow) => {
+      if (!arr || !arr.length) return '';
+      const cellsHtml = [];
+      for (let p = 1; p <= 5; p++) {
+        const it = mapObj[p];
+        if (!it) {
+          cellsHtml.push(`<div class="thc-cell is-empty"><span class="thc-cell-t">T${p}</span></div>`);
+        } else {
+          const stCls = it.timeState !== 'normal' ? ` st-${it.timeState}` : '';
+          const tip = `${weekDayTag ? weekDayTag + ' • ' : ''}T${p} (${it.startHm}) • ${it.text} — Bấm xem TKB lớp`;
+          cellsHtml.push(
+            `<button type="button" class="thc-cell is-busy${stCls}" data-open-cls="${escapeHtml(it.primaryClass || '')}" title="${escapeHtml(tip)}">` +
+              `<span class="thc-cell-top"><span class="thc-cell-t">T${p}</span><strong class="thc-cell-cls">${escapeHtml(it.clsText)}</strong></span>` +
+              `<span class="thc-cell-subj">${escapeHtml(it.subjText || '—')}</span>` +
+            `</button>`
+          );
+        }
+      }
+      const sesBadge = weekDayTag
+        ? `<span class="thc-grid-ses is-week ${isAfternoon ? 'is-chieu' : 'is-sang'}" title="${escapeHtml(weekDayTag)} ${isAfternoon ? 'Chiều' : 'Sáng'}"><span>${escapeHtml(weekDayTag)}</span><span>${isAfternoon ? '🌤️' : '☀️'}</span></span>`
+        : `<span class="thc-grid-ses ${isAfternoon ? 'is-chieu' : 'is-sang'}" title="${isAfternoon ? 'Buổi Chiều' : 'Buổi Sáng'}">${isAfternoon ? '🌤️' : '☀️'}</span>`;
+      return `<div class="thc-grid-row${isTodayRow ? ' is-today-row' : ''}">${sesBadge}<div class="thc-grid-cells">${cellsHtml.join('')}</div></div>`;
+    };
+
+    if (isWeekView) {
+      let anyHasClasses = false;
+      const itemsHtml = pinnedList.map((pinKey) => {
+        const info = resolveTeacherEntry(ctx, pinKey);
+        let totalWeek = 0;
+        const weekRows = [];
+        for (let d = 1; d <= 6; d++) {
+          const isRowToday = d === todayDow;
+          const sch = buildTeacherDaySchedule(ctx, pinKey, d, isRowToday ? currentSlot : null, isRowToday);
+          totalWeek += sch.total;
+          const tag = `T${d + 1}`;
+          if (sch.sang.length) weekRows.push(renderGridRow(false, sch.sangMap, sch.sang, tag, isRowToday));
+          if (sch.chieu.length) weekRows.push(renderGridRow(true, sch.chieuMap, sch.chieu, tag, isRowToday));
+        }
+        if (totalWeek > 0) anyHasClasses = true;
+        const bodyHtml = weekRows.length
+          ? `<div class="thc-grid-wrap">${weekRows.join('')}</div>`
+          : `<div class="thc-my-none">Tuần này không có tiết dạy.</div>`;
+        return `
+          <div class="thc-my-item">
+            <div class="thc-my-item-head">
+              <button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>
+              <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${totalWeek > 0 ? `${totalWeek} tiết/tuần` : 'Trống'}</span>
+              <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+
+      const legendHtml = anyHasClasses
+        ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>Đã qua</span></div>`
+        : '';
+      return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
+    }
+
+    // Chế độ Hôm nay / Ngày mai
+    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (_schedViewMode === 'tomorrow' ? 1 : 0));
+    const dow = targetDate.getDay();
+    const dayPrefix = _schedViewMode === 'tomorrow' ? 'Ngày mai' : 'Hôm nay';
+    if (dow === 0) {
+      return `<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết dạy chính khóa.</div>`;
+    }
+
+    const slotForHighlight = isTodayView ? currentSlot : null;
+    let anyHasClasses = false;
     const itemsHtml = pinnedList.map((pinKey) => {
-      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, slotForHighlight);
+      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, slotForHighlight, isTodayView);
+      if (sch.total > 0) anyHasClasses = true;
       const alerts = getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow);
       const alertsHtml = alerts.length
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
       const bodyHtml = sch.total > 0
-        ? (renderRow('Sáng', sch.sang) + renderRow('Chiều', sch.chieu))
+        ? `<div class="thc-grid-wrap">${renderGridRow(false, sch.sangMap, sch.sang, '', false)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false)}</div>`
         : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết dạy.</div>`;
       return `
         <div class="thc-my-item">
@@ -1029,7 +1149,11 @@
       `;
     }).join('');
 
-    return `<div class="thc-my-list">${itemsHtml}</div>`;
+    const legendHtml = (isTodayView && anyHasClasses)
+      ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>Đã qua</span></div>`
+      : '';
+
+    return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
   }
 
   function getAllTeachersForPicker() {
@@ -1240,19 +1364,18 @@
       `;
     }
 
-    // 1 & 2) Lịch cá nhân (chuyển Hôm nay / Ngày mai + cảnh báo phát sinh + bấm mở TKB)
+    // 1 & 2) Lịch cá nhân (Hôm nay | Ngày mai | Cả tuần + cảnh báo phát sinh + bấm mở TKB)
     const pinnedList = getPinnedTeachers();
     const mySchedHtml = `
       <div class="thc-my-box">
         <div class="thc-my-head">
-          <div class="thc-my-head-left">
-            <span>⭐ Lịch</span>
-            <div class="thc-day-seg" role="group" aria-label="Chọn ngày xem lịch">
-              <button type="button" class="thc-day-btn ${_schedDayOffset === 0 ? 'active' : ''}" data-thc-day="0">Hôm nay</button>
-              <button type="button" class="thc-day-btn ${_schedDayOffset === 1 ? 'active' : ''}" data-thc-day="1">Ngày mai</button>
-            </div>
-          </div>
+          <span>⭐ Lịch cá nhân${pinnedList.length ? ` (${pinnedList.length} GV)` : ''}</span>
           <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn GV (${pinnedList.length})` : '+ Chọn GV'}</button>
+        </div>
+        <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
         </div>
         ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
       </div>
@@ -1357,9 +1480,10 @@
     }
     const liveDutyBtn = card.querySelector('#btnThcLiveDuty');
     if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => goTab('audit'));
-    card.querySelectorAll('.thc-day-btn[data-thc-day]').forEach((dBtn) => {
+    card.querySelectorAll('.thc-day-btn[data-thc-mode]').forEach((dBtn) => {
       dBtn.addEventListener('click', () => {
-        _schedDayOffset = Number(dBtn.dataset.thcDay) === 1 ? 1 : 0;
+        const m = dBtn.dataset.thcMode;
+        _schedViewMode = (m === 'tomorrow' || m === 'week') ? m : 'today';
         renderHomeCard();
       });
     });
@@ -1375,7 +1499,7 @@
         }
       });
     });
-    card.querySelectorAll('.thc-my-pill[data-open-cls]').forEach((cBtn) => {
+    card.querySelectorAll('.thc-cell[data-open-cls], .thc-my-pill[data-open-cls]').forEach((cBtn) => {
       cBtn.addEventListener('click', () => {
         const cls = cBtn.dataset.openCls;
         if (cls && global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
