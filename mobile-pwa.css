@@ -1421,14 +1421,60 @@
     display: none !important;
   }
 
-  /* Đảm bảo không cắt tiêu đề sticky trên các container cha */
+  /* Đảm bảo không cắt tiêu đề sticky trên các container cha (dùng overflow-x: clip cho iOS Safari) */
+  #freeTeachersSection,
+  .free-reconfigured-wrap,
+  .free-sub-panel,
+  #obsSuggestCard,
+  #obsLogDetails,
+  #groupFreeCard,
+  #auditDutySection,
+  #auditCard1,
   #auditCard2,
   #auditResultContainer,
   #auditPedagogyContainer,
   #auditScrollBody,
-  .audit-sub-panel {
+  .audit-sub-panel,
+  .audit-layout-shell {
     overflow: visible !important;
+    overflow-x: clip !important;
   }
+
+  /* Cố định tiêu đề cho TẤT CẢ các khối nội dung dài (cuộn hết khối tự nhường cho khối kế) */
+  .mp-sticky-title,
+  #obsLogDetails > summary.obs-log-summary-bar,
+  #auditCard1 > .free-card-title > div:first-child,
+  #auditCard2 > .free-card-title > span:first-child,
+  #obsSuggestCard > div:first-child > div:first-child,
+  #groupFreeCard > div:first-child > div:first-child {
+    position: sticky !important;
+    top: var(--mp-topbar-h, 118px) !important;
+    z-index: 24 !important;
+  }
+  #obsLogDetails > summary.obs-log-summary-bar {
+    background: #fffbeb !important;
+    border-bottom: 1.5px solid #fde68a !important;
+  }
+  #auditCard1 > .free-card-title > div:first-child,
+  #auditCard2 > .free-card-title > span:first-child {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    padding: 8px 6px !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+  }
+  #obsSuggestCard > div:first-child > div:first-child {
+    background: linear-gradient(135deg, #4338ca, #4f46e5) !important;
+    padding: 8px 10px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+  #groupFreeCard > div:first-child > div:first-child {
+    background: linear-gradient(135deg, #047857, #059669) !important;
+    padding: 8px 10px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+
   /* ---- Khối Thu gọn / Mở rộng + CỐ ĐỊNH TIÊU ĐỀ KHI CUỘN (hết khối tự chuyển sang khối kế) ---- */
   .mp-collapse-head {
     position: sticky !important;
