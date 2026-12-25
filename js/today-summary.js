@@ -17,9 +17,32 @@
     return '';
   }
 
+  let _fallbackCounts = { classes: '0', teachers: '0' };
+
+  async function refreshFallbackCounts() {
+    try {
+      if (global.SessionStore && typeof global.SessionStore.listSessions === 'function') {
+        const list = await global.SessionStore.listSessions();
+        if (Array.isArray(list) && list.length > 0) {
+          const activeId = global.SessionStore.getActiveSessionId ? global.SessionStore.getActiveSessionId() : '';
+          const pick = list.find((s) => s && s.id === activeId) || list[0];
+          if (pick) {
+            _fallbackCounts = {
+              classes: String(pick.classCount || 0),
+              teachers: String(pick.teacherCount || 0)
+            };
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   function countEntities() {
     const cls = (document.getElementById('countClasses')?.textContent || '0').trim();
     const tea = (document.getElementById('countTeachers')?.textContent || '0').trim();
+    if (cls === '0' && tea === '0' && (_fallbackCounts.classes !== '0' || _fallbackCounts.teachers !== '0')) {
+      return _fallbackCounts;
+    }
     return { classes: cls, teachers: tea };
   }
 
@@ -275,7 +298,10 @@
   function init() {
     injectGradeChips();
     renderHomeCard();
-    setTimeout(renderHomeCard, 500);
+    refreshFallbackCounts().then(() => renderHomeCard());
+    setTimeout(() => {
+      refreshFallbackCounts().then(() => renderHomeCard());
+    }, 600);
     setInterval(renderHomeCard, 30000);
     setTimeout(injectTodayMenuItem, 120);
   }

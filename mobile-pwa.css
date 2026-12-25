@@ -262,14 +262,17 @@
 }
 @media (max-width: 900px) {
   .today-home-card {
+    position: sticky !important;
+    top: var(--mp-topbar-h, 118px) !important;
+    z-index: 30 !important;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
     order: -2 !important;
     background: #ffffff;
     border: 1.5px solid #93c5fd;
     border-radius: 14px;
-    padding: 11px 12px;
+    padding: 9px 11px;
     width: 100%;
     box-sizing: border-box;
   }
@@ -1129,6 +1132,8 @@
   #groupFreeCard #btnCreateCustomGroup,
   #groupFreeCard #btnGroupClear {
     width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: 100% !important;
     min-height: 40px !important;
     display: flex !important;
@@ -1136,10 +1141,26 @@
     justify-content: center !important;
     box-sizing: border-box !important;
     margin: 0 !important;
+    padding: 6px 6px !important;
+    font-size: 12px !important;
+    overflow: hidden !important;
   }
   #groupFreeCard #groupTeaDropdownWrap {
     width: 100% !important;
     min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  #groupFreeCard #groupTeacherDropdownLabel {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  #groupFreeCard #btnSuggestAllDeptMeetings {
+    width: 100% !important;
+    justify-content: center !important;
   }
   #groupFreeCard #btnGroupClear {
     grid-column: span 2 !important;
@@ -2140,31 +2161,48 @@
   }
   .mobile-more-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .mm-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px;
+    padding: 11px 12px;
     border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #0f172a;
+    border: 1.5px solid #bfdbfe !important;
+    background: #f8fbff !important;
+    color: #1e3a8a !important;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     text-align: left;
     cursor: pointer;
+    box-sizing: border-box;
+    min-height: 46px;
   }
-  .mm-item span {
-    font-size: 18px;
+  #btnMoreProcMobileView {
+    order: 1 !important;
+    grid-column: span 2 !important;
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
   }
+  #btnMoreTodaySummary {
+    order: 2 !important;
+    grid-column: span 2 !important;
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+  }
+  .mm-item[data-mm-action="sync"] { order: 3 !important; }
+  .mm-item[data-mm-action="notes"] { order: 4 !important; }
+  .mm-item[data-mm-tab="data"] { order: 5 !important; }
+  .mm-item[data-mm-tab="directory"] { order: 6 !important; }
   .mm-item.mm-install {
+    order: 7 !important;
     grid-column: span 2;
-    background: #eff6ff;
-    border-color: #93c5fd;
-    color: #1e3a8a;
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    justify-content: center;
   }
 
   /* Lược bỏ các nút chỉ cần trên PC (giữ giao diện ĐT gọn nhẹ, nhanh) */
