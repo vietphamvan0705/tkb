@@ -3278,6 +3278,8 @@
     let curOffset = Number(initialOffset) || 0;
     let curData = null;
     let curDataUrl = '';
+    let curPngFile = null;
+    let curPngFname = '';
 
     const backdrop = document.createElement('div');
     backdrop.id = 'dailyBulletinBackdrop';
@@ -3294,11 +3296,11 @@
           </div>
         </div>
         <div style="padding:12px 16px;overflow-y:auto;flex:1;text-align:center;background:#f1f5f9;">
-          <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;" />
+          <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;-webkit-touch-callout:default;" />
         </div>
         <div class="mp-bul-footer" style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
           <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">${global.innerWidth <= 900 ? '📤 Chia sẻ ảnh Zalo' : '📋 Copy ảnh gửi Zalo'}</button>
-          <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Tải ảnh PNG</button>
+          <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Lưu ảnh PNG</button>
           <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4 (In)</button>
           <button type="button" id="btnBulDone" class="btn btn-sm btn-soft">Đóng</button>
         </div>
@@ -3310,6 +3312,12 @@
       curData = collectDailyBulletinData(curOffset);
       const canvas = createDailyBulletinCanvas(curData);
       curDataUrl = canvas.toDataURL('image/png');
+      curPngFname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
+      try {
+        curPngFile = (global.__TKB_MOBILE_SAVE__ && global.__TKB_MOBILE_SAVE__.dataUrlToFileSync)
+          ? global.__TKB_MOBILE_SAVE__.dataUrlToFileSync(curDataUrl, curPngFname, 'image/png')
+          : null;
+      } catch (_) { curPngFile = null; }
       const img = backdrop.querySelector('#imgBulPreview');
       if (img) img.src = curDataUrl;
       const b0 = backdrop.querySelector('#btnBulToday');
@@ -3325,38 +3333,35 @@
     backdrop.querySelector('#btnBulToday')?.addEventListener('click', () => { curOffset = 0; render(); });
     backdrop.querySelector('#btnBulTomorrow')?.addEventListener('click', () => { curOffset = 1; render(); });
     backdrop.querySelector('#btnBulCopyImg')?.addEventListener('click', async () => {
-      const blob = await (await fetch(curDataUrl)).blob();
-      const fname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
-      const isMob = global.innerWidth <= 900;
-      if (isMob && typeof File === 'function' && navigator.canShare) {
-        const file = new File([blob], fname, { type: 'image/png' });
-        if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title: `Bản tin điều hành ${curData.dateStr}` });
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
+      const ms = global.__TKB_MOBILE_SAVE__;
+      const isMob = (ms && ms.isMobileBrowser && ms.isMobileBrowser()) || global.innerWidth <= 900;
+      if (isMob && curPngFile && ms) {
+        // Gọi đồng bộ ngay lập tức (0 await trước navigator.share để giữ user-gesture iOS)
+        const st = await ms.shareFileSync(curPngFile, `Bản tin điều hành ${curData.dateStr}`);
+        if (st === 'shared' || st === 'aborted') return;
+        if (ms.isIOS && ms.isIOS()) {
+          ms.showIosLongPressImageSheet(curDataUrl, curPngFname, `Bản tin điều hành ${curData.dateStr}`, curPngFile);
+          return;
         }
+        ms.triggerNativeAnchorDownload(curPngFile, curPngFname);
+        return;
       }
+      const blob = curPngFile || await (await fetch(curDataUrl)).blob();
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         if (global.showAppToast) global.showAppToast('✓ Đã copy ảnh bản tin ngày — dán (Ctrl+V) vào Zalo để gửi!');
         return;
       } catch (_) {}
-      if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
-        global.ZipExporter.triggerBlobDownload(blob, fname);
-        if (global.showAppToast) global.showAppToast('Trình duyệt không hỗ trợ copy trực tiếp — đã tải ảnh PNG về máy để gửi Zalo.');
-      } else {
-        notifyUser('Không chia sẻ hoặc copy trực tiếp được ảnh, vui lòng bấm "Tải ảnh PNG".', 'Bản tin ngày', 'warn');
-      }
+      triggerSafeBlobDownload(blob, curPngFname, { dataUrl: curDataUrl, title: `Bản tin điều hành ${curData.dateStr}` });
     });
     backdrop.querySelector('#btnBulDlPng')?.addEventListener('click', async () => {
-      const blob = await (await fetch(curDataUrl)).blob();
-      const fname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
-      if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
-        global.ZipExporter.triggerBlobDownload(blob, fname);
+      const ms = global.__TKB_MOBILE_SAVE__;
+      if (ms && ms.isIOS && ms.isIOS()) {
+        ms.showIosLongPressImageSheet(curDataUrl, curPngFname, `Bản tin điều hành ${curData.dateStr}`, curPngFile);
+        return;
       }
+      const blob = curPngFile || await (await fetch(curDataUrl)).blob();
+      triggerSafeBlobDownload(blob, curPngFname, { dataUrl: curDataUrl, title: `Bản tin điều hành ${curData.dateStr}` });
     });
     backdrop.querySelector('#btnBulWord')?.addEventListener('click', () => exportDailyBulletinWord(curData));
   }
@@ -3370,11 +3375,14 @@
     return clean || 'TKB';
   }
 
-  function triggerSafeBlobDownload(blob, filename) {
+  function triggerSafeBlobDownload(blob, filename, opts) {
     const safeName = String(filename || 'file.dat').replace(/_/g, '-');
-    if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
-      global.ZipExporter.triggerBlobDownload(blob, safeName);
-      return;
+    const ms = global.__TKB_MOBILE_SAVE__;
+    if (ms && typeof ms.saveOrShareBlob === 'function' && ms.isMobileBrowser && ms.isMobileBrowser()) {
+      return ms.saveOrShareBlob(blob, safeName, opts || {});
+    }
+    if (global.__FET_DESKTOP_BRIDGE__ && global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
+      return global.ZipExporter.triggerBlobDownload(blob, safeName);
     }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -3382,7 +3390,7 @@
     a.download = safeName;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1200);
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1800);
   }
 
   function getPinnedTaughtClasses(ctx, pinnedList) {
@@ -3897,32 +3905,32 @@
       });
     });
 
-    backdrop.querySelector('#btnIcsDownload')?.addEventListener('click', () => {
+    backdrop.querySelector('#btnIcsDownload')?.addEventListener('click', async () => {
       if (!curBuilt || !curBuilt.totalEvents) {
         notifyUser('Không có sự kiện nào để xuất trong tuần đã chọn.', 'Lịch iPhone', 'warn');
         return;
       }
+      const ms = global.__TKB_MOBILE_SAVE__;
+      if (ms && typeof ms.openIcsOnMobile === 'function' && ms.isMobileBrowser && ms.isMobileBrowser()) {
+        await ms.openIcsOnMobile(curBuilt.icsText, curBuilt.filename, `Lịch dạy ${curBuilt.displayName}`, false);
+        return;
+      }
       const blob = new Blob([curBuilt.icsText], { type: 'text/calendar;charset=utf-8' });
-      triggerSafeBlobDownload(blob, curBuilt.filename);
-      if (global.showAppToast) global.showAppToast(`Đã xuất ${curBuilt.filename}`);
+      triggerSafeBlobDownload(blob, curBuilt.filename, { icsText: curBuilt.icsText, title: `Lịch dạy ${curBuilt.displayName}` });
+      if (global.showAppToast) global.showAppToast(`Đã tải ${curBuilt.filename}`);
     });
     backdrop.querySelector('#btnIcsShare')?.addEventListener('click', async () => {
       if (!curBuilt || !curBuilt.totalEvents) {
         notifyUser('Không có sự kiện nào để chia sẻ trong tuần đã chọn.', 'Lịch iPhone', 'warn');
         return;
       }
-      const blob = new Blob([curBuilt.icsText], { type: 'text/calendar;charset=utf-8' });
-      try {
-        const file = new File([blob], curBuilt.filename, { type: 'text/calendar' });
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-          await navigator.share({ files: [file], title: `Lịch dạy ${curBuilt.displayName}` });
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+      const ms = global.__TKB_MOBILE_SAVE__;
+      if (ms && typeof ms.openIcsOnMobile === 'function') {
+        await ms.openIcsOnMobile(curBuilt.icsText, curBuilt.filename, `Lịch dạy ${curBuilt.displayName}`, true);
+        return;
       }
+      const blob = new Blob([curBuilt.icsText], { type: 'text/calendar;charset=utf-8' });
       triggerSafeBlobDownload(blob, curBuilt.filename);
-      if (global.showAppToast) global.showAppToast(`Đã tải ${curBuilt.filename} — mở để nạp vào Lịch.`);
     });
 
     refreshSummary();
@@ -4239,10 +4247,19 @@
     const clockGhost = backdrop.querySelector('.thc-wp-clock-ghost');
     if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
 
+    let curWpDataUrl = '';
+    let curWpFile = null;
     const renderPreview = () => {
       curResult = createLockWallpaperCanvas(ctx, selTea.value, themeKey);
-      imgEl.src = curResult.canvas.toDataURL('image/png');
+      curWpDataUrl = curResult.canvas.toDataURL('image/png');
+      imgEl.src = curWpDataUrl;
       clockGhost.classList.toggle('is-light-bg', themeKey === 'light');
+      try {
+        const ms = global.__TKB_MOBILE_SAVE__;
+        curWpFile = (ms && ms.dataUrlToFileSync)
+          ? ms.dataUrlToFileSync(curWpDataUrl, curResult.filename, 'image/png')
+          : null;
+      } catch (_) { curWpFile = null; }
     };
 
     const close = () => backdrop.remove();
@@ -4258,31 +4275,33 @@
       });
     });
 
-    const getCanvasBlob = () => new Promise((resolve) => {
-      curResult.canvas.toBlob((b) => resolve(b), 'image/png');
-    });
-
     backdrop.querySelector('#btnWpDownload')?.addEventListener('click', async () => {
       if (!curResult) return;
-      const blob = await getCanvasBlob();
-      if (blob) triggerSafeBlobDownload(blob, curResult.filename);
+      const ms = global.__TKB_MOBILE_SAVE__;
+      if (ms && ms.isIOS && ms.isIOS()) {
+        ms.showIosLongPressImageSheet(curWpDataUrl, curResult.filename, `Hình nền TKB ${curResult.displayName}`, curWpFile);
+        return;
+      }
+      const blob = curWpFile || await new Promise((resolve) => curResult.canvas.toBlob(resolve, 'image/png'));
+      if (blob) triggerSafeBlobDownload(blob, curResult.filename, { dataUrl: curWpDataUrl, title: `Hình nền TKB ${curResult.displayName}` });
       if (global.showAppToast) global.showAppToast(`Đã tải ${curResult.filename}`);
     });
     backdrop.querySelector('#btnWpShare')?.addEventListener('click', async () => {
       if (!curResult) return;
-      const blob = await getCanvasBlob();
-      if (!blob) return;
-      try {
-        const file = new File([blob], curResult.filename, { type: 'image/png' });
-        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-          await navigator.share({ files: [file], title: `Hình nền TKB ${curResult.displayName}` });
+      const ms = global.__TKB_MOBILE_SAVE__;
+      // Gọi đồng bộ NGAY LẬP TỨC với file đã dựng sẵn (0 await trước navigator.share -> chạy mượt 100% trên iPhone PWA)
+      if (curWpFile && ms && typeof ms.shareFileSync === 'function') {
+        const st = await ms.shareFileSync(curWpFile, `Hình nền TKB ${curResult.displayName}`);
+        if (st === 'shared' || st === 'aborted') return;
+        if (ms.isIOS && ms.isIOS()) {
+          ms.showIosLongPressImageSheet(curWpDataUrl, curResult.filename, `Hình nền TKB ${curResult.displayName}`, curWpFile);
           return;
         }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+        ms.triggerNativeAnchorDownload(curWpFile, curResult.filename);
+        return;
       }
-      triggerSafeBlobDownload(blob, curResult.filename);
-      if (global.showAppToast) global.showAppToast(`Đã tải ${curResult.filename} về máy.`);
+      const blob = curWpFile || await new Promise((resolve) => curResult.canvas.toBlob(resolve, 'image/png'));
+      if (blob) triggerSafeBlobDownload(blob, curResult.filename, { dataUrl: curWpDataUrl, title: `Hình nền TKB ${curResult.displayName}` });
     });
 
     renderPreview();

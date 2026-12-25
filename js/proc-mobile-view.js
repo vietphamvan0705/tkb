@@ -700,31 +700,31 @@
     ctx.textAlign = 'right';
     ctx.fillText(`Xuất từ TKB All-in-One • ${new Date().toLocaleString('vi-VN')}`, W - pad, H - 12);
 
+    const rawName = `Phan phong coi thi ${shiftTitle || slot.subject || slot.name || 'Ca thi'} ${slot.date || ''}`;
+    const safeName = stripVi(rawName)
+      .replace(/[^a-z0-9\-\s]+/g, ' ')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-') + '.png';
+
+    const ms = global.__TKB_MOBILE_SAVE__;
+    if (ms && typeof ms.canvasToFileSync === 'function') {
+      const built = ms.canvasToFileSync(canvas, safeName, 'image/png');
+      const st = await ms.shareFileSync(built.file, `Phân phòng coi thi - ${shiftTitle || slot.subject || ''}`);
+      if (st === 'shared' || st === 'aborted') return;
+      if (ms.isIOS && ms.isIOS()) {
+        ms.showIosLongPressImageSheet(built.dataUrl, safeName, `Phân phòng coi thi - ${shiftTitle || slot.subject || ''}`, built.file);
+        return;
+      }
+      ms.triggerNativeAnchorDownload(built.file, safeName);
+      return;
+    }
+
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) {
       notifyAlert('Không tạo được tệp ảnh PNG.', 'Lỗi xuất ảnh', 'danger');
       return;
     }
-
-    const rawName = `Phan-phong-coi-thi-${shiftTitle || slot.subject || slot.name || 'Ca-thi'}-${slot.date || ''}`;
-    const safeName = stripVi(rawName)
-      .replace(/[^a-z0-9\-]+/g, '-')
-      .replace(/-+/g, '-')
-      .replace(/^-|-$/g, '') + '.png';
-
-    const file = new File([blob], safeName, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: `Phân phòng coi thi - ${shiftTitle || slot.subject || ''}`
-        });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

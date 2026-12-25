@@ -14,8 +14,266 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v98';
+  const WEB_UI_VERSION = 'v99';
   global.MobilePwaVersion = WEB_UI_VERSION;
+
+  // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
+  function isIOSDevice() {
+    const ua = (navigator && navigator.userAgent) || '';
+    const plat = (navigator && navigator.platform) || '';
+    return /iPad|iPhone|iPod/i.test(ua) || (plat === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  }
+
+  function isStandalonePwaMode() {
+    try {
+      if (global.navigator && global.navigator.standalone === true) return true;
+      if (global.matchMedia && global.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function isMobileBrowserEnv() {
+    if (isDesktopExe()) return false;
+    const ua = (navigator && navigator.userAgent) || '';
+    return isIOSDevice() || /Android|Mobile|iPhone|iPad/i.test(ua) || (typeof global.innerWidth === 'number' && global.innerWidth <= 900);
+  }
+
+  function sanitizeMobileFilename(filename) {
+    return String(filename || 'file.dat').replace(/[\\/:*?"<>|]+/g, '-').replace(/_+/g, '-').trim() || 'file.dat';
+  }
+
+  function dataUrlToFileSync(dataUrl, filename, fallbackMime) {
+    const safeName = sanitizeMobileFilename(filename);
+    const parts = String(dataUrl || '').split(',');
+    const header = parts[0] || '';
+    const b64 = parts[1] || '';
+    const m = header.match(/data:([^;]+);/i);
+    const mime = (m && m[1]) || fallbackMime || 'image/png';
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    try {
+      return new File([bytes], safeName, { type: mime });
+    } catch (_) {
+      return new Blob([bytes], { type: mime });
+    }
+  }
+
+  function canvasToFileSync(canvas, filename, mime) {
+    const m = mime || 'image/png';
+    const dataUrl = canvas.toDataURL(m);
+    const file = dataUrlToFileSync(dataUrl, filename, m);
+    return { dataUrl, file };
+  }
+
+  function triggerNativeAnchorDownload(blobOrUrl, filename) {
+    const safeName = sanitizeMobileFilename(filename);
+    const isStrUrl = typeof blobOrUrl === 'string';
+    const url = isStrUrl ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (!isStrUrl) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 2500);
+  }
+
+  async function shareFileSync(file, title) {
+    if (!file || typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+      return 'unsupported';
+    }
+    try {
+      if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+        return 'unsupported';
+      }
+    } catch (_) {
+      return 'unsupported';
+    }
+    try {
+      await navigator.share({ files: [file], title: title || file.name || 'TKB All-in-One' });
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted';
+      return 'unsupported';
+    }
+  }
+
+  function showIosLongPressImageSheet(dataUrlOrBlob, filename, title, prebuiltFile) {
+    const safeName = sanitizeMobileFilename(filename || 'TKB.png');
+    document.getElementById('mpSaveImageSheet')?.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'mpSaveImageSheet';
+    backdrop.className = 'mp-save-img-backdrop thc-personal-modal';
+    backdrop.innerHTML = `
+      <div class="mp-save-img-card" role="dialog" aria-modal="true" aria-label="${title || 'Lưu ảnh về điện thoại'}">
+        <div class="mp-save-img-head">
+          <strong>🖼️ ${title || 'Lưu ảnh về điện thoại'}</strong>
+          <button type="button" class="thc-pm-close" id="btnCloseMpSaveImg" aria-label="Đóng">✕</button>
+        </div>
+        <div class="mp-save-img-tip">👆 <strong>Nhấn giữ trực tiếp vào ảnh bên dưới</strong> → chọn <strong>"Lưu vào Ảnh"</strong> (hoặc bấm nút Chia sẻ bên dưới).</div>
+        <div class="mp-save-img-stage">
+          <img id="imgMpSavePreview" alt="${safeName}" />
+        </div>
+        <div class="mp-save-img-foot">
+          <button type="button" class="thc-pm-btn is-teal" id="btnMpSaveShareNow">📤 Chia sẻ / Lưu Ảnh</button>
+          <button type="button" class="thc-pm-btn" id="btnMpSaveCloseBtn">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const imgEl = backdrop.querySelector('#imgMpSavePreview');
+    let readyFile = prebuiltFile || null;
+    let objUrl = '';
+
+    if (typeof dataUrlOrBlob === 'string') {
+      imgEl.src = dataUrlOrBlob;
+      if (!readyFile) {
+        try { readyFile = dataUrlToFileSync(dataUrlOrBlob, safeName, 'image/png'); } catch (_) {}
+      }
+    } else if (dataUrlOrBlob instanceof Blob) {
+      if (!readyFile) {
+        try { readyFile = new File([dataUrlOrBlob], safeName, { type: dataUrlOrBlob.type || 'image/png' }); } catch (_) { readyFile = dataUrlOrBlob; }
+      }
+      const reader = new FileReader();
+      reader.onload = () => { if (reader.result) imgEl.src = String(reader.result); };
+      reader.onerror = () => { objUrl = URL.createObjectURL(dataUrlOrBlob); imgEl.src = objUrl; };
+      reader.readAsDataURL(dataUrlOrBlob);
+    }
+
+    const close = () => {
+      if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (_) {} }
+      backdrop.remove();
+    };
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    backdrop.querySelector('#btnCloseMpSaveImg')?.addEventListener('click', close);
+    backdrop.querySelector('#btnMpSaveCloseBtn')?.addEventListener('click', close);
+    backdrop.querySelector('#btnMpSaveShareNow')?.addEventListener('click', async () => {
+      if (readyFile) {
+        const st = await shareFileSync(readyFile, title || safeName);
+        if (st === 'shared' || st === 'aborted') return;
+      }
+      if (global.showAppToast) global.showAppToast('Hãy nhấn giữ trực tiếp lên ảnh rồi chọn "Lưu vào Ảnh".');
+    });
+  }
+
+  async function openIcsOnMobile(icsText, filename, title, preferShare) {
+    const safeName = sanitizeMobileFilename(filename || 'Lich-day.ics');
+    let file = null;
+    try {
+      file = new File([icsText], safeName, { type: 'text/calendar' });
+    } catch (_) {
+      file = new Blob([icsText], { type: 'text/calendar;charset=utf-8' });
+    }
+
+    if (isIOSDevice()) {
+      if (preferShare || isStandalonePwaMode()) {
+        const st = await shareFileSync(file, title || safeName);
+        if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+      }
+      // Trên Safari thường iOS (hoặc fallback PWA): mở luồng data:text/calendar để Safari bật thẳng "Thêm tất cả" vào Lịch
+      try {
+        const dataUri = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText);
+        const a = document.createElement('a');
+        a.href = dataUri;
+        if (isStandalonePwaMode()) a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return { ok: true, mode: 'ios-calendar' };
+      } catch (_) {}
+    }
+
+    if (preferShare) {
+      const st = await shareFileSync(file, title || safeName);
+      if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+    }
+    triggerNativeAnchorDownload(new Blob([icsText], { type: 'text/calendar;charset=utf-8' }), safeName);
+    return { ok: true, mode: 'download' };
+  }
+
+  async function saveOrShareBlob(blobOrFile, filename, opts) {
+    const options = opts || {};
+    const safeName = sanitizeMobileFilename(filename || (blobOrFile && blobOrFile.name) || 'file.dat');
+    const mime = (blobOrFile && blobOrFile.type) || options.mime || '';
+    const isImage = /^image\//i.test(mime) || /\.(?:png|jpe?g|webp)$/i.test(safeName);
+    const isIcs = /text\/calendar/i.test(mime) || /\.ics$/i.test(safeName);
+
+    let file = blobOrFile;
+    if (blobOrFile instanceof Blob && !(blobOrFile instanceof File)) {
+      try { file = new File([blobOrFile], safeName, { type: mime || 'application/octet-stream' }); } catch (_) {}
+    }
+
+    if (isIOSDevice()) {
+      if (isImage) {
+        if (options.preferLongPress) {
+          showIosLongPressImageSheet(options.dataUrl || blobOrFile, safeName, options.title || 'Lưu ảnh về iPhone', file);
+          return { ok: true, mode: 'ios-longpress' };
+        }
+        const st = await shareFileSync(file, options.title || safeName);
+        if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+        showIosLongPressImageSheet(options.dataUrl || blobOrFile, safeName, options.title || 'Lưu ảnh về iPhone', file);
+        return { ok: true, mode: 'ios-longpress' };
+      }
+      if (isIcs) {
+        if (options.icsText) {
+          return openIcsOnMobile(options.icsText, safeName, options.title, !!options.preferShare);
+        }
+        const st = await shareFileSync(file, options.title || safeName);
+        if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+        try {
+          const txt = await blobOrFile.text();
+          return openIcsOnMobile(txt, safeName, options.title, false);
+        } catch (_) {}
+      }
+      if (isStandalonePwaMode() || options.preferShare) {
+        const st = await shareFileSync(file, options.title || safeName);
+        if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+      }
+      triggerNativeAnchorDownload(blobOrFile, safeName);
+      return { ok: true, mode: 'download' };
+    }
+
+    if (options.preferShare) {
+      const st = await shareFileSync(file, options.title || safeName);
+      if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
+    }
+    triggerNativeAnchorDownload(blobOrFile, safeName);
+    return { ok: true, mode: 'download' };
+  }
+
+  function installMobileDownloadPatch() {
+    if (isDesktopExe()) return;
+    if (!global.ZipExporter || typeof global.ZipExporter.triggerBlobDownload !== 'function') return;
+    if (global.ZipExporter.__mpMobilePatched) return;
+    const origDownload = global.ZipExporter.triggerBlobDownload.bind(global.ZipExporter);
+    global.ZipExporter.__mpMobilePatched = true;
+    global.ZipExporter.triggerBlobDownload = async function (blob, filename, options) {
+      if (!isMobileBrowserEnv()) {
+        return origDownload(blob, filename, options);
+      }
+      return saveOrShareBlob(blob, filename, options || {});
+    };
+  }
+
+  global.__TKB_MOBILE_SAVE__ = {
+    isIOS: isIOSDevice,
+    isStandalonePwa: isStandalonePwaMode,
+    isMobileBrowser: isMobileBrowserEnv,
+    sanitizeMobileFilename,
+    dataUrlToFileSync,
+    canvasToFileSync,
+    shareFileSync,
+    showIosLongPressImageSheet,
+    openIcsOnMobile,
+    saveOrShareBlob,
+    triggerNativeAnchorDownload
+  };
 
   async function forceHardReload(newCacheName) {
     if (isDesktopExe() || global.location.protocol === 'file:') {
@@ -369,35 +627,23 @@
       notifyAlert('Chưa có ảnh Thời khóa biểu để chia sẻ. Hãy nạp phiên TKB hoặc chọn Lớp/GV trước.', 'Chia sẻ ảnh TKB', 'warn');
       return;
     }
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) {
+    const label = (document.querySelector('#itemSelect option:checked')?.textContent || 'Thoi Khoa Bieu').trim();
+    const safeName = sanitizeMobileFilename(label + '.png');
+    let built = null;
+    try {
+      built = canvasToFileSync(canvas, safeName, 'image/png');
+    } catch (_) {
       notifyAlert('Không tạo được tệp ảnh PNG.', 'Lỗi xuất ảnh', 'danger');
       return;
     }
-    const label = (document.querySelector('#itemSelect option:checked')?.textContent || 'Thoi-Khoa-Bieu').trim();
-    const safeName = label.replace(/[\\/:*?"<>|]+/g, '-').replace(/_+/g, '-') + '.png';
-    const file = new File([blob], safeName, { type: 'image/png' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: 'Thời khóa biểu - ' + label
-        });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
+    // Gọi navigator.share NGAY LẬP TỨC đồng bộ trong lượt chạm (giữ nguyên user-gesture trên iOS Safari / PWA)
+    const st = await shareFileSync(built.file, 'Thời khóa biểu - ' + label);
+    if (st === 'shared' || st === 'aborted') return;
+    if (isIOSDevice()) {
+      showIosLongPressImageSheet(built.dataUrl, safeName, 'Lưu ảnh TKB - ' + label, built.file);
+      return;
     }
-    // Fallback tải ảnh về máy
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = safeName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    triggerNativeAnchorDownload(built.file, safeName);
   }
 
   function injectMobileShareButton() {
@@ -1973,6 +2219,7 @@
 
   function init() {
     cleanupReloadParam();
+    installMobileDownloadPatch();
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
