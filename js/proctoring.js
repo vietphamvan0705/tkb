@@ -9899,61 +9899,75 @@
       });
     }
     if ($('btnProcImportJson') && $('inpProcJsonFile')) {
-      $('btnProcImportJson').addEventListener('click', () => $('inpProcJsonFile').click());
+      const importProctoringFromParsed = (parsed, fileName) => {
+        if (parsed.workMode === 'tkb' || parsed.workMode === 'independent') pState.workMode = parsed.workMode;
+        if (parsed.settings) applySettingsToInputs(parsed.settings);
+        pState.slots = Array.isArray(parsed.slots) ? parsed.slots : [];
+        pState.excludedTeachers = Array.isArray(parsed.excludedTeachers) ? parsed.excludedTeachers : [];
+        pState.bghDefaultApplied = pState.excludedTeachers.length > 0;
+        ensureDefaultBghAndCouncilExcluded(true);
+        pState.teacherMaxMap = parsed.teacherMaxMap || {};
+        pState.slotBusyMap = parsed.slotBusyMap || {};
+        pState.userSlotExemptMap = parsed.userSlotExemptMap || {};
+        pState.fixedHallMap = parsed.fixedHallMap || {};
+        pState.roomRenames = parsed.roomRenames || {};
+        if (Array.isArray(parsed.customProctors)) pState.customProctors = parsed.customProctors;
+        if (Array.isArray(parsed.examWaves)) pState.examWaves = parsed.examWaves;
+        if (parsed.activeWaveId !== undefined) pState.activeWaveId = parsed.activeWaveId || '';
+        if (parsed.calcQuotaConfig !== undefined) pState.calcQuotaConfig = parsed.calcQuotaConfig;
+        pState.assignments = parsed.assignments || {};
+        pState.lockedCells = parsed.lockedCells || {};
+        pState.activePresetName = (parsed.settings && parsed.settings.examTitle) || String(fileName || 'Ky thi').replace(/\.json$/i, '');
+        try {
+          const pMap = loadPresetsMap();
+          pMap[pState.activePresetName] = {
+            workMode: pState.workMode,
+            settings: getSettings(),
+            slots: pState.slots,
+            excludedTeachers: pState.excludedTeachers,
+            teacherMaxMap: pState.teacherMaxMap,
+            slotBusyMap: pState.slotBusyMap,
+            slotPoolPinnedMap: pState.slotPoolPinnedMap || {},
+            userSlotExemptMap: pState.userSlotExemptMap || {},
+            fixedHallMap: pState.fixedHallMap || {},
+            teachingBalanceMap: pState.teachingBalanceMap || {},
+            teacherHistoryMap: pState.teacherHistoryMap || {},
+            roomRenames: pState.roomRenames || {},
+            customProctors: pState.customProctors,
+            assignments: pState.assignments,
+            lockedCells: pState.lockedCells,
+            changeLog: Array.isArray(pState.changeLog) ? pState.changeLog.slice(0, 300) : [],
+            examWaves: pState.examWaves || [],
+            activeWaveId: pState.activeWaveId || '',
+            calcQuotaConfig: pState.calcQuotaConfig || null,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(getPresetsStorageKey(), JSON.stringify(pMap));
+        } catch (_) {}
+        saveState();
+        ensureSlotTkbSessionsLoaded().then(() => refresh());
+        refresh();
+        if (global.showAppToast) global.showAppToast(`✓ Đã nhập dữ liệu kỳ thi từ ${fileName}!`);
+      };
+
+      $('btnProcImportJson').addEventListener('click', () => {
+        if (typeof global.openLocalJsonQuickRestoreModal === 'function') {
+          global.openLocalJsonQuickRestoreModal({
+            kind: 'proctoring',
+            title: 'Nhập dữ liệu Kỳ thi Coi thi (.json)',
+            onLoaded: (parsed, fName) => importProctoringFromParsed(parsed, fName),
+            onPickOther: () => $('inpProcJsonFile').click()
+          });
+        } else {
+          $('inpProcJsonFile').click();
+        }
+      });
       $('inpProcJsonFile').addEventListener('change', async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
           const parsed = JSON.parse(await file.text());
-          if (parsed.workMode === 'tkb' || parsed.workMode === 'independent') pState.workMode = parsed.workMode;
-          if (parsed.settings) applySettingsToInputs(parsed.settings);
-          pState.slots = Array.isArray(parsed.slots) ? parsed.slots : [];
-          pState.excludedTeachers = Array.isArray(parsed.excludedTeachers) ? parsed.excludedTeachers : [];
-          pState.bghDefaultApplied = pState.excludedTeachers.length > 0;
-          ensureDefaultBghAndCouncilExcluded(true);
-          pState.teacherMaxMap = parsed.teacherMaxMap || {};
-          pState.slotBusyMap = parsed.slotBusyMap || {};
-          pState.userSlotExemptMap = parsed.userSlotExemptMap || {};
-          pState.fixedHallMap = parsed.fixedHallMap || {};
-          pState.roomRenames = parsed.roomRenames || {};
-          if (Array.isArray(parsed.customProctors)) pState.customProctors = parsed.customProctors;
-          if (Array.isArray(parsed.examWaves)) pState.examWaves = parsed.examWaves;
-          if (parsed.activeWaveId !== undefined) pState.activeWaveId = parsed.activeWaveId || '';
-          if (parsed.calcQuotaConfig !== undefined) pState.calcQuotaConfig = parsed.calcQuotaConfig;
-          pState.assignments = parsed.assignments || {};
-          pState.lockedCells = parsed.lockedCells || {};
-          pState.activePresetName = (parsed.settings && parsed.settings.examTitle) || file.name.replace(/\.json$/i, '');
-          // Tự lưu kỳ thi vừa nhập vào danh sách đã lưu để lần sau mở lại tự khôi phục đúng kỳ này
-          try {
-            const pMap = loadPresetsMap();
-            pMap[pState.activePresetName] = {
-              workMode: pState.workMode,
-              settings: getSettings(),
-              slots: pState.slots,
-              excludedTeachers: pState.excludedTeachers,
-              teacherMaxMap: pState.teacherMaxMap,
-              slotBusyMap: pState.slotBusyMap,
-        slotPoolPinnedMap: pState.slotPoolPinnedMap || {},
-        userSlotExemptMap: pState.userSlotExemptMap || {},
-        fixedHallMap: pState.fixedHallMap || {},
-        teachingBalanceMap: pState.teachingBalanceMap || {},
-        teacherHistoryMap: pState.teacherHistoryMap || {},
-              roomRenames: pState.roomRenames || {},
-              customProctors: pState.customProctors,
-              assignments: pState.assignments,
-              lockedCells: pState.lockedCells,
-        changeLog: Array.isArray(pState.changeLog) ? pState.changeLog.slice(0, 300) : [],
-              examWaves: pState.examWaves || [],
-              activeWaveId: pState.activeWaveId || '',
-              calcQuotaConfig: pState.calcQuotaConfig || null,
-              savedAt: Date.now()
-            };
-            localStorage.setItem(getPresetsStorageKey(), JSON.stringify(pMap));
-          } catch (_) {}
-          saveState();
-          ensureSlotTkbSessionsLoaded().then(() => refresh());
-          refresh();
-          if (global.showAppToast) global.showAppToast(`✓ Đã nhập dữ liệu kỳ thi từ ${file.name}!`);
+          importProctoringFromParsed(parsed, file.name);
         } catch (err) {
           if (global.showAppToast) global.showAppToast(`Lỗi đọc file JSON: ${err.message || err}`);
         }

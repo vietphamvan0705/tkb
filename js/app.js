@@ -13246,7 +13246,58 @@
     // Không tự đóng popup khi click vào vùng tối nền
 
     if (els.btnBackupSessions) els.btnBackupSessions.addEventListener('click', backupAllSessionsJson);
-    if (els.btnRestoreSessions) els.btnRestoreSessions.addEventListener('click', () => els.sessionsJsonInput.click());
+    const restoreSessionsFromParsed = async (parsed) => {
+      const isAllInOne = parsed && !Array.isArray(parsed) && parsed.__allInOneBackup;
+      const arr = isAllInOne ? parsed.sessions : parsed;
+      if (!Array.isArray(arr)) throw new Error('File JSON không đúng định dạng sao lưu.');
+      const okRestore = await window.showAppConfirm({
+        title: 'Xác nhận khôi phục dữ liệu sao lưu',
+        message: isAllInOne
+          ? `File sao lưu trọn bộ chứa ${arr.length} phiên TKB cùng Danh bạ SĐT/Email, Tổ CM và Cài đặt.\nKhôi phục sẽ ghi đè dữ liệu hiện tại trên máy. Bạn có chắc muốn tiếp tục?`
+          : `File sao lưu chứa ${arr.length} phiên TKB.\nBạn có muốn nhập và ghi đè các phiên trùng mã vào máy không?`,
+        okText: '📥 Khôi phục ngay',
+        cancelText: 'Hủy',
+        tone: 'warn'
+      });
+      if (!okRestore) return;
+      for (const it of arr) {
+        if (it && it.id && it.payload) {
+          await window.SessionStore.saveSession(it);
+        }
+      }
+      let restoredKeys = 0;
+      if (isAllInOne && parsed.localStorage && window.TKBBridge && typeof window.TKBBridge.restoreAllStorageSnapshot === 'function') {
+        restoredKeys = window.TKBBridge.restoreAllStorageSnapshot(parsed.localStorage);
+        state.settings = loadSavedSettings();
+        state.nameMaps = loadSavedNameMaps();
+        syncSettingsToInputs();
+      }
+      await refreshSessionsUI();
+      if (window.ProctoringManager && typeof window.ProctoringManager.invalidateSessionCache === 'function') {
+        window.ProctoringManager.invalidateSessionCache('');
+      }
+      showToast(isAllInOne
+        ? `✓ Đã khôi phục ${arr.length} phiên TKB & ${restoredKeys} mục cài đặt/danh bạ/lịch sử!`
+        : `✓ Đã khôi phục ${arr.length} phiên TKB!`);
+    };
+
+    if (els.btnRestoreSessions) {
+      els.btnRestoreSessions.addEventListener('click', () => {
+        if (typeof window.openLocalJsonQuickRestoreModal === 'function') {
+          window.openLocalJsonQuickRestoreModal({
+            kind: 'allinone',
+            title: 'Khôi phục bản sao lưu AllInOne (.json)',
+            onLoaded: async (parsed) => {
+              try { await restoreSessionsFromParsed(parsed); }
+              catch (err) { showAppAlertModal('Lỗi nhập JSON phiên TKB:\n' + (err.message || err)); }
+            },
+            onPickOther: () => els.sessionsJsonInput && els.sessionsJsonInput.click()
+          });
+        } else if (els.sessionsJsonInput) {
+          els.sessionsJsonInput.click();
+        }
+      });
+    }
     if (els.sessionsJsonInput) {
       els.sessionsJsonInput.addEventListener('change', async (e) => {
         const f = e.target.files && e.target.files[0];
@@ -13254,38 +13305,7 @@
         if (!f) return;
         try {
           const parsed = JSON.parse(await f.text());
-          const isAllInOne = parsed && !Array.isArray(parsed) && parsed.__allInOneBackup;
-          const arr = isAllInOne ? parsed.sessions : parsed;
-          if (!Array.isArray(arr)) throw new Error('File JSON không đúng định dạng sao lưu.');
-          const okRestore = await window.showAppConfirm({
-            title: 'Xác nhận khôi phục dữ liệu sao lưu',
-            message: isAllInOne
-              ? `File sao lưu trọn bộ chứa ${arr.length} phiên TKB cùng Danh bạ SĐT/Email, Tổ CM và Cài đặt.\nKhôi phục sẽ ghi đè dữ liệu hiện tại trên máy. Bạn có chắc muốn tiếp tục?`
-              : `File sao lưu chứa ${arr.length} phiên TKB.\nBạn có muốn nhập và ghi đè các phiên trùng mã vào máy không?`,
-            okText: '📥 Khôi phục ngay',
-            cancelText: 'Hủy',
-            tone: 'warn'
-          });
-          if (!okRestore) return;
-          for (const it of arr) {
-            if (it && it.id && it.payload) {
-              await window.SessionStore.saveSession(it);
-            }
-          }
-          let restoredKeys = 0;
-          if (isAllInOne && parsed.localStorage && window.TKBBridge && typeof window.TKBBridge.restoreAllStorageSnapshot === 'function') {
-            restoredKeys = window.TKBBridge.restoreAllStorageSnapshot(parsed.localStorage);
-            state.settings = loadSavedSettings();
-            state.nameMaps = loadSavedNameMaps();
-            syncSettingsToInputs();
-          }
-          await refreshSessionsUI();
-          if (window.ProctoringManager && typeof window.ProctoringManager.invalidateSessionCache === 'function') {
-            window.ProctoringManager.invalidateSessionCache('');
-          }
-          showToast(isAllInOne
-            ? `✓ Đã khôi phục ${arr.length} phiên TKB & ${restoredKeys} mục cài đặt/danh bạ/lịch sử!`
-            : `✓ Đã khôi phục ${arr.length} phiên TKB!`);
+          await restoreSessionsFromParsed(parsed);
         } catch (err) {
           showAppAlertModal('Lỗi nhập JSON phiên TKB:\n' + (err.message || err));
         }
@@ -13905,6 +13925,100 @@
     if (!els.sessionsModal) return;
     els.sessionsModal.classList.remove('visible');
   }
+
+  window.openLocalJsonQuickRestoreModal = async function openLocalJsonQuickRestoreModal(opts) {
+    const o = opts || {};
+    const kind = o.kind || 'allinone';
+    const onPickOther = typeof o.onPickOther === 'function' ? o.onPickOther : null;
+    const onLoaded = typeof o.onLoaded === 'function' ? o.onLoaded : null;
+    if (!(window.location && window.location.protocol.startsWith('http'))) {
+      if (onPickOther) onPickOther();
+      return;
+    }
+    let files = [];
+    let exeDir = '';
+    try {
+      const resp = await fetch(`/__scan-app-json?kind=${encodeURIComponent(kind)}`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.files)) {
+          files = data.files;
+          exeDir = data.exeDir || '';
+        }
+      }
+    } catch (_) {}
+
+    if (!files.length) {
+      if (onPickOther) onPickOther();
+      return;
+    }
+
+    const old = document.getElementById('localJsonQuickRestoreBackdrop');
+    if (old) old.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'localJsonQuickRestoreBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.56);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const fmtKb = (b) => b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(620px,95vw);max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
+        <div style="padding:12px 16px;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:800;">⚡ ${escapeHtmlText(o.title || 'Nạp nhanh file JSON cùng thư mục app')}</div>
+            <div style="font-size:11.5px;opacity:0.92;margin-top:2px;">Tìm thấy ${files.length} bản sao lưu trong thư mục ứng dụng${exeDir ? ` (${escapeHtmlText(exeDir)})` : ''}</div>
+          </div>
+          <button type="button" id="btnCloseQuickJson" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
+        </div>
+        <div style="padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+          ${files.map((f, idx) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1.5px solid ${idx === 0 ? '#7dd3fc' : '#e2e8f0'};background:${idx === 0 ? '#f0f9ff' : '#f8fafc'};border-radius:10px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:800;color:#0f172a;word-break:break-word;">
+                  ${idx === 0 ? '<span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#0284c7;color:#fff;font-size:10px;margin-right:5px;">Mới nhất</span>' : ''}${escapeHtmlText(f.name)}
+                </div>
+                <div style="font-size:11.5px;color:#475569;margin-top:2px;">🕒 ${escapeHtmlText(f.mtime || '')} • ${fmtKb(f.size || 0)}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary js-quick-json-load" data-idx="${idx}" style="background:#0284c7;font-weight:700;white-space:nowrap;">📥 Nạp bản này</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="padding:10px 14px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;">
+          <button type="button" id="btnQuickJsonPickOther" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">📂 Chọn file ở thư mục khác...</button>
+          <button type="button" id="btnQuickJsonCancel" class="btn btn-sm btn-soft">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    const close = () => backdrop.remove();
+    backdrop.querySelector('#btnCloseQuickJson')?.addEventListener('click', close);
+    backdrop.querySelector('#btnQuickJsonCancel')?.addEventListener('click', close);
+    backdrop.querySelector('#btnQuickJsonPickOther')?.addEventListener('click', () => {
+      close();
+      if (onPickOther) onPickOther();
+    });
+    backdrop.querySelectorAll('.js-quick-json-load').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const f = files[Number(btn.dataset.idx)];
+        if (!f) return;
+        btn.disabled = true;
+        btn.textContent = 'Đang nạp...';
+        try {
+          const r = await fetch('/__read-local-json', {
+            method: 'POST',
+            headers: { 'X-File-Path': encodeURIComponent(f.path) }
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const parsed = await r.json();
+          if (parsed && parsed.ok === false) throw new Error(parsed.error || 'Không đọc được file');
+          close();
+          if (onLoaded) await onLoaded(parsed, f.name);
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = '📥 Nạp bản này';
+          showAppAlertModal('Không đọc được file JSON:\n' + (err.message || err));
+        }
+      });
+    });
+  };
 
   window.saveJsonToAppDir = async function saveJsonToAppDir(filename, jsonText) {
     const cleanName = String(filename || 'Du lieu.json').replace(/_/g, ' ');

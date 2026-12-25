@@ -1468,6 +1468,7 @@
       </div>
     `;
 
+    const actionAlertsHtml = buildHomeActionAlertsHtml();
     card.innerHTML = `
       <div class="thc-head">
         <div>
@@ -1477,6 +1478,7 @@
         <span class="thc-pill tone-${slot.countdownTone || 'off'}">${escapeHtml(slotBadge)}</span>
       </div>
       ${countdownHtml}
+      ${actionAlertsHtml}
       ${examBannerHtml}
       ${dutyStripHtml}
       ${mySchedHtml}
@@ -1493,6 +1495,7 @@
         <button type="button" class="thc-btn" data-thc-tab="free">🔍 GV trống</button>
         <button type="button" class="thc-btn" data-thc-tab="substitute">🔄 Dạy thay</button>
         <button type="button" class="thc-btn" data-thc-action="exam">📝 Lịch thi</button>
+        <button type="button" class="thc-btn" id="btnThcDailyBulletin" style="background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;border-color:#0284c7;font-weight:800;">📰 Bản tin ngày</button>
       </div>
     `;
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
@@ -1607,6 +1610,452 @@
         }
       });
     }
+    const bulletinBtn = card.querySelector('#btnThcDailyBulletin');
+    if (bulletinBtn) {
+      bulletinBtn.addEventListener('click', () => openDailyBulletinModal(0));
+    }
+    card.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
+      ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
+    });
+  }
+
+  // ==================== CẢNH BÁO "VIỆC CẦN XỬ LÝ NGAY" TRÊN TRANG CHỦ ====================
+  let _homeTiendoHint = null;
+  let _homeTiendoCheckedAt = 0;
+
+  function checkHomeTiendoHintAsync() {
+    if (!(global.location && global.location.protocol.startsWith('http'))) return;
+    const now = Date.now();
+    if ((now - _homeTiendoCheckedAt) < 45000) return;
+    _homeTiendoCheckedAt = now;
+    fetch('/__scan-tiendo-json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.ok && Array.isArray(data.files) && data.files.length > 0) {
+          const newest = data.files[0];
+          const prev = _homeTiendoHint;
+          _homeTiendoHint = { name: newest.name, mtime: newest.mtime };
+          if (!prev || prev.name !== newest.name || prev.mtime !== newest.mtime) {
+            renderHomeCard();
+          }
+        }
+      })
+      .catch(() => {});
+  }
+
+  function buildHomeActionAlertsHtml() {
+    const items = [];
+    // 1. Kiểm tra buổi coi thi chưa xếp phòng
+    try {
+      const mode = localStorage.getItem('fet_proctoring_active_mode_v1') || 'tkb';
+      const rawProc = localStorage.getItem(mode === 'independent' ? PROC_KEY_INDEP : PROC_KEY_TKB)
+        || localStorage.getItem(PROC_KEY_TKB)
+        || localStorage.getItem(PROC_KEY_INDEP);
+      if (rawProc) {
+        const pd = JSON.parse(rawProc);
+        const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+        const asgs = (pd && pd.assignments) || {};
+        const unallocated = slots.filter((sl) => {
+          const ag = asgs[sl.id];
+          return !ag || !ag.rooms || Object.keys(ag.rooms).length === 0;
+        });
+        if (unallocated.length > 0) {
+          items.push({
+            tab: 'proctoring',
+            tone: 'amber',
+            text: `📝 Còn ${unallocated.length}/${slots.length} buổi thi chưa xếp phòng`
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 2. Kiểm tra GV trực ban tuần bị trùng tiết / báo nghỉ sau đồng bộ
+    try {
+      const rawDuty = localStorage.getItem(WEEKLY_DUTY_KEY);
+      const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+        ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
+        : null;
+      const appSt = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+        ? global.__TKB_APP_BRIDGE__.getState()
+        : null;
+      if (rawDuty && appSt && Array.isArray(appSt.teachersList) && appSt.teachersList.length) {
+        const dMap = JSON.parse(rawDuty) || {};
+        let dutyConflicts = 0;
+        Object.entries(dMap).forEach(([k, val]) => {
+          const [cIdx, sIdx] = k.split('|').map(Number);
+          const arr = Array.isArray(val) ? val : [val];
+          arr.filter(Boolean).forEach((tName) => {
+            if (adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${tName}||${cIdx}||${sIdx}`)) {
+              dutyConflicts++;
+              return;
+            }
+            const tObj = appSt.teachersList.find((x) => x.name === tName);
+            const cells = (adjInfo && adjInfo.teacherCellsMap && adjInfo.teacherCellsMap.has(tName))
+              ? (adjInfo.teacherCellsMap.get(tName)[sIdx] || [])
+              : ((tObj && tObj.timetable && tObj.timetable.cells && tObj.timetable.cells[sIdx]) || []);
+            if (cells.some((rowArr) => Array.isArray(rowArr && rowArr[cIdx]) && rowArr[cIdx].length > 0)) {
+              dutyConflicts++;
+            }
+          });
+        });
+        if (dutyConflicts > 0) {
+          items.push({
+            tab: 'audit',
+            tone: 'red',
+            text: `⚠️ ${dutyConflicts} lượt trực ban tuần trùng tiết dạy / nghỉ`
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 3. Kiểm tra GV báo nghỉ hôm nay chưa thấy phương án thay
+    try {
+      const { absences, plan } = loadActiveSubPlanAndAbsences();
+      const todayKey = SUB_DAY_KEY_BY_DOW[new Date().getDay()] || '';
+      if (todayKey && absences.length) {
+        const todayAbs = absences.filter((a) => String(a && a.day || '').trim().toUpperCase() === todayKey);
+        const uncovered = todayAbs.filter((a) => !plan.some((p) => {
+          const m = p && p.meta ? p.meta : {};
+          return String(m.day || '').toUpperCase() === todayKey && m.session === a.session && m.fromTeacher === a.teacher;
+        }));
+        if (uncovered.length > 0) {
+          items.push({
+            tab: 'substitute',
+            tone: 'red',
+            text: `🔄 ${uncovered.length} GV báo nghỉ hôm nay chưa có người thay`
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 4. File Tiến độ GD sẵn sàng đồng bộ trong thư mục app
+    if (_homeTiendoHint) {
+      items.push({
+        tab: 'substitute',
+        tone: 'blue',
+        text: `📥 Có file Tiến độ GD (${_homeTiendoHint.mtime}) sẵn sàng đồng bộ`
+      });
+    }
+
+    if (!items.length) return '';
+    const palette = {
+      red: 'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;',
+      amber: 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;',
+      blue: 'background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;'
+    };
+    return `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;">
+        ${items.map((it) => `<button type="button" data-thc-alert-tab="${it.tab}" style="cursor:pointer;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;${palette[it.tone] || palette.blue}">${escapeHtml(it.text)} →</button>`).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== BẢN TIN ĐIỀU HÀNH THEO NGÀY (HÔM NAY / NGÀY MAI) ====================
+  function collectDailyBulletinData(dayOffset) {
+    const baseDate = new Date();
+    const target = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + Number(dayOffset || 0));
+    const dow = target.getDay();
+    const dayLabel = DAY_NAMES[dow] || '';
+    const dd = String(target.getDate()).padStart(2, '0');
+    const mm = String(target.getMonth() + 1).padStart(2, '0');
+    const yyyy = target.getFullYear();
+    const dateStr = `${dd}/${mm}/${yyyy}`;
+    const shortDate = `${dd}/${mm}`;
+    const subDayKey = SUB_DAY_KEY_BY_DOW[dow] || '';
+    const colIdx = dow >= 1 && dow <= 6 ? dow - 1 : -1;
+
+    // 1. GV trực ban
+    const dutyMorning = [];
+    const dutyAfternoon = [];
+    try {
+      const ctx = getActiveTimetableContext();
+      const rawDuty = localStorage.getItem(WEEKLY_DUTY_KEY);
+      if (rawDuty && colIdx >= 0) {
+        const dMap = JSON.parse(rawDuty) || {};
+        const fmt = (v) => (Array.isArray(v) ? v : (v ? [v] : [])).filter(Boolean).map((t) => ctx ? resolveTeacherEntry(ctx, t).displayName : t);
+        dutyMorning.push(...fmt(dMap[`${colIdx}|0`]));
+        dutyAfternoon.push(...fmt(dMap[`${colIdx}|1`]));
+      }
+    } catch (_) {}
+
+    // 2. Dạy thay / Học bù / Đổi môn / Đổi giờ / Đổi buổi & GV báo nghỉ trong ngày
+    const { plan, absences } = loadActiveSubPlanAndAbsences();
+    const dayChanges = [];
+    const dayAbsences = [];
+    if (subDayKey) {
+      const matchDay = (d) => String(d || '').trim().toUpperCase() === subDayKey;
+      absences.forEach((a) => {
+        if (a && matchDay(a.day)) {
+          dayAbsences.push(`${a.teacher} (${a.session || ''}${a.reason ? ' — ' + a.reason : ''})`);
+        }
+      });
+      plan.forEach((p) => {
+        const m = p && p.meta ? p.meta : {};
+        const a = p && p.action ? p.action : {};
+        if (a.type === 'swapSession' && a.a && a.b) {
+          if (matchDay(a.a.day) || matchDay(a.b.day)) {
+            dayChanges.push({ kind: 'Đổi buổi', text: p.text || `${m.a || ''} ⇄ ${m.b || ''}` });
+          }
+        } else if (a.type === 'swap' && a.a && a.b) {
+          if (matchDay(a.a.day) || matchDay(a.b.day)) {
+            dayChanges.push({ kind: 'Đổi giờ', text: p.text || m.note || '' });
+          }
+        } else if (matchDay(m.day || a.day)) {
+          const kind = (a.type === 'add' || m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù')
+            ? 'Học bù'
+            : (m.kind === 'Đổi môn' || a.isSubjectChange ? 'Đổi môn' : 'Dạy thay');
+          dayChanges.push({ kind, text: p.text || `${m.session || ''} T${m.period || ''} Lớp ${m.className || ''}: ${m.toTeacher || ''}` });
+        }
+      });
+    }
+
+    // 3. Lịch coi thi trong ngày
+    const dayExams = [];
+    try {
+      const mode = localStorage.getItem('fet_proctoring_active_mode_v1') || 'tkb';
+      const rawProc = localStorage.getItem(mode === 'independent' ? PROC_KEY_INDEP : PROC_KEY_TKB)
+        || localStorage.getItem(PROC_KEY_TKB)
+        || localStorage.getItem(PROC_KEY_INDEP);
+      if (rawProc) {
+        const pd = JSON.parse(rawProc);
+        const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+        const asgs = (pd && pd.assignments) || {};
+        slots.forEach((sl, idx) => {
+          const sDate = String(sl && sl.date || '').trim();
+          if (sDate.includes(shortDate) || sDate.includes(dateStr)) {
+            const ag = asgs[sl.id];
+            const roomCnt = ag && ag.rooms ? Object.keys(ag.rooms).length : 0;
+            const hallCnt = ag && Array.isArray(ag.hall) ? ag.hall.filter(Boolean).length : 0;
+            dayExams.push(`Buổi ${idx + 1} (${sl.session || ''}${sl.time ? ' ' + sl.time : ''}): ${sl.subject || 'Kiểm tra'} — ${roomCnt} phòng, ${hallCnt} HL`);
+          }
+        });
+      }
+    } catch (_) {}
+
+    return { dayOffset, dayLabel, dateStr, dutyMorning, dutyAfternoon, dayAbsences, dayChanges, dayExams };
+  }
+
+  function wrapBulletinLines(ctx, text, maxW) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    words.forEach((w) => {
+      const test = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    });
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+
+  function createDailyBulletinCanvas(data) {
+    const W = 900, padX = 28;
+    const sections = [];
+    sections.push({
+      title: '🛡️ TRỰC BAN TRONG NGÀY',
+      color: '#1e3a8a',
+      lines: [
+        `Buổi Sáng: ${data.dutyMorning.length ? data.dutyMorning.join(', ') : '(Chưa xếp)'}`,
+        `Buổi Chiều: ${data.dutyAfternoon.length ? data.dutyAfternoon.join(', ') : '(Chưa xếp)'}`
+      ]
+    });
+    if (data.dayExams.length) {
+      sections.push({ title: `📝 LỊCH COI THI (${data.dayExams.length} buổi)`, color: '#b45309', lines: data.dayExams });
+    }
+    if (data.dayAbsences.length) {
+      sections.push({ title: `🗓️ GIÁO VIÊN BÁO NGHỈ (${data.dayAbsences.length})`, color: '#b91c1c', lines: data.dayAbsences });
+    }
+    if (data.dayChanges.length) {
+      sections.push({
+        title: `🔄 DẠY THAY • HỌC BÙ • ĐỔI GIỜ (${data.dayChanges.length} mục)`,
+        color: '#0f766e',
+        lines: data.dayChanges.slice(0, 18).map((c) => `[${c.kind}] ${c.text}`)
+      });
+    } else {
+      sections.push({
+        title: '🔄 DẠY THAY • HỌC BÙ • ĐỔI GIỜ',
+        color: '#0f766e',
+        lines: ['Không có biến động TKB trong ngày — thực hiện theo TKB chính khóa.']
+      });
+    }
+
+    const mCtx = document.createElement('canvas').getContext('2d');
+    mCtx.font = "600 16.5px 'Segoe UI', Arial, sans-serif";
+    const prep = sections.map((sec) => {
+      const wrapped = [];
+      sec.lines.forEach((ln) => wrapBulletinLines(mCtx, '• ' + ln, W - padX * 2 - 44).forEach((w) => wrapped.push(w)));
+      return { ...sec, wrapped, h: 44 + wrapped.length * 25 + 16 };
+    });
+
+    const headerH = 116, footerH = 46;
+    const bodyH = prep.reduce((a, b) => a + b.h + 12, 0);
+    const H = headerH + 22 + bodyH + footerH + 20;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(14, 14, W - 28, H - 28);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, W - 28, H - 28);
+
+    const grad = ctx.createLinearGradient(14, 14, W - 14, headerH);
+    grad.addColorStop(0, '#0f766e');
+    grad.addColorStop(1, '#1d4ed8');
+    ctx.fillStyle = grad;
+    ctx.fillRect(14, 14, W - 28, headerH);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = "700 14.5px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText('SỞ GD&ĐT PHÚ THỌ  •  TRƯỜNG THPT SÁNG SƠN', W / 2, 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = "800 25px 'Segoe UI', Arial, sans-serif";
+    const titleTag = data.dayOffset === 0 ? 'HÔM NAY' : (data.dayOffset === 1 ? 'NGÀY MAI' : '');
+    ctx.fillText(`BẢN TIN ĐIỀU HÀNH ${titleTag ? titleTag + ' — ' : ''}${data.dayLabel.toUpperCase()}`, W / 2, 78);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = "700 16px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(`Ngày ${data.dateStr}  •  Kính đề nghị Thầy/Cô và các lớp lưu ý thực hiện`, W / 2, 108);
+
+    let y = headerH + 28;
+    prep.forEach((sec) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(padX, y, W - padX * 2, sec.h);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(padX, y, W - padX * 2, sec.h);
+      ctx.fillStyle = sec.color;
+      ctx.fillRect(padX, y, 7, sec.h);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = sec.color;
+      ctx.font = "800 17px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(sec.title, padX + 20, y + 29);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = "600 16px 'Segoe UI', Arial, sans-serif";
+      let ly = y + 56;
+      sec.wrapped.forEach((ln) => { ctx.fillText(ln, padX + 22, ly); ly += 25; });
+      y += sec.h + 12;
+    });
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#475569';
+    ctx.font = "italic 600 13.5px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText('Xuất tự động từ Phần mềm Quản lý TKB AllInOne', W / 2, H - 24);
+    return canvas;
+  }
+
+  function exportDailyBulletinWord(data) {
+    const changesHtml = data.dayChanges.length
+      ? data.dayChanges.map((c, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;"><strong>${escapeHtml(c.kind)}</strong></td><td>${escapeHtml(c.text)}</td></tr>`).join('')
+      : '<tr><td colspan="3" style="text-align:center;font-style:italic;">Không có biến động TKB trong ngày — thực hiện theo TKB chính khóa.</td></tr>';
+    const examsHtml = data.dayExams.length
+      ? `<p><strong>3. Lịch coi thi trong ngày:</strong><br>${data.dayExams.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
+      : '';
+    const absHtml = data.dayAbsences.length
+      ? `<p><strong>GV báo nghỉ:</strong> ${escapeHtml(data.dayAbsences.join('; '))}</p>`
+      : '';
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+      body{font-family:"Times New Roman",serif;font-size:13.5pt;line-height:1.35;margin:1.4cm 1.6cm;}
+      table{border-collapse:collapse;width:100%;}
+      .hdr td{border:none;text-align:center;vertical-align:top;}
+      .tbl th,.tbl td{border:1px solid #000;padding:6px 8px;}
+      .tbl th{background:#f1f5f9;}
+    </style></head><body>
+      <table class="hdr"><tr>
+        <td style="width:45%;">SỞ GD&amp;ĐT PHÚ THỌ<br><strong>TRƯỜNG THPT SÁNG SƠN</strong><br>───────</td>
+        <td style="width:55%;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong>Độc lập - Tự do - Hạnh phúc</strong><br>─────────────</td>
+      </tr></table>
+      <h2 style="text-align:center;margin:14px 0 4px;font-size:16pt;">BẢN TIN ĐIỀU HÀNH NGÀY ${escapeHtml(data.dayLabel.toUpperCase())} (${escapeHtml(data.dateStr)})</h2>
+      <p><strong>1. Trực ban trong ngày:</strong> Buổi Sáng: <strong>${escapeHtml(data.dutyMorning.join(', ') || 'Chưa xếp')}</strong> • Buổi Chiều: <strong>${escapeHtml(data.dutyAfternoon.join(', ') || 'Chưa xếp')}</strong></p>
+      ${absHtml}
+      <p style="margin-bottom:6px;"><strong>2. Chi tiết Dạy thay / Học bù / Đổi môn / Đổi giờ:</strong></p>
+      <table class="tbl"><thead><tr><th style="width:42px;">TT</th><th style="width:110px;">Hình thức</th><th>Nội dung thực hiện</th></tr></thead><tbody>${changesHtml}</tbody></table>
+      ${examsHtml}
+    </body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+    const fname = `Ban tin dieu hanh ${data.dateStr.replace(/\//g, '-')}.doc`;
+    if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
+      global.ZipExporter.triggerBlobDownload(blob, fname);
+    }
+  }
+
+  function openDailyBulletinModal(initialOffset = 0) {
+    const old = document.getElementById('dailyBulletinBackdrop');
+    if (old) old.remove();
+    let curOffset = Number(initialOffset) || 0;
+    let curData = null;
+    let curDataUrl = '';
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'dailyBulletinBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
+        <div style="padding:11px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:15px;">📰 Bản tin Điều hành theo Ngày (Ảnh Zalo &amp; In A4)</strong>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-sm" id="btnBulToday" style="padding:3px 10px;font-size:12px;font-weight:700;">Hôm nay</button>
+            <button type="button" class="btn btn-sm" id="btnBulTomorrow" style="padding:3px 10px;font-size:12px;font-weight:700;">Ngày mai</button>
+            <button type="button" id="btnBulClose" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
+          </div>
+        </div>
+        <div style="padding:12px 16px;overflow-y:auto;flex:1;text-align:center;background:#f1f5f9;">
+          <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;" />
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
+          <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">📋 Copy ảnh gửi Zalo</button>
+          <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Tải ảnh PNG</button>
+          <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4 (In)</button>
+          <button type="button" id="btnBulDone" class="btn btn-sm btn-soft">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const render = () => {
+      curData = collectDailyBulletinData(curOffset);
+      const canvas = createDailyBulletinCanvas(curData);
+      curDataUrl = canvas.toDataURL('image/png');
+      const img = backdrop.querySelector('#imgBulPreview');
+      if (img) img.src = curDataUrl;
+      const b0 = backdrop.querySelector('#btnBulToday');
+      const b1 = backdrop.querySelector('#btnBulTomorrow');
+      if (b0) b0.style.cssText = `padding:3px 10px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid #fff;cursor:pointer;${curOffset === 0 ? 'background:#fff;color:#0f766e;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
+      if (b1) b1.style.cssText = `padding:3px 10px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid #fff;cursor:pointer;${curOffset === 1 ? 'background:#fff;color:#0f766e;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
+    };
+    render();
+
+    const close = () => backdrop.remove();
+    backdrop.querySelector('#btnBulClose')?.addEventListener('click', close);
+    backdrop.querySelector('#btnBulDone')?.addEventListener('click', close);
+    backdrop.querySelector('#btnBulToday')?.addEventListener('click', () => { curOffset = 0; render(); });
+    backdrop.querySelector('#btnBulTomorrow')?.addEventListener('click', () => { curOffset = 1; render(); });
+    backdrop.querySelector('#btnBulCopyImg')?.addEventListener('click', async () => {
+      try {
+        const blob = await (await fetch(curDataUrl)).blob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        if (global.showAppToast) global.showAppToast('✓ Đã copy ảnh bản tin ngày — dán (Ctrl+V) vào Zalo để gửi!');
+      } catch (_) {
+        if (global.showAppToast) global.showAppToast('Không copy trực tiếp được ảnh, vui lòng bấm "Tải ảnh PNG".');
+      }
+    });
+    backdrop.querySelector('#btnBulDlPng')?.addEventListener('click', async () => {
+      const blob = await (await fetch(curDataUrl)).blob();
+      const fname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
+      if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
+        global.ZipExporter.triggerBlobDownload(blob, fname);
+      }
+    });
+    backdrop.querySelector('#btnBulWord')?.addEventListener('click', () => exportDailyBulletinWord(curData));
   }
 
   function wireSessionChangeRefresh() {
@@ -1633,6 +2082,7 @@
     wireSessionChangeRefresh();
     renderHomeCard();
     refreshFallbackCounts().then(() => renderHomeCard());
+    setTimeout(checkHomeTiendoHintAsync, 900);
     setTimeout(() => {
       wireSessionChangeRefresh();
       refreshFallbackCounts().then(() => renderHomeCard());

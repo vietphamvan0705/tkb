@@ -45,19 +45,31 @@
       try {
         if (newCacheName) localStorage.setItem(SEEN_SW_KEY, newCacheName);
       } catch (_) {}
+      // Gỡ đăng ký Service Worker cũ trước khi dọn cache để tránh lỗi WebKit iOS đứt luồng gây trắng màn hình
+      try {
+        if ('serviceWorker' in navigator) {
+          if (typeof navigator.serviceWorker.getRegistrations === 'function') {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+          } else {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) await reg.unregister().catch(() => {});
+          }
+        }
+      } catch (_) {}
       try {
         if ('caches' in global) {
           const keys = await caches.keys();
-          await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k)));
+          await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k).catch(() => {})));
         }
       } catch (_) {}
       try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) await reg.update();
-        }
-      } catch (_) {}
-      global.location.reload();
+        const u = new URL(global.location.href);
+        u.searchParams.set('r', String(Date.now()));
+        global.location.replace(u.toString());
+      } catch (_) {
+        global.location.reload();
+      }
     });
   }
 
@@ -957,7 +969,18 @@
     }, true);
   }
 
+  function cleanupReloadParam() {
+    try {
+      const u = new URL(global.location.href);
+      if (u.searchParams.has('r')) {
+        u.searchParams.delete('r');
+        global.history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || ''));
+      }
+    } catch (_) {}
+  }
+
   function init() {
+    cleanupReloadParam();
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
