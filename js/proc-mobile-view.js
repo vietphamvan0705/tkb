@@ -8,13 +8,28 @@
 
   const KEY_TKB = 'fet_proctoring_state_v1';
   const KEY_INDEP = 'fet_proctoring_indep_v1';
+  const PRESETS_TKB = 'fet_proctoring_presets_v1';
+  const PRESETS_INDEP = 'fet_proctoring_presets_indep_v1';
 
   let _modalEl = null;
   let _activeMode = 'tkb';
+  let _activePresetKey = '__active__';
   let _activeTab = 'schedule'; // 'schedule' | 'rooms'
   let _activeSlotId = '';
   let _activeShiftIdx = 0;
   let _refreshTimer = null;
+
+  function loadModePresets(mode) {
+    const key = mode === 'independent' ? PRESETS_INDEP : PRESETS_TKB;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (_) {
+      return {};
+    }
+  }
 
   function parseDateYmd(raw) {
     const s = String(raw || '').trim();
@@ -115,6 +130,9 @@
             <button type="button" class="pmv-mode-btn" data-pmv-mode="tkb">Theo TKB</button>
             <button type="button" class="pmv-mode-btn" data-pmv-mode="independent">Ngoài TKB</button>
           </div>
+          <div id="pmvPresetWrap" style="display:none;">
+            <select id="pmvPresetSelect" class="pmv-select" title="Chọn kỳ thi đã lưu"></select>
+          </div>
           <div class="pmv-tab-row">
             <button type="button" class="pmv-tab-btn active" data-pmv-tab="schedule">🗓️ Lịch thi</button>
             <button type="button" class="pmv-tab-btn" data-pmv-tab="rooms">🏫 Phân phòng</button>
@@ -131,10 +149,21 @@
     wrap.querySelectorAll('.pmv-mode-btn').forEach((b) => {
       b.addEventListener('click', () => {
         _activeMode = b.dataset.pmvMode;
+        _activePresetKey = '__active__';
         _activeSlotId = '';
+        _activeShiftIdx = 0;
         render();
       });
     });
+    const presetSel = wrap.querySelector('#pmvPresetSelect');
+    if (presetSel) {
+      presetSel.addEventListener('change', () => {
+        _activePresetKey = presetSel.value || '__active__';
+        _activeSlotId = '';
+        _activeShiftIdx = 0;
+        render();
+      });
+    }
     wrap.querySelectorAll('.pmv-tab-btn').forEach((b) => {
       b.addEventListener('click', () => {
         _activeTab = b.dataset.pmvTab;
@@ -345,8 +374,10 @@
     const el = ensureModal();
     const stTkb = loadModeState('tkb');
     const stInd = loadModeState('independent');
-    const hasTkb = !!(stTkb && Array.isArray(stTkb.slots) && stTkb.slots.length);
-    const hasInd = !!(stInd && Array.isArray(stInd.slots) && stInd.slots.length);
+    const prTkb = loadModePresets('tkb');
+    const prInd = loadModePresets('independent');
+    const hasTkb = !!((stTkb && Array.isArray(stTkb.slots) && stTkb.slots.length) || Object.keys(prTkb).length);
+    const hasInd = !!((stInd && Array.isArray(stInd.slots) && stInd.slots.length) || Object.keys(prInd).length);
 
     if (_activeMode === 'tkb' && !hasTkb && hasInd) _activeMode = 'independent';
     if (_activeMode === 'independent' && !hasInd && hasTkb) _activeMode = 'tkb';
@@ -360,7 +391,34 @@
       b.classList.toggle('active', b.dataset.pmvTab === _activeTab);
     });
 
-    const state = _activeMode === 'independent' ? stInd : stTkb;
+    const activeState = _activeMode === 'independent' ? stInd : stTkb;
+    const presetsMap = _activeMode === 'independent' ? prInd : prTkb;
+    const presetNames = Object.keys(presetsMap).sort((a, b) => a.localeCompare(b, 'vi'));
+
+    // Hiển thị dropdown chọn kỳ thi nếu có ít nhất 1 kỳ thi đã lưu
+    const presetWrap = el.querySelector('#pmvPresetWrap');
+    const presetSel = el.querySelector('#pmvPresetSelect');
+    if (_activePresetKey !== '__active__' && !presetsMap[_activePresetKey]) {
+      _activePresetKey = '__active__';
+    }
+    if (presetWrap && presetSel) {
+      if (presetNames.length > 0) {
+        presetWrap.style.display = 'block';
+        const curName = (activeState && activeState.activePresetName) ? activeState.activePresetName : 'Kỳ thi đang mở';
+        const opts = [
+          `<option value="__active__" ${_activePresetKey === '__active__' ? 'selected' : ''}>📌 ${escapeHtml(curName)} (Hiện tại)</option>`
+        ].concat(
+          presetNames.map((name) => `<option value="${escapeHtml(name)}" ${_activePresetKey === name ? 'selected' : ''}>📝 ${escapeHtml(name)}</option>`)
+        );
+        presetSel.innerHTML = opts.join('');
+      } else {
+        presetWrap.style.display = 'none';
+      }
+    }
+
+    const state = (_activePresetKey !== '__active__' && presetsMap[_activePresetKey])
+      ? presetsMap[_activePresetKey]
+      : activeState;
     const subEl = el.querySelector('#pmvSub');
     const body = el.querySelector('#pmvBody');
 
@@ -371,8 +429,10 @@
     }
 
     const slots = state.slots;
-    const assignedCnt = slots.filter((s) => state.assignments && state.assignments[s.id] && state.assignments[s.id].rooms && Object.keys(state.assignments[s.id].rooms).length > 0).length;
-    const examTitle = state.activePresetName ? `${state.activePresetName} • ` : '';
+    const assignedCnt = slots.filter((s) => hasAnyAssignedRooms(state.assignments && state.assignments[s.id])).length;
+    const examTitle = _activePresetKey !== '__active__'
+      ? `${_activePresetKey} • `
+      : (state.activePresetName ? `${state.activePresetName} • ` : '');
     subEl.textContent = `${examTitle}${slots.length} buổi (đã xếp ${assignedCnt}/${slots.length})`;
 
     if (_activeTab === 'rooms') renderRoomAssignments(state, slots, body);
