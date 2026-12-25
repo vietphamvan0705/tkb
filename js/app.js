@@ -8468,11 +8468,76 @@
     return (cells[periodIdx] && cells[periodIdx][dayIdx]) ? cells[periodIdx][dayIdx] : [];
   }
 
+  const DUTY_VIEW_MODE_KEY = 'tkb_duty_view_mode_v1';
+  const DUTY_CHECKED_KEY = 'tkb_duty_checked_v1';
+
+  function getDutyViewMode() {
+    try {
+      const saved = localStorage.getItem(DUTY_VIEW_MODE_KEY);
+      if (saved === 'list' || saved === 'grid2') return saved;
+    } catch (_) {}
+    return (typeof window !== 'undefined' && window.innerWidth <= 900) ? 'list' : 'grid2';
+  }
+
+  function setDutyViewMode(mode) {
+    const val = mode === 'grid2' ? 'grid2' : 'list';
+    try { localStorage.setItem(DUTY_VIEW_MODE_KEY, val); } catch (_) {}
+    return val;
+  }
+
+  function getTodayDutyDateKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadDutyCheckedMap() {
+    const today = getTodayDutyDateKey();
+    try {
+      const raw = localStorage.getItem(DUTY_CHECKED_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return {};
+      const clean = {};
+      Object.keys(parsed).forEach((k) => {
+        if (k.startsWith(today + '|') && Array.isArray(parsed[k])) {
+          clean[k] = parsed[k];
+        }
+      });
+      return clean;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDutyCheckedSet(slotKey, setObj) {
+    const map = loadDutyCheckedMap();
+    const arr = Array.from(setObj || []);
+    if (arr.length) map[slotKey] = arr;
+    else delete map[slotKey];
+    try { localStorage.setItem(DUTY_CHECKED_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+
+  function compactDutyTeacherName(rawName) {
+    const s = String(rawName || '').trim();
+    if (!s || s.length <= 13 || s.includes('.')) return s;
+    const parts = s.split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return s;
+    const last = parts[parts.length - 1];
+    const prev = parts[parts.length - 2];
+    const prevNorm = stripAccents(prev).toLowerCase();
+    if (parts.length >= 3 && (prevNorm === 'thi' || prevNorm === 'van')) {
+      return `${parts[0][0]}.${prev[0]}.${last}`;
+    }
+    const last2 = `${prev} ${last}`;
+    return last2.length <= 13 ? last2 : `${prev[0]}.${last}`;
+  }
+
   function renderDutyTable() {
     if (!els.dutyResultContainer || !state.fetData || !state.gridSpec) return;
     const dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
     const periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
+    const curGradeVal = els.selDutyGrade ? els.selDutyGrade.value : '';
     const dutyClasses = getFilteredDutyClasses();
     const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
@@ -8480,6 +8545,11 @@
     const sess = state.gridSpec.sessions[sessIdx] || { key: 'morning', rows: [] };
     const sessLbl = sess.key === 'afternoon' ? 'Chiều' : 'Sáng';
     const pLbl = (sess.rows[periodIdx] && sess.rows[periodIdx].label) || String(periodIdx + 1);
+
+    const viewMode = getDutyViewMode();
+    const dutySlotKey = `${getTodayDutyDateKey()}|${dayIdx}|${sessIdx}|${periodIdx}`;
+    const checkedMap = loadDutyCheckedMap();
+    const checkedSet = new Set(Array.isArray(checkedMap[dutySlotKey]) ? checkedMap[dutySlotKey] : []);
 
     const tagColors = {
       'Dạy thay': 'background:#dcfce7;color:#166534;border:1px solid #86efac;',
@@ -8513,55 +8583,133 @@
       return m ? m[1] : 'Khác';
     };
 
+    // Tập hợp danh sách Khối hiện có để vẽ thanh lọc nhanh 1 chạm
+    const allGradesSet = new Set();
+    (state.classesList || []).forEach((c) => {
+      const gk = getClassGradeKey(c.displayName || c.name);
+      if (/^\d+$/.test(gk)) allGradesSet.add(gk);
+    });
+    const allGrades = Array.from(allGradesSet).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
     let teachingCount = 0;
     let changedCount = 0;
-    const activeByGrade = new Map();
+    const activeItems = [];
     const emptyChips = [];
     dutyClasses.forEach((cls) => {
       const entries = getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo);
       const label = cls.displayName || cls.name;
       if (entries.length === 0) {
-        emptyChips.push(`<div class="duty-empty-chip">${escapeHtmlText(label)}</div>`);
+        emptyChips.push(`<button type="button" class="duty-empty-chip" data-duty-open-cls="${escapeHtmlText(cls.name)}" title="Xem TKB lớp ${escapeHtmlText(label)}">${escapeHtmlText(label)}</button>`);
         return;
       }
       teachingCount++;
       const hasChange = entries.some((e) => e.changeTag);
       if (hasChange) changedCount++;
+      activeItems.push({ cls, label, entries, hasChange, gKey: getClassGradeKey(label) });
+    });
+
+    if (changedCount === 0) state.dutyOnlyChanged = false;
+    const onlyChanged = Boolean(state.dutyOnlyChanged && changedCount > 0);
+    const visibleItems = onlyChanged ? activeItems.filter((it) => it.hasChange) : activeItems;
+
+    const checkedVisibleCount = visibleItems.filter((it) => checkedSet.has(it.cls.name)).length;
+    const activeByGrade = new Map();
+    const gradeCheckedCounts = new Map();
+
+    visibleItems.forEach(({ cls, label, entries, hasChange, gKey }) => {
+      const isChecked = checkedSet.has(cls.name);
+      if (isChecked) gradeCheckedCounts.set(gKey, (gradeCheckedCounts.get(gKey) || 0) + 1);
       const firstSubj = entries[0] ? entries[0].subject : '';
       const subjCls = getDutySubjClass(firstSubj);
       const firstChangeTag = entries.find((e) => e.changeTag)?.changeTag || '';
       const shortChange = shortTagMap[firstChangeTag] || firstChangeTag;
 
-      const body = entries.map((e) => {
-        const tea = (e.teachers || []).join(', ');
-        const subjClean = String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ');
-        const rm = e.room ? ` <span class="duty-cell-room">(${escapeHtmlText(e.room)})</span>` : '';
-        const cTagPc = e.changeTag
-          ? ` <span class="duty-cell-tag-pc" title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
-          : '';
-        const cNote = e.changeNote ? `<div class="duty-cell-note">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
-        return `<div class="duty-cell-entry"><strong class="duty-cell-subj">${escapeHtmlText(subjClean)}</strong>${rm}${cTagPc}<div class="duty-cell-tea">${escapeHtmlText(tea)}</div>${cNote}</div>`;
-      }).join('<hr class="duty-cell-sep"/>');
-
       const changeBadgeMob = hasChange
         ? `<span class="duty-cell-chg-pill" style="${tagColors[firstChangeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(shortChange)}</span>`
-        : '<span class="duty-cell-status-pc free-badge free-badge-blue">Đang học</span>';
+        : '';
 
-      const card = `<div class="duty-cell ${subjCls}${hasChange ? ' is-changed' : ''}" title="${escapeHtmlText(label)}">
-        <div class="duty-cell-head">
-          <span class="duty-cell-cls">${escapeHtmlText(label)}</span>
-          ${changeBadgeMob}
-        </div>
-        ${body}
-      </div>`;
+      let itemHtml = '';
+      if (viewMode === 'list') {
+        const subjStr = entries.map((e) => String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ')).filter(Boolean).join(' / ');
+        const roomStr = entries.map((e) => e.room).filter(Boolean).join('/');
+        const teaFull = entries.flatMap((e) => e.teachers || []).filter(Boolean).join(', ');
+        const teaShort = entries.flatMap((e) => e.teachers || []).filter(Boolean).map(compactDutyTeacherName).join(', ');
+        const notesStr = entries.map((e) => e.changeNote).filter(Boolean).join(' • ');
 
-      const gKey = getClassGradeKey(label);
+        itemHtml = `<div class="duty-list-row ${subjCls}${hasChange ? ' is-changed' : ''}${isChecked ? ' is-checked' : ''}" data-duty-cls="${escapeHtmlText(cls.name)}" data-duty-grade="${escapeHtmlText(gKey)}" role="button" tabindex="0" title="Chạm để đánh dấu đã kiểm tra lớp ${escapeHtmlText(label)}">
+          <span class="duty-chk-dot" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+          <span class="duty-row-cls">${escapeHtmlText(label)}</span>
+          <div class="duty-row-mid">
+            <div class="duty-row-mainline">
+              <strong class="duty-cell-subj">${escapeHtmlText(subjStr)}</strong>
+              ${roomStr ? `<span class="duty-cell-room">(${escapeHtmlText(roomStr)})</span>` : ''}
+              ${changeBadgeMob}
+            </div>
+            ${notesStr ? `<div class="duty-cell-note">↳ ${escapeHtmlText(notesStr)}</div>` : ''}
+          </div>
+          <span class="duty-row-tea" title="${escapeHtmlText(teaFull)}">${escapeHtmlText(teaShort)}</span>
+          <button type="button" class="duty-tkb-jump" data-duty-open-cls="${escapeHtmlText(cls.name)}" title="Mở TKB lớp ${escapeHtmlText(label)}" aria-label="Xem TKB lớp ${escapeHtmlText(label)}">📅</button>
+        </div>`;
+      } else {
+        const body = entries.map((e) => {
+          const teaFull = (e.teachers || []).join(', ');
+          const teaShort = (e.teachers || []).map(compactDutyTeacherName).join(', ');
+          const subjClean = String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ');
+          const rm = e.room ? ` <span class="duty-cell-room">(${escapeHtmlText(e.room)})</span>` : '';
+          const cTagPc = e.changeTag
+            ? ` <span class="duty-cell-tag-pc" title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
+            : '';
+          const cNote = e.changeNote ? `<div class="duty-cell-note">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
+          return `<div class="duty-cell-entry"><div class="duty-cell-subjline"><strong class="duty-cell-subj">${escapeHtmlText(subjClean)}</strong>${rm}${cTagPc}</div><div class="duty-cell-tea" title="${escapeHtmlText(teaFull)}">${escapeHtmlText(teaShort)}</div>${cNote}</div>`;
+        }).join('<hr class="duty-cell-sep"/>');
+
+        itemHtml = `<div class="duty-cell ${subjCls}${hasChange ? ' is-changed' : ''}${isChecked ? ' is-checked' : ''}" data-duty-cls="${escapeHtmlText(cls.name)}" data-duty-grade="${escapeHtmlText(gKey)}" role="button" tabindex="0" title="Chạm để đánh dấu đã kiểm tra lớp ${escapeHtmlText(label)}">
+          <div class="duty-cell-head">
+            <span class="duty-chk-dot" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+            <span class="duty-cell-cls">${escapeHtmlText(label)}</span>
+            <span class="duty-cell-head-right">
+              ${changeBadgeMob}
+              <button type="button" class="duty-tkb-jump" data-duty-open-cls="${escapeHtmlText(cls.name)}" title="Mở TKB lớp ${escapeHtmlText(label)}" aria-label="Xem TKB lớp ${escapeHtmlText(label)}">📅</button>
+            </span>
+          </div>
+          ${body}
+        </div>`;
+      }
+
       if (!activeByGrade.has(gKey)) activeByGrade.set(gKey, []);
-      activeByGrade.get(gKey).push(card);
+      activeByGrade.get(gKey).push(itemHtml);
     });
 
     const syncPill = adjInfo && adjInfo.planCount
       ? `<span class="duty-sync-pill${changedCount > 0 ? ' has-chg' : ''}">${changedCount > 0 ? `🔄 Đã đồng bộ Dạy thay • ${changedCount} lớp thay đổi` : '✓ Đã đồng bộ Dạy thay • Không có thay đổi'}</span>`
+      : '';
+
+    const gradeBarHtml = allGrades.length > 1
+      ? `<div class="duty-grade-pills" style="grid-template-columns:repeat(${allGrades.length + 1}, minmax(0, 1fr));">
+          <button type="button" class="duty-grade-pill${!curGradeVal ? ' active' : ''}" data-duty-grade-pick="">Tất cả</button>
+          ${allGrades.map((g) => `<button type="button" class="duty-grade-pill${curGradeVal === g ? ' active' : ''}" data-duty-grade-pick="${escapeHtmlText(g)}">K${escapeHtmlText(g)}</button>`).join('')}
+        </div>`
+      : '';
+
+    const viewSwitchHtml = `
+      <div class="duty-view-bar">
+        <button type="button" class="duty-view-btn${viewMode === 'list' ? ' active' : ''}" data-duty-view="list">☰ Danh sách</button>
+        <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2">⊞ Ô 2 cột</button>
+      </div>
+    `;
+
+    const progressStripHtml = teachingCount > 0
+      ? `<div class="duty-tools-strip">
+          <div class="duty-chk-progress" id="dutyCheckProgressTxt">
+            ${checkedVisibleCount > 0
+              ? `<strong>✓ Đã kiểm tra: ${checkedVisibleCount}/${visibleItems.length} lớp</strong>`
+              : `<span>✓ Đã kiểm tra: <strong>0/${visibleItems.length}</strong> • Chạm lớp để đánh dấu</span>`}
+          </div>
+          <div class="duty-tools-right">
+            ${changedCount > 0 ? `<button type="button" class="duty-chg-filter-btn${onlyChanged ? ' active' : ''}" id="btnDutyOnlyChanged">🔄 Lớp đổi (${changedCount})</button>` : ''}
+            <button type="button" class="duty-chk-reset-btn" id="btnDutyResetCheck" style="${checkedVisibleCount > 0 ? '' : 'display:none;'}">↺ Đặt lại</button>
+          </div>
+        </div>`
       : '';
 
     const gradeKeys = Array.from(activeByGrade.keys()).sort((a, b) => {
@@ -8570,13 +8718,16 @@
       return String(a).localeCompare(String(b), 'vi');
     });
 
-    const activeSectionHtml = teachingCount > 0
+    const activeSectionHtml = visibleItems.length > 0
       ? gradeKeys.map((gk) => {
           const list = activeByGrade.get(gk) || [];
           const gTitle = /^\d+$/.test(gk) ? `Khối ${gk}` : gk;
-          return `<div class="duty-grade-group">
-            <div class="duty-grade-head"><span>${escapeHtmlText(gTitle)}</span><span class="duty-grade-cnt">${list.length} lớp</span></div>
-            <div class="duty-matrix-grid">${list.join('')}</div>
+          const gChk = gradeCheckedCounts.get(gk) || 0;
+          const cntLabel = gChk > 0 ? `✓ ${gChk}/${list.length} lớp` : `${list.length} lớp`;
+          const containerCls = viewMode === 'list' ? 'duty-list-wrap' : 'duty-matrix-grid';
+          return `<div class="duty-grade-group" data-duty-group="${escapeHtmlText(gk)}">
+            <div class="duty-grade-head"><span>${escapeHtmlText(gTitle)}</span><span class="duty-grade-cnt" data-duty-gcnt="${escapeHtmlText(gk)}" data-total="${list.length}">${escapeHtmlText(cntLabel)}</span></div>
+            <div class="${containerCls}">${list.join('')}</div>
           </div>`;
         }).join('')
       : '<div style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b;text-align:center;">Không có lớp nào đang học ở khung giờ này.</div>';
@@ -8597,9 +8748,94 @@
         <span class="duty-res-title">${escapeHtmlText(col.label)} • Buổi ${sessLbl} • Tiết ${escapeHtmlText(pLbl)} — <span style="color:#1d4ed8;">${teachingCount}/${dutyClasses.length} lớp đang học</span></span>
         ${syncPill}
       </div>
+      <div class="duty-quick-controls">
+        ${gradeBarHtml}
+        ${viewSwitchHtml}
+        ${progressStripHtml}
+      </div>
       ${activeSectionHtml}
       ${emptySectionHtml}
     `;
+
+    // Gắn sự kiện lọc Khối 1 chạm (đồng bộ ngược vào #selDutyGrade)
+    els.dutyResultContainer.querySelectorAll('[data-duty-grade-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (els.selDutyGrade) els.selDutyGrade.value = btn.getAttribute('data-duty-grade-pick') || '';
+        renderDutyTable();
+      });
+    });
+
+    // Chuyển kiểu hiển thị ☰ Danh sách ↔ ⊞ Ô 2 cột
+    els.dutyResultContainer.querySelectorAll('[data-duty-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setDutyViewMode(btn.getAttribute('data-duty-view'));
+        renderDutyTable();
+      });
+    });
+
+    // Lọc chỉ xem các lớp có thay đổi (Dạy thay / Học bù / Đổi giờ)
+    const btnOnlyChg = els.dutyResultContainer.querySelector('#btnDutyOnlyChanged');
+    if (btnOnlyChg) {
+      btnOnlyChg.addEventListener('click', () => {
+        state.dutyOnlyChanged = !state.dutyOnlyChanged;
+        renderDutyTable();
+      });
+    }
+
+    // Đặt lại dấu tích kiểm tra của tiết hiện tại
+    const btnResetChk = els.dutyResultContainer.querySelector('#btnDutyResetCheck');
+    if (btnResetChk) {
+      btnResetChk.addEventListener('click', () => {
+        checkedSet.clear();
+        saveDutyCheckedSet(dutySlotKey, checkedSet);
+        renderDutyTable();
+      });
+    }
+
+    // Nút mở nhanh TKB lớp (chặn nổi bọt để không tích nhầm)
+    els.dutyResultContainer.querySelectorAll('[data-duty-open-cls]').forEach((jBtn) => {
+      jBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const clsCode = jBtn.getAttribute('data-duty-open-cls');
+        if (clsCode && window.__TKB_APP_BRIDGE__ && typeof window.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
+          window.__TKB_APP_BRIDGE__.openEntityInTkb('class', clsCode);
+        }
+      });
+    });
+
+    // Chạm vào dòng/ô lớp để đánh dấu ✓ Đã kiểm tra tức thì (không giật cuộn)
+    const updateCheckCountersInPlace = () => {
+      const totalVis = visibleItems.length;
+      const curDone = visibleItems.filter((it) => checkedSet.has(it.cls.name)).length;
+      const progEl = els.dutyResultContainer.querySelector('#dutyCheckProgressTxt');
+      if (progEl) {
+        progEl.innerHTML = curDone > 0
+          ? `<strong>✓ Đã kiểm tra: ${curDone}/${totalVis} lớp</strong>`
+          : `<span>✓ Đã kiểm tra: <strong>0/${totalVis}</strong> • Chạm lớp để đánh dấu</span>`;
+      }
+      if (btnResetChk) btnResetChk.style.display = curDone > 0 ? '' : 'none';
+      els.dutyResultContainer.querySelectorAll('[data-duty-gcnt]').forEach((cntEl) => {
+        const gk = cntEl.getAttribute('data-duty-gcnt');
+        const gTot = Number(cntEl.getAttribute('data-total')) || 0;
+        const gDone = els.dutyResultContainer.querySelectorAll(`[data-duty-grade="${gk}"].is-checked`).length;
+        cntEl.textContent = gDone > 0 ? `✓ ${gDone}/${gTot} lớp` : `${gTot} lớp`;
+      });
+    };
+
+    els.dutyResultContainer.querySelectorAll('[data-duty-cls]').forEach((itemEl) => {
+      itemEl.addEventListener('click', () => {
+        const clsCode = itemEl.getAttribute('data-duty-cls');
+        if (!clsCode) return;
+        const nowChecked = !checkedSet.has(clsCode);
+        if (nowChecked) checkedSet.add(clsCode);
+        else checkedSet.delete(clsCode);
+        saveDutyCheckedSet(dutySlotKey, checkedSet);
+        itemEl.classList.toggle('is-checked', nowChecked);
+        const dot = itemEl.querySelector('.duty-chk-dot');
+        if (dot) dot.textContent = nowChecked ? '✓' : '';
+        updateCheckCountersInPlace();
+      });
+    });
   }
 
   async function exportDutyExcel() {
