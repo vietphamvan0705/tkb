@@ -231,7 +231,7 @@
       reloadBtn.className = 'btn btn-sm btn-soft mp-reload-top-btn';
       reloadBtn.title = 'Tải lại trang & cập nhật bản mới nhất (F5)';
       reloadBtn.setAttribute('aria-label', 'Tải lại trang (F5)');
-      reloadBtn.textContent = '↻';
+      reloadBtn.textContent = '↻ F5';
       reloadBtn.addEventListener('click', async () => {
         reloadBtn.disabled = true;
         reloadBtn.textContent = '…';
@@ -419,37 +419,372 @@
   }
 
   function cleanMobileLabels() {
+    const isMob = global.innerWidth <= 900;
+    const swapText = (el, mobTxt) => {
+      if (!el) return;
+      if (el.dataset.desktopLabel === undefined) el.dataset.desktopLabel = el.textContent;
+      const target = isMob ? mobTxt : el.dataset.desktopLabel;
+      if (el.textContent !== target) el.textContent = target;
+    };
+
     const searchBtn = document.getElementById('btnGlobalQuickSearch');
     if (searchBtn) {
       if (!searchBtn.dataset.desktopLabel) {
         searchBtn.dataset.desktopLabel = searchBtn.innerHTML;
       }
-      if (global.innerWidth <= 900) {
+      if (isMob) {
         searchBtn.textContent = '🔎 Tra cứu';
       } else {
         searchBtn.innerHTML = searchBtn.dataset.desktopLabel;
       }
     }
-    const dutyNowBtn = document.getElementById('btnDutyNow');
-    if (dutyNowBtn) {
-      if (!dutyNowBtn.dataset.desktopLabel) {
-        dutyNowBtn.dataset.desktopLabel = dutyNowBtn.textContent;
-      }
-      if (global.innerWidth <= 900) {
-        dutyNowBtn.textContent = '🕒 Tiết này';
-      } else {
-        dutyNowBtn.textContent = dutyNowBtn.dataset.desktopLabel;
-      }
-    }
+    swapText(document.getElementById('btnDutyNow'), '🕒 Tiết này');
+
     const qhvSpan = document.querySelector('#quickHideVirtualWrap > span');
     if (qhvSpan) {
       const badge = document.getElementById('quickVirtualBadge');
       const txtNode = Array.from(qhvSpan.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
       if (txtNode) {
         if (!qhvSpan.dataset.desktopTxt) qhvSpan.dataset.desktopTxt = txtNode.textContent;
-        txtNode.textContent = global.innerWidth <= 900 ? '👁️ Ẩn ảo ' : qhvSpan.dataset.desktopTxt;
+        txtNode.textContent = isMob ? '👁️ Ẩn ảo ' : qhvSpan.dataset.desktopTxt;
       }
-      if (badge) badge.style.display = global.innerWidth <= 900 ? 'none' : '';
+      if (badge) badge.style.display = isMob ? 'none' : '';
+    }
+
+    // 1) Thanh subtab Tab Dự giờ & Tab Trực ban
+    swapText(document.querySelector('#freeSubNavBar .free-subtab-btn[data-free-subtab="obs"] .free-subtab-label'), 'Dự giờ');
+    swapText(document.querySelector('#freeSubNavBar .free-subtab-btn[data-free-subtab="group"] .free-subtab-label'), 'Họp Tổ');
+    swapText(document.querySelector('#freeSubNavBar .free-subtab-btn[data-free-subtab="free"] .free-subtab-label'), 'GV trống');
+    swapText(document.querySelector('#auditStickyNavBar .free-subtab-btn[data-audit-subtab="duty"] .free-subtab-label'), 'Trực ban');
+    swapText(document.querySelector('#auditStickyNavBar .free-subtab-btn[data-audit-subtab="audit"] .free-subtab-label'), 'Kiểm tra TKB');
+
+    // 2) Tiêu đề các khung dài trên Mobile
+    swapText(document.querySelector('#auditCard1 > .free-card-title > div:first-child > span:first-child'), '📋 Trực ban theo tiết');
+    swapText(document.querySelector('#auditCard2 > .free-card-title > span:first-child'), '🛡️ Kiểm tra bất thường TKB');
+    document.querySelectorAll('#auditDutySection .free-card-title > span').forEach((sp) => {
+      const raw = sp.dataset.desktopLabel !== undefined ? sp.dataset.desktopLabel : sp.textContent;
+      if (/Xếp Lịch Trực ban Tuần/i.test(raw)) swapText(sp, '📅 Lịch Trực ban tuần');
+    });
+    document.querySelectorAll('#freeTeachersSection span').forEach((sp) => {
+      const raw = sp.dataset.desktopLabel !== undefined ? sp.dataset.desktopLabel : sp.textContent;
+      if (/^\s*🎯\s*Gợi ý tiết dự giờ cho 1 Giáo viên\s*$/i.test(raw)) swapText(sp, '🎯 Gợi ý dự giờ');
+    });
+
+    // 3) Nút & bộ lọc dài trong Dự giờ, Kiểm tra TKB, Danh bạ, Sao lưu
+    swapText(document.querySelector('#selFreeDept option[value=""]'), '-- Lọc Tổ CM --');
+    swapText(document.getElementById('btnImportContactsExcel'), '📥 Nạp Excel Danh bạ');
+    swapText(document.getElementById('btnRefreshAudit'), '🔄 Quét lại');
+    swapText(document.getElementById('btnExportAuditExcel'), '📊 Xuất Excel');
+    swapText(document.querySelector('#scPaneDirectory [data-dir-panel="backup"] button[onclick*="btnBackupSessions"]'), '⬇️ Sao lưu (.json)');
+    swapText(document.querySelector('#scPaneDirectory [data-dir-panel="backup"] button[onclick*="btnRestoreSessions"]'), '⬆️ Khôi phục (.json)');
+
+    cleanDynamicMobileLabels();
+    applyMobileShortTeacherNames();
+  }
+
+  function cleanDynamicMobileLabels() {
+    const isMob = global.innerWidth <= 900;
+
+    // Nhật ký Dự giờ (app.js cập nhật số lượt động)
+    const obsSum = document.getElementById('obsLogSummaryText');
+    if (obsSum) {
+      const cur = (obsSum.textContent || '').trim();
+      if (isMob) {
+        const m = cur.match(/\((\d+)\s*lượt/i);
+        if (m) {
+          obsSum.dataset.desktopLabel = cur;
+          const shortTxt = `📒 Nhật ký Dự giờ (${m[1]})`;
+          if (cur !== shortTxt) obsSum.textContent = shortTxt;
+        }
+      } else if (obsSum.dataset.desktopLabel && /^📒 Nhật ký Dự giờ \(\d+\)$/.test(cur)) {
+        obsSum.textContent = obsSum.dataset.desktopLabel;
+      }
+    }
+
+    // Dropdown mặc định trong Dự giờ
+    const obsLbl = document.getElementById('obsTargetDropdownLabel');
+    if (obsLbl) {
+      const cur = (obsLbl.textContent || '').trim();
+      if (isMob && cur === '-- Chọn giáo viên được dự giờ --') {
+        obsLbl.textContent = '-- Chọn GV dự giờ --';
+      } else if (!isMob && cur === '-- Chọn GV dự giờ --') {
+        obsLbl.textContent = '-- Chọn giáo viên được dự giờ --';
+      }
+    }
+    const subjLbl = document.getElementById('freeSubjDropdownLabel');
+    if (subjLbl) {
+      const cur = (subjLbl.textContent || '').trim();
+      if (isMob && cur === '📚 Chọn danh sách môn (tất cả)') {
+        subjLbl.textContent = '📚 Chọn môn (tất cả)';
+      } else if (!isMob && cur === '📚 Chọn môn (tất cả)') {
+        subjLbl.textContent = '📚 Chọn danh sách môn (tất cả)';
+      }
+    }
+    const deptOpt0 = document.querySelector('#selFreeDept option[value=""]');
+    if (deptOpt0) {
+      const cur = (deptOpt0.textContent || '').trim();
+      if (isMob && cur === '-- Lọc nhanh theo Tổ CM --') {
+        deptOpt0.textContent = '-- Lọc Tổ CM --';
+      } else if (!isMob && cur === '-- Lọc Tổ CM --') {
+        deptOpt0.textContent = '-- Lọc nhanh theo Tổ CM --';
+      }
+    }
+
+    // 2 pill chọn chế độ xem trong Tab Giáo viên trống tiết (giữ nguyên <span class="pill-num">)
+    document.querySelectorAll('#freeTeachersSection .free-view-pill').forEach((pill) => {
+      const txtNode = Array.from(pill.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!txtNode) return;
+      const cur = txtNode.textContent;
+      if (isMob) {
+        if (/Có mặt buổi này & trống tiết\s*(\S+)/i.test(cur)) {
+          pill.dataset.desktopPillTxt = cur;
+          const m = cur.match(/trống tiết\s*(\S+)/i);
+          const next = `✅ Có mặt & trống T${m ? m[1] : ''} `;
+          if (cur !== next) txtNode.textContent = next;
+        } else if (/Chi tiết tiết trống cả buổi/i.test(cur)) {
+          pill.dataset.desktopPillTxt = cur;
+          const next = '📅 Trống cả buổi ';
+          if (cur !== next) txtNode.textContent = next;
+        }
+      } else if (pill.dataset.desktopPillTxt && txtNode.textContent !== pill.dataset.desktopPillTxt) {
+        txtNode.textContent = pill.dataset.desktopPillTxt;
+      }
+    });
+  }
+
+  function buildShortTeacherMap() {
+    const map = new Map();
+    const put = (full, shortCode) => {
+      const f = String(full || '').trim();
+      const s = String(shortCode || '').trim();
+      if (!f || !s) return;
+      map.set(f.toLowerCase(), s);
+      map.set(stripVi(f), s);
+    };
+    try {
+      const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+        ? global.__TKB_APP_BRIDGE__.getState()
+        : null;
+      if (st && Array.isArray(st.teachersList)) {
+        st.teachersList.forEach((t) => {
+          if (t && t.name) {
+            if (t.displayName) put(t.displayName, t.name);
+            put(t.name, t.name);
+          }
+        });
+      }
+    } catch (_) {}
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_namemap_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const tMap = parsed && parsed.teachers && typeof parsed.teachers === 'object' ? parsed.teachers : {};
+        Object.keys(tMap).forEach((shortKey) => {
+          if (tMap[shortKey]) put(tMap[shortKey], shortKey);
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function toFetShortTeacher(rawName, revMap) {
+    const s = String(rawName || '').trim();
+    if (!s) return s;
+    const map = revMap || buildShortTeacherMap();
+    const hit = map.get(s.toLowerCase()) || map.get(stripVi(s));
+    if (hit) return hit;
+    return s;
+  }
+
+  function buildTeacherPhoneMap() {
+    const phoneMap = new Map();
+    const cleanNum = (v) => String(v || '').replace(/[^\d+]/g, '');
+    const put = (k, num) => {
+      const s = String(k || '').trim();
+      if (!s || num.length < 8) return;
+      phoneMap.set(s.toLowerCase(), num);
+      phoneMap.set(stripVi(s), num);
+    };
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_contacts_v1');
+      if (!raw) return phoneMap;
+      const parsed = JSON.parse(raw);
+      const tMap = (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {};
+      const shortMap = buildShortTeacherMap();
+      const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+        ? global.__TKB_APP_BRIDGE__.getState()
+        : null;
+      const shortToFull = new Map();
+      if (st && Array.isArray(st.teachersList)) {
+        st.teachersList.forEach((t) => {
+          if (t && t.name && t.displayName) shortToFull.set(stripVi(t.name), t.displayName);
+        });
+      }
+      Object.keys(tMap).forEach((k) => {
+        const rec = tMap[k];
+        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel));
+        if (num.length < 8) return;
+        put(k, num);
+        const sh = shortMap.get(k.toLowerCase()) || shortMap.get(stripVi(k));
+        if (sh) put(sh, num);
+        const fl = shortToFull.get(stripVi(k));
+        if (fl) put(fl, num);
+      });
+    } catch (_) {}
+    return phoneMap;
+  }
+
+  function applyMobileShortTeacherNames() {
+    const isMob = global.innerWidth <= 900;
+    const revMap = buildShortTeacherMap();
+
+    // A) 4 nút Gần đây trên Tab TKB (#tkbRecentBar)
+    document.querySelectorAll('#tkbRecentBar .tkb-recent-chip[data-rec-type="teacher"]').forEach((btn) => {
+      if (btn.dataset.desktopLabel === undefined) btn.dataset.desktopLabel = btn.textContent;
+      if (isMob) {
+        const rawCode = (btn.dataset.recName || '').trim();
+        const shortName = rawCode ? toFetShortTeacher(rawCode, revMap) : '';
+        const target = shortName ? `👤 ${shortName}` : btn.dataset.desktopLabel;
+        if (btn.textContent !== target) btn.textContent = target;
+      } else if (btn.textContent !== btn.dataset.desktopLabel) {
+        btn.textContent = btn.dataset.desktopLabel;
+      }
+    });
+
+    // B) Bảng Trực ban (Danh sách & Dạng ô): thay tên cắt thô bằng tên ngắn chuẩn FET
+    document.querySelectorAll('#dutyResultContainer .duty-row-tea, #dutyResultContainer .duty-cell-tea').forEach((el) => {
+      if (el.dataset.desktopTxt === undefined) el.dataset.desktopTxt = el.textContent;
+      if (isMob) {
+        const fullTitle = (el.getAttribute('title') || '').trim();
+        if (fullTitle) {
+          const mapped = fullTitle.split(',').map((p) => toFetShortTeacher(p.trim(), revMap)).filter(Boolean).join(', ');
+          if (mapped && el.textContent !== mapped) el.textContent = mapped;
+        }
+      } else if (el.textContent !== el.dataset.desktopTxt) {
+        el.textContent = el.dataset.desktopTxt;
+      }
+    });
+
+    // C) Bảng Xếp lịch Trực ban tuần: dùng tên ngắn chuẩn FET trong <select> hẹp
+    document.querySelectorAll('#weeklyDutyContainer select.js-weekly-duty-sel option').forEach((opt) => {
+      if (!opt.value) return;
+      if (opt.dataset.desktopTxt === undefined) opt.dataset.desktopTxt = opt.textContent;
+      if (isMob) {
+        const shortCode = toFetShortTeacher(opt.value, revMap);
+        const orig = opt.dataset.desktopTxt || '';
+        const suffixMatch = orig.match(/(\s*[—\-•(].*|\s*⚠️.*)$/);
+        const target = suffixMatch ? `${shortCode}${suffixMatch[1]}` : shortCode;
+        if (target && opt.textContent !== target) opt.textContent = target;
+      } else if (opt.textContent !== opt.dataset.desktopTxt) {
+        opt.textContent = opt.dataset.desktopTxt;
+      }
+    });
+
+    // D) Khung ⭐ Lãnh đạo rảnh (Tab Dự giờ): rút gọn họ tên thành tên ngắn chuẩn FET + (Chức vụ)
+    document.querySelectorAll('#freeLeadersDrawer > span').forEach((sp) => {
+      if (sp.dataset.desktopTxt === undefined) sp.dataset.desktopTxt = sp.textContent;
+      if (isMob) {
+        const orig = sp.dataset.desktopTxt || '';
+        const colonIdx = orig.indexOf(':');
+        if (colonIdx > 0) {
+          const head = orig.slice(0, colonIdx + 1);
+          const rest = orig.slice(colonIdx + 1).trim();
+          if (rest && !/^Không có/i.test(rest)) {
+            const items = rest.split(',').map((part) => {
+              const s = part.trim();
+              const m = s.match(/^(.+?)\s*(\([^)]+\))$/);
+              if (m) return `${toFetShortTeacher(m[1].trim(), revMap)} ${m[2]}`;
+              return toFetShortTeacher(s, revMap);
+            });
+            const target = `${head} ${items.join(', ')}`;
+            if (sp.textContent !== target) sp.textContent = target;
+          }
+        }
+      } else if (sp.textContent !== sp.dataset.desktopTxt) {
+        sp.textContent = sp.dataset.desktopTxt;
+      }
+    });
+
+    // E) Nút gọn cho khối Nhật ký Dự giờ (#obsLogContainer — mới từ PC v1.0.622)
+    const btnProg = document.getElementById('btnObsProgressStats');
+    if (btnProg) {
+      if (btnProg.dataset.desktopLabel === undefined) btnProg.dataset.desktopLabel = btnProg.textContent;
+      const target = isMob ? '📈 Tiến độ' : btnProg.dataset.desktopLabel;
+      if (btnProg.textContent !== target) btnProg.textContent = target;
+    }
+    const btnExpObs = document.getElementById('btnExportObsLogExcel');
+    if (btnExpObs) {
+      if (btnExpObs.dataset.desktopLabel === undefined) btnExpObs.dataset.desktopLabel = btnExpObs.textContent;
+      const target = isMob ? '📊 Xuất Excel' : btnExpObs.dataset.desktopLabel;
+      if (btnExpObs.textContent !== target) btnExpObs.textContent = target;
+    }
+  }
+
+  function enhanceQuickSearchCallButtons() {
+    if (global.innerWidth > 900) return;
+    const box = document.getElementById('globalQuickSearchResults');
+    if (!box) return;
+    const phoneMap = buildTeacherPhoneMap();
+    if (!phoneMap.size) return;
+    box.querySelectorAll('.gqs-item').forEach((item) => {
+      if (item.querySelector('.mp-gqs-call-btn')) return;
+      const masterBtn = item.querySelector('.js-gsearch-master[data-name]');
+      if (!masterBtn) return;
+      const rawName = (masterBtn.dataset.name || '').trim();
+      const titleName = (item.querySelector('.gqs-item-title')?.textContent || '').replace(/^[^\p{L}\d]+/u, '').trim();
+      const telNum = phoneMap.get(rawName.toLowerCase())
+        || phoneMap.get(stripVi(rawName))
+        || phoneMap.get(titleName.toLowerCase())
+        || phoneMap.get(stripVi(titleName))
+        || '';
+      if (!telNum) return;
+      const a = document.createElement('a');
+      a.className = 'mp-gqs-call-btn';
+      a.href = 'tel:' + telNum;
+      a.title = 'Gọi điện nhanh (' + telNum + ')';
+      a.setAttribute('aria-label', 'Gọi điện');
+      a.textContent = '📞';
+      a.addEventListener('click', (e) => e.stopPropagation());
+      masterBtn.parentElement.insertBefore(a, masterBtn);
+    });
+  }
+
+  function installDynamicLabelObserver() {
+    const watchIds = ['freeTeachersSection', 'auditDutySection', 'previewToolbar'];
+    let t = null;
+    const schedule = () => {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => {
+        cleanDynamicMobileLabels();
+        applyMobileShortTeacherNames();
+      }, 65);
+    };
+    watchIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.mpDynLblWired) return;
+      el.dataset.mpDynLblWired = '1';
+      new MutationObserver(schedule).observe(el, { childList: true, subtree: true, characterData: true });
+    });
+
+    // Theo dõi popup Tra cứu nhanh (#globalQuickSearchBackdrop) để tự gắn nút gọi điện 📞 trên Mobile
+    if (!document.body.dataset.mpGqsCallWired) {
+      document.body.dataset.mpGqsCallWired = '1';
+      let gt = null;
+      const watchGqs = () => {
+        const res = document.getElementById('globalQuickSearchResults');
+        if (!res) return;
+        enhanceQuickSearchCallButtons();
+        if (!res.dataset.mpCallObs) {
+          res.dataset.mpCallObs = '1';
+          new MutationObserver(() => {
+            if (gt) clearTimeout(gt);
+            gt = setTimeout(enhanceQuickSearchCallButtons, 40);
+          }).observe(res, { childList: true, subtree: true });
+        }
+      };
+      new MutationObserver(() => {
+        if (document.getElementById('globalQuickSearchBackdrop')) watchGqs();
+      }).observe(document.body, { childList: true });
     }
   }
 
@@ -1614,6 +1949,7 @@
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
+    installDynamicLabelObserver();
     buildMobileNav();
     syncTopbarHeightVar();
     installTopbarHeightObserver();
@@ -1645,6 +1981,19 @@
     uncollapseCardsOnMobile();
     setTimeout(uncollapseCardsOnMobile, 350);
     setTimeout(uncollapseCardsOnMobile, 1200);
+    // Khi quay lại app trên điện thoại sau thời gian khóa máy: tự làm mới đồng hồ Trực ban thực & khung Hôm nay trên ảnh TKB
+    global.addEventListener('tkb:app-resume', () => {
+      try {
+        if (document.getElementById('chkDutyRealtime')?.checked) {
+          document.getElementById('btnDutyNow')?.click();
+        }
+      } catch (_) {}
+      try {
+        if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.refreshTkbLiveOverlay === 'function') {
+          global.__TKB_APP_BRIDGE__.refreshTkbLiveOverlay();
+        }
+      } catch (_) {}
+    });
   }
 
   if (document.readyState === 'loading') {

@@ -2539,7 +2539,56 @@ body.mp-kb-open #pmvPresetWrap {
   background: #f8fafc;
   padding-bottom: 8px;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pmv-search-row {
+  position: relative;
+  display: flex;
   align-items: center;
+  width: 100%;
+}
+.pmv-my-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.pmv-my-chip {
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.pmv-my-chip.active {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+.pmv-slot-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pmv-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  text-decoration: none;
+  font-size: 13px;
+  flex-shrink: 0;
 }
 .pmv-search-inp {
   width: 100%;
@@ -2555,7 +2604,7 @@ body.mp-kb-open #pmvPresetWrap {
 .pmv-clear-btn {
   position: absolute;
   right: 8px;
-  top: calc(50% - 4px);
+  top: 50%;
   transform: translateY(-50%);
   border: none;
   background: #e2e8f0;
@@ -2762,6 +2811,7 @@ body.mp-kb-open #pmvPresetWrap {
 #tkbRecentBar,
 .mp-dir-search-wrap,
 .mp-dir-row-right,
+.mp-gqs-call-btn,
 .mp-prev-controls,
 .mp-scroll-top-btn,
 .mp-offline-banner {
@@ -4269,10 +4319,11 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    gap: 4px !important;
-    padding: 9px 6px !important;
-    font-size: 11px !important;
-    line-height: 1.25 !important;
+    gap: 3px !important;
+    padding: 7px 6px !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
     white-space: normal !important;
     position: relative !important;
     box-sizing: border-box !important;
@@ -5567,18 +5618,20 @@ body.mp-kb-open #pmvPresetWrap {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 0 0 32px !important;
-    width: 32px !important;
-    min-width: 32px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 52px !important;
     height: 32px !important;
-    padding: 0 !important;
+    padding: 0 9px !important;
     border-radius: 999px !important;
     background: rgba(255, 255, 255, 0.17) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
     color: #ffffff !important;
-    font-size: 15px !important;
-    font-weight: 900 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
     line-height: 1 !important;
+    white-space: nowrap !important;
     box-sizing: border-box !important;
   }
   .topbar-center #btnMobileMoreTop {
@@ -6048,5 +6101,93 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .mp-bulletin-backdrop #btnBulDone {
     grid-column: 1 / -1 !important;
+  }
+
+  /* Nút gọi điện nhanh 📞 trong popup Tra cứu nhanh trên Mobile */
+  #globalQuickSearchBackdrop .mp-gqs-call-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 999px !important;
+    background: #ecfdf5 !important;
+    border: 1px solid #6ee7b7 !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Đồng bộ giao diện Mobile cho khối Nhật ký Dự giờ & 2 popup mới của PC v1.0.622 */
+  #obsLogContainer > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+  }
+  #obsLogContainer > div:first-child > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  #obsLogContainer #btnObsProgressStats,
+  #obsLogContainer #btnExportObsLogExcel,
+  #obsLogContainer #btnClearObsLog {
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  #obsProgressBackdrop {
+    padding: 8px !important;
+    align-items: center !important;
+  }
+  #obsProgressBackdrop > div {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 88vh !important;
+    border-radius: 14px !important;
+  }
+  #obsProgressBackdrop #selObsProgDept {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    font-size: 13px !important;
+  }
+  #obsProgressBackdrop #btnExportObsProgExcel,
+  #obsProgressBackdrop > div > div:last-child button {
+    width: 100% !important;
+    min-height: 36px !important;
+    justify-content: center !important;
+  }
+  #tkbQuickLoadBackdrop {
+    padding: 10px !important;
+  }
+  #tkbQuickLoadBackdrop > div {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 86vh !important;
+    border-radius: 14px !important;
+  }
+  #tkbQuickLoadBackdrop > div > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  #tkbQuickLoadBackdrop #btnQuickGoTab1,
+  #tkbQuickLoadBackdrop #btnCancelQuickLoadTkb {
+    width: 100% !important;
+    min-height: 36px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #tkbQuickLoadBackdrop #btnQuickPickTkbFile {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
   }
 }

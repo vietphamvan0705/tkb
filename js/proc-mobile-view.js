@@ -163,6 +163,79 @@
     return last2.length <= 12 ? last2 : `${prev[0]}.${last}`;
   }
 
+  function buildTeacherPhoneMap() {
+    const phoneMap = new Map();
+    const cleanNum = (v) => String(v || '').replace(/[^\d+]/g, '');
+    const putPhone = (nameKey, phone) => {
+      const k = String(nameKey || '').trim();
+      if (!k || phone.length < 8) return;
+      phoneMap.set(k.toLowerCase(), phone);
+      phoneMap.set(stripVi(k), phone);
+    };
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_contacts_v1');
+      if (!raw) return phoneMap;
+      const parsed = JSON.parse(raw);
+      const tContacts = (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {};
+      const revShort = buildFullToShortTeacherMap();
+      const shortToFull = new Map();
+      try {
+        const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+          ? global.__TKB_APP_BRIDGE__.getState()
+          : null;
+        if (st && Array.isArray(st.teachersList)) {
+          st.teachersList.forEach((t) => {
+            if (t && t.name && t.displayName) shortToFull.set(stripVi(t.name), t.displayName);
+          });
+        }
+      } catch (_) {}
+      Object.keys(tContacts).forEach((k) => {
+        const rec = tContacts[k];
+        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel));
+        if (num.length < 8) return;
+        putPhone(k, num);
+        const sh = revShort.get(k.toLowerCase()) || revShort.get(stripVi(k));
+        if (sh) putPhone(sh, num);
+        const fl = shortToFull.get(stripVi(k));
+        if (fl) putPhone(fl, num);
+      });
+    } catch (_) {}
+    return phoneMap;
+  }
+
+  function getPinnedMyTeachers() {
+    const out = [];
+    const seen = new Set();
+    try {
+      const raw = localStorage.getItem('tkb_pinned_teachers_v2') || localStorage.getItem('tkb_pinned_teacher_v1');
+      if (!raw) return out;
+      let arr = [];
+      try {
+        const parsed = JSON.parse(raw);
+        arr = Array.isArray(parsed) ? parsed : (typeof parsed === 'string' ? [parsed] : []);
+      } catch (_) {
+        arr = [raw];
+      }
+      const revShort = buildFullToShortTeacherMap();
+      const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+        ? global.__TKB_APP_BRIDGE__.getState()
+        : null;
+      const tList = (st && Array.isArray(st.teachersList)) ? st.teachersList : [];
+      arr.forEach((rawKey) => {
+        const s = String(rawKey || '').trim();
+        if (!s || s.startsWith('class:')) return;
+        const found = tList.find((t) => t && (t.name === s || t.displayName === s || stripVi(t.name) === stripVi(s) || stripVi(t.displayName) === stripVi(s)));
+        const fullName = found ? (found.displayName || found.name) : s;
+        const shortName = found ? found.name : formatShortTeacherName(s, revShort);
+        const norm = stripVi(fullName || shortName);
+        if (!norm || seen.has(norm)) return;
+        seen.add(norm);
+        out.push({ query: fullName, shortLabel: shortName });
+      });
+    } catch (_) {}
+    return out;
+  }
+
   function formatSlotTitle(slot) {
     const parts = [];
     if (slot.date) parts.push(slot.date);
@@ -325,6 +398,28 @@
     const q = stripVi(query).trim();
     if (!q) return '';
     const assignments = state.assignments || {};
+    const revShortMap = buildFullToShortTeacherMap();
+    const qVariants = new Set([q]);
+    // Đối chiếu 2 chiều tên ngắn <-> tên dài (VD: gõ hoặc bấm chip "Tr.Hiếu" khớp cả "Hoàng Trung Hiếu" và ngược lại)
+    revShortMap.forEach((shortVal, fullKey) => {
+      const sNorm = stripVi(shortVal);
+      const fNorm = stripVi(fullKey);
+      if (sNorm && fNorm) {
+        if (sNorm === q || fNorm === q) {
+          qVariants.add(sNorm);
+          qVariants.add(fNorm);
+        }
+      }
+    });
+    const matchesTeacher = (rawTea) => {
+      if (!rawTea) return false;
+      const tNorm = stripVi(rawTea);
+      const tShort = stripVi(formatShortTeacherName(rawTea, revShortMap));
+      for (const v of qVariants) {
+        if (v && (tNorm.includes(v) || (tShort && tShort.includes(v)))) return true;
+      }
+      return false;
+    };
     const hits = [];
 
     slots.forEach((slot, sIdx) => {
@@ -338,7 +433,7 @@
           Object.keys(roomsObj).forEach((rk) => {
             const list = Array.isArray(roomsObj[rk]) ? roomsObj[rk] : (roomsObj[rk] ? [roomsObj[rk]] : []);
             list.forEach((tName, posIdx) => {
-              if (tName && stripVi(tName).includes(q)) {
+              if (tName && matchesTeacher(tName)) {
                 hits.push({
                   slot, sIdx, rt, shiftLabel,
                   teacher: String(tName),
@@ -352,7 +447,7 @@
         }
         if (Array.isArray(hallArr)) {
           hallArr.forEach((hName) => {
-            if (hName && stripVi(hName).includes(q)) {
+            if (hName && matchesTeacher(hName)) {
               hits.push({
                 slot, sIdx, rt, shiftLabel,
                 teacher: String(hName),
@@ -382,16 +477,26 @@
     }
     hits.sort((a, b) => (a.rt.rank - b.rt.rank) || (a.sIdx - b.sIdx));
 
+    const phoneMap = buildTeacherPhoneMap();
+    const isMobCall = global.innerWidth <= 900;
+
     return `<div class="pmv-list pmv-search-results">
       <div class="pmv-slot-info" style="text-align:left;margin:0 0 2px;">Tìm thấy <strong>${hits.length}</strong> lượt coi thi khớp "<strong>${escapeHtml(query)}</strong>":</div>
       ${hits.map((h) => {
         const rtBadge = h.rt.label ? `<span class="pmv-rt-badge ${h.rt.cls}">${escapeHtml(h.rt.label)}</span>` : '';
         const tStr = formatSlotTime(h.slot);
+        const telNum = isMobCall ? (phoneMap.get(h.teacher.toLowerCase()) || phoneMap.get(stripVi(h.teacher)) || '') : '';
+        const callHtml = telNum
+          ? `<a class="pmv-call-btn" href="tel:${escapeHtml(telNum)}" title="Gọi nhanh ${escapeHtml(h.teacher)} (${escapeHtml(telNum)})" aria-label="Gọi điện">📞</a>`
+          : '';
         return `
-          <button type="button" class="pmv-slot-card rt-${h.rt.cls}" data-pmv-jump-slot="${escapeHtml(h.slot.id)}">
+          <div class="pmv-slot-card rt-${h.rt.cls}" role="button" tabindex="0" data-pmv-jump-slot="${escapeHtml(h.slot.id)}">
             <div class="pmv-slot-top">
               <strong class="pmv-slot-title">${escapeHtml(h.teacher)}</strong>
-              <span class="pmv-badge ${h.isHall ? 'wait' : 'ok'}">${h.isHall ? '🚶 Hành lang' : ('🏫 ' + escapeHtml(h.room) + ' • ' + escapeHtml(h.role))}</span>
+              <span class="pmv-slot-top-right">
+                ${callHtml}
+                <span class="pmv-badge ${h.isHall ? 'wait' : 'ok'}">${h.isHall ? '🚶 Hành lang' : ('🏫 ' + escapeHtml(h.room) + ' • ' + escapeHtml(h.role))}</span>
+              </span>
             </div>
             <div class="pmv-slot-meta">
               ${rtBadge}
@@ -401,7 +506,7 @@
               ${h.slot.session ? `<span>🌤 ${escapeHtml(h.slot.session)}</span>` : ''}
               ${tStr ? `<span>⏰ ${escapeHtml(tStr)}</span>` : ''}
             </div>
-          </button>
+          </div>
         `;
       }).join('')}
     </div>`;
@@ -721,8 +826,11 @@
     if (!searchBar || !contentWrap) {
       body.innerHTML = `
         <div class="pmv-search-bar" id="pmvSearchBar">
-          <input type="text" inputmode="search" id="pmvTeacherSearch" class="pmv-search-inp" placeholder="🔍 Tìm GV coi phòng nào..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-          <button type="button" id="btnPmvClearSearch" class="pmv-clear-btn" aria-label="Xóa" style="display:none;">✕</button>
+          <div class="pmv-search-row">
+            <input type="text" inputmode="search" id="pmvTeacherSearch" class="pmv-search-inp" placeholder="🔍 Tìm GV coi phòng nào..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <button type="button" id="btnPmvClearSearch" class="pmv-clear-btn" aria-label="Xóa" style="display:none;">✕</button>
+          </div>
+          <div class="pmv-my-chips" id="pmvMyChipsBar" style="display:none;"></div>
         </div>
         <div id="pmvRoomsContent"></div>
       `;
@@ -757,11 +865,36 @@
 
     const searchInp = searchBar.querySelector('#pmvTeacherSearch');
     const clearBtn = searchBar.querySelector('#btnPmvClearSearch');
+    const chipsBar = searchBar.querySelector('#pmvMyChipsBar');
     if (searchInp && document.activeElement !== searchInp && searchInp.value !== _teacherQuery) {
       searchInp.value = _teacherQuery;
     }
     if (clearBtn) {
       clearBtn.style.display = _teacherQuery ? 'inline-flex' : 'none';
+    }
+    if (chipsBar) {
+      const pinnedMe = getPinnedMyTeachers();
+      if (pinnedMe.length) {
+        const curQNorm = stripVi(_teacherQuery).trim();
+        chipsBar.style.display = 'flex';
+        chipsBar.innerHTML = pinnedMe.map((p) => {
+          const isAct = curQNorm && (curQNorm === stripVi(p.query) || curQNorm === stripVi(p.shortLabel));
+          return `<button type="button" class="pmv-my-chip${isAct ? ' active' : ''}" data-pmv-pin-q="${escapeHtml(p.query)}">⭐ ${escapeHtml(p.shortLabel)}</button>`;
+        }).join('');
+        chipsBar.querySelectorAll('.pmv-my-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const targetQ = chip.getAttribute('data-pmv-pin-q') || '';
+            const same = stripVi(_teacherQuery).trim() === stripVi(targetQ).trim();
+            _teacherQuery = same ? '' : targetQ;
+            if (searchInp) searchInp.value = _teacherQuery;
+            if (clearBtn) clearBtn.style.display = _teacherQuery ? 'inline-flex' : 'none';
+            renderRoomAssignments(_curRenderState, _curRenderSlots, body);
+          });
+        });
+      } else {
+        chipsBar.style.display = 'none';
+        chipsBar.innerHTML = '';
+      }
     }
 
     const shareBtnHtml = roomKeys.length
@@ -808,8 +941,12 @@
       });
     }
 
+    contentWrap.querySelectorAll('.pmv-call-btn').forEach((a) => {
+      a.addEventListener('click', (e) => e.stopPropagation());
+    });
     contentWrap.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.pmv-call-btn')) return;
         _activeSlotId = btn.dataset.pmvJumpSlot;
         _teacherQuery = '';
         _activeShiftIdx = 0;
@@ -957,6 +1094,17 @@
 
   function init() {
     setTimeout(injectMoreMenuItem, 160);
+    const refreshOnVisible = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (!_modalEl || !_modalEl.classList.contains('open')) return;
+      const activeEl = document.activeElement;
+      if ((activeEl && activeEl.id === 'pmvTeacherSearch') || _teacherQuery.trim()) return;
+      render();
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshOnVisible();
+    });
+    global.addEventListener('pageshow', refreshOnVisible);
   }
 
   if (document.readyState === 'loading') {

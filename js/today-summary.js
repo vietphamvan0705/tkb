@@ -913,9 +913,48 @@
     return { kind: 'teacher', code: s };
   }
 
-  function compactShortTeacher(rawName) {
+  function buildShortTeacherLookup(ctx) {
+    const map = new Map();
+    const put = (full, shortCode) => {
+      const f = String(full || '').trim();
+      const s = String(shortCode || '').trim();
+      if (!f || !s) return;
+      map.set(f.toLowerCase(), s);
+      map.set(stripVi(f), s);
+    };
+    const list = (ctx && Array.isArray(ctx.teachersList))
+      ? ctx.teachersList
+      : (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+          ? ((global.__TKB_APP_BRIDGE__.getState() || {}).teachersList || [])
+          : []);
+    list.forEach((t) => {
+      if (t && t.name) {
+        if (t.displayName) put(t.displayName, t.name);
+        put(t.name, t.name);
+      }
+    });
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_namemap_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const tMap = parsed && parsed.teachers && typeof parsed.teachers === 'object' ? parsed.teachers : {};
+        Object.keys(tMap).forEach((shortKey) => {
+          if (tMap[shortKey]) put(tMap[shortKey], shortKey);
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function compactShortTeacher(rawName, ctx) {
     const s = String(rawName || '').trim();
-    if (!s || s.length <= 10 || s.includes('.')) return s;
+    if (!s) return '';
+    try {
+      const rev = buildShortTeacherLookup(ctx);
+      const hit = rev.get(s.toLowerCase()) || rev.get(stripVi(s));
+      if (hit) return hit;
+    } catch (_) {}
+    if (s.length <= 10 || s.includes('.')) return s;
     const parts = s.split(/\s+/).filter(Boolean);
     if (parts.length <= 1) return s;
     const last = parts[parts.length - 1];
@@ -1018,7 +1057,7 @@
               const s = String(tn || '').trim();
               if (s) {
                 if (!primaryTeacher) primaryTeacher = s;
-                const sh = compactShortTeacher(s);
+                const sh = compactShortTeacher(s, ctx);
                 if (!teaList.includes(sh)) teaList.push(sh);
               }
             });
@@ -1248,7 +1287,11 @@
         else if (typeof rawVal === 'string' && rawVal.trim()) dutyTeachers = [rawVal.trim()];
       }
     } catch (_) {}
-    const dutyNames = dutyTeachers.map((t) => resolveTeacherEntry(ctx, t).displayName);
+    const isMobView = typeof global.innerWidth === 'number' && global.innerWidth <= 900;
+    const dutyNames = dutyTeachers.map((t) => {
+      const info = resolveTeacherEntry(ctx, t);
+      return isMobView ? (info.code || compactShortTeacher(info.displayName, ctx)) : info.displayName;
+    });
 
     const countClassesAtSlot = (sIdx, pIdx) => {
       const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
@@ -1866,8 +1909,10 @@
     const maxPreview = 2;
     const visibleSubs = _subExpanded ? todaySub.items : todaySub.items.slice(0, maxPreview);
     const hasMoreSubs = totalSubToday > maxPreview;
+    const isMobShort = typeof global.innerWidth === 'number' && global.innerWidth <= 900;
+    const fmtHomeTea = (nm) => isMobShort ? compactShortTeacher(nm) : nm;
     const absNote = todaySub.absences.length
-      ? `<div class="thc-sub-abs">📋 Báo nghỉ hôm nay (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${a.teacher} (${a.session || ''})`)).join(', ')}</div>`
+      ? `<div class="thc-sub-abs">📋 Báo nghỉ hôm nay (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${fmtHomeTea(a.teacher)} (${a.session || ''})`)).join(', ')}</div>`
       : '';
     const subItemsHtml = totalSubToday > 0
       ? `<div class="thc-sub-list">${visibleSubs.map((it) => `<div class="thc-sub-item">${escapeHtml(it.summary)}</div>`).join('')}</div>`
@@ -1899,8 +1944,8 @@
       if (isEveningOrSun) {
         const tmr = collectDailyBulletinData(1);
         if (tmr && tmr.dayLabel && tmr.dayLabel !== 'Chủ Nhật') {
-          const mDuty = (tmr.dutyMorning || []).filter(Boolean);
-          const aDuty = (tmr.dutyAfternoon || []).filter(Boolean);
+          const mDuty = (tmr.dutyMorning || []).filter(Boolean).map(fmtHomeTea);
+          const aDuty = (tmr.dutyAfternoon || []).filter(Boolean).map(fmtHomeTea);
           let dutyLine = '🛡️ Trực ban: Chưa phân công';
           if (mDuty.length || aDuty.length) {
             if (mDuty.length && aDuty.length && mDuty.join('|') === aDuty.join('|')) {
@@ -1912,8 +1957,18 @@
               dutyLine = `🛡️ Trực ban — ${dp.join(' • ')}`;
             }
           }
+          const fmtTmrAbs = (line) => {
+            if (!isMobShort) return line;
+            const idxP = line.indexOf('(');
+            if (idxP > 0) {
+              const tPart = line.slice(0, idxP).trim();
+              const rest = line.slice(idxP);
+              return `${compactShortTeacher(tPart)} ${rest}`;
+            }
+            return compactShortTeacher(line);
+          };
           const absLine = tmr.dayAbsences.length
-            ? `<div class="thc-tmr-line is-abs">🗓️ Báo nghỉ (${tmr.dayAbsences.length}): ${escapeHtml(tmr.dayAbsences.slice(0, 4).join('; '))}${tmr.dayAbsences.length > 4 ? ` (+${tmr.dayAbsences.length - 4})` : ''}</div>`
+            ? `<div class="thc-tmr-line is-abs">🗓️ Báo nghỉ (${tmr.dayAbsences.length}): ${escapeHtml(tmr.dayAbsences.slice(0, 4).map(fmtTmrAbs).join('; '))}${tmr.dayAbsences.length > 4 ? ` (+${tmr.dayAbsences.length - 4})` : ''}</div>`
             : '';
           const subLine = tmr.dayChanges.length
             ? `🔄 <strong>${tmr.dayChanges.length} tiết</strong> dạy thay / học bù / đổi lịch`
@@ -1940,8 +1995,8 @@
                 ${extraLine}
               </div>
               <div class="thc-tmr-actions">
-                <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân mai</button>
-                <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin Ngày mai ›</button>
+                <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân</button>
+                <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin mai ›</button>
               </div>
             </div>
           `;
@@ -1951,7 +2006,7 @@
 
     const quickLookupHtml = `
       <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-        <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp giờ này đang ở đâu...</span>
+        <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
         <span class="thc-ql-go">Tra cứu ›</span>
       </button>
     `;
@@ -2893,11 +2948,27 @@
       refreshFallbackCounts().then(() => renderHomeCard());
     }, 600);
     setTimeout(renderHomeCard, 1400);
-    setInterval(() => {
+    const refreshIfIdle = () => {
       const ae = document.activeElement;
       if (_todoAdding || (ae && ae.id === 'inpThcQuickNote')) return;
       renderHomeCard();
-    }, 15000);
+    };
+    setInterval(refreshIfIdle, 15000);
+    // Tự cập nhật tức thì giờ/tiết thực khi mở lại app từ nền trên iPhone / mở lại cửa sổ PC sau Sleep
+    let lastResumeTs = 0;
+    const onAppResume = () => {
+      if (document.visibilityState === 'hidden') return;
+      const nowTs = Date.now();
+      if (nowTs - lastResumeTs < 1500) return;
+      lastResumeTs = nowTs;
+      refreshIfIdle();
+      try { global.dispatchEvent(new CustomEvent('tkb:app-resume')); } catch (_) {}
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') onAppResume();
+    });
+    global.addEventListener('pageshow', onAppResume);
+    global.addEventListener('focus', onAppResume);
     global.addEventListener('storage', (e) => {
       if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === QUICK_NOTES_KEY || e.key === WEEKLY_DUTY_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1' || e.key === PROC_KEY_TKB || e.key === PROC_KEY_INDEP)) {
         renderHomeCard();
