@@ -2299,13 +2299,11 @@
     } catch (_) {}
 
     const clsNotesCnt = Object.values(loadClassLessonNotes()).filter((v) => v && String(v.text || '').trim()).length;
-    const personalToolsHtml = pinnedList.length
-      ? `<div class="thc-personal-tools">
+    const personalToolsHtml = `<div class="thc-personal-tools">
           <button type="button" class="thc-ptool-btn${clsNotesCnt ? ' has-badge' : ''}" id="btnThcClassNotes">📝 Nhắc lớp${clsNotesCnt ? ` (${clsNotesCnt})` : ''}</button>
           <button type="button" class="thc-ptool-btn" id="btnThcExportIcs">📅 Lịch iPhone</button>
           <button type="button" class="thc-ptool-btn" id="btnThcWallpaper">🖼️ Hình nền</button>
-        </div>`
-      : '';
+        </div>`;
 
     const mySchedHtml = `
       <div class="thc-card thc-my-box is-scope-pane">

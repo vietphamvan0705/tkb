@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v97';
+const CACHE_NAME = 'tkb-allinone-pwa-v98';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -68,7 +68,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/__')) return;
 
-  const netReq = req.mode === 'navigate'
+  const isStaticAsset = req.mode === 'navigate'
+    || /\.(?:html|css|js|json|webmanifest)$/i.test(url.pathname)
+    || url.pathname.endsWith('/');
+  const netReq = isStaticAsset
     ? new Request(req, { cache: 'no-cache' })
     : req;
 

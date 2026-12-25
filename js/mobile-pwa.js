@@ -14,6 +14,8 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
+  const WEB_UI_VERSION = 'v98';
+  global.MobilePwaVersion = WEB_UI_VERSION;
 
   async function forceHardReload(newCacheName) {
     if (isDesktopExe() || global.location.protocol === 'file:') {
@@ -53,6 +55,26 @@
         const keys = await caches.keys();
         await Promise.all(keys.filter((k) => k.startsWith('tkb-allinone-pwa-')).map((k) => caches.delete(k).catch(() => {})));
       }
+    } catch (_) {}
+    // Ép Safari/Chrome ghi đè HTTP Disk Cache của đúng các URL ?v=... trên trang (vượt qua max-age=600 của GitHub Pages)
+    try {
+      const origin = global.location.origin;
+      const assetUrls = new Set();
+      document.querySelectorAll('link[rel="stylesheet"][href], script[src]').forEach((el) => {
+        const raw = el.getAttribute('href') || el.getAttribute('src') || '';
+        if (!raw) return;
+        try {
+          const u = new URL(raw, global.location.href);
+          if (u.origin === origin) assetUrls.add(u.href);
+        } catch (_) {}
+      });
+      ['./', './index.html', './mobile-pwa.css', './js/mobile-pwa.js', './js/today-summary.js', './js/proc-mobile-view.js'].forEach((p) => {
+        try { assetUrls.add(new URL(p, global.location.href).href); } catch (_) {}
+      });
+      await Promise.race([
+        Promise.allSettled(Array.from(assetUrls).map((u) => fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(() => {}))),
+        new Promise((res) => setTimeout(res, 3500))
+      ]);
     } catch (_) {}
     try {
       const u = new URL(global.location.href);
@@ -256,7 +278,7 @@
     sheet.innerHTML = `
       <div class="mobile-more-panel" role="dialog" aria-modal="true" aria-label="Menu bổ sung">
         <div class="mobile-more-head">
-          <strong>Chức năng &amp; Tiện ích</strong>
+          <strong>Chức năng &amp; Tiện ích <span class="mm-ver-tag">${WEB_UI_VERSION}</span></strong>
           <button type="button" id="btnCloseMobileMore" aria-label="Đóng">✕</button>
         </div>
         <div class="mobile-more-grid">
