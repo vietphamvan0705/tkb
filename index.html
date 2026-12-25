@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=607" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=666" />
+  <link rel="stylesheet" href="styles.css?v=608" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=667" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -36,7 +36,7 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.607 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.608 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -53,6 +53,7 @@
       </div>
       <button type="button" class="btn btn-sm btn-soft" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">🔎 Tra cứu (Ctrl+K)</button>
       <button type="button" class="btn btn-sm btn-soft" id="btnQuickNotes" title="Sổ ghi chú &amp; nhắc việc giáo vụ theo tuần" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📌 Ghi chú</button>
+      <button type="button" class="btn btn-sm btn-soft" id="btnTopDailyBulletin" title="Mở Bản tin điều hành Hôm nay / Ngày mai (Ảnh Zalo &amp; Word A4)" style="flex-shrink: 0; background: rgba(15,118,110,0.85); color: #fff; border: 1.5px solid rgba(255,255,255,0.65); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📰 Bản tin ngày</button>
       <button type="button" class="btn btn-sm btn-soft" id="btnGlobalDownloads" title="Xem danh sách tệp đã tải xuống &amp; mở nhanh file/thư mục" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 4px 8px 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><span>📥 Tải xuống</span><span id="globalDownloadsBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #10b981; color: #fff; font-size: 11px; font-weight: 900; line-height: 1;">0</span></button>
       <button type="button" class="btn btn-soft btn-sm" id="btnOpenSessionsModal" style="display: none !important;" title="Quản lý các phiên làm việc TKB theo tuần">
         Phiên TKB
@@ -127,6 +128,7 @@
   <!-- ==================== HERO LANDING VIEW (INITIAL STATE) ==================== -->
   <section class="hero-landing" id="heroLanding">
     <div class="hero-container">
+      <div id="pcDailyOpsBar" class="pc-daily-ops-bar" style="display:none;"></div>
       <div class="hero-compact-head">
         <h2 class="hero-title">
           Chuyển file FET / Excel thành <span>bộ ảnh, PDF, Excel Thời khóa biểu</span> chuẩn trường học
@@ -183,7 +185,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=607" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=608" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -2918,23 +2920,23 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=607"></script>
-  <script src="js/sample-fet.js?v=607"></script>
-  <script src="js/canvas-renderer.js?v=607"></script>
-  <script src="js/zip-exporter.js?v=607"></script>
-  <script src="js/docx-helper.js?v=607"></script>
-  <script src="js/xlsx-helper.js?v=607"></script>
-  <script src="js/excel-tkb-importer.js?v=607"></script>
-  <script src="js/session-store.js?v=607"></script>
-  <script src="js/sender-assistant.js?v=607"></script>
-  <script src="js/tkb-bridge.js?v=607"></script>
-  <script src="js/to-chuyen-mon.js?v=607"></script>
-  <script src="js/proctoring.js?v=607"></script>
-  <script src="js/tkb-editor-fet.js?v=607"></script>
-  <script src="js/cloud-sync.js?v=607"></script>
-  <script src="js/today-summary.js?v=666"></script>
-  <script src="js/proc-mobile-view.js?v=607"></script>
-  <script src="js/mobile-pwa.js?v=666"></script>
-  <script src="js/app.js?v=607"></script>
+  <script src="js/fet-parser.js?v=608"></script>
+  <script src="js/sample-fet.js?v=608"></script>
+  <script src="js/canvas-renderer.js?v=608"></script>
+  <script src="js/zip-exporter.js?v=608"></script>
+  <script src="js/docx-helper.js?v=608"></script>
+  <script src="js/xlsx-helper.js?v=608"></script>
+  <script src="js/excel-tkb-importer.js?v=608"></script>
+  <script src="js/session-store.js?v=608"></script>
+  <script src="js/sender-assistant.js?v=608"></script>
+  <script src="js/tkb-bridge.js?v=608"></script>
+  <script src="js/to-chuyen-mon.js?v=608"></script>
+  <script src="js/proctoring.js?v=608"></script>
+  <script src="js/tkb-editor-fet.js?v=608"></script>
+  <script src="js/cloud-sync.js?v=608"></script>
+  <script src="js/today-summary.js?v=667"></script>
+  <script src="js/proc-mobile-view.js?v=608"></script>
+  <script src="js/mobile-pwa.js?v=667"></script>
+  <script src="js/app.js?v=667"></script>
 </body>
 </html>

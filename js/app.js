@@ -8392,7 +8392,7 @@
     const g = els.selDutyGrade ? els.selDutyGrade.value : '';
     if (!g) return state.classesList;
     return state.classesList.filter((c) => {
-      const m = String(c.displayName || c.name || '').trim().match(/^(\d{1,2})\b/);
+      const m = String(c.displayName || c.name || '').trim().match(/^(\d{1,2})(?!\d)/);
       return m && m[1] === g;
     });
   }
@@ -8433,57 +8433,106 @@
       'Đổi buổi': 'background:#ccfbf1;color:#115e59;border:1px solid #5eead4;'
     };
 
+    const shortTagMap = {
+      'Dạy thay': 'Thay',
+      'Học bù': 'Bù',
+      'Đổi môn': 'Đổi môn',
+      'Đổi giờ': 'Đổi giờ',
+      'Đổi buổi': 'Đổi buổi'
+    };
+    const getDutySubjClass = (subjRaw) => {
+      const s = String(subjRaw || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+      if (!s) return 'subj-act';
+      if (s.includes('ontn') || s.includes('on tn') || s.includes('on thi') || s.startsWith('on ')) return 'subj-ontn';
+      if (s.includes('toan')) return 'subj-math';
+      if (s.includes('van')) return 'subj-lit';
+      if (s.includes('anh') || s.includes('ngngu') || s.includes('ngoai ngu')) return 'subj-eng';
+      if (s.includes('ly') || s.includes('li') || s.includes('hoa') || s.includes('sinh') || s.includes('khtn')) return 'subj-sci';
+      if (s.includes('su') || s.includes('dia') || s.includes('gdkt') || s.includes('ktpl') || s.includes('gdcd')) return 'subj-soc';
+      if (s.includes('tin') || s.includes('cong nghe') || s === 'cn') return 'subj-tech';
+      return 'subj-act';
+    };
+    const getClassGradeKey = (lbl) => {
+      const m = String(lbl || '').trim().match(/^(\d{1,2})(?!\d)/);
+      return m ? m[1] : 'Khác';
+    };
+
     let teachingCount = 0;
     let changedCount = 0;
-    const activeCards = [];
-    const emptyCards = [];
+    const activeByGrade = new Map();
+    const emptyChips = [];
     dutyClasses.forEach((cls) => {
       const entries = getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo);
-      if (entries.length > 0) teachingCount++;
+      const label = cls.displayName || cls.name;
+      if (entries.length === 0) {
+        emptyChips.push(`<div class="duty-empty-chip">${escapeHtmlText(label)}</div>`);
+        return;
+      }
+      teachingCount++;
       const hasChange = entries.some((e) => e.changeTag);
       if (hasChange) changedCount++;
-      const label = cls.displayName || cls.name;
-      const body = entries.length > 0
-        ? entries.map((e) => {
-            const tea = (e.teachers || []).join(', ');
-            const rm = e.room ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtmlText(e.room)})</span>` : '';
-            const cTag = e.changeTag
-              ? ` <span title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
-              : '';
-            const cNote = e.changeNote ? `<div style="font-size:10.5px;color:#0369a1;margin-top:1px;">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
-            return `<div style="margin-top:3px;"><strong style="color:#1e40af;">${escapeHtmlText(e.subject || '')}</strong>${rm}${cTag}<div style="font-size:11.5px;color:#475569;">${escapeHtmlText(tea)}</div>${cNote}</div>`;
-          }).join('<hr style="border:none;border-top:1px dashed #e2e8f0;margin:4px 0;"/>')
-        : '<div style="margin-top:4px;font-size:12px;color:#94a3b8;font-style:italic;">Trống tiết</div>';
+      const firstSubj = entries[0] ? entries[0].subject : '';
+      const subjCls = getDutySubjClass(firstSubj);
+      const firstChangeTag = entries.find((e) => e.changeTag)?.changeTag || '';
+      const shortChange = shortTagMap[firstChangeTag] || firstChangeTag;
 
-      const card = `<div style="border:1px solid ${hasChange ? '#38bdf8' : (entries.length ? '#bfdbfe' : '#e2e8f0')};background:${hasChange ? '#f0f9ff' : (entries.length ? '#f8fbff' : '#f8fafc')};border-radius:10px;padding:8px 10px;">
-        <div style="font-weight:800;font-size:13px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;">
-          <span>Lớp ${escapeHtmlText(label)}</span>
-          ${entries.length ? '<span class="free-badge free-badge-blue">Đang học</span>' : '<span class="free-badge free-badge-gray">Nghỉ</span>'}
+      const body = entries.map((e) => {
+        const tea = (e.teachers || []).join(', ');
+        const subjClean = String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ');
+        const rm = e.room ? ` <span class="duty-cell-room">(${escapeHtmlText(e.room)})</span>` : '';
+        const cTagPc = e.changeTag
+          ? ` <span class="duty-cell-tag-pc" title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
+          : '';
+        const cNote = e.changeNote ? `<div class="duty-cell-note">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
+        return `<div class="duty-cell-entry"><strong class="duty-cell-subj">${escapeHtmlText(subjClean)}</strong>${rm}${cTagPc}<div class="duty-cell-tea">${escapeHtmlText(tea)}</div>${cNote}</div>`;
+      }).join('<hr class="duty-cell-sep"/>');
+
+      const changeBadgeMob = hasChange
+        ? `<span class="duty-cell-chg-pill" style="${tagColors[firstChangeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(shortChange)}</span>`
+        : '<span class="duty-cell-status-pc free-badge free-badge-blue">Đang học</span>';
+
+      const card = `<div class="duty-cell ${subjCls}${hasChange ? ' is-changed' : ''}" title="${escapeHtmlText(label)}">
+        <div class="duty-cell-head">
+          <span class="duty-cell-cls">${escapeHtmlText(label)}</span>
+          ${changeBadgeMob}
         </div>
         ${body}
       </div>`;
-      if (entries.length > 0) activeCards.push(card);
-      else emptyCards.push(card);
+
+      const gKey = getClassGradeKey(label);
+      if (!activeByGrade.has(gKey)) activeByGrade.set(gKey, []);
+      activeByGrade.get(gKey).push(card);
     });
 
     const syncPill = adjInfo && adjInfo.planCount
       ? ` <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">🔄 Đã đồng bộ Dạy thay / Học bù / Đổi giờ (${changedCount} lớp thay đổi ở tiết này)</span>`
       : '';
 
-    const activeSectionHtml = activeCards.length
-      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(195px, 1fr));gap:10px;">${activeCards.join('')}</div>`
+    const gradeKeys = Array.from(activeByGrade.keys()).sort((a, b) => {
+      const na = parseInt(a, 10), nb = parseInt(b, 10);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return String(a).localeCompare(String(b), 'vi');
+    });
+
+    const activeSectionHtml = teachingCount > 0
+      ? gradeKeys.map((gk) => {
+          const list = activeByGrade.get(gk) || [];
+          const gTitle = /^\d+$/.test(gk) ? `Khối ${gk}` : gk;
+          return `<div class="duty-grade-group">
+            <div class="duty-grade-head"><span>${escapeHtmlText(gTitle)}</span><span class="duty-grade-cnt">${list.length} lớp</span></div>
+            <div class="duty-matrix-grid">${list.join('')}</div>
+          </div>`;
+        }).join('')
       : '<div style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b;text-align:center;">Không có lớp nào đang học ở khung giờ này.</div>';
 
     const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
-    const emptySectionHtml = emptyCards.length
+    const emptySectionHtml = emptyChips.length
       ? `<details class="duty-empty-details"${!isMobileView ? ' open' : ''} style="margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:8px 10px;">
           <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;">
-            <span>🌙 Lớp trống tiết / Nghỉ (${emptyCards.length} lớp)</span>
-            <span style="font-size:11px;font-weight:700;color:#1d4ed8;">Bấm xem / thu gọn ▾</span>
+            <span>🌙 Lớp trống tiết / Nghỉ (${emptyChips.length} lớp)</span>
+            <span style="font-size:11px;font-weight:700;color:#1d4ed8;">Xem / thu gọn ▾</span>
           </summary>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(195px, 1fr));gap:8px;margin-top:8px;">
-            ${emptyCards.join('')}
-          </div>
+          <div class="duty-empty-grid">${emptyChips.join('')}</div>
         </details>`
       : '';
 

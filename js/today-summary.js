@@ -716,11 +716,78 @@
     return { start, end, startHm: minsToHmStr(start) };
   }
 
-  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot, isToday) {
+  function extractDateFromText(txt) {
+    const s = String(txt || '').trim();
+    if (!s) return null;
+    // Ưu tiên cụm "(Từ dd/mm/yyyy)" hoặc "dd/mm/yyyy" rõ ràng
+    let m = s.match(/(?:từ|ap dung|áp dụng)[^0-9]{0,8}(\d{1,2})[.\-/](\d{1,2})[.\-/](20\d{2})/i);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = s.match(/(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    m = s.match(/(\d{1,2})[.\-/](\d{1,2})[.\-/](20\d{2})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    return null;
+  }
+
+  function parseSessionEffDate() {
+    // 1) Đọc trực tiếp từ phiên đang chọn trên thanh Topbar (luôn đúng tức thì khi đổi phiên)
+    const sel = document.getElementById('selActiveSession');
+    if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      const dSel = extractDateFromText(sel.options[sel.selectedIndex].textContent);
+      if (dSel) return dSel;
+    }
+    // 2) Đọc từ state của app chính (settings.effectiveDate / loadedFileName)
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const st = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    if (st) {
+      if (st.settings && st.settings.effectiveDate) {
+        const dSt = extractDateFromText(st.settings.effectiveDate);
+        if (dSt) return dSt;
+      }
+      if (st.loadedFileName) {
+        const dFn = extractDateFromText(st.loadedFileName);
+        if (dFn) return dFn;
+      }
+    }
+    // 3) Fallback từ _todaySessionInfo
+    const rawEff = _todaySessionInfo && _todaySessionInfo.effectiveDate;
+    if (rawEff) {
+      const d = extractDateFromText(rawEff);
+      if (d) return d;
+    }
+    return extractDateFromText(_todaySessionInfo && _todaySessionInfo.name);
+  }
+
+  function getDayRelationInWeek(d, now) {
+    // d: 1 (Thứ 2) .. 6 (Thứ 7)
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayDow = now.getDay(); // 0=CN, 1=T2..6=T7
+    const daysFromMon = todayDow === 0 ? 6 : (todayDow - 1);
+    const curMonday = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - daysFromMon);
+    const curSunday = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + 6);
+    const effDate = parseSessionEffDate();
+
+    // Nếu phiên TKB bắt đầu ở TUẦN TƯƠNG LAI (VD: TKB tuần sau từ 28/12 trong khi hôm nay là 25/12) -> chưa dạy tiết nào
+    if (effDate && effDate.getTime() > curSunday.getTime()) {
+      return 'future';
+    }
+    const dayDate = new Date(curMonday.getFullYear(), curMonday.getMonth(), curMonday.getDate() + (d - 1));
+    // Nếu phiên TKB chỉ áp dụng từ giữa tuần (effDate > thứ đang xét) -> chưa áp dụng cho thứ đó
+    if (effDate && effDate.getTime() > dayDate.getTime()) {
+      return 'future';
+    }
+    if (todayDow === 0 || d < todayDow) return 'past';
+    if (d === todayDow) return 'today';
+    return 'future';
+  }
+
+  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot, dayRel) {
+    // dayRel: 'past' | 'today' | 'future' (hỗ trợ cả boolean true='today', false='future')
+    const rel = dayRel === true ? 'today' : (dayRel === false ? 'future' : (dayRel || 'future'));
     const info = resolveTeacherEntry(ctx, pinKey);
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) {
-      return { code: info.code, displayName: info.displayName, total: 0, sang: [], chieu: [], sangMap: {}, chieuMap: {} };
+      return { code: info.code, displayName: info.displayName, total: 0, doneCount: 0, sang: [], chieu: [], sangMap: {}, chieuMap: {} };
     }
     const tt = global.FETParser.buildEntityTimetable(
       ctx.fetData,
@@ -737,6 +804,7 @@
     const sangMap = {};
     const chieuMap = {};
     const allItems = [];
+    let doneCount = 0;
 
     (ctx.gridSpec.sessions || []).forEach((sess, sIdx) => {
       const isAfternoon = stripVi(sess.key || sess.label || sess.title || '').includes('chieu')
@@ -770,7 +838,9 @@
         const subjText = subjList.join('/') || '';
         const timing = getPeriodStartEndMins(isAfternoon, pNum);
         let timeState = 'normal';
-        if (isToday) {
+        if (rel === 'past') {
+          timeState = 'past';
+        } else if (rel === 'today') {
           const isNowMatch = Boolean(
             currentSlot &&
             currentSlot.countdownTone === 'live' &&
@@ -780,6 +850,7 @@
           if (isNowMatch || (nowMins >= timing.start && nowMins < timing.end)) timeState = 'now';
           else if (nowMins >= timing.end) timeState = 'past';
         }
+        if (timeState === 'past') doneCount++;
         const item = {
           pNum,
           pLabel,
@@ -797,8 +868,8 @@
       });
     });
 
-    // Đánh dấu tiết sắp tới đầu tiên trong ngày (viền xanh nổi bật)
-    if (isToday) {
+    // Đánh dấu tiết sắp tới đầu tiên trong ngày hôm nay (viền xanh nổi bật)
+    if (rel === 'today') {
       allItems.sort((a, b) => a.startMins - b.startMins);
       const nextItem = allItems.find((it) => it.timeState === 'normal' && it.startMins > nowMins);
       if (nextItem) nextItem.timeState = 'next';
@@ -808,6 +879,7 @@
       code: info.code,
       displayName: info.displayName,
       total: sang.length + chieu.length,
+      doneCount,
       sang,
       chieu,
       sangMap,
@@ -1110,11 +1182,14 @@
       const itemsHtml = pinnedList.map((pinKey) => {
         const info = resolveTeacherEntry(ctx, pinKey);
         let totalWeek = 0;
+        let doneWeek = 0;
         const weekRows = [];
         for (let d = 1; d <= 6; d++) {
-          const isRowToday = d === todayDow;
-          const sch = buildTeacherDaySchedule(ctx, pinKey, d, isRowToday ? currentSlot : null, isRowToday);
+          const dayRel = getDayRelationInWeek(d, now);
+          const isRowToday = dayRel === 'today';
+          const sch = buildTeacherDaySchedule(ctx, pinKey, d, isRowToday ? currentSlot : null, dayRel);
           totalWeek += sch.total;
+          doneWeek += (sch.doneCount || 0);
           const tag = `T${d + 1}`;
           if (sch.sang.length) weekRows.push(renderGridRow(false, sch.sangMap, sch.sang, tag, isRowToday));
           if (sch.chieu.length) weekRows.push(renderGridRow(true, sch.chieuMap, sch.chieu, tag, isRowToday));
@@ -1123,11 +1198,17 @@
         const bodyHtml = weekRows.length
           ? `<div class="thc-grid-wrap">${renderColsHeader(true)}${weekRows.join('')}</div>`
           : `<div class="thc-my-none">Tuần này không có tiết dạy.</div>`;
+        let cntText = 'Trống';
+        if (totalWeek > 0) {
+          if (doneWeek >= totalWeek) cntText = `✓ Xong ${totalWeek}/${totalWeek}`;
+          else if (doneWeek > 0) cntText = `Đã dạy ${doneWeek}/${totalWeek} tiết`;
+          else cntText = `${totalWeek} tiết/tuần`;
+        }
         return `
           <div class="thc-my-item">
             <div class="thc-my-item-head">
               <button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>
-              <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${totalWeek > 0 ? `${totalWeek} tiết/tuần` : 'Trống'}</span>
+              <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
             ${bodyHtml}
@@ -1136,7 +1217,7 @@
       }).join('');
 
       const legendHtml = anyHasClasses
-        ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>✓ Đã qua</span></div>`
+        ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>✓ Đã xong</span></div>`
         : '';
       return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
     }
@@ -1149,10 +1230,11 @@
       return `<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết dạy chính khóa.</div>`;
     }
 
-    const slotForHighlight = isTodayView ? currentSlot : null;
+    const effRel = isTodayView ? getDayRelationInWeek(dow, now) : 'future';
+    const slotForHighlight = effRel === 'today' ? currentSlot : null;
     let anyHasClasses = false;
     const itemsHtml = pinnedList.map((pinKey) => {
-      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, slotForHighlight, isTodayView);
+      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, slotForHighlight, effRel);
       if (sch.total > 0) anyHasClasses = true;
       const alerts = getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow);
       const alertsHtml = alerts.length
@@ -1617,6 +1699,40 @@
     card.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
       ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
     });
+
+    // Thanh Điều hành nhanh trên giao diện máy tính (tab đầu tiên: Quản lý & Nạp TKB)
+    const pcBar = document.getElementById('pcDailyOpsBar');
+    if (pcBar) {
+      const dutyTxt = liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length
+        ? ` • 🛡️ Trực ban: ${liveDuty.dutyNames.join(', ')}`
+        : '';
+      pcBar.style.display = 'flex';
+      pcBar.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:12px;padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 60%,#f0fdf4 100%);border:1.5px solid #bae6fd;box-shadow:0 4px 14px rgba(15,23,42,0.06);';
+      pcBar.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:14px;font-weight:800;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
+            <span style="font-size:12.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slotBadge)}</span>
+            ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:800;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
+            <button type="button" id="btnPcDailyTomorrow" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:800;padding:5px 11px;font-size:12px;">📅 Bản tin Ngày mai</button>
+          </div>
+        </div>
+        ${actionAlertsHtml || '<div style="font-size:12px;color:#15803d;font-weight:600;">✅ Không có cảnh báo tồn đọng (Trực ban, Dạy thay, Coi thi đều ổn định).</div>'}
+      `;
+      pcBar.querySelector('#btnPcDailyToday')?.addEventListener('click', () => openDailyBulletinModal(0));
+      pcBar.querySelector('#btnPcDailyTomorrow')?.addEventListener('click', () => openDailyBulletinModal(1));
+      pcBar.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
+        ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
+      });
+    }
+    const topBulBtn = document.getElementById('btnTopDailyBulletin');
+    if (topBulBtn && !topBulBtn.dataset.wired) {
+      topBulBtn.dataset.wired = '1';
+      topBulBtn.addEventListener('click', () => openDailyBulletinModal(0));
+    }
   }
 
   // ==================== CẢNH BÁO "VIỆC CẦN XỬ LÝ NGAY" TRÊN TRANG CHỦ ====================
@@ -2107,5 +2223,5 @@
     init();
   }
 
-  global.TodaySummary = { open, close, openPinPicker: openMultiTeacherPinPicker, refreshHomeCard: renderHomeCard };
+  global.TodaySummary = { open, close, openPinPicker: openMultiTeacherPinPicker, refreshHomeCard: renderHomeCard, openDailyBulletin: openDailyBulletinModal };
 })(window);
