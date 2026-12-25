@@ -262,9 +262,7 @@
 }
 @media (max-width: 900px) {
   .today-home-card {
-    position: sticky !important;
-    top: var(--mp-topbar-h, 118px) !important;
-    z-index: 30 !important;
+    position: static !important;
     display: flex;
     flex-direction: column;
     gap: 7px;
