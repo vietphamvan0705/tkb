@@ -1529,10 +1529,6 @@
       const alertsHtml = alerts.length
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
-      const nextItem = isTodayView ? [...sch.sang, ...sch.chieu].find((x) => x && x.timeState === 'next') : null;
-      const nextHintHtml = nextItem
-        ? `<button type="button" class="thc-my-next-pill" data-open-cls="${escapeHtml(nextItem.primaryClass || '')}" title="Bấm xem TKB"><span class="thc-my-next-txt">⏭️ Tiết tới: <strong>${escapeHtml(nextItem.pLabel)} (${escapeHtml(nextItem.startHm)})</strong> • ${escapeHtml(nextItem.text)}</span><span class="thc-my-next-arr">›</span></button>`
-        : '';
       const bodyHtml = sch.total > 0
         ? `<div class="thc-grid-wrap">${renderColsHeader(false)}${renderGridRow(false, sch.sangMap, sch.sang, '', false, isCls)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false, isCls)}</div>`
         : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết ${isCls ? 'học' : 'dạy'}.</div>`;
@@ -1548,16 +1544,11 @@
           </div>
           ${alertsHtml}
           ${bodyHtml}
-          ${nextHintHtml}
         </div>
       `;
     }).join('');
 
-    const legendHtml = (isTodayView && anyHasClasses)
-      ? `<div class="thc-grid-legend"><span><i class="thc-leg-dot now"></i>Đang học/dạy</span><span><i class="thc-leg-dot next"></i>Sắp tới</span><span><i class="thc-leg-dot past"></i>✓ Đã qua</span></div>`
-      : '';
-
-    return `<div class="thc-my-list">${itemsHtml}</div>${legendHtml}`;
+    return `<div class="thc-my-list">${itemsHtml}</div>`;
   }
 
   function getAllClassesForPicker() {
@@ -1842,19 +1833,21 @@
             : '';
           tomorrowPrepHtml = `
             <div class="thc-card thc-tmr-box" id="thcTomorrowPrepBox">
-              <div class="thc-tmr-head">
-                <span>🌅 Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
+              <div class="thc-sec-head is-tomorrow">
+                <span class="thc-sec-title">🌅 Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
               </div>
-              <div class="thc-tmr-lines">
-                <div class="thc-tmr-line">${dutyLine}</div>
-                ${absLine}
-                <div class="thc-tmr-line">${subLine}</div>
-                ${examLines}
-                ${extraLine}
-              </div>
-              <div class="thc-tmr-actions">
-                <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân</button>
-                <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin mai ›</button>
+              <div class="thc-sec-body">
+                <div class="thc-tmr-lines">
+                  <div class="thc-tmr-line">${dutyLine}</div>
+                  ${absLine}
+                  <div class="thc-tmr-line">${subLine}</div>
+                  ${examLines}
+                  ${extraLine}
+                </div>
+                <div class="thc-tmr-actions">
+                  <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân</button>
+                  <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin mai ›</button>
+                </div>
               </div>
             </div>
           `;
@@ -1880,7 +1873,7 @@
         </div>`
       : '';
 
-    // Trực ban tức thời (gọn thành 1 mục sạch trong thẻ Tình hình trường)
+    // Trực ban tức thời (gọn 1 dòng phụ không lặp chữ, 2 nút cùng tông xanh)
     const liveDuty = getLiveDutySummary(slot);
     let dutyRowHtml = '';
     if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
@@ -1890,13 +1883,14 @@
       const ns = liveDuty.nextSlot;
       const dutyPeople = liveDuty.dutyNames.length ? `Trực ban: ${liveDuty.dutyNames.join(', ')}` : '';
       if (ns) {
-        const line2 = `⏭️ Tiết tới (${ns.sessLabel} T${ns.periodNum} • ${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`;
+        const subParts = [];
+        if (dutyPeople) subParts.push(dutyPeople);
+        subParts.push(`Tới (${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`);
         dutyRowHtml = `
           <div class="thc-ops-row">
             <div class="thc-duty-main">
               <span class="thc-duty-line1">${escapeHtml(line1)}</span>
-              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
-              ${dutyPeople ? `<span class="thc-duty-line3">${escapeHtml(dutyPeople)}</span>` : ''}
+              <span class="thc-duty-line3">${escapeHtml(subParts.join(' • '))}</span>
             </div>
             <div class="thc-duty-actions">
               <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
@@ -1917,7 +1911,7 @@
       }
     }
 
-    // Lịch cá nhân (đưa lên ngay vị trí trung tâm, nền trắng tinh gọn)
+    // Lịch cá nhân (khu riêng có dải đầu thẻ vàng dịu nổi bật)
     const pinnedList = getPinnedTeachers();
     const pinTeaCnt = pinnedList.filter((k) => !String(k).startsWith(CLASS_PIN_PREFIX)).length;
     const pinClsCnt = pinnedList.length - pinTeaCnt;
@@ -1926,16 +1920,18 @@
     if (pinClsCnt) pinBadgeParts.push(`${pinClsCnt} lớp`);
     const mySchedHtml = `
       <div class="thc-card thc-my-box">
-        <div class="thc-my-head">
-          <span>⭐ Lịch cá nhân${pinBadgeParts.length ? ` <em>(${pinBadgeParts.join(', ')})</em>` : ''}</span>
+        <div class="thc-sec-head is-personal">
+          <span class="thc-sec-title">⭐ Lịch cá nhân${pinBadgeParts.length ? ` <em>(${pinBadgeParts.join(', ')})</em>` : ''}</span>
           <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn GV / Lớp'}</button>
         </div>
-        <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
+        <div class="thc-sec-body">
+          <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
+            <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
+            <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
+            <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
+          </div>
+          ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
         </div>
-        ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
       </div>
     `;
 
@@ -2010,29 +2006,35 @@
       : '';
 
     const heroCardHtml = `
-      <div class="thc-card thc-hero-card">
-        <div class="thc-hero-top">
-          <div class="thc-hero-left">
-            <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
-            <div class="thc-hero-status tone-${countdownTone}">${escapeHtml(countdownText)}</div>
+      <div class="thc-top-zone">
+        <div class="thc-hero-banner tone-${countdownTone}">
+          <div class="thc-hero-top">
+            <div class="thc-hero-left">
+              <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
+              <div class="thc-hero-status">${escapeHtml(countdownText)}</div>
+            </div>
+            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
           </div>
-          <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
         </div>
         <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
           <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
-          <span class="thc-ql-go">Tra cứu ›</span>
+          <span class="thc-ql-chev">›</span>
         </button>
       </div>
     `;
 
     const schoolOpsCardHtml = `
       <div class="thc-card thc-ops-card">
-        <div class="thc-ops-head">📋 Tình hình trường hôm nay</div>
-        ${alertsRowHtml}
-        ${examRowHtml}
-        ${dutyRowHtml}
-        ${subRowHtml}
-        ${todoRowHtml}
+        <div class="thc-sec-head is-school">
+          <span class="thc-sec-title">📋 Điều hành trường hôm nay</span>
+        </div>
+        <div class="thc-ops-body">
+          ${alertsRowHtml}
+          ${examRowHtml}
+          ${dutyRowHtml}
+          ${subRowHtml}
+          ${todoRowHtml}
+        </div>
       </div>
     `;
 
