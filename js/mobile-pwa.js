@@ -747,6 +747,47 @@
     });
   }
 
+  function enhanceObsSuggestCards() {
+    if (global.innerWidth > 900) return;
+    const host = document.getElementById('obsSuggestResultContainer');
+    if (!host) return;
+    host.querySelectorAll('tbody tr').forEach((tr) => {
+      if (tr.dataset.mpObsCardInit) return;
+      const tds = Array.from(tr.children).filter((el) => el.tagName === 'TD');
+      if (tds.length < 4) return;
+      tr.dataset.mpObsCardInit = '1';
+      tr.classList.add('mp-obs-card', 'is-collapsed');
+
+      // Thêm nút Chi tiết / Ẩn ngay trong ô thông tin đầu (cùng hàng Hạng & Tiết dạy)
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'mp-obs-toggle-btn';
+      toggleBtn.textContent = 'Chi tiết ▸';
+
+      const sync = () => {
+        const collapsed = tr.classList.contains('is-collapsed');
+        toggleBtn.textContent = collapsed ? 'Chi tiết ▸' : 'Ẩn ▾';
+      };
+
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tr.classList.toggle('is-collapsed');
+        sync();
+      });
+
+      tds[0].addEventListener('click', () => {
+        tr.classList.toggle('is-collapsed');
+        sync();
+      });
+      tds[1].addEventListener('click', () => {
+        tr.classList.toggle('is-collapsed');
+        sync();
+      });
+
+      tds[1].appendChild(toggleBtn);
+    });
+  }
+
   function installCollapsibleObserver() {
     const targets = ['auditResultContainer', 'auditPedagogyContainer'];
     targets.forEach((tid) => {
@@ -758,7 +799,16 @@
       });
       mo.observe(host, { childList: true });
     });
+    const obsHost = document.getElementById('obsSuggestResultContainer');
+    if (obsHost && !obsHost.dataset.mpObsSug) {
+      obsHost.dataset.mpObsSug = '1';
+      const mo2 = new MutationObserver(() => {
+        enhanceObsSuggestCards();
+      });
+      mo2.observe(obsHost, { childList: true, subtree: true });
+    }
     enhanceAuditCollapsibles();
+    enhanceObsSuggestCards();
   }
 
   function syncTopbarHeightVar() {
