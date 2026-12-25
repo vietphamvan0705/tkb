@@ -3534,6 +3534,10 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100% !important;
     box-sizing: border-box !important;
   }
+  #groupFreeCard .group-toolbar-cluster:last-child {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
   #groupFreeCard .group-toolbar-cluster > span,
   #groupFreeCard #selGroupSubject {
     grid-column: span 2 !important;
@@ -3600,7 +3604,7 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
   }
   #groupFreeCard #btnGroupClear {
-    grid-column: span 2 !important;
+    grid-column: auto !important;
   }
 
   /* 3) GV trống tiết: #selFreeDay / #selFreeSession / #selFreePeriod / các nút */
@@ -4349,6 +4353,23 @@ body.mp-kb-open #pmvPresetWrap {
     overflow-wrap: break-word !important;
     font-size: 11px !important;
     line-height: 1.25 !important;
+  }
+  #freeSubNavBar .free-subtab-btn:not(.active),
+  #auditStickyNavBar .free-subtab-btn:not(.active) {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+    box-shadow: none !important;
+  }
+  #freeSubNavBar .free-subtab-btn:not(.active) .free-subtab-label,
+  #auditStickyNavBar .free-subtab-btn:not(.active) .free-subtab-label {
+    color: #1e293b !important;
+  }
+  #freeSubNavBar .free-subtab-btn.active,
+  #auditStickyNavBar .free-subtab-btn.active,
+  #freeSubNavBar .free-subtab-btn.active .free-subtab-label,
+  #auditStickyNavBar .free-subtab-btn.active .free-subtab-label {
+    color: #ffffff !important;
   }
   #obsSubtabCountBadge {
     position: absolute !important;
@@ -6189,5 +6210,48 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100% !important;
     min-height: 38px !important;
     justify-content: center !important;
+  }
+
+  /* Căn đều lưới 2×2 cho khối Lịch Trực ban tuần (#auditCardWeeklyDuty) trên Mobile */
+  #auditCardWeeklyDuty > .free-card-title {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #auditCardWeeklyDuty > .free-card-title > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    align-items: stretch !important;
+    box-sizing: border-box !important;
+  }
+  #auditCardWeeklyDuty > .free-card-title > div > label {
+    width: 100% !important;
+    min-height: 36px !important;
+    padding: 0 8px !important;
+    justify-content: space-between !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+  }
+  #auditCardWeeklyDuty #selWeeklyDutyCount {
+    min-height: 28px !important;
+    padding: 2px 6px !important;
+    font-weight: 800 !important;
+  }
+  #auditCardWeeklyDuty #btnAutoWeeklyDuty,
+  #auditCardWeeklyDuty #btnSendWeeklyDutyNotify,
+  #auditCardWeeklyDuty #btnClearWeeklyDuty {
+    width: 100% !important;
+    min-height: 36px !important;
+    padding: 4px 8px !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
   }
 }

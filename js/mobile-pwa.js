@@ -475,6 +475,8 @@
     swapText(document.getElementById('btnImportContactsExcel'), '📥 Nạp Excel Danh bạ');
     swapText(document.getElementById('btnRefreshAudit'), '🔄 Quét lại');
     swapText(document.getElementById('btnExportAuditExcel'), '📊 Xuất Excel');
+    swapText(document.getElementById('btnAutoWeeklyDuty'), '⚡ Tự xếp lịch');
+    swapText(document.getElementById('btnSendWeeklyDutyNotify'), '📤 Gửi lịch trực');
     swapText(document.querySelector('#scPaneDirectory [data-dir-panel="backup"] button[onclick*="btnBackupSessions"]'), '⬇️ Sao lưu (.json)');
     swapText(document.querySelector('#scPaneDirectory [data-dir-panel="backup"] button[onclick*="btnRestoreSessions"]'), '⬆️ Khôi phục (.json)');
 
@@ -544,6 +546,10 @@
         } else if (/Chi tiết tiết trống cả buổi/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
           const next = '📅 Trống cả buổi ';
+          if (cur !== next) txtNode.textContent = next;
+        } else if (/Nghỉ dạy cả buổi/i.test(cur)) {
+          pill.dataset.desktopPillTxt = cur;
+          const next = '🌙 Nghỉ cả buổi ';
           if (cur !== next) txtNode.textContent = next;
         }
       } else if (pill.dataset.desktopPillTxt && txtNode.textContent !== pill.dataset.desktopPillTxt) {
