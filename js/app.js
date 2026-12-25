@@ -9232,6 +9232,9 @@
   function saveQuickNotes(list) {
     try { localStorage.setItem(QUICK_NOTES_KEY, JSON.stringify(list || [])); } catch (_) {}
     updateQuickNotesBadge();
+    if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+      window.TodaySummary.refreshHomeCard();
+    }
   }
 
   function updateQuickNotesBadge() {
@@ -14788,6 +14791,30 @@
       activateSavedSession: (id) => activateSavedSession(id, false),
       openTkbFilePicker: () => { if (els.fileInput) els.fileInput.click(); },
       openQuickLoadTkbModal,
+      refreshQuickNotesBadge: updateQuickNotesBadge,
+      openEntityInTkb: (entityType, rawName) => {
+        const type = entityType === 'teacher' ? 'teacher' : 'class';
+        const pool = type === 'teacher' ? (state.teachersList || []) : (state.classesList || []);
+        if (!pool.length) return false;
+        const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+        const q = norm(rawName);
+        let hit = pool.find((x) => x.name === rawName || x.displayName === rawName);
+        if (!hit && q) hit = pool.find((x) => norm(x.name) === q || norm(x.displayName) === q);
+        if (!hit && q && q.length >= 2) hit = pool.find((x) => norm(x.displayName).includes(q) || norm(x.name).includes(q));
+        if (!hit) return false;
+        state.activeTab = type;
+        state.selectedType = type;
+        state.selectedName = hit.name;
+        renderEntitySidebar();
+        renderCurrentPreview();
+        const exportBtn = document.querySelector('.main-nav-tab[data-main-tab="export"]');
+        if (exportBtn) exportBtn.click();
+        if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
+          window.MobilePWA.syncBottomNavActive('export');
+        }
+        window.scrollTo(0, 0);
+        return true;
+      },
       afterDirectEdit: async () => {
         rebuildAllSchedules(true, { preserveMainTab: true });
         if (window.TKBBridge && state.fetData) {

@@ -637,6 +637,7 @@
     closeModal,
     loadCfg,
     saveCfg,
+    markDirty,
     push: handlePush,
     pull: handlePull,
     checkStatus: handleCheckStatus

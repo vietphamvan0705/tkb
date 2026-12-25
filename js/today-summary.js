@@ -525,8 +525,15 @@
 
   const PINNED_TEACHERS_KEY = 'tkb_pinned_teachers_v2';
   const LEGACY_PINNED_KEY = 'tkb_pinned_teacher_v1';
+  const QUICK_NOTES_KEY = 'fet_quick_notes_v1';
+  const WEEKLY_DUTY_KEY = 'fet_weekly_duty_v1';
+  const PROC_KEY_TKB = 'fet_proctoring_state_v1';
+  const PROC_KEY_INDEP = 'fet_proctoring_indep_v1';
   let _parsedSessionCache = { id: '', ctx: null };
   let _pinPickerEl = null;
+  let _schedDayOffset = 0; // 0 = Hôm nay, 1 = Ngày mai
+  let _todoExpanded = false;
+  let _todoAdding = false;
 
   function stripVi(x) {
     return String(x || '')
@@ -722,8 +729,12 @@
         const pLabel = `T${pNum}`;
         const seen = new Set();
         const parts = [];
+        let primaryClass = '';
         entries.forEach((en) => {
           const cls = Array.isArray(en.students) && en.students.length ? en.students.join(', ') : '';
+          if (!primaryClass && Array.isArray(en.students) && en.students.length) {
+            primaryClass = String(en.students[0] || '').trim();
+          }
           const subj = en.subject || en.rawSubject || '';
           const txt = cls && subj ? `${cls} • ${subj}` : (cls || subj || 'Có tiết');
           if (!seen.has(txt)) {
@@ -736,7 +747,7 @@
           currentSlot.period === `Tiết ${pNum}` &&
           ((!isAfternoon && currentSlot.session === 'Sáng') || (isAfternoon && currentSlot.session === 'Chiều'))
         );
-        targetArr.push({ pNum, pLabel, text: parts.join(' / '), isNow });
+        targetArr.push({ pNum, pLabel, text: parts.join(' / '), primaryClass, isNow });
       });
     });
     return {
@@ -748,36 +759,271 @@
     };
   }
 
-  function renderMyPinnedSchedulesHtml(pinnedList, currentSlot) {
-    if (!pinnedList.length) {
-      return `<div class="thc-my-empty">Chưa ghim GV — bấm <strong>Chọn GV</strong> (có thể chọn nhiều GV) để xem nhanh lịch hôm nay.</div>`;
+  function parseExamDateYmd(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = s.match(/(\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(new Date().getFullYear(), Number(m[2]) - 1, Number(m[1]));
+    return null;
+  }
+
+  function sameCalendarDay(a, b) {
+    return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function getUpcomingExamSlots() {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    const out = [];
+    const seen = new Set();
+    [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((k) => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (!st || !Array.isArray(st.slots)) return;
+        const asgs = st.assignments || {};
+        st.slots.forEach((slot) => {
+          if (!slot) return;
+          const d = parseExamDateYmd(slot.date);
+          if (!d) return;
+          const isToday = sameCalendarDay(d, today);
+          const isTomorrow = sameCalendarDay(d, tomorrow);
+          if (!isToday && !isTomorrow) return;
+          const sig = `${slot.date}|${slot.session || ''}|${slot.subject || slot.name || ''}`;
+          if (seen.has(sig)) return;
+          seen.add(sig);
+          const asg = asgs[slot.id] || null;
+          let roomCnt = Number(slot.roomCount) || 0;
+          if (asg && asg.rooms && Object.keys(asg.rooms).length > 0) roomCnt = Object.keys(asg.rooms).length;
+          else if (asg && Array.isArray(asg.subExams)) {
+            asg.subExams.forEach((se) => {
+              const c = se && se.rooms ? Object.keys(se.rooms).length : 0;
+              if (c > roomCnt) roomCnt = c;
+            });
+          }
+          const ws = String(slot.workStart || slot.timeStart || '').trim();
+          const we = String(slot.workEnd || slot.timeEnd || '').trim();
+          const timeRange = (ws && we) ? `${ws}–${we}` : (ws || we || '');
+          out.push({
+            slot,
+            state: st,
+            asg,
+            isToday,
+            isTomorrow,
+            title: slot.subject || slot.name || 'Buổi thi',
+            session: slot.session || '',
+            timeRange,
+            roomCnt
+          });
+        });
+      } catch (_) {}
+    });
+    out.sort((a, b) => (a.isToday === b.isToday ? 0 : (a.isToday ? -1 : 1)));
+    return out;
+  }
+
+  function namesMatchTeacher(rawName, info) {
+    const a = stripVi(rawName);
+    if (!a || !info) return false;
+    const c = stripVi(info.code);
+    const d = stripVi(info.displayName);
+    return (c && a === c) || (d && a === d) || (d && a.length >= 4 && (d.includes(a) || a.includes(d)));
+  }
+
+  function getTeacherDayAlerts(info, targetDate, targetDow) {
+    const alerts = [];
+    const dayKey = SUB_DAY_KEY_BY_DOW[targetDow] || '';
+    if (dayKey) {
+      const { plan, absences } = loadActiveSubPlanAndAbsences();
+      absences.forEach((ab) => {
+        if (!ab || String(ab.day || '').trim().toUpperCase() !== dayKey) return;
+        if (namesMatchTeacher(ab.teacher, info)) {
+          alerts.push({ cls: 'is-abs', text: `⚠️ Báo nghỉ${ab.session ? ` (${ab.session})` : ''}` });
+        }
+      });
+      const subSeen = new Set();
+      plan.forEach((p) => {
+        const act = p && p.action ? p.action : null;
+        if (!act) return;
+        const actDay = String(act.day || (act.a && act.a.day) || '').trim().toUpperCase();
+        if (actDay !== dayKey) return;
+        const slotTxt = `${act.session ? act.session + ' ' : ''}${act.period ? 'T' + act.period : ''} ${act.className || ''}`.trim();
+        if (act.toTeacher && namesMatchTeacher(act.toTeacher, info)) {
+          const msg = `🔄 ${act.type === 'add' ? 'Dạy bù' : 'Dạy thay'} ${slotTxt}`.trim();
+          if (!subSeen.has(msg)) { subSeen.add(msg); alerts.push({ cls: 'is-sub', text: msg }); }
+        } else if (act.fromTeacher && namesMatchTeacher(act.fromTeacher, info)) {
+          const msg = `🔄 Có GV thay ${slotTxt}`.trim();
+          if (!subSeen.has(msg)) { subSeen.add(msg); alerts.push({ cls: 'is-sub', text: msg }); }
+        }
+      });
     }
+
+    // Kiểm tra lịch coi thi trùng ngày targetDate
+    const examSeen = new Set();
+    [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((k) => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (!st || !Array.isArray(st.slots) || !st.assignments) return;
+        const renames = st.roomRenames || {};
+        st.slots.forEach((slot) => {
+          const d = parseExamDateYmd(slot && slot.date);
+          if (!d || !sameCalendarDay(d, targetDate)) return;
+          const asg = st.assignments[slot.id];
+          if (!asg) return;
+          const checkRoomsObj = (roomsObj, shiftLabel) => {
+            if (!roomsObj || typeof roomsObj !== 'object') return;
+            Object.keys(roomsObj).forEach((rk) => {
+              const arr = roomsObj[rk];
+              const list = Array.isArray(arr) ? arr : (arr && Array.isArray(arr.teachers) ? arr.teachers : []);
+              const hit = list.some((t) => namesMatchTeacher(typeof t === 'string' ? t : (t && (t.name || t.teacher)), info));
+              if (hit) {
+                const rDisp = renames[rk] || rk;
+                const msg = `📝 Coi thi ${rDisp}${shiftLabel ? ` (${shiftLabel})` : (slot.session ? ` (${slot.session})` : '')}`;
+                if (!examSeen.has(msg)) { examSeen.add(msg); alerts.push({ cls: 'is-exam', text: msg }); }
+              }
+            });
+          };
+          checkRoomsObj(asg.rooms, '');
+          if (Array.isArray(asg.subExams)) {
+            asg.subExams.forEach((se, idx) => checkRoomsObj(se && se.rooms, se && se.subject ? se.subject : `Ca ${idx + 1}`));
+          }
+        });
+      } catch (_) {}
+    });
+
+    return alerts;
+  }
+
+  function getLiveDutySummary(currentSlot) {
+    const ctx = getActiveTimetableContext();
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const appState = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
     const now = new Date();
     const dow = now.getDay();
+    if (!ctx || dow === 0) return null;
+
+    const colIdx = findDayColIdx(ctx.gridSpec, dow);
+    if (colIdx < 0) return null;
+
+    const sessIdx = currentSlot && currentSlot.session === 'Chiều' ? 1 : 0;
+    const pMatch = currentSlot && currentSlot.period ? String(currentSlot.period).match(/(\d+)/) : null;
+    const periodIdx = pMatch ? (Number(pMatch[1]) - 1) : -1;
+
+    // GV trực ban tuần hôm nay (nếu đã xếp)
+    let dutyTeachers = [];
+    try {
+      const rawDuty = localStorage.getItem(WEEKLY_DUTY_KEY);
+      if (rawDuty) {
+        const dMap = JSON.parse(rawDuty);
+        const rawVal = dMap && (dMap[`${colIdx}|${sessIdx}`] || dMap[`${colIdx}|0`] || dMap[`${colIdx}|1`]);
+        if (Array.isArray(rawVal)) dutyTeachers = rawVal.filter(Boolean);
+        else if (typeof rawVal === 'string' && rawVal.trim()) dutyTeachers = [rawVal.trim()];
+      }
+    } catch (_) {}
+    const dutyNames = dutyTeachers.map((t) => resolveTeacherEntry(ctx, t).displayName);
+
+    let totalClasses = 0;
+    let activeClasses = 0;
+    if (periodIdx >= 0 && currentSlot && currentSlot.countdownTone === 'live') {
+      const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
+        ? appState.classesList
+        : [];
+      const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+        ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
+        : null;
+      if (classesList.length) {
+        totalClasses = classesList.length;
+        classesList.forEach((cls) => {
+          let entries = null;
+          if (adjInfo && adjInfo.classCellsMap) {
+            const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+            const k2 = String(cls.name || '').trim().toLowerCase();
+            const cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2);
+            if (cg && cg[sessIdx] && cg[sessIdx][periodIdx]) entries = cg[sessIdx][periodIdx][colIdx];
+          }
+          if (!entries) {
+            const c = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx];
+            entries = (c && c[periodIdx] && c[periodIdx][colIdx]) || [];
+          }
+          if (entries && entries.length > 0) activeClasses++;
+        });
+      }
+    }
+
+    return {
+      isLive: periodIdx >= 0 && currentSlot && currentSlot.countdownTone === 'live' && totalClasses > 0,
+      activeClasses,
+      totalClasses,
+      emptyClasses: Math.max(0, totalClasses - activeClasses),
+      dutyNames
+    };
+  }
+
+  function loadQuickNotesList() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(QUICK_NOTES_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveQuickNotesList(list) {
+    try { localStorage.setItem(QUICK_NOTES_KEY, JSON.stringify(list || [])); } catch (_) {}
+    if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.refreshQuickNotesBadge === 'function') {
+      global.__TKB_APP_BRIDGE__.refreshQuickNotesBadge();
+    }
+    if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') {
+      global.CloudSync.markDirty();
+    }
+  }
+
+  function renderMyPinnedSchedulesHtml(pinnedList, currentSlot) {
+    if (!pinnedList.length) {
+      return `<div class="thc-my-empty">Chưa ghim GV — bấm <strong>Chọn GV</strong> (có thể chọn nhiều GV) để xem nhanh lịch hôm nay &amp; ngày mai.</div>`;
+    }
+    const now = new Date();
+    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (_schedDayOffset === 1 ? 1 : 0));
+    const dow = targetDate.getDay();
+    const dayPrefix = _schedDayOffset === 1 ? 'Ngày mai' : 'Hôm nay';
     if (dow === 0) {
-      return `<div class="thc-my-empty">Chủ Nhật — không có tiết dạy chính khóa.</div>`;
+      return `<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết dạy chính khóa.</div>`;
     }
     const ctx = getActiveTimetableContext();
     if (!ctx) {
       return `<div class="thc-my-empty">Chưa có dữ liệu TKB — hãy chọn hoặc đồng bộ phiên TKB trước.</div>`;
     }
 
+    const slotForHighlight = _schedDayOffset === 0 ? currentSlot : null;
     const renderRow = (label, arr) => arr.length
-      ? `<div class="thc-my-row"><span class="thc-my-ses">${label}</span><div class="thc-my-pills">${arr.map((h) => `<span class="thc-my-pill ${h.isNow ? 'is-now' : ''}"><strong>${escapeHtml(h.pLabel)}</strong> ${escapeHtml(h.text)}</span>`).join('')}</div></div>`
+      ? `<div class="thc-my-row"><span class="thc-my-ses">${label}</span><div class="thc-my-pills">${arr.map((h) => `<button type="button" class="thc-my-pill ${h.isNow ? 'is-now' : ''}" data-open-cls="${escapeHtml(h.primaryClass || '')}" title="Bấm xem nhanh TKB lớp"><strong>${escapeHtml(h.pLabel)}</strong> ${escapeHtml(h.text)}</button>`).join('')}</div></div>`
       : '';
 
     const itemsHtml = pinnedList.map((pinKey) => {
-      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot);
+      const sch = buildTeacherDaySchedule(ctx, pinKey, dow, slotForHighlight);
+      const alerts = getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow);
+      const alertsHtml = alerts.length
+        ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
+        : '';
       const bodyHtml = sch.total > 0
         ? (renderRow('Sáng', sch.sang) + renderRow('Chiều', sch.chieu))
-        : `<div class="thc-my-none">Hôm nay (${DAY_NAMES[dow]}) không có tiết dạy.</div>`;
+        : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết dạy.</div>`;
       return `
         <div class="thc-my-item">
           <div class="thc-my-item-head">
-            <strong class="thc-my-name">${escapeHtml(sch.displayName)}</strong>
+            <button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(sch.displayName)} ›</button>
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
+          ${alertsHtml}
           ${bodyHtml}
         </div>
       `;
@@ -956,18 +1202,99 @@
       ? `<div class="thc-countdown tone-${slot.countdownTone || 'off'}">${escapeHtml(slot.countdownText)}</div>`
       : '';
 
+    // 5) Banner Lịch thi hôm nay / ngày mai (tự ẩn hoàn toàn khi không có kỳ thi)
+    const upcomingExams = getUpcomingExamSlots();
+    const hasTodayExam = upcomingExams.some((e) => e.isToday);
+    const examBannerHtml = upcomingExams.length
+      ? `<div class="thc-exam-box ${hasTodayExam ? 'is-today' : ''}">
+          <div class="thc-exam-head">
+            <span>${hasTodayExam ? '🔴 Lịch thi HÔM NAY' : '🗓️ Lịch thi NGÀY MAI'} (${upcomingExams.length} buổi)</span>
+            <button type="button" class="thc-exam-open-btn" id="btnThcOpenExamRooms">Xem phòng →</button>
+          </div>
+          ${upcomingExams.slice(0, 2).map((ex) => {
+            const tag = ex.isToday ? 'Hôm nay' : 'Ngày mai';
+            const meta = [tag, ex.session, ex.timeRange, ex.roomCnt ? `${ex.roomCnt} phòng` : ''].filter(Boolean).join(' • ');
+            return `<div class="thc-exam-item"><strong>${escapeHtml(ex.title)}</strong>${meta ? ` <span style="color:#475569;">(${escapeHtml(meta)})</span>` : ''}</div>`;
+          }).join('')}
+        </div>`
+      : '';
+
+    // 4) Thanh Trực ban tức thời (số lớp đang học + GV trực ban hôm nay)
+    const liveDuty = getLiveDutySummary(slot);
+    let dutyStripHtml = '';
+    if (liveDuty && (liveDuty.isLive || liveDuty.dutyNames.length)) {
+      const line1 = liveDuty.isLive
+        ? `🏫 Đang học: ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
+        : `🏫 Trực ban hôm nay (${slot.badgeText})`;
+      const line2 = liveDuty.dutyNames.length
+        ? `Trực ban: ${liveDuty.dutyNames.join(', ')}`
+        : 'Bấm xem chi tiết từng lớp đang học';
+      dutyStripHtml = `
+        <button type="button" class="thc-duty-strip" id="btnThcLiveDuty">
+          <div class="thc-duty-main">
+            <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+            <span class="thc-duty-line2">${escapeHtml(line2)}</span>
+          </div>
+          <span class="thc-duty-go">Xem ›</span>
+        </button>
+      `;
+    }
+
+    // 1 & 2) Lịch cá nhân (chuyển Hôm nay / Ngày mai + cảnh báo phát sinh + bấm mở TKB)
     const pinnedList = getPinnedTeachers();
     const mySchedHtml = `
       <div class="thc-my-box">
         <div class="thc-my-head">
-          <span>⭐ Lịch hôm nay${pinnedList.length ? ` (${pinnedList.length} GV)` : ''}</span>
+          <div class="thc-my-head-left">
+            <span>⭐ Lịch</span>
+            <div class="thc-day-seg" role="group" aria-label="Chọn ngày xem lịch">
+              <button type="button" class="thc-day-btn ${_schedDayOffset === 0 ? 'active' : ''}" data-thc-day="0">Hôm nay</button>
+              <button type="button" class="thc-day-btn ${_schedDayOffset === 1 ? 'active' : ''}" data-thc-day="1">Ngày mai</button>
+            </div>
+          </div>
           <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn GV (${pinnedList.length})` : '+ Chọn GV'}</button>
         </div>
         ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
       </div>
     `;
 
-    // Khối Dạy thay hôm nay (Mục 4)
+    // 3) Việc cần làm hôm nay (nối thẳng sổ Ghi chú tuần fet_quick_notes_v1)
+    const allNotes = loadQuickNotesList();
+    const pendingNotes = allNotes.filter((n) => n && !n.done);
+    const maxTodo = 3;
+    const shownNotes = _todoExpanded ? pendingNotes : pendingNotes.slice(0, maxTodo);
+    const hasMoreTodo = pendingNotes.length > maxTodo;
+    const todoAddHtml = _todoAdding
+      ? `<div class="thc-todo-add-row">
+          <input type="text" id="inpThcQuickNote" class="thc-todo-input" placeholder="Nhập việc cần làm..." autocomplete="off" />
+          <button type="button" class="thc-todo-save-btn" id="btnThcSaveNote">Lưu</button>
+        </div>`
+      : '';
+    const todoListHtml = shownNotes.length
+      ? `<div class="thc-todo-list">${shownNotes.map((n) => `
+          <label class="thc-todo-row">
+            <input type="checkbox" class="thc-todo-chk" data-note-id="${escapeHtml(n.id)}" />
+            <span class="thc-todo-text">${escapeHtml(n.text)}</span>
+            ${n.createdAt ? `<span class="thc-todo-date">${escapeHtml(n.createdAt)}</span>` : ''}
+          </label>
+        `).join('')}</div>`
+      : '';
+    const todoBoxHtml = `
+      <div class="thc-todo-box ${pendingNotes.length === 0 && !_todoAdding ? 'is-empty' : ''}">
+        <div class="thc-todo-head">
+          <span>📌 ${pendingNotes.length > 0 ? `Việc cần làm (${pendingNotes.length})` : 'Chưa có việc cần làm'}</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            ${hasMoreTodo ? `<button type="button" class="thc-todo-btn" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Xem hết (${pendingNotes.length}) ▾`}</button>` : ''}
+            <button type="button" class="thc-todo-btn" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm'}</button>
+            <button type="button" class="thc-todo-btn" id="btnThcTodoOpenAll">Sổ</button>
+          </div>
+        </div>
+        ${todoAddHtml}
+        ${todoListHtml}
+      </div>
+    `;
+
+    // Khối Dạy thay hôm nay
     const todaySub = getTodaySubstitutesData();
     const totalSubToday = todaySub.items.length;
     const maxPreview = 2;
@@ -1002,7 +1329,10 @@
         <span class="thc-pill tone-${slot.countdownTone || 'off'}">${escapeHtml(slotBadge)}</span>
       </div>
       ${countdownHtml}
+      ${examBannerHtml}
+      ${dutyStripHtml}
       ${mySchedHtml}
+      ${todoBoxHtml}
       ${todaySubHtml}
       <div class="thc-stats">
         <div class="thc-stat"><strong>${counts.classes}</strong><span>Lớp</span></div>
@@ -1017,8 +1347,94 @@
         <button type="button" class="thc-btn" data-thc-action="exam">📝 Lịch thi</button>
       </div>
     `;
+    const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
+    if (openExamRoomsBtn) {
+      openExamRoomsBtn.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('rooms');
+        }
+      });
+    }
+    const liveDutyBtn = card.querySelector('#btnThcLiveDuty');
+    if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => goTab('audit'));
+    card.querySelectorAll('.thc-day-btn[data-thc-day]').forEach((dBtn) => {
+      dBtn.addEventListener('click', () => {
+        _schedDayOffset = Number(dBtn.dataset.thcDay) === 1 ? 1 : 0;
+        renderHomeCard();
+      });
+    });
     const pinBtn = card.querySelector('#btnThcPinTeacher');
     if (pinBtn) pinBtn.addEventListener('click', openMultiTeacherPinPicker);
+    card.querySelectorAll('.thc-my-name-btn[data-open-tea]').forEach((tBtn) => {
+      tBtn.addEventListener('click', () => {
+        const tea = tBtn.dataset.openTea;
+        if (tea && global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
+          global.__TKB_APP_BRIDGE__.openEntityInTkb('teacher', tea);
+        } else {
+          goTab('export');
+        }
+      });
+    });
+    card.querySelectorAll('.thc-my-pill[data-open-cls]').forEach((cBtn) => {
+      cBtn.addEventListener('click', () => {
+        const cls = cBtn.dataset.openCls;
+        if (cls && global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
+          global.__TKB_APP_BRIDGE__.openEntityInTkb('class', cls);
+        } else {
+          goTab('export');
+        }
+      });
+    });
+    // Sự kiện khối Việc cần làm hôm nay
+    const todoTgl = card.querySelector('#btnThcTodoToggle');
+    if (todoTgl) todoTgl.addEventListener('click', () => { _todoExpanded = !_todoExpanded; renderHomeCard(); });
+    const todoAddBtn = card.querySelector('#btnThcTodoAdd');
+    if (todoAddBtn) {
+      todoAddBtn.addEventListener('click', () => {
+        _todoAdding = !_todoAdding;
+        renderHomeCard();
+        if (_todoAdding) {
+          setTimeout(() => { document.getElementById('inpThcQuickNote')?.focus(); }, 60);
+        }
+      });
+    }
+    const todoOpenAll = card.querySelector('#btnThcTodoOpenAll');
+    if (todoOpenAll) todoOpenAll.addEventListener('click', () => { document.getElementById('btnQuickNotes')?.click(); });
+    const saveNewTodo = () => {
+      const inp = card.querySelector('#inpThcQuickNote');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      const cur = loadQuickNotesList();
+      cur.unshift({ id: 'qn_' + Date.now(), text: txt, done: false, createdAt: new Date().toLocaleDateString('vi-VN') });
+      saveQuickNotesList(cur);
+      _todoAdding = false;
+      renderHomeCard();
+    };
+    const saveNoteBtn = card.querySelector('#btnThcSaveNote');
+    if (saveNoteBtn) saveNoteBtn.addEventListener('click', saveNewTodo);
+    const inpNote = card.querySelector('#inpThcQuickNote');
+    if (inpNote) {
+      let noteComposing = false;
+      inpNote.addEventListener('compositionstart', () => { noteComposing = true; });
+      inpNote.addEventListener('compositionend', () => { noteComposing = false; });
+      inpNote.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !noteComposing && !e.isComposing) {
+          e.preventDefault();
+          saveNewTodo();
+        }
+      });
+    }
+    card.querySelectorAll('.thc-todo-chk[data-note-id]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const id = cb.dataset.noteId;
+        const cur = loadQuickNotesList();
+        const hit = cur.find((x) => x && x.id === id);
+        if (hit) hit.done = cb.checked;
+        saveQuickNotesList(cur);
+        renderHomeCard();
+      });
+    });
+
     const subTglBtn = card.querySelector('#btnThcSubToggle');
     if (subTglBtn) subTglBtn.addEventListener('click', () => { _subExpanded = !_subExpanded; renderHomeCard(); });
     const subOpenBtn = card.querySelector('#btnThcOpenSub');
@@ -1073,9 +1489,13 @@
       refreshFallbackCounts().then(() => renderHomeCard());
     }, 600);
     setTimeout(renderHomeCard, 1400);
-    setInterval(renderHomeCard, 15000);
+    setInterval(() => {
+      const ae = document.activeElement;
+      if (_todoAdding || (ae && ae.id === 'inpThcQuickNote')) return;
+      renderHomeCard();
+    }, 15000);
     global.addEventListener('storage', (e) => {
-      if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1')) {
+      if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === QUICK_NOTES_KEY || e.key === WEEKLY_DUTY_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1' || e.key === PROC_KEY_TKB || e.key === PROC_KEY_INDEP)) {
         renderHomeCard();
       }
     });
