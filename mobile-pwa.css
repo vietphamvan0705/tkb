@@ -377,6 +377,11 @@
     padding: 5px 8px !important;
     border-radius: 8px !important;
   }
+  /* Bỏ thanh lọc Khối (Tất cả | K10 | K11 | K12) ở tab Xem TKB trên mobile cho gọn */
+  #mobileGradeFilterBar {
+    display: none !important;
+  }
+
   /* Ẩn nút Tải xuống, Tra cứu & ô Tìm nhanh trùng lặp (đã có tìm nhanh trong bảng chọn GV/Lớp) trên mobile */
   .topbar-center #btnGlobalDownloads,
   .topbar-center #btnGlobalQuickSearch,
