@@ -18,19 +18,63 @@
   }
 
   let _fallbackCounts = { classes: '0', teachers: '0' };
+  let _todaySessionInfo = null;
+  let _autoSelectedOnce = false;
+
+  function parseEffDate(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    let m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return null;
+  }
+
+  function pickSessionForToday(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const withDate = list
+      .map((s) => {
+        const d = parseEffDate(s && s.effectiveDate);
+        return { s, ts: d ? d.getTime() : null };
+      })
+      .filter((x) => x.ts !== null);
+
+    // Ưu tiên phiên có ngày áp dụng MỚI NHẤT nhưng <= hôm nay
+    const activePast = withDate.filter((x) => x.ts <= today).sort((a, b) => b.ts - a.ts);
+    if (activePast.length) return activePast[0].s;
+
+    // Nếu tất cả đều ở tương lai -> lấy phiên sắp áp dụng gần nhất
+    const future = withDate.sort((a, b) => a.ts - b.ts);
+    if (future.length) return future[0].s;
+
+    return list[0];
+  }
 
   async function refreshFallbackCounts() {
     try {
       if (global.SessionStore && typeof global.SessionStore.listSessions === 'function') {
         const list = await global.SessionStore.listSessions();
         if (Array.isArray(list) && list.length > 0) {
-          const activeId = global.SessionStore.getActiveSessionId ? global.SessionStore.getActiveSessionId() : '';
-          const pick = list.find((s) => s && s.id === activeId) || list[0];
+          const pick = pickSessionForToday(list);
           if (pick) {
+            _todaySessionInfo = pick;
             _fallbackCounts = {
               classes: String(pick.classCount || 0),
               teachers: String(pick.teacherCount || 0)
             };
+            // Tự chọn đúng phiên theo ngày thực tế 1 lần khi mở app (giữ nguyên tab đang mở)
+            const sel = document.getElementById('selActiveSession');
+            if (!_autoSelectedOnce && sel && !sel.value) {
+              const hasOpt = Array.from(sel.options).some((o) => o.value === pick.id);
+              if (hasOpt) {
+                _autoSelectedOnce = true;
+                sel.value = pick.id;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
           }
         }
       }
@@ -261,6 +305,13 @@
     const subCount = countSubstitutePlans();
     const slotBadge = slot.period ? `${slot.session} • ${slot.period}` : slot.session;
 
+    const effText = _todaySessionInfo && _todaySessionInfo.effectiveDate
+      ? `Áp dụng từ ${_todaySessionInfo.effectiveDate}`
+      : '';
+    const activeLine = _todaySessionInfo
+      ? `<div class="thc-active-tkb">📌 <strong>${_todaySessionInfo.name || 'TKB'}</strong>${effText ? ` <span>(${effText})</span>` : ''}</div>`
+      : '';
+
     card.innerHTML = `
       <div class="thc-head">
         <div>
@@ -269,6 +320,7 @@
         </div>
         <span class="thc-pill">${slotBadge}</span>
       </div>
+      ${activeLine}
       <div class="thc-stats">
         <div class="thc-stat"><strong>${counts.classes}</strong><span>Lớp</span></div>
         <div class="thc-stat"><strong>${counts.teachers}</strong><span>GV</span></div>
