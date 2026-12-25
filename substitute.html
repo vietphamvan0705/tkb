@@ -539,12 +539,53 @@
         justify-content: center !important;
         box-sizing: border-box !important;
       }
-      /* Căn đều nút trong các modal Dạy thay */
+      /* Căn đều nút & vừa khung tất cả các popup trong Tab Dạy thay trên Điện thoại */
+      .modal-backdrop {
+        padding: 8px !important;
+      }
+      .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92dvh !important;
+        border-radius: 14px !important;
+      }
+      .modal-header {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      .modal-header > div:first-child > div:first-child {
+        font-size: 14.5px !important;
+        line-height: 1.25 !important;
+      }
+      .modal-body {
+        padding: 10px 12px !important;
+      }
+      .modal-body input[type="text"],
+      .modal-body textarea {
+        font-size: 16px !important;
+      }
+      /* Ẩn thanh gửi tự động Zalo PC trong popup Ảnh tổng hợp trên điện thoại để ảnh hiển thị to rõ */
+      #summary-img-modal .modal-body > div:first-child {
+        display: none !important;
+      }
+      #summary-img-modal #sum-img-preview {
+        max-height: 64dvh !important;
+      }
+      #swap-session-modal .modal-body > div:nth-child(2) {
+        padding: 8px !important;
+        gap: 6px !important;
+      }
+      #swap-session-modal select {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 13px !important;
+      }
       .modal-footer {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         align-items: stretch !important;
         gap: 8px !important;
+        padding: 10px 12px !important;
       }
       .modal-footer .btn {
         width: 100% !important;
@@ -552,6 +593,9 @@
         justify-content: center !important;
         text-align: center !important;
         box-sizing: border-box !important;
+      }
+      #teacher-modal .modal-footer:has(.hidden) .btn:not(.hidden) {
+        grid-column: span 2 !important;
       }
       #weekly-summary-modal .modal-footer {
         display: flex !important;

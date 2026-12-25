@@ -2669,10 +2669,13 @@ body.mp-kb-open #pmvPresetWrap {
   line-height: 1.5;
 }
 
-/* ---- Nút gợi ý Phóng to, Hộp xem ảnh TKB HD & Dải xem gần đây (ẩn trên PC) ---- */
+/* ---- Nút gợi ý Phóng to, Hộp xem ảnh TKB HD & các tiện ích riêng Mobile (ẩn hoàn toàn trên PC) ---- */
 .mp-zoom-hint-pill,
 .tz-backdrop,
-#tkbRecentBar {
+#tkbRecentBar,
+.mp-dir-search-wrap,
+.mp-prev-controls,
+.mp-scroll-top-btn {
   display: none;
 }
 
@@ -4335,6 +4338,246 @@ body.mp-kb-open #pmvPresetWrap {
     min-height: 0 !important;
     overflow: visible !important;
     padding: 6px !important;
+  }
+
+  /* 1) Ô tìm nhanh & lọc Lớp/GV ngay đầu mục Danh bạ trên Điện thoại */
+  .mp-dir-search-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    padding: 8px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .mp-dir-input-row {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  .mp-dir-search-input {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 34px 7px 10px !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+  }
+  .mp-dir-clear-btn {
+    position: absolute !important;
+    right: 6px !important;
+    width: 26px !important;
+    height: 26px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: #e2e8f0 !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  .mp-dir-type-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .mp-dir-type-btn {
+    width: 100% !important;
+    min-height: 32px !important;
+    padding: 4px 6px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  .mp-dir-type-btn.active {
+    background: #059669 !important;
+    border-color: #059669 !important;
+    color: #ffffff !important;
+  }
+  .mp-dir-count {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    text-align: right !important;
+  }
+  .mp-dir-nohit {
+    padding: 16px 10px !important;
+    text-align: center !important;
+    font-size: 12.5px !important;
+    color: #64748b !important;
+  }
+  #scDirectoryList .sc-dir-row.mp-dir-hidden {
+    display: none !important;
+  }
+
+  /* 2) Nút Ghim đầu trang / Thu gọn khung Xem trước TKB trên Điện thoại */
+  #settingsSidePreviewCard .settings-side-preview-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+  }
+  #settingsSidePreviewCard .settings-side-preview-head > div:nth-child(2) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  #settingsSidePreviewCard #btnRevertSidePreview,
+  #settingsSidePreviewCard #btnSaveSidePreview {
+    width: 100% !important;
+    min-height: 34px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .mp-prev-controls {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .mp-prev-btn {
+    width: 100% !important;
+    min-height: 32px !important;
+    padding: 4px 6px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+  }
+  .mp-prev-btn.is-active {
+    background: #eff6ff !important;
+    border-color: #60a5fa !important;
+    color: #1d4ed8 !important;
+  }
+  #settingsSidePreviewCard.mp-prev-collapsed #settingsSidePreviewBody {
+    display: none !important;
+  }
+  #settingsSidePreviewCard.mp-prev-pinned {
+    position: sticky !important;
+    top: calc(var(--mp-topbar-h, 96px) + 4px) !important;
+    z-index: 60 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #60a5fa !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16) !important;
+    padding: 8px 10px !important;
+  }
+  #settingsSidePreviewCard.mp-prev-pinned #settingsSidePreviewBody {
+    margin-top: 6px !important;
+  }
+  #settingsSidePreviewCard.mp-prev-pinned #settingsSidePreviewBody img {
+    max-height: 225px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* 3) Nút tròn nhỏ Lên đầu trang khi cuộn sâu trên Điện thoại */
+  .mp-scroll-top-btn {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 9400 !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 999px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+    background: rgba(30, 58, 138, 0.86) !important;
+    color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28) !important;
+    display: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  .mp-scroll-top-btn.is-show {
+    display: inline-flex !important;
+  }
+
+  /* 4) Làm gọn & căn đều hộp Sổ Ghi chú tuần (#quickNotesBackdrop) trên iPhone */
+  #quickNotesBackdrop {
+    padding: max(12px, env(safe-area-inset-top, 12px)) 10px 12px !important;
+    align-items: flex-start !important;
+    z-index: 10075 !important;
+  }
+  #quickNotesBackdrop > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(var(--vv-height, 86dvh) - 24px) !important;
+    border-radius: 14px !important;
+  }
+  #quickNotesBackdrop > div > div:nth-child(2) {
+    padding: 10px 12px !important;
+    gap: 9px !important;
+  }
+  #inpNewQuickNote {
+    font-size: 16px !important;
+    min-height: 40px !important;
+    padding: 7px 10px !important;
+    min-width: 0 !important;
+  }
+  #btnAddQuickNote {
+    min-height: 40px !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+  }
+  #quickNotesListBox {
+    max-height: calc(var(--vv-height, 86dvh) - 205px) !important;
+  }
+  #quickNotesListBox label {
+    font-size: 13px !important;
+    line-height: 1.38 !important;
+  }
+  #quickNotesListBox .js-qnote-chk {
+    width: 17px !important;
+    height: 17px !important;
+    flex-shrink: 0 !important;
+  }
+  #quickNotesListBox .js-qnote-del {
+    min-width: 30px !important;
+    min-height: 30px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  #quickNotesBackdrop > div > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  #btnClearDoneNotes,
+  #btnCancelQuickNotes {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    box-sizing: border-box !important;
   }
 
   /* Căn đều 100% chiều rộng các cụm nút segmented trong Danh bạ, Cài đặt & Quản lý Phiên TKB */

@@ -1286,6 +1286,199 @@
     });
   }
 
+  // ==================== 1) TÌM NHANH TRONG DANH BẠ TRÊN ĐIỆN THOẠI ====================
+  function wireMobileDirectorySearch() {
+    const dirList = document.getElementById('scDirectoryList');
+    if (!dirList || document.getElementById('mpDirSearchWrap')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'mpDirSearchWrap';
+    wrap.className = 'mp-dir-search-wrap';
+    wrap.innerHTML = `
+      <div class="mp-dir-input-row">
+        <input type="text" inputmode="search" id="mpDirSearchInput" class="mp-dir-search-input" placeholder="🔍 Tìm nhanh tên Lớp, GV, Tổ CM, SĐT..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button type="button" id="btnMpDirSearchClear" class="mp-dir-clear-btn" aria-label="Xóa tìm kiếm" style="display:none;">✕</button>
+      </div>
+      <div class="mp-dir-type-bar" role="group" aria-label="Lọc nhanh danh bạ">
+        <button type="button" class="mp-dir-type-btn active" data-mp-dtype="all">Tất cả</button>
+        <button type="button" class="mp-dir-type-btn" data-mp-dtype="class">🏫 Lớp học</button>
+        <button type="button" class="mp-dir-type-btn" data-mp-dtype="teacher">👤 Giáo viên</button>
+      </div>
+      <div class="mp-dir-count" id="mpDirFilterCount"></div>
+    `;
+    dirList.parentElement.insertBefore(wrap, dirList);
+
+    const inp = wrap.querySelector('#mpDirSearchInput');
+    const clearBtn = wrap.querySelector('#btnMpDirSearchClear');
+    const countEl = wrap.querySelector('#mpDirFilterCount');
+    let activeType = 'all';
+
+    const applyFilter = () => {
+      if (global.innerWidth > 900) {
+        dirList.querySelectorAll('.sc-dir-row').forEach((r) => r.classList.remove('mp-dir-hidden'));
+        return;
+      }
+      const q = stripVi(inp.value || '').trim();
+      if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+      const rows = Array.from(dirList.querySelectorAll('.sc-dir-row'));
+      let shown = 0;
+      rows.forEach((row) => {
+        const isCls = !!row.querySelector('.tag-class');
+        const typeOk = activeType === 'all' || (activeType === 'class' ? isCls : !isCls);
+        if (!typeOk) {
+          row.classList.add('mp-dir-hidden');
+          return;
+        }
+        if (!q) {
+          row.classList.remove('mp-dir-hidden');
+          shown++;
+          return;
+        }
+        const vals = Array.from(row.querySelectorAll('input, select')).map((el) => {
+          if (el.tagName === 'SELECT') return el.options[el.selectedIndex] ? el.options[el.selectedIndex].textContent : '';
+          return el.value || '';
+        }).join(' ');
+        const hay = stripVi((row.textContent || '') + ' ' + vals);
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const hit = tokens.every((tk) => hay.includes(tk));
+        row.classList.toggle('mp-dir-hidden', !hit);
+        if (hit) shown++;
+      });
+
+      let emptyMsg = dirList.querySelector('.mp-dir-nohit');
+      if (rows.length > 0 && shown === 0) {
+        if (!emptyMsg) {
+          emptyMsg = document.createElement('div');
+          emptyMsg.className = 'mp-dir-nohit';
+          emptyMsg.textContent = 'Không tìm thấy Lớp hoặc Giáo viên nào khớp từ khóa.';
+          dirList.appendChild(emptyMsg);
+        }
+      } else if (emptyMsg) {
+        emptyMsg.remove();
+      }
+
+      if (countEl) {
+        countEl.textContent = rows.length ? `Đang hiện ${shown}/${rows.length} mục` : '';
+      }
+    };
+
+    let composing = false;
+    inp.addEventListener('compositionstart', () => { composing = true; });
+    inp.addEventListener('compositionend', () => { composing = false; applyFilter(); });
+    inp.addEventListener('input', (e) => {
+      if (composing || (e && e.isComposing)) return;
+      applyFilter();
+    });
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        inp.value = '';
+        applyFilter();
+        inp.focus();
+      });
+    }
+    wrap.querySelectorAll('.mp-dir-type-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeType = b.dataset.mpDtype || 'all';
+        wrap.querySelectorAll('.mp-dir-type-btn').forEach((x) => x.classList.toggle('active', x === b));
+        applyFilter();
+      });
+    });
+
+    if (typeof global.MutationObserver === 'function') {
+      const mo = new global.MutationObserver(() => applyFilter());
+      mo.observe(dirList, { childList: true });
+    }
+    global.addEventListener('resize', applyFilter);
+  }
+
+  // ==================== 2) THU GỌN / GHIM KHUNG XEM TRƯỚC TKB KHI CHỈNH MÀU TRÊN ĐT ====================
+  function wireMobileSettingsPreviewControls() {
+    const card = document.getElementById('settingsSidePreviewCard');
+    const head = card && card.querySelector('.settings-side-preview-head');
+    if (!card || !head || card.querySelector('.mp-prev-controls')) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'mp-prev-controls';
+    bar.innerHTML = `
+      <button type="button" class="mp-prev-btn" id="btnMpPrevPin">📌 Ghim đầu trang</button>
+      <button type="button" class="mp-prev-btn" id="btnMpPrevCollapse">▾ Thu gọn ảnh</button>
+    `;
+    head.appendChild(bar);
+
+    const pinBtn = bar.querySelector('#btnMpPrevPin');
+    const colBtn = bar.querySelector('#btnMpPrevCollapse');
+
+    const syncBtns = () => {
+      const pinned = card.classList.contains('mp-prev-pinned');
+      const collapsed = card.classList.contains('mp-prev-collapsed');
+      pinBtn.classList.toggle('is-active', pinned);
+      pinBtn.textContent = pinned ? '📌 Đang ghim ✓' : '📌 Ghim đầu trang';
+      colBtn.classList.toggle('is-active', collapsed);
+      colBtn.textContent = collapsed ? '▸ Mở xem trước' : '▾ Thu gọn ảnh';
+    };
+
+    pinBtn.addEventListener('click', () => {
+      const nextPin = !card.classList.contains('mp-prev-pinned');
+      card.classList.toggle('mp-prev-pinned', nextPin);
+      if (nextPin) card.classList.remove('mp-prev-collapsed');
+      syncBtns();
+    });
+    colBtn.addEventListener('click', () => {
+      const nextCol = !card.classList.contains('mp-prev-collapsed');
+      card.classList.toggle('mp-prev-collapsed', nextCol);
+      if (nextCol) card.classList.remove('mp-prev-pinned');
+      syncBtns();
+    });
+    syncBtns();
+  }
+
+  // ==================== 3) NÚT TRÒN NHỎ LÊN ĐẦU TRANG KHI CUỘN SÂU TRÊN ĐT ====================
+  function wireMobileScrollTopButton() {
+    if (document.getElementById('btnMobileScrollTop')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnMobileScrollTop';
+    btn.className = 'mp-scroll-top-btn';
+    btn.setAttribute('aria-label', 'Lên đầu trang');
+    btn.title = 'Lên đầu trang';
+    btn.textContent = '↑';
+
+    let lastScrollHost = null;
+    btn.addEventListener('click', () => {
+      try {
+        global.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (_) {
+        global.scrollTo(0, 0);
+      }
+      if (lastScrollHost && lastScrollHost !== document && lastScrollHost !== document.documentElement && lastScrollHost !== document.body) {
+        try { lastScrollHost.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { lastScrollHost.scrollTop = 0; }
+      }
+      btn.classList.remove('is-show');
+    });
+    document.body.appendChild(btn);
+
+    const updateVis = (evt) => {
+      if (global.innerWidth > 900) {
+        btn.classList.remove('is-show');
+        return;
+      }
+      const target = evt && evt.target;
+      if (target && target !== document && target !== global && typeof target.scrollTop === 'number') {
+        lastScrollHost = target;
+      }
+      const hasOpenOverlay = Boolean(
+        document.querySelector('.tz-backdrop.open, .mp-backdrop.open, .mobile-more-backdrop.open, .pmv-backdrop.open, #quickNotesBackdrop, #globalQuickSearchBackdrop')
+      );
+      const winY = global.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const hostY = (lastScrollHost && typeof lastScrollHost.scrollTop === 'number') ? lastScrollHost.scrollTop : 0;
+      btn.classList.toggle('is-show', !hasOpenOverlay && Math.max(winY, hostY) > 320);
+    };
+
+    global.addEventListener('scroll', updateVis, { passive: true });
+    document.addEventListener('scroll', updateVis, { passive: true, capture: true });
+    global.addEventListener('resize', updateVis, { passive: true });
+  }
+
   function cleanupReloadParam() {
     try {
       const u = new URL(global.location.href);
@@ -1322,6 +1515,9 @@
     injectZaloPcMobileNotice();
     wireCurrentEntityLabelPicker();
     wireTkbImageZoomLightbox();
+    wireMobileDirectorySearch();
+    wireMobileSettingsPreviewControls();
+    wireMobileScrollTopButton();
   }
 
   if (document.readyState === 'loading') {
