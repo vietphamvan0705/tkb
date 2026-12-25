@@ -761,18 +761,32 @@
     enhanceAuditCollapsibles();
   }
 
+  function syncTopbarHeightVar() {
+    const tb = document.querySelector('.topbar');
+    if (tb && global.innerWidth <= 900) {
+      const h = Math.ceil(tb.getBoundingClientRect().height);
+      if (h > 40) {
+        document.documentElement.style.setProperty('--mp-topbar-h', h + 'px');
+      }
+    }
+  }
+
   function init() {
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
+    syncTopbarHeightVar();
     installMobileSelectInterceptor();
     installCollapsibleObserver();
     global.addEventListener('resize', () => {
       updateMobileClass();
       cleanMobileLabels();
+      syncTopbarHeightVar();
       enhanceAuditCollapsibles();
     });
+    setTimeout(syncTopbarHeightVar, 200);
+    setTimeout(syncTopbarHeightVar, 800);
     buildMobileNav();
     injectMobileShareButton();
     injectZaloPcMobileNotice();

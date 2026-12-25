@@ -310,7 +310,11 @@
   }
 
   /* Gọn topbar trên màn hình điện thoại — siêu gọn (~96px thay vì ~200px) */
+  /* Cố định thanh header trên cùng khi cuộn trên điện thoại */
   .topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9450 !important;
     height: auto !important;
     min-height: 46px !important;
     flex-wrap: wrap !important;
@@ -1251,7 +1255,7 @@
   #auditSecGaps {
     width: 100% !important;
     max-width: 100% !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
   #auditSecConflicts table,
   #auditSecHeavy table,
@@ -1414,15 +1418,26 @@
     display: none !important;
   }
 
-  /* ---- Khối Thu gọn / Mở rộng cho danh sách dài trên điện thoại ---- */
+  /* Đảm bảo không cắt tiêu đề sticky trên các container cha */
+  #auditCard2,
+  #auditResultContainer,
+  #auditPedagogyContainer,
+  #auditScrollBody,
+  .audit-sub-panel {
+    overflow: visible !important;
+  }
+  /* ---- Khối Thu gọn / Mở rộng + CỐ ĐỊNH TIÊU ĐỀ KHI CUỘN (hết khối tự chuyển sang khối kế) ---- */
   .mp-collapse-head {
+    position: sticky !important;
+    top: var(--mp-topbar-h, 118px) !important;
+    z-index: 25 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
     padding: 9px 11px !important;
     border-radius: 10px !important;
-    background: #f8fafc !important;
+    background: #f1f5f9 !important;
     border: 1.5px solid #cbd5e1 !important;
     margin-bottom: 8px !important;
     cursor: pointer !important;

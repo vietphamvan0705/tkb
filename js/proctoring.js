@@ -6110,7 +6110,27 @@
           })
         : slot;
 
-      const optsHtmlForSlot = (selectedName) =>
+      // Count teacher occurrences & positions in this active ca/slot to detect conflicts
+      const slotGtPer = getProctorsPerRoomForSlot(slot, cfg);
+      const slotHallCnt = getHallCountForSlot(slot, cfg);
+      const slotCounts = new Map();
+      const slotPosMap = new Map(); // tName -> [{ kind, rm, pos, label }]
+      const trackSlotPos = (tName, kindP, rmP, posP, lblP) => {
+        if (!tName) return;
+        slotCounts.set(tName, (slotCounts.get(tName) || 0) + 1);
+        if (!slotPosMap.has(tName)) slotPosMap.set(tName, []);
+        slotPosMap.get(tName).push({ kind: kindP, rm: rmP, pos: posP, label: lblP });
+      };
+      rooms.forEach((rm) => {
+        const pair = (activeDataSplit.rooms && activeDataSplit.rooms[rm]) || [];
+        if (pair[0]) trackSlotPos(pair[0], 'room', rm, 0, rm + (slotGtPer >= 2 ? ' GT1' : ''));
+        if (slotGtPer >= 2 && pair[1]) trackSlotPos(pair[1], 'room', rm, 1, rm + ' GT2');
+      });
+      (activeDataSplit.hall || []).slice(0, slotHallCnt).forEach((hn, hIdx) => {
+        if (hn) trackSlotPos(hn, 'hall', '', hIdx, `HL #${hIdx + 1}`);
+      });
+
+      const optsHtmlForSlot = (selectedName, curKind, curRm, curPos) =>
         '<option value="">-- Trống --</option>' +
         enabled.map((t) => {
           const info = tkbMap.get(t.name);
@@ -6119,21 +6139,11 @@
             : '';
           const subjEv = evaluateTeacherSubjectConflict(t, activeConflictSlot, cfg);
           const subjTag = subjEv.strictBlocked ? ' [⛔ Cấm môn]' : (subjEv.matched ? ' [⚠️ Trùng môn]' : '');
-          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + tkbTag + subjTag)}</option>`;
+          const posArr = slotPosMap.get(t.name) || [];
+          const otherPos = posArr.find((p) => !(p.kind === curKind && p.rm === (curRm || '') && p.pos === curPos));
+          const dupTag = otherPos ? ` [Đang ở ${otherPos.label}]` : '';
+          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + tkbTag + subjTag + dupTag)}</option>`;
         }).join('');
-
-      // Count teacher occurrences in this slot to detect conflicts
-      const slotGtPer = getProctorsPerRoomForSlot(slot, cfg);
-      const slotCounts = new Map();
-      rooms.forEach((rm) => {
-        const pair = (data.rooms && data.rooms[rm]) || [];
-        if (pair[0]) slotCounts.set(pair[0], (slotCounts.get(pair[0]) || 0) + 1);
-        if (slotGtPer >= 2 && pair[1]) slotCounts.set(pair[1], (slotCounts.get(pair[1]) || 0) + 1);
-      });
-      const slotHallCnt = getHallCountForSlot(slot, cfg);
-      (data.hall || []).slice(0, slotHallCnt).forEach((hn) => {
-        if (hn) slotCounts.set(hn, (slotCounts.get(hn) || 0) + 1);
-      });
 
       const dupTeachers = Array.from(slotCounts.entries())
         .filter(([, cnt]) => cnt > 1)
@@ -6190,7 +6200,7 @@
         const manualBadge = manualLogHit ? `<span title="${esc(manualTitleExtra.replace(/^ \| /, ''))}" style="font-size:10px;color:#7c3aed;font-weight:800;margin-right:2px;flex-shrink:0;">✎</span>` : '';
         return `
           <div class="proc-cell-wrap">
-            ${manualBadge}<select class="sc-filter-select proc-assign-sel" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" title="${esc((title + manualTitleExtra).replace(/^ \| /, ''))}" style="${cellStyle(val)}${manualStyleExtra}">${optsHtmlForSlot(val)}</select>
+            ${manualBadge}<select class="sc-filter-select proc-assign-sel" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" title="${esc((title + manualTitleExtra).replace(/^ \| /, ''))}" style="${cellStyle(val)}${manualStyleExtra}">${optsHtmlForSlot(val, kind, rm, pos)}</select>
             <span class="proc-cell-actions${actClass}">
               <button type="button" class="btn btn-sm btn-ghost proc-swap-pair-btn" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" data-val="${esc(val)}" data-label="${esc(swapLbl)}" title="${isSwapSrc ? 'Đang chọn để đổi chéo (bấm lại để hủy)' : 'Đổi chéo 2 vị trí'}" style="padding:2px 4px;font-size:11.5px;${isSwapSrc ? 'background:#f97316;color:#fff;border-radius:5px;font-weight:800;' : 'color:#ea580c;'}">⇄</button>
               <button type="button" class="btn btn-sm btn-ghost proc-quick-swap-btn" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" data-val="${esc(val)}" title="Gợi ý &amp; đổi nhanh giám thị rảnh/ít buổi nhất" style="padding:2px 4px;font-size:11.5px;color:#0284c7;">🔄</button>
@@ -6478,6 +6488,17 @@
         }
       });
     });
+    const syncRootFromSubExam0 = (dRoot) => {
+      if (!dRoot || !Array.isArray(dRoot.subExams) || !dRoot.subExams.length) return;
+      const se0 = dRoot.subExams[0];
+      if (!se0) return;
+      const roomsClone = {};
+      Object.keys(se0.rooms || {}).forEach((rKey) => {
+        roomsClone[rKey] = Array.isArray(se0.rooms[rKey]) ? se0.rooms[rKey].slice() : [];
+      });
+      dRoot.rooms = roomsClone;
+      dRoot.hall = Array.isArray(se0.hall) ? se0.hall.slice() : [];
+    };
     const resolveActiveAssignTarget = (slotId) => {
       if (!pState.assignments[slotId]) pState.assignments[slotId] = { rooms: {}, hall: [] };
       const dRoot = pState.assignments[slotId];
@@ -6485,38 +6506,108 @@
       const seIdx = hasSubSe ? Math.max(0, Math.min(dRoot.subExams.length - 1, Number(pState.slotSubExamViewMap && pState.slotSubExamViewMap[slotId]) || 0)) : -1;
       const targetObj = hasSubSe ? dRoot.subExams[seIdx] : dRoot;
       const caPrefix = hasSubSe ? `Ca ${seIdx + 1} (${dRoot.subExams[seIdx].subject || ''}) • ` : '';
-      return { targetObj, caPrefix };
+      return { dRoot, targetObj, caPrefix, seIdx };
     };
     box.querySelectorAll('.proc-assign-sel').forEach((sel) => {
-      sel.addEventListener('change', () => {
-        pushUndoSnapshot();
+      sel.addEventListener('change', async () => {
         const sId = sel.dataset.slot;
-        const { targetObj, caPrefix } = resolveActiveAssignTarget(sId);
+        const kind = sel.dataset.kind;
+        const rm = sel.dataset.room || '';
         const pos = Number(sel.dataset.pos) || 0;
-        let oldVal = '';
-        let posLabel = '';
-        if (sel.dataset.kind === 'room') {
-          const rm = sel.dataset.room;
+        const newVal = sel.value;
+        const { dRoot, targetObj, caPrefix, seIdx } = resolveActiveAssignTarget(sId);
+        const oldVal = kind === 'room'
+          ? ((targetObj.rooms && targetObj.rooms[rm] && targetObj.rooms[rm][pos]) || '')
+          : ((Array.isArray(targetObj.hall) && targetObj.hall[pos]) || '');
+        if (oldVal === newVal) return;
+
+        // Chặn chọn trùng người trong cùng buổi / ca — đề xuất Đổi chéo vị trí thay vì tạo trùng
+        let dupPos = null;
+        if (newVal) {
+          const slObj = (pState.slots || []).find((x) => x.id === sId);
+          const sRooms = slObj ? getRoomsForSlot(slObj) : Object.keys(targetObj.rooms || {});
+          const sGtPer = slObj ? getProctorsPerRoomForSlot(slObj, cfg) : 2;
+          const sHallLim = slObj ? getHallCountForSlot(slObj, cfg) : ((targetObj.hall || []).length);
+          for (let ri = 0; ri < sRooms.length && !dupPos; ri++) {
+            const rName = sRooms[ri];
+            const pair = (targetObj.rooms && targetObj.rooms[rName]) || [];
+            for (let pi = 0; pi < sGtPer; pi++) {
+              if (kind === 'room' && rName === rm && pi === pos) continue;
+              if (pair[pi] === newVal) {
+                dupPos = { kind: 'room', rm: rName, pos: pi, label: `${caPrefix}${rName} (GT${pi + 1})` };
+                break;
+              }
+            }
+          }
+          if (!dupPos) {
+            const hArr = Array.isArray(targetObj.hall) ? targetObj.hall : [];
+            for (let hi = 0; hi < sHallLim; hi++) {
+              if (kind === 'hall' && hi === pos) continue;
+              if (hArr[hi] === newVal) {
+                dupPos = { kind: 'hall', rm: '', pos: hi, label: `${caPrefix}HL #${hi + 1}` };
+                break;
+              }
+            }
+          }
+        }
+
+        const posLabel = kind === 'room' ? `${caPrefix}${rm} (GT${pos + 1})` : `${caPrefix}HL #${pos + 1}`;
+        if (dupPos) {
+          sel.value = oldVal;
+          const tDisp = catalogMap.get(newVal) ? catalogMap.get(newVal).displayName : newVal;
+          const okSwap = await (global.showAppConfirm
+            ? global.showAppConfirm({
+                title: 'Trùng giáo viên trong buổi thi',
+                message: `${tDisp} hiện đang được phân công tại ${dupPos.label}.\n\nBạn có muốn ĐỔI CHÉO vị trí giữa ${posLabel} và ${dupPos.label} không?`,
+                tone: 'warn',
+                okText: '⇄ Đổi chéo 2 vị trí',
+                cancelText: 'Hủy (giữ nguyên)'
+              })
+            : Promise.resolve(false));
+          if (!okSwap) return;
+          pushUndoSnapshot();
+          if (kind === 'room') {
+            if (!targetObj.rooms) targetObj.rooms = {};
+            if (!targetObj.rooms[rm]) targetObj.rooms[rm] = [];
+            targetObj.rooms[rm][pos] = newVal;
+          } else {
+            if (!Array.isArray(targetObj.hall)) targetObj.hall = [];
+            targetObj.hall[pos] = newVal;
+          }
+          if (dupPos.kind === 'room') {
+            if (!targetObj.rooms) targetObj.rooms = {};
+            if (!targetObj.rooms[dupPos.rm]) targetObj.rooms[dupPos.rm] = [];
+            targetObj.rooms[dupPos.rm][dupPos.pos] = oldVal;
+          } else {
+            if (!Array.isArray(targetObj.hall)) targetObj.hall = [];
+            targetObj.hall[dupPos.pos] = oldVal;
+          }
+          if (seIdx === 0) syncRootFromSubExam0(dRoot);
+          recordChangeLog({ slotId: sId, posLabel, oldTea: oldVal, newTea: newVal, action: 'Đổi chéo (tự động tránh trùng)', note: `Hoán đổi với ${dupPos.label}` });
+          recordChangeLog({ slotId: sId, posLabel: dupPos.label, oldTea: newVal, newTea: oldVal, action: 'Đổi chéo (tự động tránh trùng)', note: `Hoán đổi với ${posLabel}` });
+          saveState();
+          renderScheduleAndFairness();
+          if (global.showAppToast) global.showAppToast(`⇄ Đã đổi chéo ${posLabel} và ${dupPos.label} (không trùng người)!`);
+          return;
+        }
+
+        pushUndoSnapshot();
+        if (kind === 'room') {
           if (!targetObj.rooms) targetObj.rooms = {};
           if (!targetObj.rooms[rm]) targetObj.rooms[rm] = [];
-          oldVal = targetObj.rooms[rm][pos] || '';
-          targetObj.rooms[rm][pos] = sel.value;
-          posLabel = `${caPrefix}${rm} (GT${pos + 1})`;
+          targetObj.rooms[rm][pos] = newVal;
         } else {
           if (!targetObj.hall) targetObj.hall = [];
-          oldVal = targetObj.hall[pos] || '';
-          targetObj.hall[pos] = sel.value;
-          posLabel = `${caPrefix}HL #${pos + 1}`;
+          targetObj.hall[pos] = newVal;
         }
-        if (oldVal !== sel.value) {
-          recordChangeLog({
-            slotId: sId,
-            posLabel,
-            oldTea: oldVal,
-            newTea: sel.value,
-            action: 'Chọn tay (<select>)'
-          });
-        }
+        if (seIdx === 0) syncRootFromSubExam0(dRoot);
+        recordChangeLog({
+          slotId: sId,
+          posLabel,
+          oldTea: oldVal,
+          newTea: newVal,
+          action: 'Chọn tay (<select>)'
+        });
         saveState();
         renderScheduleAndFairness();
       });
@@ -6544,17 +6635,23 @@
         }
         pushUndoSnapshot();
         const getSetCell = (cell, newVal) => {
-          const { targetObj: d } = resolveActiveAssignTarget(cell.slotId);
+          const { dRoot, targetObj: d, seIdx } = resolveActiveAssignTarget(cell.slotId);
           if (cell.kind === 'room') {
             if (!d.rooms) d.rooms = {};
             if (!d.rooms[cell.rm]) d.rooms[cell.rm] = [];
             const old = d.rooms[cell.rm][cell.pos] || '';
-            if (newVal !== undefined) d.rooms[cell.rm][cell.pos] = newVal;
+            if (newVal !== undefined) {
+              d.rooms[cell.rm][cell.pos] = newVal;
+              if (seIdx === 0) syncRootFromSubExam0(dRoot);
+            }
             return old;
           }
           if (!Array.isArray(d.hall)) d.hall = [];
           const old = d.hall[cell.pos] || '';
-          if (newVal !== undefined) d.hall[cell.pos] = newVal;
+          if (newVal !== undefined) {
+            d.hall[cell.pos] = newVal;
+            if (seIdx === 0) syncRootFromSubExam0(dRoot);
+          }
           return old;
         };
         const valA = getSetCell(src);
@@ -10832,6 +10929,27 @@
     return enabled.filter((t) => !busySet.has(t.name));
   }
 
+  function getEffectiveSlotTeachersForExport(slot, enabledList) {
+    const enabled = enabledList || getEnabledTeachers();
+    const asg = pState.assignments && pState.assignments[slot.id];
+    if (asg) {
+      const assignedSet = new Set();
+      const collectFrom = (rObj, hArr) => {
+        if (rObj) Object.values(rObj).forEach((pr) => { if (Array.isArray(pr)) pr.forEach((n) => { if (n) assignedSet.add(n); }); });
+        if (Array.isArray(hArr)) hArr.forEach((n) => { if (n) assignedSet.add(n); });
+      };
+      if (Array.isArray(asg.subExams) && asg.subExams.length >= 2) {
+        asg.subExams.forEach((se) => collectFrom(se.rooms, se.hall));
+      } else {
+        collectFrom(asg.rooms, asg.hall);
+      }
+      if (assignedSet.size > 0) {
+        return enabled.filter((t) => assignedSet.has(t.name));
+      }
+    }
+    return getPreAllocatedPoolForSlot(slot, enabled);
+  }
+
   function diagnoseSlotShortage(slot, cfg, enabledList) {
     const enabled = enabledList || getEnabledTeachers();
     const hallNeed = getHallCountForSlot(slot, cfg);
@@ -10926,7 +11044,7 @@
       const di = parseExamDateInfo(sl.date);
       const dayTxt = di.valid ? `${di.weekdayLabel} ${sl.date}` : sl.date;
       const need = getRoomsForSlot(sl).length * getProctorsPerRoomForSlot(sl, cfg) + getHallCountForSlot(sl, cfg);
-      const pool = getPreAllocatedPoolForSlot(sl, enabled);
+      const pool = getEffectiveSlotTeachersForExport(sl, enabled);
       const fixedHallSet = new Set(getFixedHallForSlot(sl, cfg));
       const hallTeachers = pool.filter((t) => fixedHallSet.has(t.name));
       const roomTeachers = pool.filter((t) => !fixedHallSet.has(t.name));
@@ -10980,7 +11098,7 @@
       [`Kỳ thi: ${cfg.examTitle} • Tổng số buổi: ${slots.length} • Tổng GV tham gia: ${enabled.length} • Ngày xuất: ${dateNow}`],
       mHeader
     ];
-    const slotPools = slots.map((sl) => new Set(getPreAllocatedPoolForSlot(sl, enabled).map((t) => t.name)));
+    const slotPools = slots.map((sl) => new Set(getEffectiveSlotTeachersForExport(sl, enabled).map((t) => t.name)));
     const slotFixedHalls = slots.map((sl) => new Set(getFixedHallForSlot(sl, cfg)));
     enabled.forEach((t, i) => {
       let tot = 0;
@@ -11028,7 +11146,7 @@
       ['Buổi', 'Đợt thi', 'Ngày thi', 'Buổi (S/C)', 'Môn thi', 'STT GV', 'Họ và tên GV', 'Môn dạy', 'Nhiệm vụ', 'Phòng / Vị trí (Bốc thăm)', 'Ký nhận']
     ];
     slots.forEach((sl, sIdx) => {
-      const pool = getPreAllocatedPoolForSlot(sl, enabled);
+      const pool = getEffectiveSlotTeachersForExport(sl, enabled);
       const fhSet = slotFixedHalls[sIdx];
       const sortedPool = [
         ...pool.filter((t) => fhSet.has(t.name)),
@@ -11078,7 +11196,7 @@
       const di = parseExamDateInfo(sl.date);
       const dayTxt = di.valid ? `${di.weekdayLabel}, ngày ${sl.date}` : `ngày ${sl.date}`;
       const need = getRoomsForSlot(sl).length * getProctorsPerRoomForSlot(sl, cfg) + getHallCountForSlot(sl, cfg);
-      const pool = getPreAllocatedPoolForSlot(sl, enabled);
+      const pool = getEffectiveSlotTeachersForExport(sl, enabled);
       const fhSet = new Set(getFixedHallForSlot(sl, cfg));
       const hallPool = pool.filter((t) => fhSet.has(t.name));
       const roomPool = pool.filter((t) => !fhSet.has(t.name));
@@ -11350,7 +11468,7 @@
           const dayTxt = di.valid ? `${di.weekdayLabel} ${sl.date}` : sl.date;
           const hallNeed = getHallCountForSlot(sl, cfg);
           const need = getRoomsForSlot(sl).length * getProctorsPerRoomForSlot(sl, cfg) + hallNeed;
-          const poolAll = getPreAllocatedPoolForSlot(sl, enabled);
+          const poolAll = getEffectiveSlotTeachersForExport(sl, enabled);
           const fixedHallArr = getFixedHallForSlot(sl, cfg);
           const fixedHallSet = new Set(fixedHallArr);
           const sortedPool = [
@@ -11425,7 +11543,7 @@
         });
       } else {
         const slotIsPending = curSlots.map((sl) => Boolean(diagBySlotId.get(sl.id) && diagBySlotId.get(sl.id).isPendingTkb));
-        const slotSets = curSlots.map((sl, idx) => (slotIsPending[idx] ? new Set() : new Set(getPreAllocatedPoolForSlot(sl, enabled).map((t) => t.name))));
+        const slotSets = curSlots.map((sl, idx) => (slotIsPending[idx] ? new Set() : new Set(getEffectiveSlotTeachersForExport(sl, enabled).map((t) => t.name))));
         const slotFhSets = curSlots.map((sl, idx) => (slotIsPending[idx] ? new Set() : new Set(getFixedHallForSlot(sl, cfg))));
         const visTeachers = q
           ? enabled.filter((t) => stripAccents(t.displayName + ' ' + t.dept + ' ' + t.subjectsText).includes(q))
@@ -12672,6 +12790,12 @@
           if (!targetObj.hall) targetObj.hall = [];
           targetObj.hall[pos] = b.dataset.tea;
         }
+        if (activeSeIdx === 0 && Array.isArray(dRoot.subExams) && dRoot.subExams[0]) {
+          const se0 = dRoot.subExams[0];
+          const rc = {}; Object.keys(se0.rooms || {}).forEach((k) => { rc[k] = Array.isArray(se0.rooms[k]) ? se0.rooms[k].slice() : []; });
+          dRoot.rooms = rc;
+          dRoot.hall = Array.isArray(se0.hall) ? se0.hall.slice() : [];
+        }
         recordChangeLog({
           slotId,
           posLabel: stdPosLabel,
@@ -12710,6 +12834,12 @@
         } else {
           if (!d.hall) d.hall = [];
           d.hall[oPos] = currentVal || '';
+        }
+        if (activeSeIdx === 0 && Array.isArray(dRoot.subExams) && dRoot.subExams[0]) {
+          const se0 = dRoot.subExams[0];
+          const rc = {}; Object.keys(se0.rooms || {}).forEach((k) => { rc[k] = Array.isArray(se0.rooms[k]) ? se0.rooms[k].slice() : []; });
+          dRoot.rooms = rc;
+          dRoot.hall = Array.isArray(se0.hall) ? se0.hall.slice() : [];
         }
         const otherPosLabel = `${(hasSubSe && Array.isArray(dRoot.subExams) && dRoot.subExams[activeSeIdx]) ? `Ca ${activeSeIdx + 1} (${dRoot.subExams[activeSeIdx].subject || ''}) • ` : ''}${oKind === 'room' ? `${oRm} (GT${oPos + 1})` : `HL #${oPos + 1}`}`;
         recordChangeLog({
