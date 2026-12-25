@@ -13,6 +13,7 @@
   let _activeMode = 'tkb';
   let _activeTab = 'schedule'; // 'schedule' | 'rooms'
   let _activeSlotId = '';
+  let _activeShiftIdx = 0;
   let _refreshTimer = null;
 
   function parseDateYmd(raw) {
@@ -144,6 +145,37 @@
     return wrap;
   }
 
+  function hasAnyAssignedRooms(asg) {
+    if (!asg) return false;
+    if (asg.rooms && Object.keys(asg.rooms).length > 0) return true;
+    if (Array.isArray(asg.subExams) && asg.subExams.some((se) => se && se.rooms && Object.keys(se.rooms).length > 0)) return true;
+    return false;
+  }
+
+  function countSlotRooms(slot, asg) {
+    if (asg && asg.rooms && Object.keys(asg.rooms).length > 0) return Object.keys(asg.rooms).length;
+    if (asg && Array.isArray(asg.subExams)) {
+      let mx = 0;
+      asg.subExams.forEach((se) => {
+        const c = se && se.rooms ? Object.keys(se.rooms).length : 0;
+        if (c > mx) mx = c;
+      });
+      if (mx > 0) return mx;
+    }
+    return Number(slot && slot.roomCount) || 0;
+  }
+
+  function formatSubExamLine(se, idx) {
+    const subj = se.subject || `Ca ${idx + 1}`;
+    const start = se.startTime || se.time || '';
+    const end = se.collectTime || se.endTime || '';
+    const dur = se.durationMins ? `${se.durationMins}p` : '';
+    const issue = se.issueTime ? `Phát đề ${se.issueTime}` : '';
+    const timeRange = (start && end) ? `${start}–${end}` : (start || end);
+    const meta = [issue, timeRange, dur].filter(Boolean).join(' • ');
+    return `<div class="pmv-shift-row"><span class="pmv-shift-tag">Ca ${idx + 1}</span><strong>${escapeHtml(subj)}</strong>${meta ? `<span class="pmv-shift-time">${escapeHtml(meta)}</span>` : ''}</div>`;
+  }
+
   function renderScheduleList(state, slots, body) {
     if (!slots.length) {
       body.innerHTML = '<div class="pmv-empty">Chưa có buổi thi nào trong dữ liệu đã đồng bộ.</div>';
@@ -152,13 +184,16 @@
     const assignments = state.assignments || {};
     const html = slots.map((slot, idx) => {
       const asg = assignments[slot.id];
-      const roomKeys = asg && asg.rooms ? Object.keys(asg.rooms) : [];
-      const isDone = roomKeys.length > 0;
+      const isDone = hasAnyAssignedRooms(asg);
       const timeStr = formatSlotTime(slot);
-      const roomCnt = slot.roomCount || roomKeys.length || 0;
+      const roomCnt = countSlotRooms(slot, asg);
       const wave = slot.waveName ? `<span class="pmv-chip pmv-chip-gray">${escapeHtml(slot.waveName)}</span>` : '';
       const rt = getSlotRealtimeStatus(slot);
       const rtBadge = rt.label ? `<span class="pmv-rt-badge ${rt.cls}">${escapeHtml(rt.label)}</span>` : '';
+      const subExams = Array.isArray(slot.subExams) ? slot.subExams.filter(Boolean) : [];
+      const shiftsHtml = subExams.length
+        ? `<div class="pmv-shifts-box">${subExams.map((se, si) => formatSubExamLine(se, si)).join('')}</div>`
+        : (slot.time || slot.durationMins ? `<div class="pmv-shifts-box">${formatSubExamLine({ subject: slot.subject || slot.name || 'Ca thi', startTime: slot.time || slot.timeStart || '', collectTime: slot.collectTime || slot.timeEnd || '', issueTime: slot.issueTime || '', durationMins: slot.durationMins || '' }, 0)}</div>` : '');
       return `
         <button type="button" class="pmv-slot-card ${isDone ? 'is-done' : ''} rt-${rt.cls}" data-pmv-slot="${escapeHtml(slot.id)}">
           <div class="pmv-slot-top">
@@ -174,6 +209,7 @@
             ${roomCnt ? `<span>🏫 ${roomCnt} phòng</span>` : ''}
             ${wave}
           </div>
+          ${shiftsHtml}
         </button>
       `;
     }).join('');
@@ -181,6 +217,7 @@
     body.querySelectorAll('[data-pmv-slot]').forEach((btn) => {
       btn.addEventListener('click', () => {
         _activeSlotId = btn.dataset.pmvSlot;
+        _activeShiftIdx = 0;
         _activeTab = 'rooms';
         render();
       });
@@ -197,21 +234,44 @@
       const ranked = slots
         .map((s) => ({
           s,
-          hasRooms: !!(assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0),
+          hasRooms: hasAnyAssignedRooms(assignments[s.id]),
           rt: getSlotRealtimeStatus(s)
         }))
         .sort((a, b) => (a.rt.rank - b.rt.rank) || ((b.hasRooms ? 1 : 0) - (a.hasRooms ? 1 : 0)));
       const best = ranked.find((x) => x.rt.rank <= 3 && x.hasRooms) || ranked.find((x) => x.hasRooms) || ranked[0];
       _activeSlotId = best ? best.s.id : slots[0].id;
+      _activeShiftIdx = 0;
     }
     const slot = slots.find((s) => s.id === _activeSlotId) || slots[0];
     const asg = assignments[slot.id] || null;
-    const roomsObj = (asg && asg.rooms) || {};
-    const hallArr = (asg && Array.isArray(asg.hall)) ? asg.hall.filter(Boolean) : [];
+    const subExamDefs = Array.isArray(slot.subExams) ? slot.subExams.filter(Boolean) : [];
+    const asgSubExams = (asg && Array.isArray(asg.subExams)) ? asg.subExams : [];
+    const hasPerShiftAsg = asgSubExams.some((se) => se && se.rooms && Object.keys(se.rooms).length > 0);
+
+    if (hasPerShiftAsg && _activeShiftIdx >= asgSubExams.length) _activeShiftIdx = 0;
+
+    const shiftSource = hasPerShiftAsg ? asgSubExams[_activeShiftIdx] : null;
+    const roomsObj = shiftSource ? (shiftSource.rooms || {}) : ((asg && asg.rooms) || {});
+    const hallArr = shiftSource
+      ? (Array.isArray(shiftSource.hall) ? shiftSource.hall.filter(Boolean) : [])
+      : ((asg && Array.isArray(asg.hall)) ? asg.hall.filter(Boolean) : []);
     const roomKeys = Object.keys(roomsObj).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
 
+    const shiftTabsHtml = (hasPerShiftAsg && asgSubExams.length > 1)
+      ? `<div class="pmv-shift-pills">${asgSubExams.map((se, si) => {
+          const def = subExamDefs[si] || se || {};
+          const lbl = `Ca ${si + 1}: ${def.subject || ('Môn ' + (si + 1))}`;
+          return `<button type="button" class="pmv-shift-pill ${si === _activeShiftIdx ? 'active' : ''}" data-pmv-shift="${si}">${escapeHtml(lbl)}</button>`;
+        }).join('')}</div>`
+      : '';
+
+    const activeDef = subExamDefs[_activeShiftIdx] || (subExamDefs.length === 1 ? subExamDefs[0] : null);
+    const activeShiftDetailHtml = subExamDefs.length
+      ? `<div class="pmv-shifts-box pmv-shifts-compact">${(hasPerShiftAsg && activeDef ? [activeDef] : subExamDefs).map((se, si) => formatSubExamLine(se, hasPerShiftAsg ? _activeShiftIdx : si)).join('')}</div>`
+      : '';
+
     const optionsHtml = slots.map((s, idx) => {
-      const ok = assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0;
+      const ok = hasAnyAssignedRooms(assignments[s.id]);
       const lbl = `${ok ? '✅ ' : '⏳ '}#${idx + 1}: ${formatSlotTitle(s)}`;
       return `<option value="${escapeHtml(s.id)}" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
     }).join('');
@@ -258,6 +318,8 @@
       <div class="pmv-slot-picker">
         <select id="pmvSlotSelect" class="pmv-select" title="Chọn buổi thi để xem phân phòng">${optionsHtml}</select>
         ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
+        ${shiftTabsHtml}
+        ${activeShiftDetailHtml}
       </div>
       ${tableHtml}
       ${hallHtml}
@@ -267,9 +329,16 @@
     if (sel) {
       sel.addEventListener('change', () => {
         _activeSlotId = sel.value;
+        _activeShiftIdx = 0;
         render();
       });
     }
+    body.querySelectorAll('[data-pmv-shift]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        _activeShiftIdx = Number(btn.dataset.pmvShift) || 0;
+        render();
+      });
+    });
   }
 
   function render() {

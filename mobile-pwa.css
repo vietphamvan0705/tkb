@@ -356,6 +356,68 @@
   border-left-color: #059669;
   background: #ecfdf5;
 }
+.pmv-shifts-box {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+}
+.pmv-shifts-compact {
+  margin-top: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+.pmv-shift-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: #1e293b;
+  line-height: 1.3;
+}
+.pmv-shift-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  background: #e0e7ff;
+  color: #312e81;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.pmv-shift-time {
+  font-size: 11px;
+  color: #475569;
+  font-weight: 600;
+}
+.pmv-shift-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pmv-shift-pill {
+  flex: 1 1 0;
+  min-width: 110px;
+  border: 1.5px solid #c7d2fe;
+  background: #f5f3ff;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.pmv-shift-pill.active {
+  background: #4338ca;
+  border-color: #4338ca;
+  color: #ffffff;
+}
+
 .pmv-rt-badge {
   font-size: 10.5px;
   font-weight: 800;
@@ -2253,17 +2315,9 @@
     box-sizing: border-box;
     min-height: 46px;
   }
-  #btnMoreProcMobileView {
-    order: 1 !important;
-    grid-column: span 2 !important;
-    background: #eff6ff !important;
-    border-color: #93c5fd !important;
-  }
+  #btnMoreProcMobileView,
   #btnMoreTodaySummary {
-    order: 2 !important;
-    grid-column: span 2 !important;
-    background: #eff6ff !important;
-    border-color: #93c5fd !important;
+    display: none !important;
   }
   .mm-item[data-mm-action="sync"] { order: 3 !important; }
   .mm-item[data-mm-action="notes"] { order: 4 !important; }
