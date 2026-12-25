@@ -637,6 +637,7 @@
 .mobile-more-backdrop,
 .mobile-share-inline,
 .mp-export-toggle-btn,
+.mp-more-top-btn,
 .mobile-zalo-notice {
   display: none;
 }
@@ -2085,10 +2086,28 @@
     z-index: 9600 !important;
   }
 
-  /* Thanh điều hướng dưới cùng */
+  .topbar-center #btnMobileMoreTop {
+    order: 3 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    padding: 4px 0 !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+  }
+
+  /* Thanh điều hướng dưới cùng — 6 tab 1 chạm */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -2108,14 +2127,15 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     color: #475569;
     cursor: pointer;
-    padding: 4px 2px;
+    padding: 4px 1px;
+    white-space: nowrap;
   }
   .mbn-item .mbn-ico {
-    font-size: 19px;
+    font-size: 18px;
     line-height: 1.1;
   }
   .mbn-item.active {

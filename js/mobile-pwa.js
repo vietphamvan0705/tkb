@@ -150,14 +150,10 @@
     if (!nav) return;
     const activeTab = forceTab || document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data';
     document.body.classList.toggle('mobile-tab-export-active', activeTab === 'export');
-    const primaryKeys = new Set(['export', 'free', 'audit', 'substitute']);
+    const mapKey = activeTab === 'data' ? 'today' : activeTab;
     nav.querySelectorAll('.mbn-item[data-mbn-tab]').forEach((el) => {
       const k = el.dataset.mbnTab;
-      if (k === 'more') {
-        el.classList.toggle('active', !primaryKeys.has(activeTab));
-      } else {
-        el.classList.toggle('active', k === activeTab);
-      }
+      el.classList.toggle('active', k === mapKey);
     });
   }
 
@@ -179,13 +175,27 @@
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Điều hướng nhanh trên điện thoại');
     nav.innerHTML = `
+      <button type="button" class="mbn-item" data-mbn-tab="today"><span class="mbn-ico">⚡</span><span>Hôm nay</span></button>
       <button type="button" class="mbn-item" data-mbn-tab="export"><span class="mbn-ico">🖼️</span><span>TKB</span></button>
       <button type="button" class="mbn-item" data-mbn-tab="free"><span class="mbn-ico">🔍</span><span>Dự giờ</span></button>
       <button type="button" class="mbn-item" data-mbn-tab="audit"><span class="mbn-ico">📋</span><span>Trực ban</span></button>
       <button type="button" class="mbn-item" data-mbn-tab="substitute"><span class="mbn-ico">🔄</span><span>Dạy thay</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="more"><span class="mbn-ico">☰</span><span>Thêm</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="exam"><span class="mbn-ico">📝</span><span>Lịch thi</span></button>
     `;
     document.body.appendChild(nav);
+
+    // Nút menu phụ (⋯) nhỏ gọn ngay trên thanh header xanh
+    const topCenter = document.querySelector('.topbar-center');
+    if (topCenter && !document.getElementById('btnMobileMoreTop')) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.id = 'btnMobileMoreTop';
+      moreBtn.className = 'btn btn-sm btn-soft mp-more-top-btn';
+      moreBtn.title = 'Mở menu chức năng & tiện ích';
+      moreBtn.textContent = '⋯';
+      moreBtn.addEventListener('click', openMoreSheet);
+      topCenter.appendChild(moreBtn);
+    }
 
     const sheet = document.createElement('div');
     sheet.id = 'mobileMoreSheet';
@@ -213,8 +223,19 @@
     nav.querySelectorAll('.mbn-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.mbnTab;
-        if (key === 'more') openMoreSheet();
-        else switchMainTab(key);
+        if (key === 'today') {
+          if (global.ProcMobileView && global.ProcMobileView.close) global.ProcMobileView.close();
+          switchMainTab('data');
+        } else if (key === 'exam') {
+          if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+            global.ProcMobileView.open('schedule');
+          } else {
+            openMoreSheet();
+          }
+        } else {
+          if (global.ProcMobileView && global.ProcMobileView.close) global.ProcMobileView.close();
+          switchMainTab(key);
+        }
       });
     });
 
