@@ -210,7 +210,7 @@
           <button type="button" class="mm-item" data-mm-action="sync"><span>☁️</span>Đồng bộ Cloud</button>
           <button type="button" class="mm-item" data-mm-action="search"><span>🔎</span>Tra cứu GV/Lớp</button>
           <button type="button" class="mm-item" data-mm-action="notes"><span>📌</span>Ghi chú tuần</button>
-          <button type="button" class="mm-item" data-mm-tab="data"><span>📥</span>Nạp &amp; Phiên TKB</button>
+          <button type="button" class="mm-item" data-mm-action="sessions"><span>📥</span>Quản lý Phiên TKB</button>
           <button type="button" class="mm-item" data-mm-tab="proctoring"><span>📝</span>Phân công Coi thi</button>
           <button type="button" class="mm-item" data-mm-tab="email"><span>📧</span>Gửi Email</button>
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
@@ -253,6 +253,11 @@
         if (act === 'sync' && global.CloudSync) global.CloudSync.openModal();
         if (act === 'search') document.getElementById('btnGlobalQuickSearch')?.click();
         if (act === 'notes') document.getElementById('btnQuickNotes')?.click();
+        if (act === 'sessions') {
+          const openBtn = document.getElementById('btnOpenSessionsModal');
+          if (openBtn) openBtn.click();
+          else switchMainTab('data');
+        }
         if (act === 'install' && _deferredInstallPrompt) {
           _deferredInstallPrompt.prompt();
           try { await _deferredInstallPrompt.userChoice; } catch (_) {}
@@ -875,18 +880,54 @@
     }
   }
 
+  function syncVisualViewportVars() {
+    const vv = global.visualViewport;
+    if (vv && global.innerWidth <= 900) {
+      document.documentElement.style.setProperty('--vv-height', Math.round(vv.height) + 'px');
+      document.documentElement.style.setProperty('--vv-top', Math.max(0, Math.round(vv.offsetTop)) + 'px');
+      const kbOpen = (global.innerHeight - vv.height) > 120;
+      document.body.classList.toggle('mp-kb-open', kbOpen);
+    } else {
+      document.documentElement.style.removeProperty('--vv-height');
+      document.documentElement.style.removeProperty('--vv-top');
+      document.body.classList.remove('mp-kb-open');
+    }
+  }
+
+  function installVisualViewportSync() {
+    syncVisualViewportVars();
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', syncVisualViewportVars);
+      global.visualViewport.addEventListener('scroll', syncVisualViewportVars);
+    }
+    document.addEventListener('focusin', (e) => {
+      if (global.innerWidth > 900) return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
+        setTimeout(syncVisualViewportVars, 80);
+        setTimeout(syncVisualViewportVars, 300);
+      }
+    }, true);
+    document.addEventListener('focusout', () => {
+      if (global.innerWidth > 900) return;
+      setTimeout(syncVisualViewportVars, 120);
+    }, true);
+  }
+
   function init() {
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
     syncTopbarHeightVar();
+    installVisualViewportSync();
     installMobileSelectInterceptor();
     installCollapsibleObserver();
     global.addEventListener('resize', () => {
       updateMobileClass();
       cleanMobileLabels();
       syncTopbarHeightVar();
+      syncVisualViewportVars();
       enhanceAuditCollapsibles();
     });
     setTimeout(syncTopbarHeightVar, 200);

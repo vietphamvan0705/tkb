@@ -351,6 +351,221 @@
     </div>`;
   }
 
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return [''];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = cur + ' ' + words[i];
+      if (ctx.measureText(test).width <= maxWidth) cur = test;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+
+  async function shareRoomAssignmentImage(opts) {
+    const { state, slot, roomKeys, roomsObj, hallArr, shiftTitle, timeDetail, examName } = opts;
+    if (!roomKeys || !roomKeys.length) {
+      alert('Buổi / ca thi này chưa có dữ liệu phân phòng để xuất ảnh.');
+      return;
+    }
+
+    const twoCols = roomKeys.length >= 10;
+    const scale = 2;
+    const W = twoCols ? 1160 : 760;
+    const pad = 28;
+    const innerW = W - pad * 2;
+    const colGap = 20;
+    const tblW = twoCols ? Math.floor((innerW - colGap) / 2) : innerW;
+    const halfCount = twoCols ? Math.ceil(roomKeys.length / 2) : roomKeys.length;
+
+    const rowH = 38;
+    const thH = 40;
+    const headerH = 128;
+
+    // Tính trước chiều cao khối hành lang
+    const tmpCanvas = document.createElement('canvas');
+    const tmpCtx = tmpCanvas.getContext('2d');
+    tmpCtx.font = '600 17px "Segoe UI", -apple-system, Arial, sans-serif';
+    const hallText = hallArr.length ? `Giám thị Hành lang (${hallArr.length}): ${hallArr.join(' • ')}` : '';
+    const hallLines = hallText ? wrapCanvasLines(tmpCtx, hallText, innerW - 32) : [];
+    const hallBoxH = hallLines.length ? (hallLines.length * 25 + 28) : 0;
+
+    const tblTotalH = thH + halfCount * rowH;
+    const H = pad + headerH + 16 + tblTotalH + (hallBoxH ? (16 + hallBoxH) : 0) + 36;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Nền trắng tinh
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Header xanh đậm bo góc
+    const grad = ctx.createLinearGradient(pad, pad, W - pad, pad + headerH);
+    grad.addColorStop(0, '#1e3a8a');
+    grad.addColorStop(1, '#3730a3');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pad, pad, innerW, headerH, 14);
+    else ctx.rect(pad, pad, innerW, headerH);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e0e7ff';
+    ctx.font = '700 14px "Segoe UI", -apple-system, Arial, sans-serif';
+    const orgLine = examName ? `SỞ GD&ĐT PHÚ THỌ • ${examName.toUpperCase()}` : 'SỞ GD&ĐT PHÚ THỌ • PHÂN CÔNG COI THI';
+    ctx.fillText(orgLine.slice(0, 88), W / 2, pad + 30);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 24px "Segoe UI", -apple-system, Arial, sans-serif';
+    const mainTitle = shiftTitle
+      ? `PHÂN PHÒNG COI THI — ${shiftTitle.toUpperCase()}`
+      : `PHÂN PHÒNG COI THI — ${(slot.subject || slot.name || 'BUỔI THI').toUpperCase()}`;
+    ctx.fillText(mainTitle.slice(0, 62), W / 2, pad + 68);
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '700 16px "Segoe UI", -apple-system, Arial, sans-serif';
+    const subParts = [];
+    if (slot.date) subParts.push(`Ngày ${slot.date}`);
+    if (slot.session) subParts.push(slot.session);
+    if (timeDetail) subParts.push(timeDetail);
+    subParts.push(`${roomKeys.length} phòng`);
+    ctx.fillText(subParts.join('  •  '), W / 2, pad + 104);
+
+    // Hàm vẽ 1 bảng (trái hoặc phải)
+    const drawTable = (keysSlice, startX, startY) => {
+      const colRoomW = 92;
+      const colGtW = Math.floor((tblW - colRoomW) / 2);
+
+      // Header bảng
+      ctx.fillStyle = '#eef2ff';
+      ctx.fillRect(startX, startY, tblW, thH);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(startX, startY, tblW, thH + keysSlice.length * rowH);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = '800 15px "Segoe UI", -apple-system, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Phòng', startX + colRoomW / 2, startY + 25);
+      ctx.textAlign = 'left';
+      ctx.fillText('Giám thị 1', startX + colRoomW + 12, startY + 25);
+      ctx.fillText('Giám thị 2', startX + colRoomW + colGtW + 12, startY + 25);
+
+      // Các đường kẻ cột
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(startX + colRoomW, startY);
+      ctx.lineTo(startX + colRoomW, startY + thH + keysSlice.length * rowH);
+      ctx.moveTo(startX + colRoomW + colGtW, startY);
+      ctx.lineTo(startX + colRoomW + colGtW, startY + thH + keysSlice.length * rowH);
+      ctx.stroke();
+
+      keysSlice.forEach((rk, i) => {
+        const y = startY + thH + i * rowH;
+        if (i % 2 === 1) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(startX + 1, y, tblW - 2, rowH);
+        }
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(startX, y);
+        ctx.lineTo(startX + tblW, y);
+        ctx.stroke();
+
+        const list = Array.isArray(roomsObj[rk]) ? roomsObj[rk] : (roomsObj[rk] ? [roomsObj[rk]] : []);
+        const gt1 = list[0] ? String(list[0]) : '—';
+        const gt2 = list[1] ? String(list[1]) : '—';
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '800 15px "Segoe UI", -apple-system, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(getDisplayRoomName(state, rk), startX + colRoomW / 2, y + 24);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '600 15px "Segoe UI", -apple-system, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(gt1, startX + colRoomW + 12, y + 24, colGtW - 20);
+        ctx.fillText(gt2, startX + colRoomW + colGtW + 12, y + 24, colGtW - 20);
+      });
+    };
+
+    const tblStartY = pad + headerH + 16;
+    if (twoCols) {
+      drawTable(roomKeys.slice(0, halfCount), pad, tblStartY);
+      drawTable(roomKeys.slice(halfCount), pad + tblW + colGap, tblStartY);
+    } else {
+      drawTable(roomKeys, pad, tblStartY);
+    }
+
+    // Khối Hành lang
+    if (hallLines.length) {
+      const hy = tblStartY + tblTotalH + 16;
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(pad, hy, innerW, hallBoxH, 10);
+      else ctx.rect(pad, hy, innerW, hallBoxH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#78350f';
+      ctx.font = '700 16px "Segoe UI", -apple-system, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      hallLines.forEach((ln, idx) => {
+        ctx.fillText(ln, pad + 16, hy + 28 + idx * 25);
+      });
+    }
+
+    // Footer nhỏ
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 12px "Segoe UI", -apple-system, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Xuất từ TKB All-in-One • ${new Date().toLocaleString('vi-VN')}`, W - pad, H - 12);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) {
+      alert('Không tạo được tệp ảnh PNG.');
+      return;
+    }
+
+    const rawName = `Phan-phong-coi-thi-${shiftTitle || slot.subject || slot.name || 'Ca-thi'}-${slot.date || ''}`;
+    const safeName = stripVi(rawName)
+      .replace(/[^a-z0-9\-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '') + '.png';
+
+    const file = new File([blob], safeName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `Phân phòng coi thi - ${shiftTitle || slot.subject || ''}`
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   function renderRoomAssignments(state, slots, body) {
     if (!slots.length) {
       body.innerHTML = '<div class="pmv-empty">Chưa có buổi thi nào để xem phân phòng.</div>';
@@ -493,6 +708,10 @@
       clearBtn.style.display = _teacherQuery ? 'inline-flex' : 'none';
     }
 
+    const shareBtnHtml = roomKeys.length
+      ? `<button type="button" id="btnPmvShareShiftImg" class="pmv-share-btn">📤 Gửi ảnh phân phòng (Zalo)</button>`
+      : '';
+
     if (_teacherQuery.trim()) {
       contentWrap.innerHTML = buildTeacherSearchResults(state, slots, _teacherQuery);
     } else {
@@ -502,10 +721,35 @@
           ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
           ${shiftTabsHtml}
           ${activeShiftDetailHtml}
+          ${shareBtnHtml}
         </div>
         ${tableHtml}
         ${hallHtml}
       `;
+    }
+
+    const shareBtn = contentWrap.querySelector('#btnPmvShareShiftImg');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async () => {
+        shareBtn.disabled = true;
+        const origTxt = shareBtn.textContent;
+        shareBtn.textContent = '⏳ Đang tạo ảnh...';
+        try {
+          const shiftTitle = (hasPerShiftAsg && activeDef)
+            ? `Ca ${_activeShiftIdx + 1}: ${activeDef.subject || ''}`
+            : (slot.subject || slot.name || 'Buổi thi');
+          const timeDetail = activeDef
+            ? [activeDef.issueTime ? `Phát đề ${activeDef.issueTime}` : '', (activeDef.startTime && activeDef.collectTime) ? `${activeDef.startTime}–${activeDef.collectTime}` : (activeDef.startTime || '')].filter(Boolean).join(' • ')
+            : timeStr;
+          const examName = _activePresetKey !== '__active__'
+            ? _activePresetKey
+            : (state.activePresetName || '');
+          await shareRoomAssignmentImage({ state, slot, roomKeys, roomsObj, hallArr, shiftTitle, timeDetail, examName });
+        } finally {
+          shareBtn.disabled = false;
+          shareBtn.textContent = origTxt;
+        }
+      });
     }
 
     contentWrap.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {

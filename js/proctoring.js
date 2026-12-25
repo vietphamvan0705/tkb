@@ -9797,8 +9797,105 @@
           examWaves: pState.examWaves || [],
           calcQuotaConfig: pState.calcQuotaConfig || null
         };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-        await global.ZipExporter.triggerBlobDownload(blob, `Ky-Thi-Coi-Thi-${new Date().toISOString().slice(0, 10)}.json`);
+        const fname = `Ky thi Coi thi ${new Date().toISOString().slice(0, 10)}.json`;
+        const res = typeof global.saveJsonToAppDir === 'function'
+          ? await global.saveJsonToAppDir(fname, JSON.stringify(payload, null, 2))
+          : await global.ZipExporter.triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), fname);
+        if (res && res.path) showToast(`✓ Đã tự lưu JSON kỳ thi tại: ${res.path}`);
+      });
+    }
+    if ($('btnProcExportTiendoJson')) {
+      $('btnProcExportTiendoJson').addEventListener('click', async () => {
+        const cfg = getSettings();
+        const catalog = getTeachersCatalog();
+        const byTeacher = new Map();
+        const ensureTea = (tName) => {
+          if (!byTeacher.has(tName)) {
+            const tObj = catalog.find((x) => x.name === tName) || {};
+            byTeacher.set(tName, {
+              teacher: tName,
+              displayName: tObj.displayName || tName,
+              dept: tObj.dept || '',
+              totalSessions: 0,
+              gt1: 0,
+              gt2: 0,
+              hall: 0,
+              convertedPeriods: 0,
+              missedTeachingPeriods: 0,
+              details: []
+            });
+          }
+          return byTeacher.get(tName);
+        };
+        const convMap = getConvertedPeriodsMap();
+        (pState.slots || []).forEach((slot, sIdx) => {
+          const asg = pState.assignments && pState.assignments[slot.id];
+          if (!asg) return;
+          const sRooms = Array.from(new Set([...getRoomsForSlot(slot), ...Object.keys(asg.rooms || {})]));
+          const sGtPer = getProctorsPerRoomForSlot(slot, cfg);
+          const slotSeen = new Map();
+          const markRole = (tName, role, roomLabel) => {
+            if (!tName) return;
+            if (!slotSeen.has(tName)) slotSeen.set(tName, { role, room: roomLabel });
+          };
+          sRooms.forEach((rm) => {
+            const pair = (asg.rooms && asg.rooms[rm]) || [];
+            if (pair[0]) markRole(pair[0], sGtPer >= 2 ? 'GT1' : 'GT', rm);
+            if (sGtPer >= 2 && pair[1]) markRole(pair[1], 'GT2', rm);
+          });
+          (asg.hall || []).forEach((hn, hIdx) => {
+            if (hn) markRole(hn, 'HL', `Hành lang #${hIdx + 1}`);
+          });
+          slotSeen.forEach((info, tName) => {
+            const rec = ensureTea(tName);
+            rec.totalSessions++;
+            if (info.role === 'GT1' || info.role === 'GT') rec.gt1++;
+            else if (info.role === 'GT2') rec.gt2++;
+            else if (info.role === 'HL') rec.hall++;
+            const tObj = catalog.find((x) => x.name === tName);
+            let missedCnt = 0;
+            if (tObj) {
+              const tc = getTeacherSlotTeachingCount(tObj, slot);
+              if (tc && tc.matched && Array.isArray(tc.periods)) missedCnt = tc.periods.length;
+            }
+            rec.missedTeachingPeriods += missedCnt;
+            rec.details.push({
+              slotIndex: sIdx + 1,
+              date: slot.date || '',
+              session: slot.session || '',
+              subject: slot.subject || '',
+              role: info.role,
+              room: info.room,
+              missedPeriods: missedCnt
+            });
+          });
+        });
+        byTeacher.forEach((rec, tName) => {
+          rec.convertedPeriods = Number((convMap && convMap[tName]) || 0);
+        });
+        const list = Array.from(byTeacher.values()).sort((a, b) => b.totalSessions - a.totalSessions || a.displayName.localeCompare(b.displayName, 'vi'));
+        if (!list.length) {
+          showToast('Chưa có phân công coi thi nào để xuất sang Tiến độ – Giờ dạy.');
+          return;
+        }
+        const payload = {
+          __proctoringToTiendo: true,
+          source: 'TKB-AllInOne',
+          exportedAt: new Date().toISOString(),
+          examTitle: cfg.examTitle || 'Kỳ kiểm tra',
+          totalSlots: (pState.slots || []).length,
+          totalTeachers: list.length,
+          teachers: list
+        };
+        const fname = `Tong hop Coi thi sang Tien do GD ${new Date().toISOString().slice(0, 10)}.json`;
+        const res = typeof global.saveJsonToAppDir === 'function'
+          ? await global.saveJsonToAppDir(fname, JSON.stringify(payload, null, 2))
+          : await global.ZipExporter.triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), fname);
+        if (res && res.path) {
+          showToast(`✓ Đã xuất tổng hợp Coi thi (${list.length} GV) ngay cạnh app: ${res.path}`);
+        } else {
+          showToast(`✓ Đã xuất file ${fname} (${list.length} GV)`);
+        }
       });
     }
     if ($('btnProcImportJson') && $('inpProcJsonFile')) {
@@ -18952,12 +19049,75 @@
     return { checkedSlots, conflicts };
   }
 
+  async function checkProctoringConflictsAfterSubImport(info = {}) {
+    _procSubAdjCache = null;
+    _procSubAdjCacheAt = 0;
+    if (pState.workMode !== 'tkb' || !Array.isArray(pState.slots) || !pState.slots.length) return [];
+    const cfg = getSettings();
+    const catalog = getTeachersCatalog();
+    const byName = new Map(catalog.map((t) => [t.name, t]));
+    const conflicts = [];
+
+    pState.slots.forEach((slot, sIdx) => {
+      const asg = pState.assignments && pState.assignments[slot.id];
+      if (!asg) return;
+      const slotLabel = `Buổi ${sIdx + 1}${slot.date ? ` (${slot.date} ${slot.session || ''})` : ''}`;
+      const seenTea = new Set();
+      const checkOne = (tName, roleLabel) => {
+        if (!tName || seenTea.has(tName)) return;
+        seenTea.add(tName);
+        const tObj = byName.get(tName);
+        if (!tObj) return;
+        const tc = getTeacherSlotTeachingCount(tObj, slot);
+        if (tc && tc.matched && (tc.absentSession || (tc.periodCount > 0))) {
+          conflicts.push({
+            slotLabel,
+            teacherName: tObj.displayName || tName,
+            role: roleLabel,
+            detail: tc.absentSession ? 'Đang báo nghỉ buổi này' : `Có tiết dạy (T${(tc.periods || []).join(', ')})`
+          });
+        }
+      };
+      const sRooms = Array.from(new Set([...getRoomsForSlot(slot), ...Object.keys(asg.rooms || {})]));
+      const sGtPer = getProctorsPerRoomForSlot(slot, cfg);
+      sRooms.forEach((rm) => {
+        const pair = (asg.rooms && asg.rooms[rm]) || [];
+        if (pair[0]) checkOne(pair[0], `${rm} (${sGtPer >= 2 ? 'GT1' : 'GT'})`);
+        if (sGtPer >= 2 && pair[1]) checkOne(pair[1], `${rm} (GT2)`);
+      });
+      (asg.hall || []).forEach((hn) => {
+        if (hn) checkOne(hn, 'Hành lang');
+      });
+    });
+
+    if (conflicts.length > 0 && typeof global.showAppConfirm === 'function') {
+      const lines = conflicts.slice(0, 12).map((c) => `• ${c.slotLabel} — ${c.teacherName} [${c.role}]: ${c.detail}`);
+      const more = conflicts.length > 12 ? `\n... và ${conflicts.length - 12} xung đột khác.` : '';
+      const goProc = await global.showAppConfirm({
+        title: `⚠️ Phát hiện ${conflicts.length} xung đột với lịch Coi thi đã xếp!`,
+        message: `Sau khi nạp "${info.verName || 'Tiến độ – Giờ dạy'}", có ${conflicts.length} vị trí coi thi bị trùng tiết dạy mới / báo nghỉ:\n\n${lines.join('\n')}${more}\n\nThầy/cô có muốn chuyển ngay sang tab Phân công Coi thi để rà soát và đổi người không?`,
+        tone: 'warn',
+        okText: 'Chuyển sang tab Coi thi',
+        cancelText: 'Để sau'
+      });
+      if (goProc) {
+        const tabBtn = document.querySelector('.main-nav-tab[data-main-tab="proctoring"]');
+        if (tabBtn) tabBtn.click();
+        refresh();
+      }
+    }
+    return conflicts;
+  }
+
+  global.checkProctoringConflictsAfterSubImport = checkProctoringConflictsAfterSubImport;
+
   global.ProctoringManager = {
     refresh,
     getConvertedPeriodsMap,
     getBusyTeachersForWeekdaySession,
     invalidateSessionCache,
     getSessionUsageInfo,
-    checkConflictsAfterSessionUpdate
+    checkConflictsAfterSessionUpdate,
+    checkProctoringConflictsAfterSubImport
   };
 })(window);

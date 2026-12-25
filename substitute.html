@@ -1476,6 +1476,17 @@
         <button id="tiendo-modal-close" class="btn btn-outline btn-sm" style="font-size:15px; padding:2px 9px; background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">×</button>
       </div>
       <div class="modal-body" style="padding:12px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px;">
+        <div id="tiendo-file-bar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:1; min-width:220px;">
+            <span style="font-size:12px; font-weight:700; color:#334155;">📄 File nguồn:</span>
+            <select id="tiendo-detected-file-select" class="hidden" style="flex:1; min-width:220px; max-width:480px; padding:4px 8px; font-size:12px; font-weight:600;"></select>
+            <span id="tiendo-single-file-label" style="font-size:12px; font-weight:700; color:#0369a1;"></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="tiendo-btn-rescan" class="btn btn-outline btn-sm" style="font-size:11.5px; padding:3px 8px;">🔄 Quét lại thư mục</button>
+            <button type="button" id="tiendo-btn-pick-other" class="btn btn-outline btn-sm" style="font-size:11.5px; padding:3px 8px; border-color:#0284c7; color:#0369a1;">📂 Chọn file khác...</button>
+          </div>
+        </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:9px 12px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
             <label style="font-size:12.5px; font-weight:700; color:#0c4a6e;">Chọn tuần:</label>
@@ -7510,6 +7521,8 @@
     const TIENDO_DAYS = ["HAI", "BA", "TƯ", "NĂM", "SÁU", "BẢY"];
     let tiendoImportState = {
       fileName: "",
+      filePath: "",
+      detectedFiles: [],
       rawData: null,
       weeks: [],
       selectedWeek: null,
@@ -8034,7 +8047,7 @@
       btn.textContent = `📥 Nạp ${cntSel} mục đã chọn`;
     }
 
-    function openTiendoImportModal(fileName, rawData) {
+    function openTiendoImportModal(fileName, rawData, detectedFiles = null, activePath = "") {
       const sch = getActiveScheduleItem();
       if (!sch || !baseSchedule.length) {
         subAlert("Vui lòng nạp và mở một bộ TKB trong AllInOne trước khi nạp dữ liệu từ Tiến độ – Giờ dạy.", "Chưa có bộ TKB đang mở", "warn");
@@ -8059,9 +8072,27 @@
       }
 
       tiendoImportState.fileName = fileName;
+      tiendoImportState.filePath = activePath || "";
+      if (Array.isArray(detectedFiles)) tiendoImportState.detectedFiles = detectedFiles;
       tiendoImportState.rawData = rawData;
       tiendoImportState.weeks = weeks;
       tiendoImportState.selectedWeek = weeks[0];
+
+      const fSel = $("tiendo-detected-file-select");
+      const fLbl = $("tiendo-single-file-label");
+      if (fSel && fLbl) {
+        if (tiendoImportState.detectedFiles.length > 0 && activePath) {
+          fSel.innerHTML = tiendoImportState.detectedFiles.map(f =>
+            `<option value="${escapeHtml(f.path)}">${escapeHtml(f.name)} (${escapeHtml(f.mtime || "")})</option>`
+          ).join("");
+          fSel.value = activePath;
+          fSel.classList.remove("hidden");
+          fLbl.textContent = "";
+        } else {
+          fSel.classList.add("hidden");
+          fLbl.textContent = fileName;
+        }
+      }
 
       const wSel = $("tiendo-week-select");
       wSel.innerHTML = weeks.map(w => {
@@ -8173,12 +8204,64 @@
         refreshAllUI();
         showToast(`✓ Đã nạp ${addedPlan} mục${addedAbs ? ` & ${addedAbs} lượt báo nghỉ` : ""} vào "${targetVer.name}"!`);
       }
+
+      // Kiểm tra tức thì xung đột với lịch Coi thi đã xếp ở app chính
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.checkProctoringConflictsAfterSubImport === "function") {
+          setTimeout(() => {
+            window.parent.checkProctoringConflictsAfterSubImport({
+              verName: targetVer.name,
+              addedPlan,
+              weekNum: tiendoImportState.selectedWeek
+            });
+          }, 250);
+        }
+      } catch (_) {}
+    }
+
+    async function tiendoLoadFromLocalPath(filePath, fileName, detectedList) {
+      try {
+        const base = window.__ZALO_BRIDGE_URL__ || window.location.origin;
+        const resp = await fetch(`${base}/__read-local-json`, {
+          method: "POST",
+          headers: { "X-File-Path": encodeURIComponent(filePath) }
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const parsed = await resp.json();
+        if (parsed && parsed.ok === false) throw new Error(parsed.error || "Không đọc được file");
+        openTiendoImportModal(fileName, parsed, detectedList || tiendoImportState.detectedFiles, filePath);
+      } catch (err) {
+        subAlert(`Không đọc được file "${fileName}": ${err && err.message ? err.message : err}`, "Lỗi đọc file JSON", "danger");
+      }
+    }
+
+    async function tiendoScanAndOpen(fallbackToPicker = true) {
+      const base = window.__ZALO_BRIDGE_URL__ || (window.location && window.location.protocol.startsWith("http") ? window.location.origin : "");
+      if (base) {
+        try {
+          const resp = await fetch(`${base}/__scan-tiendo-json`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.ok && Array.isArray(data.files) && data.files.length > 0) {
+              const newest = data.files[0];
+              await tiendoLoadFromLocalPath(newest.path, newest.name, data.files);
+              return true;
+            }
+          }
+        } catch (_) {}
+      }
+      if (fallbackToPicker && $("tiendo-file-input")) {
+        $("tiendo-file-input").value = "";
+        $("tiendo-file-input").click();
+      } else {
+        showToast("Chưa tìm thấy file JSON Tiến độ – Giờ dạy trong thư mục ứng dụng. Bấm 'Chọn file khác...' để chọn thủ công.");
+      }
+      return false;
     }
 
     if ($("btn-import-tiendo") && $("tiendo-file-input")) {
       $("btn-import-tiendo").onclick = () => {
-        $("tiendo-file-input").value = "";
-        $("tiendo-file-input").click();
+        tiendoScanAndOpen(true);
       };
       $("tiendo-file-input").onchange = (e) => {
         const file = e.target.files && e.target.files[0];
@@ -8187,12 +8270,30 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || ""));
-            openTiendoImportModal(file.name, parsed);
+            openTiendoImportModal(file.name, parsed, [], "");
           } catch (err) {
             subAlert("Không đọc được file JSON. Vui lòng chọn đúng file sao lưu (.json) xuất ra từ phần mềm Tiến độ – Giờ dạy.", "Lỗi đọc file JSON", "danger");
           }
         };
         reader.readAsText(file, "utf-8");
+      };
+    }
+    if ($("tiendo-btn-pick-other") && $("tiendo-file-input")) {
+      $("tiendo-btn-pick-other").onclick = () => {
+        $("tiendo-file-input").value = "";
+        $("tiendo-file-input").click();
+      };
+    }
+    if ($("tiendo-btn-rescan")) {
+      $("tiendo-btn-rescan").onclick = () => {
+        tiendoScanAndOpen(false);
+      };
+    }
+    if ($("tiendo-detected-file-select")) {
+      $("tiendo-detected-file-select").onchange = (e) => {
+        const p = e.target.value;
+        const hit = tiendoImportState.detectedFiles.find(f => f.path === p);
+        if (hit) tiendoLoadFromLocalPath(hit.path, hit.name, tiendoImportState.detectedFiles);
       };
     }
     if ($("tiendo-modal-close")) $("tiendo-modal-close").onclick = () => $("tiendo-import-modal").classList.add("hidden");

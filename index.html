@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=596" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=643" />
+  <link rel="stylesheet" href="styles.css?v=599" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=599" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -36,7 +36,7 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.596 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.599 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -183,7 +183,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=596" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=599" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -694,7 +694,8 @@
             <details class="proc-mini-menu" id="procPresetMoreMenu" style="position:relative;">
               <summary class="btn btn-sm btn-soft" style="list-style:none;cursor:pointer;padding:4px 10px;font-size:11.5px;font-weight:700;border:1px solid #cbd5e1;color:#334155;background:#f8fafc;white-space:nowrap;">⋯ Mẫu / JSON ▾</summary>
               <div class="proc-mini-menu-pop" style="position:absolute;right:0;top:calc(100% + 4px);min-width:170px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,0.14);padding:5px;display:flex;flex-direction:column;gap:3px;z-index:60;">
-                <button type="button" class="btn btn-sm btn-soft" id="btnProcExportJson" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;" title="Xuất file dự phòng (.json) để chuyển sang máy khác">⬇️ Xuất JSON</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcExportJson" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;" title="Tự lưu file dự phòng (.json) ngay cạnh phần mềm">⬇️ Xuất JSON kỳ thi</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcExportTiendoJson" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;color:#0369a1;font-weight:700;" title="Xuất tổng hợp buổi coi thi & tiết nghỉ do coi thi (.json) lưu cạnh phần mềm để đối chiếu sang Tiến độ – Giờ dạy">📤 Xuất Coi thi → Tiến độ GD</button>
                 <button type="button" class="btn btn-sm btn-soft" id="btnProcImportJson" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;" title="Mở file kỳ thi (.json) từ máy khác">⬆️ Nhập JSON</button>
                 <input type="file" id="inpProcJsonFile" accept=".json" style="display:none;" />
                 <div style="height:1px;background:#e2e8f0;margin:2px 4px;"></div>
@@ -2917,23 +2918,23 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=596"></script>
-  <script src="js/sample-fet.js?v=596"></script>
-  <script src="js/canvas-renderer.js?v=596"></script>
-  <script src="js/zip-exporter.js?v=596"></script>
-  <script src="js/docx-helper.js?v=596"></script>
-  <script src="js/xlsx-helper.js?v=596"></script>
-  <script src="js/excel-tkb-importer.js?v=596"></script>
-  <script src="js/session-store.js?v=596"></script>
-  <script src="js/sender-assistant.js?v=596"></script>
-  <script src="js/tkb-bridge.js?v=596"></script>
-  <script src="js/to-chuyen-mon.js?v=596"></script>
-  <script src="js/proctoring.js?v=596"></script>
-  <script src="js/tkb-editor-fet.js?v=596"></script>
-  <script src="js/cloud-sync.js?v=643"></script>
-  <script src="js/today-summary.js?v=643"></script>
-  <script src="js/proc-mobile-view.js?v=643"></script>
-  <script src="js/mobile-pwa.js?v=643"></script>
-  <script src="js/app.js?v=596"></script>
+  <script src="js/fet-parser.js?v=599"></script>
+  <script src="js/sample-fet.js?v=599"></script>
+  <script src="js/canvas-renderer.js?v=599"></script>
+  <script src="js/zip-exporter.js?v=599"></script>
+  <script src="js/docx-helper.js?v=599"></script>
+  <script src="js/xlsx-helper.js?v=599"></script>
+  <script src="js/excel-tkb-importer.js?v=599"></script>
+  <script src="js/session-store.js?v=599"></script>
+  <script src="js/sender-assistant.js?v=599"></script>
+  <script src="js/tkb-bridge.js?v=599"></script>
+  <script src="js/to-chuyen-mon.js?v=599"></script>
+  <script src="js/proctoring.js?v=599"></script>
+  <script src="js/tkb-editor-fet.js?v=599"></script>
+  <script src="js/cloud-sync.js?v=599"></script>
+  <script src="js/today-summary.js?v=599"></script>
+  <script src="js/proc-mobile-view.js?v=599"></script>
+  <script src="js/mobile-pwa.js?v=599"></script>
+  <script src="js/app.js?v=599"></script>
 </body>
 </html>

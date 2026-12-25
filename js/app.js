@@ -13706,6 +13706,32 @@
     els.sessionsModal.classList.remove('visible');
   }
 
+  window.saveJsonToAppDir = async function saveJsonToAppDir(filename, jsonText) {
+    const cleanName = String(filename || 'Du lieu.json').replace(/_/g, ' ');
+    const text = typeof jsonText === 'string' ? jsonText : JSON.stringify(jsonText, null, 2);
+    if (window.location && window.location.protocol.startsWith('http')) {
+      try {
+        const resp = await fetch('/__save-app-json', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-File-Name': encodeURIComponent(cleanName)
+          },
+          body: text
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok) return data;
+        }
+      } catch (_) {}
+    }
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    if (window.ZipExporter && typeof window.ZipExporter.triggerBlobDownload === 'function') {
+      return await window.ZipExporter.triggerBlobDownload(blob, cleanName);
+    }
+    return { ok: false };
+  };
+
   async function backupAllSessionsJson() {
     if (!window.SessionStore) return;
     const sessions = await window.SessionStore.listSessions();
@@ -13723,11 +13749,10 @@
       sessions: sessions,
       localStorage: lsSnapshot
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-    const fname = `Sao_Luu_AllInOne_TKB_${new Date().toISOString().slice(0, 10)}.json`;
-    const res = await window.ZipExporter.triggerBlobDownload(blob, fname);
+    const fname = `Sao luu AllInOne TKB ${new Date().toISOString().slice(0, 10)}.json`;
+    const res = await window.saveJsonToAppDir(fname, JSON.stringify(payload, null, 2));
     if (res && res.cancelled) return;
-    showToast(res && res.path ? `Đã sao lưu toàn bộ tại: ${res.path}` : `Đã tải file sao lưu ${fname}`);
+    showToast(res && res.path ? `Đã tự lưu file sao lưu tại: ${res.path}` : `Đã tải file sao lưu ${fname}`);
   }
 
   // ==================== ẨN TIẾT KHI XEM / XUẤT / GỬI (KHÔNG ẢNH HƯỞNG DỮ LIỆU GỐC) ====================

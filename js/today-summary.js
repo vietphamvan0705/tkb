@@ -90,20 +90,177 @@
     return { classes: cls, teachers: tea };
   }
 
+  const PERIOD_TIMES_STORAGE_KEY = 'fet_period_start_times_v1';
+  const DEFAULT_PERIOD_TIMES = {
+    morning: ['07:15', '08:00', '08:55', '09:50', '10:45'],
+    afternoon: ['13:30', '14:15', '15:05', '16:00', '16:50'],
+    lunchStart: '11:30',
+    lunchEnd: '13:30',
+    eveningStart: '17:35',
+    eveningEnd: '07:15'
+  };
+  const SUB_DAY_KEY_BY_DOW = { 1: 'HAI', 2: 'BA', 3: 'TƯ', 4: 'NĂM', 5: 'SÁU', 6: 'BẢY' };
+  let _subExpanded = false;
+
+  function loadPeriodTimesCfg() {
+    try {
+      const raw = localStorage.getItem(PERIOD_TIMES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.morning) && Array.isArray(parsed.afternoon)) {
+          return {
+            morning: DEFAULT_PERIOD_TIMES.morning.map((d, i) => parsed.morning[i] || d),
+            afternoon: DEFAULT_PERIOD_TIMES.afternoon.map((d, i) => parsed.afternoon[i] || d),
+            lunchStart: parsed.lunchStart || DEFAULT_PERIOD_TIMES.lunchStart,
+            lunchEnd: parsed.lunchEnd || DEFAULT_PERIOD_TIMES.lunchEnd,
+            eveningStart: parsed.eveningStart || DEFAULT_PERIOD_TIMES.eveningStart,
+            eveningEnd: parsed.eveningEnd || DEFAULT_PERIOD_TIMES.eveningEnd
+          };
+        }
+      }
+    } catch (_) {}
+    return {
+      morning: DEFAULT_PERIOD_TIMES.morning.slice(),
+      afternoon: DEFAULT_PERIOD_TIMES.afternoon.slice(),
+      lunchStart: DEFAULT_PERIOD_TIMES.lunchStart,
+      lunchEnd: DEFAULT_PERIOD_TIMES.lunchEnd,
+      eveningStart: DEFAULT_PERIOD_TIMES.eveningStart,
+      eveningEnd: DEFAULT_PERIOD_TIMES.eveningEnd
+    };
+  }
+
+  function parseHmToMins(str, fallback) {
+    const m = String(str || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    return m ? (Number(m[1]) * 60 + Number(m[2])) : fallback;
+  }
+
+  function minsToHmStr(totalMins) {
+    const m = ((Math.round(totalMins) % 1440) + 1440) % 1440;
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  function formatDurationVi(mins) {
+    const m = Math.max(1, Math.round(mins));
+    if (m < 60) return `${m} phút`;
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return r ? `${h}g ${r}p` : `${h} giờ`;
+  }
+
+  function loadActiveSubPlanAndAbsences() {
+    let plan = [];
+    let absences = [];
+    let sourceLabel = '';
+    try {
+      const rawStore = localStorage.getItem('tkb_tool_schedules_v2');
+      if (rawStore) {
+        const subStore = JSON.parse(rawStore);
+        const activeItem = subStore && subStore.activeId && subStore.items ? subStore.items[subStore.activeId] : null;
+        if (activeItem) {
+          if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
+            const mode = activeItem.lastVersionMode || '';
+            if (mode !== 'original') {
+              const hitV = mode && mode !== 'combined'
+                ? activeItem.versions.find((v) => v && v.id === mode)
+                : null;
+              if (hitV) {
+                if (Array.isArray(hitV.plan)) plan = hitV.plan.slice();
+                if (Array.isArray(hitV.absences)) absences = hitV.absences.slice();
+                sourceLabel = hitV.name || '';
+              } else {
+                activeItem.versions.forEach((v) => {
+                  if (v && Array.isArray(v.plan)) plan.push(...v.plan);
+                  if (v && Array.isArray(v.absences)) absences.push(...v.absences);
+                });
+                sourceLabel = 'Tổng hợp';
+              }
+            }
+          } else {
+            if (Array.isArray(activeItem.plan)) plan = activeItem.plan.slice();
+            if (Array.isArray(activeItem.absences)) absences = activeItem.absences.slice();
+          }
+          if (!plan.length && !absences.length) {
+            const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1');
+            if (rawDrafts) {
+              const drafts = JSON.parse(rawDrafts) || {};
+              const saved = drafts[subStore.activeId];
+              if (Array.isArray(saved)) plan = saved;
+              else if (saved && typeof saved === 'object') {
+                if (Array.isArray(saved.plan)) plan = saved.plan;
+                if (Array.isArray(saved.absences)) absences = saved.absences;
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    return { plan, absences, sourceLabel };
+  }
+
   function countSubstitutePlans() {
+    const res = loadActiveSubPlanAndAbsences();
+    if (res.plan.length) return res.plan.length;
     try {
       const raw = localStorage.getItem('tkb_tool_drafts_v1');
       if (!raw) return 0;
       const obj = JSON.parse(raw);
       if (!obj || typeof obj !== 'object') return 0;
       let total = 0;
-      Object.values(obj).forEach((arr) => {
-        if (Array.isArray(arr)) total += arr.length;
+      Object.values(obj).forEach((val) => {
+        if (Array.isArray(val)) total += val.length;
+        else if (val && Array.isArray(val.plan)) total += val.plan.length;
       });
       return total;
     } catch (_) {
       return 0;
     }
+  }
+
+  function getTodaySubstitutesData() {
+    const dow = new Date().getDay();
+    const todayKey = SUB_DAY_KEY_BY_DOW[dow] || '';
+    const { plan, absences, sourceLabel } = loadActiveSubPlanAndAbsences();
+    if (!todayKey) {
+      return { todayKey: '', items: [], absences: [], totalAllWeek: plan.length, sourceLabel };
+    }
+
+    const matchDay = (d) => String(d || '').trim().toUpperCase() === todayKey;
+    const todayItems = [];
+    plan.forEach((p) => {
+      if (!p) return;
+      const act = p.action || null;
+      let isToday = false;
+      if (act) {
+        if (act.day && matchDay(act.day)) isToday = true;
+        else if (act.a && act.a.day && matchDay(act.a.day)) isToday = true;
+        else if (act.b && act.b.day && matchDay(act.b.day)) isToday = true;
+      }
+      if (!isToday && p.text) {
+        const dayWord = DAY_NAMES[dow];
+        if (dayWord && stripVi(p.text).includes(stripVi(dayWord))) isToday = true;
+      }
+      if (!isToday) return;
+
+      let summary = String(p.text || '').replace(/^\s*[•\-]\s*/, '').trim();
+      if (!summary && act) {
+        if (act.type === 'sub') {
+          summary = `Dạy thay ${act.className || ''} (${act.session || ''} T${act.period || ''}): ${act.toTeacher || ''} thay ${act.fromTeacher || ''}`;
+        } else if (act.type === 'add') {
+          summary = `Dạy bù ${act.className || ''} (${act.session || ''} T${act.period || ''}): ${act.toTeacher || ''}`;
+        } else {
+          summary = `${act.className || 'Toàn trường'} — ${act.type}`;
+        }
+      }
+      const sessOrder = act && act.session === 'Chiều' ? 1 : 0;
+      const periodOrder = act && act.period ? Number(act.period) : (act && act.a && act.a.period ? Number(act.a.period) : 0);
+      todayItems.push({ summary, sessOrder, periodOrder, type: (act && act.type) || 'other' });
+    });
+    todayItems.sort((a, b) => (a.sessOrder - b.sessOrder) || (a.periodOrder - b.periodOrder));
+
+    const todayAbsences = absences.filter((ab) => ab && matchDay(ab.day));
+    return { todayKey, items: todayItems, absences: todayAbsences, totalAllWeek: plan.length, sourceLabel };
   }
 
   function countObsLogs() {
@@ -114,24 +271,106 @@
 
   function detectCurrentSlotLabel() {
     const now = new Date();
-    const dayName = DAY_NAMES[now.getDay()] || '';
+    const dow = now.getDay();
+    const dayName = DAY_NAMES[dow] || '';
     const mins = now.getHours() * 60 + now.getMinutes();
-    let session = 'Ngoài giờ';
-    let period = '';
-    // Khung giờ THPT tham khảo (có thể xem chính xác trong Trực ban)
-    if (mins >= 420 && mins < 465) { session = 'Sáng'; period = 'Tiết 1'; }
-    else if (mins >= 465 && mins < 515) { session = 'Sáng'; period = 'Tiết 2'; }
-    else if (mins >= 515 && mins < 575) { session = 'Sáng'; period = 'Tiết 3'; }
-    else if (mins >= 575 && mins < 625) { session = 'Sáng'; period = 'Tiết 4'; }
-    else if (mins >= 625 && mins < 675) { session = 'Sáng'; period = 'Tiết 5'; }
-    else if (mins >= 810 && mins < 855) { session = 'Chiều'; period = 'Tiết 1'; }
-    else if (mins >= 855 && mins < 905) { session = 'Chiều'; period = 'Tiết 2'; }
-    else if (mins >= 905 && mins < 965) { session = 'Chiều'; period = 'Tiết 3'; }
-    else if (mins >= 965 && mins < 1015) { session = 'Chiều'; period = 'Tiết 4'; }
-    else if (mins >= 1015 && mins < 1065) { session = 'Chiều'; period = 'Tiết 5'; }
     const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     const dateStr = now.toLocaleDateString('vi-VN');
-    return { dayName, timeStr, dateStr, session, period };
+
+    if (dow === 0) {
+      return {
+        dayName, timeStr, dateStr,
+        session: 'Nghỉ', period: '',
+        badgeText: 'Chủ Nhật',
+        countdownText: '☀️ Chủ Nhật — Nghỉ học',
+        countdownTone: 'off'
+      };
+    }
+
+    const cfg = loadPeriodTimesCfg();
+    const slots = [];
+    const pushSessionSlots = (arr, sessionName, sessionEndFallback) => {
+      const starts = arr.map((t, i) => parseHmToMins(t, (sessionName === 'Sáng' ? 435 : 810) + i * 50));
+      starts.forEach((st, i) => {
+        const nextSt = i + 1 < starts.length ? starts[i + 1] : null;
+        let end = st + 45;
+        if (nextSt !== null && nextSt < end) end = nextSt;
+        if (nextSt === null && sessionEndFallback && sessionEndFallback > st && sessionEndFallback < end) {
+          end = sessionEndFallback;
+        }
+        slots.push({
+          session: sessionName,
+          periodNum: i + 1,
+          period: `Tiết ${i + 1}`,
+          start: st,
+          end
+        });
+      });
+    };
+
+    const lunchS = parseHmToMins(cfg.lunchStart, 11 * 60 + 30);
+    const lunchE = parseHmToMins(cfg.lunchEnd, 13 * 60 + 30);
+    const eveS = parseHmToMins(cfg.eveningStart, 17 * 60 + 35);
+    pushSessionSlots(cfg.morning, 'Sáng', lunchS);
+    pushSessionSlots(cfg.afternoon, 'Chiều', eveS);
+    slots.sort((a, b) => a.start - b.start);
+
+    // 1) Kiểm tra có đang nằm trong 1 tiết học không
+    for (let i = 0; i < slots.length; i++) {
+      const sl = slots[i];
+      if (mins >= sl.start && mins < sl.end) {
+        const rem = sl.end - mins;
+        return {
+          dayName, timeStr, dateStr,
+          session: sl.session,
+          period: sl.period,
+          badgeText: `${sl.session} • ${sl.period}`,
+          countdownText: `🔔 Đang ${sl.period} ${sl.session} • Còn ${formatDurationVi(rem)} hết tiết (${minsToHmStr(sl.end)})`,
+          countdownTone: 'live'
+        };
+      }
+    }
+
+    // 2) Đang trước 1 tiết sắp diễn ra (trước giờ vào, ra chơi, hoặc nghỉ trưa)
+    const nextSl = slots.find((sl) => mins < sl.start);
+    if (nextSl) {
+      const wait = nextSl.start - mins;
+      if (mins >= lunchS && mins < lunchE) {
+        return {
+          dayName, timeStr, dateStr,
+          session: 'Nghỉ trưa', period: '',
+          badgeText: 'Nghỉ trưa',
+          countdownText: `🍜 Nghỉ trưa • ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+          countdownTone: 'break'
+        };
+      }
+      const firstMorning = slots[0];
+      if (firstMorning && mins < firstMorning.start) {
+        return {
+          dayName, timeStr, dateStr,
+          session: 'Chưa vào giờ', period: '',
+          badgeText: 'Sắp vào tiết',
+          countdownText: `🌅 ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+          countdownTone: 'soon'
+        };
+      }
+      return {
+        dayName, timeStr, dateStr,
+        session: 'Ra chơi', period: '',
+        badgeText: 'Ra chơi',
+        countdownText: `☕ Ra chơi • ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+        countdownTone: 'soon'
+      };
+    }
+
+    // 3) Sau tiết cuối ngày
+    return {
+      dayName, timeStr, dateStr,
+      session: 'Ngoài giờ', period: '',
+      badgeText: 'Ngoài giờ',
+      countdownText: `🌙 Đã hết giờ học hôm nay • Hẹn ngày mai ${cfg.morning[0] || '07:15'}`,
+      countdownTone: 'off'
+    };
   }
 
   function goTab(key) {
@@ -702,13 +941,17 @@
     const counts = countEntities();
     const obsCount = countObsLogs();
     const subCount = countSubstitutePlans();
-    const slotBadge = slot.period ? `${slot.session} • ${slot.period}` : slot.session;
+    const slotBadge = slot.badgeText || (slot.period ? `${slot.session} • ${slot.period}` : slot.session);
 
     const effText = _todaySessionInfo && _todaySessionInfo.effectiveDate
       ? `Áp dụng từ ${_todaySessionInfo.effectiveDate}`
       : '';
     const activeLine = _todaySessionInfo
       ? `<div class="thc-active-tkb">📌 <strong>${escapeHtml(_todaySessionInfo.name || 'TKB')}</strong>${effText ? ` <span>(${escapeHtml(effText)})</span>` : ''}</div>`
+      : '';
+
+    const countdownHtml = slot.countdownText
+      ? `<div class="thc-countdown tone-${slot.countdownTone || 'off'}">${escapeHtml(slot.countdownText)}</div>`
       : '';
 
     const pinnedList = getPinnedTeachers();
@@ -722,16 +965,43 @@
       </div>
     `;
 
+    // Khối Dạy thay hôm nay (Mục 4)
+    const todaySub = getTodaySubstitutesData();
+    const totalSubToday = todaySub.items.length;
+    const maxPreview = 2;
+    const visibleSubs = _subExpanded ? todaySub.items : todaySub.items.slice(0, maxPreview);
+    const hasMoreSubs = totalSubToday > maxPreview;
+    const absNote = todaySub.absences.length
+      ? `<div class="thc-sub-abs">📋 Báo nghỉ hôm nay (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${a.teacher} (${a.session || ''})`)).join(', ')}</div>`
+      : '';
+    const subItemsHtml = totalSubToday > 0
+      ? `<div class="thc-sub-list">${visibleSubs.map((it) => `<div class="thc-sub-item">${escapeHtml(it.summary)}</div>`).join('')}</div>`
+      : `<div class="thc-sub-empty">${todaySub.totalAllWeek > 0 ? `Hôm nay chưa có tiết dạy thay (cả tuần có ${todaySub.totalAllWeek} phương án).` : 'Chưa có phân công dạy thay hôm nay.'}</div>`;
+    const todaySubHtml = `
+      <div class="thc-sub-box ${totalSubToday > 0 ? 'has-items' : ''}">
+        <div class="thc-sub-head">
+          <span>🔄 Dạy thay hôm nay${totalSubToday > 0 ? ` <strong>(${totalSubToday})</strong>` : ''}</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            ${hasMoreSubs ? `<button type="button" class="thc-sub-tgl-btn" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
+            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">Mở tab</button>
+          </div>
+        </div>
+        ${absNote}
+        ${subItemsHtml}
+      </div>
+    `;
+
     card.innerHTML = `
       <div class="thc-head">
         <div>
           <div class="thc-title">⚡ Hôm nay của trường</div>
           <div class="thc-sub">${slot.dayName}, ${slot.dateStr} • ${slot.timeStr}</div>
         </div>
-        <span class="thc-pill">${slotBadge}</span>
+        <span class="thc-pill tone-${slot.countdownTone || 'off'}">${escapeHtml(slotBadge)}</span>
       </div>
-      ${activeLine}
+      ${countdownHtml}
       ${mySchedHtml}
+      ${todaySubHtml}
       <div class="thc-stats">
         <div class="thc-stat"><strong>${counts.classes}</strong><span>Lớp</span></div>
         <div class="thc-stat"><strong>${counts.teachers}</strong><span>GV</span></div>
@@ -747,6 +1017,10 @@
     `;
     const pinBtn = card.querySelector('#btnThcPinTeacher');
     if (pinBtn) pinBtn.addEventListener('click', openMultiTeacherPinPicker);
+    const subTglBtn = card.querySelector('#btnThcSubToggle');
+    if (subTglBtn) subTglBtn.addEventListener('click', () => { _subExpanded = !_subExpanded; renderHomeCard(); });
+    const subOpenBtn = card.querySelector('#btnThcOpenSub');
+    if (subOpenBtn) subOpenBtn.addEventListener('click', () => goTab('substitute'));
     card.querySelectorAll('.thc-my-unpin').forEach((uBtn) => {
       uBtn.addEventListener('click', () => {
         const keyToRemove = uBtn.dataset.unpinKey;
@@ -797,7 +1071,12 @@
       refreshFallbackCounts().then(() => renderHomeCard());
     }, 600);
     setTimeout(renderHomeCard, 1400);
-    setInterval(renderHomeCard, 30000);
+    setInterval(renderHomeCard, 15000);
+    global.addEventListener('storage', (e) => {
+      if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1')) {
+        renderHomeCard();
+      }
+    });
     setTimeout(injectTodayMenuItem, 120);
   }
 
