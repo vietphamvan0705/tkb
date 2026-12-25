@@ -525,15 +525,34 @@
 
   const PINNED_TEACHERS_KEY = 'tkb_pinned_teachers_v2';
   const LEGACY_PINNED_KEY = 'tkb_pinned_teacher_v1';
+  const HOME_SCOPE_KEY = 'tkb_home_scope_mode_v1';
   const QUICK_NOTES_KEY = 'fet_quick_notes_v1';
   const WEEKLY_DUTY_KEY = 'fet_weekly_duty_v1';
   const PROC_KEY_TKB = 'fet_proctoring_state_v1';
   const PROC_KEY_INDEP = 'fet_proctoring_indep_v1';
   let _parsedSessionCache = { id: '', ctx: null };
   let _pinPickerEl = null;
+  let _homeScopeMode = null; // 'personal' | 'school'
   let _schedViewMode = 'today'; // 'today' | 'tomorrow' | 'week'
   let _todoExpanded = false;
   let _todoAdding = false;
+
+  function getHomeScopeMode(pinnedList) {
+    if (_homeScopeMode === 'personal' || _homeScopeMode === 'school') return _homeScopeMode;
+    try {
+      const saved = localStorage.getItem(HOME_SCOPE_KEY);
+      if (saved === 'personal' || saved === 'school') {
+        _homeScopeMode = saved;
+        return _homeScopeMode;
+      }
+    } catch (_) {}
+    return (Array.isArray(pinnedList) && pinnedList.length > 0) ? 'personal' : 'school';
+  }
+
+  function setHomeScopeMode(mode) {
+    _homeScopeMode = (mode === 'personal') ? 'personal' : 'school';
+    try { localStorage.setItem(HOME_SCOPE_KEY, _homeScopeMode); } catch (_) {}
+  }
 
   function stripVi(x) {
     return String(x || '')
@@ -1911,31 +1930,41 @@
       }
     }
 
-    // Lịch cá nhân (khu riêng có dải đầu thẻ vàng dịu nổi bật)
+    // Lịch cá nhân (chế độ ⭐ Cá nhân — tối giản 100%, bỏ tiêu đề lặp)
     const pinnedList = getPinnedTeachers();
-    const pinTeaCnt = pinnedList.filter((k) => !String(k).startsWith(CLASS_PIN_PREFIX)).length;
-    const pinClsCnt = pinnedList.length - pinTeaCnt;
-    const pinBadgeParts = [];
-    if (pinTeaCnt) pinBadgeParts.push(`${pinTeaCnt} GV`);
-    if (pinClsCnt) pinBadgeParts.push(`${pinClsCnt} lớp`);
+    const activeScope = getHomeScopeMode(pinnedList);
+    let personalTodayTotal = 0;
+    try {
+      const ctxHome = getActiveTimetableContext();
+      const todayDow = new Date().getDay();
+      if (ctxHome && todayDow >= 1 && todayDow <= 6 && pinnedList.length) {
+        pinnedList.forEach((pinKey) => {
+          const parsed = parsePinKey(pinKey);
+          const sch = parsed.kind === 'class'
+            ? buildClassDaySchedule(ctxHome, parsed.code, todayDow, null, 0)
+            : buildTeacherDaySchedule(ctxHome, parsed.code, todayDow, null, 0);
+          if (sch && sch.total > 0) personalTodayTotal += sch.total;
+        });
+      }
+    } catch (_) {}
+
     const mySchedHtml = `
-      <div class="thc-card thc-my-box">
-        <div class="thc-sec-head is-personal">
-          <span class="thc-sec-title">⭐ Lịch cá nhân${pinBadgeParts.length ? ` <em>(${pinBadgeParts.join(', ')})</em>` : ''}</span>
-          <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn GV / Lớp'}</button>
-        </div>
+      <div class="thc-card thc-my-box is-scope-pane">
         <div class="thc-sec-body">
-          <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
-            <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
-            <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
-            <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
+          <div class="thc-personal-bar">
+            <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
+              <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
+              <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
+              <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
+            </div>
+            <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn'}</button>
           </div>
           ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
         </div>
       </div>
     `;
 
-    // Việc cần làm: tự ẩn hoàn toàn khi 0 việc (vì đã có nút 📌 Ghi chú trên topbar)
+    // Việc cần làm cá nhân: tự ẩn hoàn toàn khi 0 việc (vì đã có nút 📌 Ghi chú trên topbar)
     const allNotes = loadQuickNotesList();
     const pendingNotes = allNotes.filter((n) => n && !n.done);
     const maxTodo = 3;
@@ -1956,18 +1985,20 @@
           </label>
         `).join('')}</div>`
       : '';
-    const todoRowHtml = (pendingNotes.length > 0 || _todoAdding)
-      ? `<div class="thc-ops-row">
-          <div class="thc-ops-row-head">
-            <span class="thc-ops-lbl is-todo">📌 Việc cần làm (${pendingNotes.length})</span>
+    const todoCardHtml = (pendingNotes.length > 0 || _todoAdding)
+      ? `<div class="thc-card thc-todo-card">
+          <div class="thc-sec-head is-todo">
+            <span class="thc-sec-title">📌 Việc cần làm (${pendingNotes.length})</span>
             <div class="thc-inline-pills">
               ${hasMoreTodo ? `<button type="button" class="thc-link-pill" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Tất cả (${pendingNotes.length}) ▾`}</button>` : ''}
               <button type="button" class="thc-link-pill" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm'}</button>
               <button type="button" class="thc-link-pill" id="btnThcTodoOpenAll">Sổ ›</button>
             </div>
           </div>
-          ${todoAddHtml}
-          ${todoListHtml}
+          <div class="thc-sec-body">
+            ${todoAddHtml}
+            ${todoListHtml}
+          </div>
         </div>`
       : '';
 
@@ -2005,7 +2036,17 @@
       ? `<div class="thc-ops-row thc-ops-alerts">${actionAlertsHtml}</div>`
       : '';
 
-    const heroCardHtml = `
+    const alertCnt = actionAlertsHtml ? (actionAlertsHtml.match(/class="thc-alert-row/g) || []).length : 0;
+    const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0);
+
+    const personalBadgeHtml = personalTodayTotal > 0
+      ? `<span class="thc-scope-badge is-personal">${personalTodayTotal} tiết</span>`
+      : '';
+    const schoolBadgeHtml = schoolUrgentCount > 0
+      ? `<span class="thc-scope-badge is-urgent">${schoolUrgentCount}</span>`
+      : '';
+
+    const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-hero-banner tone-${countdownTone}">
           <div class="thc-hero-top">
@@ -2016,24 +2057,34 @@
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
           </div>
         </div>
-        <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-          <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
-          <span class="thc-ql-chev">›</span>
-        </button>
+        <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
+          <button type="button" class="thc-scope-btn is-personal ${activeScope === 'personal' ? 'active' : ''}" data-thc-scope="personal" aria-selected="${activeScope === 'personal' ? 'true' : 'false'}">
+            <span>⭐ Cá nhân</span>${personalBadgeHtml}
+          </button>
+          <button type="button" class="thc-scope-btn is-school ${activeScope === 'school' ? 'active' : ''}" data-thc-scope="school" aria-selected="${activeScope === 'school' ? 'true' : 'false'}">
+            <span>🏫 Toàn trường</span>${schoolBadgeHtml}
+          </button>
+        </div>
       </div>
+    `;
+
+    const schoolSearchHtml = `
+      <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
+        <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
+        <span class="thc-ql-chev">›</span>
+      </button>
     `;
 
     const schoolOpsCardHtml = `
       <div class="thc-card thc-ops-card">
         <div class="thc-sec-head is-school">
-          <span class="thc-sec-title">📋 Điều hành trường hôm nay</span>
+          <span class="thc-sec-title">📋 Điều hành hôm nay</span>
         </div>
         <div class="thc-ops-body">
           ${alertsRowHtml}
           ${examRowHtml}
           ${dutyRowHtml}
           ${subRowHtml}
-          ${todoRowHtml}
         </div>
       </div>
     `;
@@ -2042,13 +2093,23 @@
       <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
     `;
 
+    const paneBodyHtml = activeScope === 'personal'
+      ? `${mySchedHtml}${todoCardHtml}`
+      : `${schoolSearchHtml}${schoolOpsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
+
     card.innerHTML = `
-      ${heroCardHtml}
-      ${mySchedHtml}
-      ${schoolOpsCardHtml}
-      ${tomorrowPrepHtml}
-      ${footMetaHtml}
+      ${heroTopZoneHtml}
+      ${paneBodyHtml}
     `;
+    card.querySelectorAll('.thc-scope-btn[data-thc-scope]').forEach((sBtn) => {
+      sBtn.addEventListener('click', () => {
+        const nextScope = sBtn.dataset.thcScope === 'personal' ? 'personal' : 'school';
+        if (nextScope !== activeScope) {
+          setHomeScopeMode(nextScope);
+          renderHomeCard();
+        }
+      });
+    });
     const quickLookupBtn = card.querySelector('#btnThcQuickLookup');
     if (quickLookupBtn) {
       quickLookupBtn.addEventListener('click', () => {
@@ -2066,11 +2127,12 @@
     const tmrSchedBtn = card.querySelector('#btnThcTmrMySched');
     if (tmrSchedBtn) {
       tmrSchedBtn.addEventListener('click', () => {
+        setHomeScopeMode('personal');
         _schedViewMode = 'tomorrow';
         renderHomeCard();
         setTimeout(() => {
-          document.querySelector('#todayHomeCard .thc-my-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 60);
+          document.querySelector('#todayHomeCard .thc-my-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
       });
     }
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
