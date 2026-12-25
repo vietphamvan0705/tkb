@@ -7406,7 +7406,7 @@
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         btn.textContent = 'Đang mở...';
-        await activateSavedSession(btn.dataset.id, false);
+        await activateSavedSession(btn.dataset.id, false, { preserveMainTab: true });
         closeModal();
         notifyCurrentTab();
       });
@@ -13011,9 +13011,7 @@
     if (els.selActiveSession) {
       els.selActiveSession.addEventListener('change', () => {
         if (els.selActiveSession.value) {
-          const curMainTab = document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || '';
-          const preserveMainTab = Boolean(curMainTab && curMainTab !== 'data');
-          activateSavedSession(els.selActiveSession.value, false, { preserveMainTab });
+          activateSavedSession(els.selActiveSession.value, false, { preserveMainTab: true });
         }
       });
     }

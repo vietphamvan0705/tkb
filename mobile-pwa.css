@@ -1157,9 +1157,28 @@
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
   }
+  #groupFreeCard > div:first-child > div:last-child {
+    width: 100% !important;
+  }
   #groupFreeCard #btnSuggestAllDeptMeetings {
     width: 100% !important;
+    min-height: 40px !important;
     justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #groupFreeCard #groupTeacherDropdownPanel,
+  #obsTargetDropdownPanel,
+  #freeSubjDropdownPanel {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    top: auto !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 62dvh !important;
+    z-index: 10030 !important;
+    box-sizing: border-box !important;
   }
   #groupFreeCard #btnGroupClear {
     grid-column: span 2 !important;
@@ -1182,7 +1201,43 @@
     box-sizing: border-box !important;
   }
   .free-filter-row-top #selFreePeriod {
+    grid-column: auto !important;
+  }
+  #freeMultiSubjWrap > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #freeMultiSubjWrap > div > span:first-child,
+  #freeMultiSubjWrap #freeSubjDropdownWrap,
+  #freeMultiSubjWrap #btnFreeSubjDropdown,
+  #freeMultiSubjWrap #selFreeDept,
+  #freeMultiSubjWrap select,
+  #freeMultiSubjWrap input[type="text"],
+  #freeMultiSubjWrap input[type="search"] {
     grid-column: span 2 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+  }
+  #freeMultiSubjWrap #btnFreeSubjDropdown {
+    justify-content: space-between !important;
+  }
+  #freeMultiSubjWrap button,
+  #freeMultiSubjWrap label {
+    width: 100% !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    font-size: 12px !important;
   }
   .free-filter-row-top select,
   .free-filter-row-top label,
