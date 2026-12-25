@@ -1784,157 +1784,14 @@
       ? `<div class="thc-active-tkb">📌 <strong>${escapeHtml(_todaySessionInfo.name || 'TKB')}</strong>${effText ? ` <span>(${escapeHtml(effText)})</span>` : ''}</div>`
       : '';
 
-    const countdownHtml = slot.countdownText
-      ? `<div class="thc-countdown tone-${slot.countdownTone || 'off'}">${escapeHtml(slot.countdownText)}</div>`
-      : '';
-
-    // 5) Banner Lịch thi hôm nay / ngày mai (tự ẩn hoàn toàn khi không có kỳ thi)
-    const upcomingExams = getUpcomingExamSlots();
-    const hasTodayExam = upcomingExams.some((e) => e.isToday);
-    const examBannerHtml = upcomingExams.length
-      ? `<div class="thc-exam-box ${hasTodayExam ? 'is-today' : ''}">
-          <div class="thc-exam-head">
-            <span>${hasTodayExam ? '🔴 Lịch thi HÔM NAY' : '🗓️ Lịch thi NGÀY MAI'} (${upcomingExams.length} buổi)</span>
-            <button type="button" class="thc-exam-open-btn" id="btnThcOpenExamRooms">Xem phòng →</button>
-          </div>
-          ${upcomingExams.slice(0, 2).map((ex) => {
-            const tag = ex.isToday ? 'Hôm nay' : 'Ngày mai';
-            const meta = [tag, ex.session, ex.timeRange, ex.roomCnt ? `${ex.roomCnt} phòng` : ''].filter(Boolean).join(' • ');
-            return `<div class="thc-exam-item"><strong>${escapeHtml(ex.title)}</strong>${meta ? ` <span style="color:#475569;">(${escapeHtml(meta)})</span>` : ''}</div>`;
-          }).join('')}
-        </div>`
-      : '';
-
-    // 4) Thanh Trực ban tức thời (số lớp đang học + tiết tới + GV trực ban hôm nay)
-    const liveDuty = getLiveDutySummary(slot);
-    let dutyStripHtml = '';
-    if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
-      const line1 = liveDuty.isLive
-        ? `🏫 Đang học: ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
-        : `🏫 Trực ban hôm nay (${slot.badgeText})`;
-      const ns = liveDuty.nextSlot;
-      if (ns) {
-        const line2 = `⏭️ Tiết tới (${ns.sessLabel} T${ns.periodNum} • ${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`;
-        const line3 = liveDuty.dutyNames.length ? `Trực ban: ${liveDuty.dutyNames.join(', ')}` : '';
-        dutyStripHtml = `
-          <div class="thc-duty-box">
-            <div class="thc-duty-main">
-              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
-              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
-              ${line3 ? `<span class="thc-duty-line3">${escapeHtml(line3)}</span>` : ''}
-            </div>
-            <div class="thc-duty-actions">
-              <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
-              <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
-            </div>
-          </div>
-        `;
-      } else {
-        const line2 = liveDuty.dutyNames.length
-          ? `Trực ban: ${liveDuty.dutyNames.join(', ')}`
-          : 'Bấm xem chi tiết từng lớp đang học';
-        dutyStripHtml = `
-          <button type="button" class="thc-duty-strip" id="btnThcLiveDuty">
-            <div class="thc-duty-main">
-              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
-              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
-            </div>
-            <span class="thc-duty-go">Xem ›</span>
-          </button>
-        `;
-      }
-    }
-
-    // 1 & 2) Lịch cá nhân (GV & Lớp: Hôm nay | Ngày mai | Cả tuần + cảnh báo phát sinh + bấm mở TKB)
-    const pinnedList = getPinnedTeachers();
-    const pinTeaCnt = pinnedList.filter((k) => !String(k).startsWith(CLASS_PIN_PREFIX)).length;
-    const pinClsCnt = pinnedList.length - pinTeaCnt;
-    const pinBadgeParts = [];
-    if (pinTeaCnt) pinBadgeParts.push(`${pinTeaCnt} GV`);
-    if (pinClsCnt) pinBadgeParts.push(`${pinClsCnt} lớp`);
-    const mySchedHtml = `
-      <div class="thc-my-box">
-        <div class="thc-my-head">
-          <span>⭐ Lịch cá nhân${pinBadgeParts.length ? ` (${pinBadgeParts.join(', ')})` : ''}</span>
-          <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn GV / Lớp'}</button>
-        </div>
-        <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
-          <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
-        </div>
-        ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
-      </div>
-    `;
-
-    // 3) Việc cần làm hôm nay (nối thẳng sổ Ghi chú tuần fet_quick_notes_v1)
-    const allNotes = loadQuickNotesList();
-    const pendingNotes = allNotes.filter((n) => n && !n.done);
-    const maxTodo = 3;
-    const shownNotes = _todoExpanded ? pendingNotes : pendingNotes.slice(0, maxTodo);
-    const hasMoreTodo = pendingNotes.length > maxTodo;
-    const todoAddHtml = _todoAdding
-      ? `<div class="thc-todo-add-row">
-          <input type="text" id="inpThcQuickNote" class="thc-todo-input" placeholder="Nhập việc cần làm..." autocomplete="off" />
-          <button type="button" class="thc-todo-save-btn" id="btnThcSaveNote">Lưu</button>
-        </div>`
-      : '';
-    const todoListHtml = shownNotes.length
-      ? `<div class="thc-todo-list">${shownNotes.map((n) => `
-          <label class="thc-todo-row">
-            <input type="checkbox" class="thc-todo-chk" data-note-id="${escapeHtml(n.id)}" />
-            <span class="thc-todo-text">${escapeHtml(n.text)}</span>
-            ${n.createdAt ? `<span class="thc-todo-date">${escapeHtml(n.createdAt)}</span>` : ''}
-          </label>
-        `).join('')}</div>`
-      : '';
-    const todoBoxHtml = `
-      <div class="thc-todo-box ${pendingNotes.length === 0 && !_todoAdding ? 'is-empty' : ''}">
-        <div class="thc-todo-head">
-          <span>📌 ${pendingNotes.length > 0 ? `Việc cần làm (${pendingNotes.length})` : 'Chưa có việc cần làm'}</span>
-          <div class="thc-head-btns">
-            ${hasMoreTodo ? `<button type="button" class="thc-todo-btn" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Xem hết (${pendingNotes.length}) ▾`}</button>` : ''}
-            <button type="button" class="thc-todo-btn" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm việc'}</button>
-            <button type="button" class="thc-todo-btn" id="btnThcTodoOpenAll">Mở sổ</button>
-          </div>
-        </div>
-        ${todoAddHtml}
-        ${todoListHtml}
-      </div>
-    `;
-
-    // Khối Dạy thay hôm nay
-    const todaySub = getTodaySubstitutesData();
-    const totalSubToday = todaySub.items.length;
-    const maxPreview = 2;
-    const visibleSubs = _subExpanded ? todaySub.items : todaySub.items.slice(0, maxPreview);
-    const hasMoreSubs = totalSubToday > maxPreview;
-    const isMobShort = typeof global.innerWidth === 'number' && global.innerWidth <= 900;
-    const fmtHomeTea = (nm) => isMobShort ? compactShortTeacher(nm) : nm;
-    const absNote = todaySub.absences.length
-      ? `<div class="thc-sub-abs">📋 Báo nghỉ hôm nay (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${fmtHomeTea(a.teacher)} (${a.session || ''})`)).join(', ')}</div>`
-      : '';
-    const subItemsHtml = totalSubToday > 0
-      ? `<div class="thc-sub-list">${visibleSubs.map((it) => `<div class="thc-sub-item">${escapeHtml(it.summary)}</div>`).join('')}</div>`
-      : `<div class="thc-sub-empty">${todaySub.totalAllWeek > 0 ? `Hôm nay chưa có tiết dạy thay (cả tuần có ${todaySub.totalAllWeek} phương án).` : 'Chưa có phân công dạy thay hôm nay.'}</div>`;
-    const todaySubHtml = `
-      <div class="thc-sub-box ${totalSubToday > 0 ? 'has-items' : ''}">
-        <div class="thc-sub-head${hasMoreSubs ? '' : ' is-single-btn'}">
-          <span>🔄 Dạy thay hôm nay${totalSubToday > 0 ? ` <strong>(${totalSubToday})</strong>` : ''}</span>
-          <div class="thc-head-btns">
-            ${hasMoreSubs ? `<button type="button" class="thc-sub-tgl-btn" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
-            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">${hasMoreSubs ? 'Mở tab' : 'Mở tab ›'}</button>
-          </div>
-        </div>
-        ${absNote}
-        ${subItemsHtml}
-      </div>
-    `;
-
-    const actionAlertsHtml = buildHomeActionAlertsHtml();
+    const countdownText = slot.countdownText || `${slotBadge}`;
+    const countdownTone = slot.countdownTone || 'off';
 
     // Thẻ gọn "Chuẩn bị Ngày mai" tự hiện vào buổi tối (sau giờ nghỉ tối) hoặc Chủ Nhật
     let tomorrowPrepHtml = '';
+    let hasTomorrowPrep = false;
+    const isMobShort = typeof global.innerWidth === 'number' && global.innerWidth <= 900;
+    const fmtHomeTea = (nm) => isMobShort ? compactShortTeacher(nm) : nm;
     try {
       const nowDt = new Date();
       const cfgPt = loadPeriodTimesCfg();
@@ -1944,6 +1801,7 @@
       if (isEveningOrSun) {
         const tmr = collectDailyBulletinData(1);
         if (tmr && tmr.dayLabel && tmr.dayLabel !== 'Chủ Nhật') {
+          hasTomorrowPrep = true;
           const mDuty = (tmr.dutyMorning || []).filter(Boolean).map(fmtHomeTea);
           const aDuty = (tmr.dutyAfternoon || []).filter(Boolean).map(fmtHomeTea);
           let dutyLine = '🛡️ Trực ban: Chưa phân công';
@@ -1983,7 +1841,7 @@
             ? `<div class="thc-tmr-line">${escapeHtml(extraParts.join(' • '))}</div>`
             : '';
           tomorrowPrepHtml = `
-            <div class="thc-tmr-box" id="thcTomorrowPrepBox">
+            <div class="thc-card thc-tmr-box" id="thcTomorrowPrepBox">
               <div class="thc-tmr-head">
                 <span>🌅 Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
               </div>
@@ -2004,42 +1862,190 @@
       }
     } catch (_) {}
 
-    const quickLookupHtml = `
-      <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-        <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
-        <span class="thc-ql-go">Tra cứu ›</span>
-      </button>
-    `;
-    card.innerHTML = `
-      <div class="thc-head">
-        <div>
-          <div class="thc-title">⚡ Hôm nay của trường</div>
-          <div class="thc-sub">${slot.dayName}, ${slot.dateStr} • ${slot.timeStr}</div>
+    // Lịch thi: chỉ hiện mục Hôm nay (hoặc Ngày mai khi chưa hiện thẻ Chuẩn bị Ngày mai để tránh lặp 2 lần)
+    const upcomingExams = getUpcomingExamSlots().filter((e) => e.isToday || !hasTomorrowPrep);
+    const hasTodayExam = upcomingExams.some((e) => e.isToday);
+    const examRowHtml = upcomingExams.length
+      ? `<div class="thc-ops-row thc-ops-exam ${hasTodayExam ? 'is-today' : ''}">
+          <div class="thc-ops-row-head">
+            <span class="thc-ops-lbl">${hasTodayExam ? '🔴 Lịch thi HÔM NAY' : '🗓️ Lịch thi NGÀY MAI'} (${upcomingExams.length} buổi)</span>
+            <button type="button" class="thc-link-pill is-exam" id="btnThcOpenExamRooms">Xem phòng ›</button>
+          </div>
+          <div class="thc-ops-exam-list">
+            ${upcomingExams.slice(0, 2).map((ex) => {
+              const meta = [ex.session, ex.timeRange, ex.roomCnt ? `${ex.roomCnt} phòng` : ''].filter(Boolean).join(' • ');
+              return `<div class="thc-ops-subline"><strong>${escapeHtml(ex.title)}</strong>${meta ? ` <span>(${escapeHtml(meta)})</span>` : ''}</div>`;
+            }).join('')}
+          </div>
+        </div>`
+      : '';
+
+    // Trực ban tức thời (gọn thành 1 mục sạch trong thẻ Tình hình trường)
+    const liveDuty = getLiveDutySummary(slot);
+    let dutyRowHtml = '';
+    if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
+      const line1 = liveDuty.isLive
+        ? `🏫 Đang học ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
+        : `🏫 Trực ban hôm nay`;
+      const ns = liveDuty.nextSlot;
+      const dutyPeople = liveDuty.dutyNames.length ? `Trực ban: ${liveDuty.dutyNames.join(', ')}` : '';
+      if (ns) {
+        const line2 = `⏭️ Tiết tới (${ns.sessLabel} T${ns.periodNum} • ${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`;
+        dutyRowHtml = `
+          <div class="thc-ops-row">
+            <div class="thc-duty-main">
+              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
+              ${dutyPeople ? `<span class="thc-duty-line3">${escapeHtml(dutyPeople)}</span>` : ''}
+            </div>
+            <div class="thc-duty-actions">
+              <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
+              <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
+            </div>
+          </div>
+        `;
+      } else {
+        dutyRowHtml = `
+          <div class="thc-ops-row thc-ops-inline" id="btnThcLiveDuty" role="button" tabindex="0">
+            <div class="thc-duty-main">
+              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+              <span class="thc-duty-line3">${escapeHtml(dutyPeople || 'Chạm xem chi tiết các lớp')}</span>
+            </div>
+            <span class="thc-link-pill">Xem ›</span>
+          </div>
+        `;
+      }
+    }
+
+    // Lịch cá nhân (đưa lên ngay vị trí trung tâm, nền trắng tinh gọn)
+    const pinnedList = getPinnedTeachers();
+    const pinTeaCnt = pinnedList.filter((k) => !String(k).startsWith(CLASS_PIN_PREFIX)).length;
+    const pinClsCnt = pinnedList.length - pinTeaCnt;
+    const pinBadgeParts = [];
+    if (pinTeaCnt) pinBadgeParts.push(`${pinTeaCnt} GV`);
+    if (pinClsCnt) pinBadgeParts.push(`${pinClsCnt} lớp`);
+    const mySchedHtml = `
+      <div class="thc-card thc-my-box">
+        <div class="thc-my-head">
+          <span>⭐ Lịch cá nhân${pinBadgeParts.length ? ` <em>(${pinBadgeParts.join(', ')})</em>` : ''}</span>
+          <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn GV / Lớp'}</button>
         </div>
-        <span class="thc-pill tone-${slot.countdownTone || 'off'}">${escapeHtml(slotBadge)}</span>
+        <div class="thc-day-seg" role="tablist" aria-label="Chọn phạm vi lịch cá nhân">
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'today' ? 'active' : ''}" data-thc-mode="today">Hôm nay</button>
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
+          <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
+        </div>
+        ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
       </div>
-      ${countdownHtml}
-      ${tomorrowPrepHtml}
-      ${quickLookupHtml}
-      ${actionAlertsHtml}
-      ${examBannerHtml}
-      ${dutyStripHtml}
+    `;
+
+    // Việc cần làm: tự ẩn hoàn toàn khi 0 việc (vì đã có nút 📌 Ghi chú trên topbar)
+    const allNotes = loadQuickNotesList();
+    const pendingNotes = allNotes.filter((n) => n && !n.done);
+    const maxTodo = 3;
+    const shownNotes = _todoExpanded ? pendingNotes : pendingNotes.slice(0, maxTodo);
+    const hasMoreTodo = pendingNotes.length > maxTodo;
+    const todoAddHtml = _todoAdding
+      ? `<div class="thc-todo-add-row">
+          <input type="text" id="inpThcQuickNote" class="thc-todo-input" placeholder="Nhập việc cần làm..." autocomplete="off" />
+          <button type="button" class="thc-todo-save-btn" id="btnThcSaveNote">Lưu</button>
+        </div>`
+      : '';
+    const todoListHtml = shownNotes.length
+      ? `<div class="thc-todo-list">${shownNotes.map((n) => `
+          <label class="thc-todo-row">
+            <input type="checkbox" class="thc-todo-chk" data-note-id="${escapeHtml(n.id)}" />
+            <span class="thc-todo-text">${escapeHtml(n.text)}</span>
+            ${n.createdAt ? `<span class="thc-todo-date">${escapeHtml(n.createdAt)}</span>` : ''}
+          </label>
+        `).join('')}</div>`
+      : '';
+    const todoRowHtml = (pendingNotes.length > 0 || _todoAdding)
+      ? `<div class="thc-ops-row">
+          <div class="thc-ops-row-head">
+            <span class="thc-ops-lbl is-todo">📌 Việc cần làm (${pendingNotes.length})</span>
+            <div class="thc-inline-pills">
+              ${hasMoreTodo ? `<button type="button" class="thc-link-pill" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Tất cả (${pendingNotes.length}) ▾`}</button>` : ''}
+              <button type="button" class="thc-link-pill" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm'}</button>
+              <button type="button" class="thc-link-pill" id="btnThcTodoOpenAll">Sổ ›</button>
+            </div>
+          </div>
+          ${todoAddHtml}
+          ${todoListHtml}
+        </div>`
+      : '';
+
+    // Dạy thay hôm nay (siêu gọn 1 dòng khi không có tiết, xổ gọn khi có biến động)
+    const todaySub = getTodaySubstitutesData();
+    const totalSubToday = todaySub.items.length;
+    const maxPreview = 2;
+    const visibleSubs = _subExpanded ? todaySub.items : todaySub.items.slice(0, maxPreview);
+    const hasMoreSubs = totalSubToday > maxPreview;
+    const absNote = todaySub.absences.length
+      ? `<div class="thc-sub-abs">🗓️ Báo nghỉ (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${fmtHomeTea(a.teacher)} (${a.session || ''})`)).join(', ')}</div>`
+      : '';
+    const subRowHtml = (totalSubToday > 0 || todaySub.absences.length > 0)
+      ? `<div class="thc-ops-row">
+          <div class="thc-ops-row-head">
+            <span class="thc-ops-lbl is-sub">🔄 Dạy thay hôm nay <strong>(${totalSubToday})</strong></span>
+            <div class="thc-inline-pills">
+              ${hasMoreSubs ? `<button type="button" class="thc-link-pill is-sub" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
+              <button type="button" class="thc-link-pill is-sub" id="btnThcOpenSub">Mở tab ›</button>
+            </div>
+          </div>
+          ${absNote}
+          ${totalSubToday > 0 ? `<div class="thc-sub-list">${visibleSubs.map((it) => `<div class="thc-sub-item">${escapeHtml(it.summary)}</div>`).join('')}</div>` : ''}
+        </div>`
+      : `<div class="thc-ops-row thc-ops-inline">
+          <div class="thc-duty-main">
+            <span class="thc-ops-lbl-muted">🔄 Dạy thay hôm nay</span>
+            <span class="thc-duty-line3">${todaySub.totalAllWeek > 0 ? `Chưa có tiết hôm nay (cả tuần: ${todaySub.totalAllWeek})` : 'Chưa có biến động hôm nay'}</span>
+          </div>
+          <button type="button" class="thc-link-pill" id="btnThcOpenSub">Mở ›</button>
+        </div>`;
+
+    const actionAlertsHtml = buildHomeActionAlertsHtml();
+    const alertsRowHtml = actionAlertsHtml
+      ? `<div class="thc-ops-row thc-ops-alerts">${actionAlertsHtml}</div>`
+      : '';
+
+    const heroCardHtml = `
+      <div class="thc-card thc-hero-card">
+        <div class="thc-hero-top">
+          <div class="thc-hero-left">
+            <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
+            <div class="thc-hero-status tone-${countdownTone}">${escapeHtml(countdownText)}</div>
+          </div>
+          <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
+        </div>
+        <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
+          <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
+          <span class="thc-ql-go">Tra cứu ›</span>
+        </button>
+      </div>
+    `;
+
+    const schoolOpsCardHtml = `
+      <div class="thc-card thc-ops-card">
+        <div class="thc-ops-head">📋 Tình hình trường hôm nay</div>
+        ${alertsRowHtml}
+        ${examRowHtml}
+        ${dutyRowHtml}
+        ${subRowHtml}
+        ${todoRowHtml}
+      </div>
+    `;
+
+    const footMetaHtml = `
+      <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
+    `;
+
+    card.innerHTML = `
+      ${heroCardHtml}
       ${mySchedHtml}
-      ${todoBoxHtml}
-      ${todaySubHtml}
-      <div class="thc-stats">
-        <div class="thc-stat"><strong>${counts.classes}</strong><span>Lớp</span></div>
-        <div class="thc-stat"><strong>${counts.teachers}</strong><span>GV</span></div>
-        <div class="thc-stat"><strong>${obsCount}</strong><span>Dự giờ</span></div>
-        <div class="thc-stat"><strong>${subCount}</strong><span>Dạy thay</span></div>
-      </div>
-      <div class="thc-actions">
-        <button type="button" class="thc-btn" data-thc-tab="audit">📋 Trực ban</button>
-        <button type="button" class="thc-btn" data-thc-tab="free">🔍 GV trống</button>
-        <button type="button" class="thc-btn" data-thc-tab="substitute">🔄 Dạy thay</button>
-        <button type="button" class="thc-btn" data-thc-action="exam">📝 Lịch thi</button>
-        <button type="button" class="thc-btn thc-btn-bulletin" id="btnThcDailyBulletin">📰 Bản tin ngày</button>
-      </div>
+      ${schoolOpsCardHtml}
+      ${tomorrowPrepHtml}
+      ${footMetaHtml}
     `;
     const quickLookupBtn = card.querySelector('#btnThcQuickLookup');
     if (quickLookupBtn) {
