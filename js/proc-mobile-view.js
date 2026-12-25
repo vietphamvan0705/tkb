@@ -1,0 +1,306 @@
+/**
+ * Chế độ CHỈ XEM gọn nhẹ cho Lịch thi & Phân phòng coi thi trên Điện thoại
+ * - Đọc trực tiếp từ localStorage (fet_proctoring_state_v1 / fet_proctoring_indep_v1)
+ * - Không có nút sửa / khóa / đổi để tránh bấm nhầm làm lệch lịch thi
+ */
+(function (global) {
+  'use strict';
+
+  const KEY_TKB = 'fet_proctoring_state_v1';
+  const KEY_INDEP = 'fet_proctoring_indep_v1';
+
+  let _modalEl = null;
+  let _activeMode = 'tkb';
+  let _activeTab = 'schedule'; // 'schedule' | 'rooms'
+  let _activeSlotId = '';
+
+  function escapeHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadModeState(mode) {
+    const key = mode === 'independent' ? KEY_INDEP : KEY_TKB;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return obj && typeof obj === 'object' ? obj : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getDisplayRoomName(state, roomKey) {
+    const renames = (state && state.roomRenames) || {};
+    if (renames[roomKey]) return String(renames[roomKey]);
+    return String(roomKey || '');
+  }
+
+  function formatSlotTitle(slot) {
+    const parts = [];
+    if (slot.date) parts.push(slot.date);
+    if (slot.session) parts.push(slot.session);
+    if (slot.subject) parts.push(slot.subject);
+    else if (slot.name) parts.push(slot.name);
+    return parts.join(' • ') || 'Buổi thi';
+  }
+
+  function formatSlotTime(slot) {
+    const ws = String(slot.workStart || slot.timeStart || '').trim();
+    const we = String(slot.workEnd || slot.timeEnd || '').trim();
+    if (ws && we) return `${ws}–${we}`;
+    return ws || we || '';
+  }
+
+  function ensureModal() {
+    if (_modalEl) return _modalEl;
+    const wrap = document.createElement('div');
+    wrap.id = 'procMobileBackdrop';
+    wrap.className = 'pmv-backdrop';
+    wrap.innerHTML = `
+      <div class="pmv-sheet" role="dialog" aria-modal="true" aria-labelledby="pmvTitle">
+        <div class="pmv-head">
+          <div>
+            <h3 id="pmvTitle">📝 Lịch thi &amp; Phân phòng</h3>
+            <p id="pmvSub">Chế độ chỉ xem trên điện thoại</p>
+          </div>
+          <button type="button" class="pmv-close" id="btnClosePmv" aria-label="Đóng">✕</button>
+        </div>
+        <div class="pmv-tabs-wrap">
+          <div class="pmv-mode-row" id="pmvModeRow" style="display:none;">
+            <button type="button" class="pmv-mode-btn" data-pmv-mode="tkb">Theo TKB</button>
+            <button type="button" class="pmv-mode-btn" data-pmv-mode="independent">Ngoài TKB</button>
+          </div>
+          <div class="pmv-tab-row">
+            <button type="button" class="pmv-tab-btn active" data-pmv-tab="schedule">🗓️ Lịch thi</button>
+            <button type="button" class="pmv-tab-btn" data-pmv-tab="rooms">🏫 Phân phòng</button>
+          </div>
+        </div>
+        <div class="pmv-body" id="pmvBody"></div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) close();
+    });
+    wrap.querySelector('#btnClosePmv').addEventListener('click', close);
+    wrap.querySelectorAll('.pmv-mode-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        _activeMode = b.dataset.pmvMode;
+        _activeSlotId = '';
+        render();
+      });
+    });
+    wrap.querySelectorAll('.pmv-tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        _activeTab = b.dataset.pmvTab;
+        render();
+      });
+    });
+    _modalEl = wrap;
+    return wrap;
+  }
+
+  function renderScheduleList(state, slots, body) {
+    if (!slots.length) {
+      body.innerHTML = '<div class="pmv-empty">Chưa có buổi thi nào trong dữ liệu đã đồng bộ.</div>';
+      return;
+    }
+    const assignments = state.assignments || {};
+    const html = slots.map((slot, idx) => {
+      const asg = assignments[slot.id];
+      const roomKeys = asg && asg.rooms ? Object.keys(asg.rooms) : [];
+      const isDone = roomKeys.length > 0;
+      const timeStr = formatSlotTime(slot);
+      const roomCnt = slot.roomCount || roomKeys.length || 0;
+      const wave = slot.waveName ? `<span class="pmv-chip pmv-chip-gray">${escapeHtml(slot.waveName)}</span>` : '';
+      return `
+        <button type="button" class="pmv-slot-card ${isDone ? 'is-done' : ''}" data-pmv-slot="${escapeHtml(slot.id)}">
+          <div class="pmv-slot-top">
+            <span class="pmv-slot-idx">#${idx + 1}</span>
+            <strong class="pmv-slot-title">${escapeHtml(slot.subject || slot.name || ('Buổi ' + (idx + 1)))}</strong>
+            <span class="pmv-badge ${isDone ? 'ok' : 'wait'}">${isDone ? 'Đã xếp' : 'Chưa xếp'}</span>
+          </div>
+          <div class="pmv-slot-meta">
+            ${slot.date ? `<span>📅 ${escapeHtml(slot.date)}</span>` : ''}
+            ${slot.session ? `<span>🌤 ${escapeHtml(slot.session)}</span>` : ''}
+            ${timeStr ? `<span>⏰ ${escapeHtml(timeStr)}</span>` : ''}
+            ${roomCnt ? `<span>🏫 ${roomCnt} phòng</span>` : ''}
+            ${wave}
+          </div>
+        </button>
+      `;
+    }).join('');
+    body.innerHTML = `<div class="pmv-list">${html}</div>`;
+    body.querySelectorAll('[data-pmv-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        _activeSlotId = btn.dataset.pmvSlot;
+        _activeTab = 'rooms';
+        render();
+      });
+    });
+  }
+
+  function renderRoomAssignments(state, slots, body) {
+    if (!slots.length) {
+      body.innerHTML = '<div class="pmv-empty">Chưa có buổi thi nào để xem phân phòng.</div>';
+      return;
+    }
+    const assignments = state.assignments || {};
+    if (!_activeSlotId || !slots.some((s) => s.id === _activeSlotId)) {
+      const firstAssigned = slots.find((s) => assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0);
+      _activeSlotId = (firstAssigned || slots[0]).id;
+    }
+    const slot = slots.find((s) => s.id === _activeSlotId) || slots[0];
+    const asg = assignments[slot.id] || null;
+    const roomsObj = (asg && asg.rooms) || {};
+    const hallArr = (asg && Array.isArray(asg.hall)) ? asg.hall.filter(Boolean) : [];
+    const roomKeys = Object.keys(roomsObj).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+
+    const optionsHtml = slots.map((s, idx) => {
+      const ok = assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0;
+      const lbl = `${ok ? '✅ ' : '⏳ '}#${idx + 1}: ${formatSlotTitle(s)}`;
+      return `<option value="${escapeHtml(s.id)}" ${s.id === slot.id ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+    }).join('');
+
+    const timeStr = formatSlotTime(slot);
+    let tableHtml = '';
+    if (!roomKeys.length) {
+      tableHtml = '<div class="pmv-empty">Buổi thi này chưa được xếp phòng trên máy tính.</div>';
+    } else {
+      const rowsHtml = roomKeys.map((rk) => {
+        const list = Array.isArray(roomsObj[rk]) ? roomsObj[rk] : (roomsObj[rk] ? [roomsObj[rk]] : []);
+        const gt1 = list[0] ? escapeHtml(list[0]) : '—';
+        const gt2 = list[1] ? escapeHtml(list[1]) : '—';
+        return `
+          <tr>
+            <td class="pmv-td-room">${escapeHtml(getDisplayRoomName(state, rk))}</td>
+            <td>${gt1}</td>
+            <td>${gt2}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tableHtml = `
+        <div class="pmv-tbl-wrap">
+          <table class="pmv-tbl">
+            <thead>
+              <tr>
+                <th style="width:72px;">Phòng</th>
+                <th>GT 1</th>
+                <th>GT 2</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    const hallHtml = hallArr.length
+      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill">${escapeHtml(h)}</span>`).join(' ')}</div>`
+      : '';
+
+    body.innerHTML = `
+      <div class="pmv-slot-picker">
+        <select id="pmvSlotSelect" class="pmv-select" title="Chọn buổi thi để xem phân phòng">${optionsHtml}</select>
+        ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
+      </div>
+      ${tableHtml}
+      ${hallHtml}
+    `;
+
+    const sel = body.querySelector('#pmvSlotSelect');
+    if (sel) {
+      sel.addEventListener('change', () => {
+        _activeSlotId = sel.value;
+        render();
+      });
+    }
+  }
+
+  function render() {
+    const el = ensureModal();
+    const stTkb = loadModeState('tkb');
+    const stInd = loadModeState('independent');
+    const hasTkb = !!(stTkb && Array.isArray(stTkb.slots) && stTkb.slots.length);
+    const hasInd = !!(stInd && Array.isArray(stInd.slots) && stInd.slots.length);
+
+    if (_activeMode === 'tkb' && !hasTkb && hasInd) _activeMode = 'independent';
+    if (_activeMode === 'independent' && !hasInd && hasTkb) _activeMode = 'tkb';
+
+    const modeRow = el.querySelector('#pmvModeRow');
+    modeRow.style.display = (hasTkb && hasInd) ? 'grid' : 'none';
+    el.querySelectorAll('.pmv-mode-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pmvMode === _activeMode);
+    });
+    el.querySelectorAll('.pmv-tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.pmvTab === _activeTab);
+    });
+
+    const state = _activeMode === 'independent' ? stInd : stTkb;
+    const subEl = el.querySelector('#pmvSub');
+    const body = el.querySelector('#pmvBody');
+
+    if (!state || !Array.isArray(state.slots) || !state.slots.length) {
+      subEl.textContent = 'Chưa có dữ liệu kỳ thi (hãy đồng bộ từ PC)';
+      body.innerHTML = '<div class="pmv-empty">Chưa có lịch thi nào được lưu trên thiết bị này.<br>Hãy đẩy dữ liệu từ PC lên Cloud rồi bấm <strong>Tải về máy</strong>.</div>';
+      return;
+    }
+
+    const slots = state.slots;
+    const assignedCnt = slots.filter((s) => state.assignments && state.assignments[s.id] && state.assignments[s.id].rooms && Object.keys(state.assignments[s.id].rooms).length > 0).length;
+    const examTitle = state.activePresetName ? `${state.activePresetName} • ` : '';
+    subEl.textContent = `${examTitle}${slots.length} buổi (đã xếp ${assignedCnt}/${slots.length})`;
+
+    if (_activeTab === 'rooms') renderRoomAssignments(state, slots, body);
+    else renderScheduleList(state, slots, body);
+  }
+
+  function open(defaultTab) {
+    if (defaultTab) _activeTab = defaultTab;
+    render();
+    ensureModal().classList.add('open');
+  }
+
+  function close() {
+    if (_modalEl) _modalEl.classList.remove('open');
+  }
+
+  function injectMoreMenuItem() {
+    const grid = document.querySelector('#mobileMoreSheet .mobile-more-grid');
+    if (!grid || document.getElementById('btnMoreProcMobileView')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnMoreProcMobileView';
+    btn.className = 'mm-item';
+    btn.style.cssText = 'grid-column:span 2;background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6;';
+    btn.innerHTML = '<span>📝</span>Lịch thi &amp; Phân phòng coi thi (Chỉ xem)';
+    btn.addEventListener('click', () => {
+      document.getElementById('mobileMoreSheet')?.classList.remove('open');
+      open('schedule');
+    });
+    const installBtn = document.getElementById('btnPwaInstallItem');
+    if (installBtn && installBtn.parentElement === grid) {
+      installBtn.insertAdjacentElement('beforebegin', btn);
+    } else {
+      grid.appendChild(btn);
+    }
+  }
+
+  function init() {
+    setTimeout(injectMoreMenuItem, 160);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  global.ProcMobileView = { open, close };
+})(window);
