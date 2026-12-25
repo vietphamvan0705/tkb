@@ -136,6 +136,9 @@
   }
 
   function switchMainTab(tabKey) {
+    if (global.ProcMobileView && typeof global.ProcMobileView.close === 'function') {
+      global.ProcMobileView.close();
+    }
     const btn = document.querySelector(`.main-nav-tab[data-main-tab="${tabKey}"]`);
     if (btn) {
       btn.click();
@@ -143,12 +146,14 @@
     }
     syncBottomNavActive(tabKey);
     closeMoreSheet();
+    syncTopbarHeightVar();
   }
 
   function syncBottomNavActive(forceTab) {
     const nav = document.getElementById('mobileBottomNav');
     if (!nav) return;
-    const activeTab = forceTab || document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data';
+    const examOpen = document.body.classList.contains('mp-exam-tab-active');
+    const activeTab = forceTab || (examOpen ? 'exam' : (document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data'));
     document.body.classList.toggle('mobile-tab-export-active', activeTab === 'export');
     const mapKey = activeTab === 'data' ? 'today' : activeTab;
     nav.querySelectorAll('.mbn-item[data-mbn-tab]').forEach((el) => {
@@ -872,12 +877,50 @@
 
   function syncTopbarHeightVar() {
     const tb = document.querySelector('.topbar');
-    if (tb && global.innerWidth <= 900) {
+    if (!tb) return;
+    if (global.innerWidth <= 900) {
+      const sessWrap = document.getElementById('sessTopbarWrap');
+      const hasSess = !!(sessWrap && global.getComputedStyle(sessWrap).display !== 'none');
+      tb.classList.toggle('mp-has-session', hasSess);
       const h = Math.ceil(tb.getBoundingClientRect().height);
       if (h > 40) {
         document.documentElement.style.setProperty('--mp-topbar-h', h + 'px');
       }
+    } else {
+      tb.classList.remove('mp-has-session');
+      document.documentElement.style.removeProperty('--mp-topbar-h');
     }
+  }
+
+  function installTopbarHeightObserver() {
+    const tb = document.querySelector('.topbar');
+    if (!tb) return;
+    const scheduleSync = () => {
+      syncTopbarHeightVar();
+      if (typeof global.requestAnimationFrame === 'function') {
+        global.requestAnimationFrame(syncTopbarHeightVar);
+      }
+    };
+    if (typeof global.ResizeObserver === 'function') {
+      const ro = new global.ResizeObserver(() => scheduleSync());
+      ro.observe(tb);
+    }
+    const sessWrap = document.getElementById('sessTopbarWrap');
+    if (sessWrap && typeof global.MutationObserver === 'function') {
+      const mo = new global.MutationObserver(() => scheduleSync());
+      mo.observe(sessWrap, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+    const topCenter = document.querySelector('.topbar-center');
+    if (topCenter && typeof global.MutationObserver === 'function') {
+      const mo2 = new global.MutationObserver(() => scheduleSync());
+      mo2.observe(topCenter, { childList: true });
+    }
+    global.addEventListener('load', scheduleSync);
+    global.addEventListener('pageshow', scheduleSync);
+    global.addEventListener('orientationchange', () => setTimeout(scheduleSync, 150));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setTimeout(scheduleSync, 80);
+    });
   }
 
   function syncVisualViewportVars() {
@@ -919,7 +962,9 @@
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
+    buildMobileNav();
     syncTopbarHeightVar();
+    installTopbarHeightObserver();
     installVisualViewportSync();
     installMobileSelectInterceptor();
     installCollapsibleObserver();
@@ -932,7 +977,7 @@
     });
     setTimeout(syncTopbarHeightVar, 200);
     setTimeout(syncTopbarHeightVar, 800);
-    buildMobileNav();
+    setTimeout(syncTopbarHeightVar, 1800);
     injectMobileShareButton();
     injectZaloPcMobileNotice();
     wireCurrentEntityLabelPicker();
@@ -946,6 +991,7 @@
 
   global.MobilePWA = {
     switchMainTab,
+    syncBottomNavActive,
     shareCurrentCanvasPng,
     checkForNewVersion,
     showUpdateBanner,

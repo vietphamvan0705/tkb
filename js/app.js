@@ -1051,8 +1051,10 @@
       if (typeof renderGroupFreeResult === 'function') renderGroupFreeResult();
     }
     populateDutyFilters();
+    if (typeof populateLiveTeachFilters === 'function') populateLiveTeachFilters();
     if (els.auditDutySection && els.auditDutySection.style.display !== 'none') {
       renderDutyTable();
+      if (typeof renderLiveTeachingNow === 'function') renderLiveTeachingNow();
       renderAuditReport();
       if (typeof renderTeachingLoadTable === 'function') renderTeachingLoadTable();
       if (typeof populateLbgTeacherSelect === 'function') populateLbgTeacherSelect();
@@ -6374,6 +6376,7 @@
         if (!cachedRes) return null;
         return {
           teacherCellsMap: cachedRes.teacherCellsMap,
+          classCellsMap: cachedRes.classCellsMap,
           absentTeacherSlots: opts.ignoreProctoringAbsences ? cachedRes.absentNonProcSlots : cachedRes.absentAllSlots,
           absentAllSlots: cachedRes.absentAllSlots,
           absentNonProcSlots: cachedRes.absentNonProcSlots,
@@ -6477,9 +6480,12 @@
               if (!entries.length) return;
               const subjList = [];
               const teaList = [];
+              const roomList = [];
               entries.forEach((it) => {
                 const sTxt = String(it.subject || '').trim();
                 if (sTxt && !subjList.includes(sTxt)) subjList.push(sTxt);
+                const rTxt = String(it.room || '').trim();
+                if (rTxt && !roomList.includes(rTxt)) roomList.push(rTxt);
                 const tArr = Array.isArray(it.teachers)
                   ? it.teachers
                   : (it.teacher ? String(it.teacher).split(/[,;/]+/) : []);
@@ -6496,7 +6502,10 @@
                 session: sLbl,
                 period: pNum,
                 subject: subjList.join(' / '),
-                teachers: teaList.map(resolveTeacherName).filter(Boolean)
+                room: roomList.join(', '),
+                teachers: teaList.map(resolveTeacherName).filter(Boolean),
+                changeTag: '',
+                changeNote: ''
               });
             });
           });
@@ -6532,11 +6541,16 @@
             const dI = dayKeyToIdx.get(action.day);
             const sI = sessLblToIdx.get(action.session);
             const rI = Number(action.period) - 1;
+            const prevTeachers = hit.teachers.slice();
             if (!action.isSubjectChange && dI != null && sI != null && rI >= 0) {
               hit.teachers.forEach((oldT) => absentTeacherPeriods.add(`${oldT}||${dI}||${sI}||${rI}`));
             }
             if (action.subject) hit.subject = action.subject;
             hit.teachers = [resolveTeacherName(action.toTeacher)].filter(Boolean);
+            hit.changeTag = action.isSubjectChange ? 'Đổi môn' : 'Dạy thay';
+            hit.changeNote = action.isSubjectChange
+              ? `Đổi môn (từ ${prevTeachers.join(', ')})`
+              : (prevTeachers.length ? `Thay ${prevTeachers.join(', ')}` : 'Dạy thay');
           }
         } else if (action.type === 'add') {
           const pNum = Number(action.period);
@@ -6546,6 +6560,8 @@
             if (existing) {
               if (action.subject) existing.subject = action.subject;
               existing.teachers = [toT];
+              existing.changeTag = 'Học bù';
+              existing.changeNote = 'Học bù / Dạy bù';
             } else {
               records.push({
                 className: action.className,
@@ -6555,7 +6571,10 @@
                 session: action.session,
                 period: pNum,
                 subject: action.subject || 'Dạy bù',
-                teachers: [toT]
+                room: '',
+                teachers: [toT],
+                changeTag: 'Học bù',
+                changeNote: 'Học bù / Dạy bù'
               });
             }
           }
@@ -6564,13 +6583,21 @@
           const sI = sessLblToIdx.get(action.session);
           const rI = Number(action.period) - 1;
           const bHit = records.find((x) => matchCls(x, action.busyClassName) && x.day === action.day && x.session === action.session && x.period === Number(action.period));
-          if (bHit) bHit.teachers = [resolveTeacherName(action.busyToTeacher)].filter(Boolean);
+          if (bHit) {
+            const prevB = bHit.teachers.slice();
+            bHit.teachers = [resolveTeacherName(action.busyToTeacher)].filter(Boolean);
+            bHit.changeTag = 'Dạy thay';
+            bHit.changeNote = prevB.length ? `Thay ${prevB.join(', ')}` : 'Dạy thay';
+          }
           const tHit = records.find((x) => matchCls(x, action.className) && x.day === action.day && x.session === action.session && x.period === Number(action.period));
           if (tHit) {
+            const prevT = tHit.teachers.slice();
             if (dI != null && sI != null && rI >= 0) {
               tHit.teachers.forEach((oldT) => absentTeacherPeriods.add(`${oldT}||${dI}||${sI}||${rI}`));
             }
             tHit.teachers = [resolveTeacherName(action.toTeacher)].filter(Boolean);
+            tHit.changeTag = 'Dạy thay';
+            tHit.changeNote = prevT.length ? `Thay ${prevT.join(', ')}` : 'Dạy thay ÔnTN';
           }
         } else if (action.type === 'swap' && action.a && action.b) {
           const a = records.find((x) => matchCls(x, action.className) && x.day === action.a.day && x.session === action.a.session && x.period === Number(action.a.period));
@@ -6578,10 +6605,14 @@
           if (a && b) {
             const tmpS = a.subject; a.subject = b.subject; b.subject = tmpS;
             const tmpT = a.teachers; a.teachers = b.teachers; b.teachers = tmpT;
+            a.changeTag = 'Đổi giờ'; b.changeTag = 'Đổi giờ';
+            a.changeNote = 'Hoán đổi tiết'; b.changeNote = 'Hoán đổi tiết';
           } else if (a) {
             a.day = action.b.day; a.session = action.b.session; a.period = Number(action.b.period);
+            a.changeTag = 'Đổi giờ'; a.changeNote = 'Chuyển tiết';
           } else if (b) {
             b.day = action.a.day; b.session = action.a.session; b.period = Number(action.a.period);
+            b.changeTag = 'Đổi giờ'; b.changeNote = 'Chuyển tiết';
           }
         } else if (action.type === 'swapSession' && action.a && action.b) {
           const filterCls = Array.isArray(action.classes) && action.classes.length ? new Set(action.classes.map(normalizeClsKey)) : null;
@@ -6589,8 +6620,12 @@
             if (filterCls && !filterCls.has(x.classKey) && !filterCls.has(normalizeClsKey(x.origClassName))) return;
             if (x.day === action.a.day && x.session === action.a.session) {
               x.day = action.b.day; x.session = action.b.session;
+              x.changeTag = x.changeTag || 'Đổi buổi';
+              x.changeNote = x.changeNote || 'Đổi buổi học';
             } else if (x.day === action.b.day && x.session === action.b.session) {
               x.day = action.a.day; x.session = action.a.session;
+              x.changeTag = x.changeTag || 'Đổi buổi';
+              x.changeNote = x.changeNote || 'Đổi buổi học';
             }
           });
         } else if (action.type === 'swapPeriod' && action.a && action.b) {
@@ -6601,8 +6636,12 @@
             if (filterCls && !filterCls.has(x.classKey) && !filterCls.has(normalizeClsKey(x.origClassName))) return;
             if (x.day === action.a.day && x.session === action.a.session && x.period === pA) {
               x.day = action.b.day; x.session = action.b.session; x.period = pB;
+              x.changeTag = x.changeTag || 'Đổi giờ';
+              x.changeNote = x.changeNote || 'Đổi tiết đồng loạt';
             } else if (x.day === action.b.day && x.session === action.b.session && x.period === pB) {
               x.day = action.a.day; x.session = action.a.session; x.period = pA;
+              x.changeTag = x.changeTag || 'Đổi giờ';
+              x.changeNote = x.changeNote || 'Đổi tiết đồng loạt';
             }
           });
         }
@@ -6614,18 +6653,39 @@
           (sess.rows || []).map(() => state.gridSpec.columns.map(() => []))
         ));
       });
+      const classCellsMap = new Map();
+      (state.classesList || []).forEach((c) => {
+        const ck = normalizeClsKey(c.displayName || c.name);
+        const grid = state.gridSpec.sessions.map((sess) =>
+          (sess.rows || []).map(() => state.gridSpec.columns.map(() => []))
+        );
+        classCellsMap.set(ck, grid);
+        const origK = normalizeClsKey(c.name);
+        if (origK !== ck) classCellsMap.set(origK, grid);
+      });
       let placedCount = 0;
       records.forEach((rec) => {
         const sIdx = sessLblToIdx.get(rec.session);
         const dIdx = dayKeyToIdx.get(rec.day);
         const rIdx = rec.period - 1;
         if (sIdx == null || dIdx == null || rIdx < 0) return;
+        const cGrid = classCellsMap.get(rec.classKey) || classCellsMap.get(normalizeClsKey(rec.origClassName));
+        if (cGrid && cGrid[sIdx] && cGrid[sIdx][rIdx] && cGrid[sIdx][rIdx][dIdx]) {
+          cGrid[sIdx][rIdx][dIdx].push({
+            subject: rec.subject,
+            teachers: rec.teachers.slice(),
+            room: rec.room || '',
+            changeTag: rec.changeTag || '',
+            changeNote: rec.changeNote || ''
+          });
+        }
         rec.teachers.forEach((tName) => {
           const grid = teacherCellsMap.get(tName);
           if (!grid || !grid[sIdx] || !grid[sIdx][rIdx] || !grid[sIdx][rIdx][dIdx]) return;
           grid[sIdx][rIdx][dIdx].push({
             subject: rec.subject,
-            students: [rec.origClassName || rec.className]
+            students: [rec.origClassName || rec.className],
+            changeTag: rec.changeTag || ''
           });
           placedCount++;
         });
@@ -6636,6 +6696,7 @@
       }
       const finalRes = {
         teacherCellsMap,
+        classCellsMap,
         absentTeacherSlots: opts.ignoreProctoringAbsences ? absentNonProcSlots : absentTeacherSlots,
         absentAllSlots: absentTeacherSlots,
         absentNonProcSlots,
@@ -8332,50 +8393,102 @@
     });
   }
 
+  function getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo) {
+    if (adjInfo && adjInfo.classCellsMap) {
+      const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+      const k2 = String(cls.name || '').trim().toLowerCase();
+      const cGrid = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2);
+      if (cGrid && cGrid[sessIdx] && cGrid[sessIdx][periodIdx]) {
+        return cGrid[sessIdx][periodIdx][dayIdx] || [];
+      }
+    }
+    const cells = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx]
+      ? cls.timetable.cells[sessIdx]
+      : [];
+    return (cells[periodIdx] && cells[periodIdx][dayIdx]) ? cells[periodIdx][dayIdx] : [];
+  }
+
   function renderDutyTable() {
     if (!els.dutyResultContainer || !state.fetData || !state.gridSpec) return;
     const dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
     const periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
     const dutyClasses = getFilteredDutyClasses();
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
     const col = state.gridSpec.columns[dayIdx] || { label: '' };
     const sess = state.gridSpec.sessions[sessIdx] || { key: 'morning', rows: [] };
     const sessLbl = sess.key === 'afternoon' ? 'Chiều' : 'Sáng';
     const pLbl = (sess.rows[periodIdx] && sess.rows[periodIdx].label) || String(periodIdx + 1);
 
+    const tagColors = {
+      'Dạy thay': 'background:#dcfce7;color:#166534;border:1px solid #86efac;',
+      'Học bù': 'background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;',
+      'Đổi môn': 'background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;',
+      'Đổi giờ': 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;',
+      'Đổi buổi': 'background:#ccfbf1;color:#115e59;border:1px solid #5eead4;'
+    };
+
     let teachingCount = 0;
-    const cardsHtml = dutyClasses.map((cls) => {
-      const cells = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx]
-        ? cls.timetable.cells[sessIdx]
-        : [];
-      const entries = (cells[periodIdx] && cells[periodIdx][dayIdx]) ? cells[periodIdx][dayIdx] : [];
+    let changedCount = 0;
+    const activeCards = [];
+    const emptyCards = [];
+    dutyClasses.forEach((cls) => {
+      const entries = getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo);
       if (entries.length > 0) teachingCount++;
+      const hasChange = entries.some((e) => e.changeTag);
+      if (hasChange) changedCount++;
       const label = cls.displayName || cls.name;
       const body = entries.length > 0
         ? entries.map((e) => {
             const tea = (e.teachers || []).join(', ');
             const rm = e.room ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtmlText(e.room)})</span>` : '';
-            return `<div style="margin-top:3px;"><strong style="color:#1e40af;">${escapeHtmlText(e.subject || '')}</strong>${rm}<div style="font-size:11.5px;color:#475569;">${escapeHtmlText(tea)}</div></div>`;
+            const cTag = e.changeTag
+              ? ` <span title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
+              : '';
+            const cNote = e.changeNote ? `<div style="font-size:10.5px;color:#0369a1;margin-top:1px;">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
+            return `<div style="margin-top:3px;"><strong style="color:#1e40af;">${escapeHtmlText(e.subject || '')}</strong>${rm}${cTag}<div style="font-size:11.5px;color:#475569;">${escapeHtmlText(tea)}</div>${cNote}</div>`;
           }).join('<hr style="border:none;border-top:1px dashed #e2e8f0;margin:4px 0;"/>')
         : '<div style="margin-top:4px;font-size:12px;color:#94a3b8;font-style:italic;">Trống tiết</div>';
 
-      return `<div style="border:1px solid ${entries.length ? '#bfdbfe' : '#e2e8f0'};background:${entries.length ? '#f8fbff' : '#f8fafc'};border-radius:10px;padding:8px 10px;">
+      const card = `<div style="border:1px solid ${hasChange ? '#38bdf8' : (entries.length ? '#bfdbfe' : '#e2e8f0')};background:${hasChange ? '#f0f9ff' : (entries.length ? '#f8fbff' : '#f8fafc')};border-radius:10px;padding:8px 10px;">
         <div style="font-weight:800;font-size:13px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;">
           <span>Lớp ${escapeHtmlText(label)}</span>
           ${entries.length ? '<span class="free-badge free-badge-blue">Đang học</span>' : '<span class="free-badge free-badge-gray">Nghỉ</span>'}
         </div>
         ${body}
       </div>`;
-    }).join('');
+      if (entries.length > 0) activeCards.push(card);
+      else emptyCards.push(card);
+    });
+
+    const syncPill = adjInfo && adjInfo.planCount
+      ? ` <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">🔄 Đã đồng bộ Dạy thay / Học bù / Đổi giờ (${changedCount} lớp thay đổi ở tiết này)</span>`
+      : '';
+
+    const activeSectionHtml = activeCards.length
+      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(195px, 1fr));gap:10px;">${activeCards.join('')}</div>`
+      : '<div style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b;text-align:center;">Không có lớp nào đang học ở khung giờ này.</div>';
+
+    const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
+    const emptySectionHtml = emptyCards.length
+      ? `<details class="duty-empty-details"${!isMobileView ? ' open' : ''} style="margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:8px 10px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;">
+            <span>🌙 Lớp trống tiết / Nghỉ (${emptyCards.length} lớp)</span>
+            <span style="font-size:11px;font-weight:700;color:#1d4ed8;">Bấm xem / thu gọn ▾</span>
+          </summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(195px, 1fr));gap:8px;margin-top:8px;">
+            ${emptyCards.join('')}
+          </div>
+        </details>`
+      : '';
 
     els.dutyResultContainer.innerHTML = `
-      <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:10px;">
-        ${escapeHtmlText(col.label)} • Buổi ${sessLbl} • Tiết ${escapeHtmlText(pLbl)} — <span style="color:#1d4ed8;">${teachingCount}/${dutyClasses.length} lớp đang học</span>
+      <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
+        <span>${escapeHtmlText(col.label)} • Buổi ${sessLbl} • Tiết ${escapeHtmlText(pLbl)} — <span style="color:#1d4ed8;">${teachingCount}/${dutyClasses.length} lớp đang học</span></span>${syncPill}
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(195px, 1fr));gap:10px;">
-        ${cardsHtml}
-      </div>
+      ${activeSectionHtml}
+      ${emptySectionHtml}
     `;
   }
 
@@ -8388,34 +8501,36 @@
     const sess = state.gridSpec.sessions[sessIdx] || { key: 'morning', rows: [] };
     const sessLbl = sess.key === 'afternoon' ? 'Chiều' : 'Sáng';
     const pLbl = (sess.rows[periodIdx] && sess.rows[periodIdx].label) || String(periodIdx + 1);
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
     const dutyClasses = getFilteredDutyClasses();
     const gLbl = els.selDutyGrade && els.selDutyGrade.value ? ` • Khối ${els.selDutyGrade.value}` : '';
     const rows = [
       [`BẢNG TRỰC BAN GIÁM THỊ — ${col.label.toUpperCase()} • BUỔI ${sessLbl.toUpperCase()} • TIẾT ${pLbl}${gLbl.toUpperCase()}`],
-      [`Tổng số lớp: ${dutyClasses.length}`],
-      ['STT', 'Lớp', 'Trạng thái', 'Môn học', 'Giáo viên đứng lớp', 'Phòng']
+      [`Tổng số lớp: ${dutyClasses.length}${adjInfo && adjInfo.planCount ? ' • Đã đồng bộ Dạy thay / Học bù / Đổi giờ' : ''}`],
+      ['STT', 'Lớp', 'Trạng thái', 'Môn học', 'Giáo viên đứng lớp', 'Phòng', 'Ghi chú (Dạy thay / Bù / Đổi giờ)']
     ];
     dutyClasses.forEach((cls, idx) => {
-      const cells = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx] ? cls.timetable.cells[sessIdx] : [];
-      const entries = (cells[periodIdx] && cells[periodIdx][dayIdx]) ? cells[periodIdx][dayIdx] : [];
+      const entries = getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo);
       if (entries.length === 0) {
-        rows.push([idx + 1, cls.displayName || cls.name, 'Trống tiết', '', '', '']);
+        rows.push([idx + 1, cls.displayName || cls.name, 'Trống tiết', '', '', '', '']);
       } else {
+        const notes = entries.map((e) => [e.changeTag, e.changeNote].filter(Boolean).join(': ')).filter(Boolean).join(' / ');
         rows.push([
           idx + 1,
           cls.displayName || cls.name,
           'Đang học',
           entries.map((e) => e.subject || '').join(' / '),
           entries.map((e) => (e.teachers || []).join(', ')).join(' / '),
-          entries.map((e) => e.room || '').filter(Boolean).join(', ')
+          entries.map((e) => e.room || '').filter(Boolean).join(', '),
+          notes
         ]);
       }
     });
     const blob = window.ExcelTkbImporter.createWorkbook([
-      { name: `TrucBan_T${pLbl}`, rows, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 14, 14, 24, 32, 14] } }
+      { name: `TrucBan T${pLbl}`, rows, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 14, 14, 24, 30, 14, 28] } }
     ]);
-    await window.ZipExporter.triggerBlobDownload(blob, `Bang-Truc-Ban-T${pLbl}${getEffectiveDateSuffix()}.xlsx`);
+    await window.ZipExporter.triggerBlobDownload(blob, `Bang Truc Ban T${pLbl}${getEffectiveDateSuffix().replace(/_/g, ' ')}.xlsx`);
   }
 
   async function exportDutyWord() {
@@ -8427,6 +8542,7 @@
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
     const periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
     const dutyClasses = getFilteredDutyClasses();
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const col = state.gridSpec.columns[dayIdx] || { label: '' };
     const sess = state.gridSpec.sessions[sessIdx] || { key: 'morning', rows: [] };
     const sessLbl = sess.key === 'afternoon' ? 'Chiều' : 'Sáng';
@@ -8435,21 +8551,21 @@
 
     let teachingCount = 0;
     const rowsHtml = dutyClasses.map((cls, idx) => {
-      const cells = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx] ? cls.timetable.cells[sessIdx] : [];
-      const entries = (cells[periodIdx] && cells[periodIdx][dayIdx]) ? cells[periodIdx][dayIdx] : [];
+      const entries = getDutyEffectiveClassEntries(cls, sessIdx, periodIdx, dayIdx, adjInfo);
       if (entries.length > 0) teachingCount++;
       const statusTxt = entries.length > 0 ? 'Đang học' : 'Trống tiết';
       const subjTxt = entries.map((e) => e.subject || '').join(' / ');
       const teaTxt = entries.map((e) => (e.teachers || []).join(', ')).join(' / ');
       const roomTxt = entries.map((e) => e.room || '').filter(Boolean).join(', ');
-      return `<tr><td style="text-align:center;">${idx + 1}</td><td style="text-align:center;"><strong>${escapeHtmlText(cls.displayName || cls.name)}</strong></td><td style="text-align:center;">${statusTxt}</td><td>${escapeHtmlText(subjTxt)}</td><td>${escapeHtmlText(teaTxt)}</td><td style="text-align:center;">${escapeHtmlText(roomTxt)}</td><td></td></tr>`;
+      const noteTxt = entries.map((e) => [e.changeTag, e.changeNote].filter(Boolean).join(': ')).filter(Boolean).join(' / ');
+      return `<tr><td style="text-align:center;">${idx + 1}</td><td style="text-align:center;"><strong>${escapeHtmlText(cls.displayName || cls.name)}</strong></td><td style="text-align:center;">${statusTxt}</td><td>${escapeHtmlText(subjTxt)}</td><td>${escapeHtmlText(teaTxt)}</td><td style="text-align:center;">${escapeHtmlText(roomTxt)}</td><td>${escapeHtmlText(noteTxt)}</td></tr>`;
     }).join('');
-    const html = `<table class="tbl"><thead><tr><th style="width:40px;">STT</th><th style="width:80px;">Lớp</th><th style="width:90px;">Trạng thái</th><th>Môn học</th><th>Giáo viên đứng lớp</th><th style="width:90px;">Phòng</th><th style="width:120px;">Ghi chú trực ban</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    const html = `<table class="tbl"><thead><tr><th style="width:40px;">STT</th><th style="width:80px;">Lớp</th><th style="width:90px;">Trạng thái</th><th>Môn học</th><th>Giáo viên đứng lớp</th><th style="width:90px;">Phòng</th><th style="width:150px;">Ghi chú trực ban</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
     await downloadWordHtmlDoc(
       'BẢNG TRỰC BAN / GIÁM THỊ',
-      `${col.label} • Buổi ${sessLbl} • Tiết ${pLbl}${gLbl} • Đang học: ${teachingCount}/${dutyClasses.length} lớp`,
+      `${col.label} • Buổi ${sessLbl} • Tiết ${pLbl}${gLbl} • Đang học: ${teachingCount}/${dutyClasses.length} lớp${adjInfo && adjInfo.planCount ? ' • Đã đồng bộ Dạy thay / Học bù / Đổi giờ' : ''}`,
       html,
-      `Bang-Truc-Ban-T${pLbl}`,
+      `Bang Truc Ban T${pLbl}`,
       'landscape'
     );
   }
@@ -8683,12 +8799,20 @@
   let groupFreeShowAllSessions = false;
   const groupFreeExpandedKeys = new Set();
 
+  function getTeacherEffectiveCells(t, adjInfo) {
+    if (adjInfo && adjInfo.teacherCellsMap && t && adjInfo.teacherCellsMap.has(t.name)) {
+      return adjInfo.teacherCellsMap.get(t.name);
+    }
+    return (t && t.timetable && t.timetable.cells) || [];
+  }
+
   function computeGroupFreeData() {
     if (!state.gridSpec || !els.groupTeachersChips) return null;
     const selectedNames = Array.from(els.groupTeachersChips.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.dataset.tea);
     const selectedTeachers = state.teachersList.filter((t) => selectedNames.includes(t.name));
     if (!selectedTeachers.length) return { selectedTeachers: [], wholeSessions: [], commonSlots: [], allSessions: [] };
 
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const wholeSessions = [];
     const commonSlots = [];
     const allSessions = [];
@@ -8700,7 +8824,9 @@
         const freePeriodLabels = [];
         rows.forEach((rowSpec, rowIdx) => {
           const anyBusy = selectedTeachers.some((t) => {
-            const cells = t.timetable && t.timetable.cells && t.timetable.cells[sessIdx] && t.timetable.cells[sessIdx][rowIdx];
+            if (adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${t.name}||${colIdx}||${sessIdx}`)) return true;
+            const tCells = getTeacherEffectiveCells(t, adjInfo);
+            const cells = tCells[sessIdx] && tCells[sessIdx][rowIdx];
             return cells && cells[colIdx] && cells[colIdx].length > 0;
           });
           if (anyBusy) {
@@ -8712,15 +8838,19 @@
         const busyTeachers = [];
         const freeTeachers = [];
         selectedTeachers.forEach((t) => {
+          const isAbsent = Boolean(adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${t.name}||${colIdx}||${sessIdx}`));
+          const tCells = getTeacherEffectiveCells(t, adjInfo);
           const tPeriods = [];
           rows.forEach((rowSpec, rowIdx) => {
-            const cells = t.timetable && t.timetable.cells && t.timetable.cells[sessIdx] && t.timetable.cells[sessIdx][rowIdx];
+            const cells = tCells[sessIdx] && tCells[sessIdx][rowIdx];
             if (cells && cells[colIdx] && cells[colIdx].length > 0) {
               tPeriods.push(rowSpec.label || `Tiết ${rowIdx + 1}`);
             }
           });
           const disp = t.displayName || t.name;
-          if (tPeriods.length > 0) {
+          if (isAbsent) {
+            busyTeachers.push({ name: t.name, displayName: disp, periods: ['Báo nghỉ'] });
+          } else if (tPeriods.length > 0) {
             busyTeachers.push({ name: t.name, displayName: disp, periods: tPeriods });
           } else {
             freeTeachers.push({ name: t.name, displayName: disp });
@@ -9327,11 +9457,14 @@
     if (!state.fetData || !state.gridSpec || !state.teachersList.length) return [];
     const cols = state.gridSpec.columns || [];
     const sessions = state.gridSpec.sessions || [];
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     return state.teachersList.slice().sort((a, b) => (a.displayName || a.name).localeCompare(b.displayName || b.name, 'vi')).map((t) => {
+      const tCells = getTeacherEffectiveCells(t, adjInfo);
+      let weekTotal = 0;
       const days = cols.map((col, cIdx) => {
         let m = 0, a = 0;
         sessions.forEach((sess, sIdx) => {
-          const cells = (t.timetable && t.timetable.cells && t.timetable.cells[sIdx]) || [];
+          const cells = tCells[sIdx] || [];
           let cnt = 0;
           cells.forEach((rowArr) => {
             if (Array.isArray(rowArr && rowArr[cIdx]) && rowArr[cIdx].length) cnt++;
@@ -9339,12 +9472,13 @@
           if (sIdx === 0) m += cnt;
           else a += cnt;
         });
+        weekTotal += (m + a);
         return { m, a, total: m + a };
       });
       const fullOff = days.filter((d) => d.total === 0).length;
       const bothSess = days.filter((d) => d.m > 0 && d.a > 0).length;
       const overloadDays = days.filter((d) => d.total >= 7).length;
-      return { name: t.displayName || t.name, total: t.totalPeriods || 0, days, fullOff, bothSess, overloadDays };
+      return { name: t.displayName || t.name, total: weekTotal, days, fullOff, bothSess, overloadDays };
     });
   }
 
@@ -9742,16 +9876,16 @@
     }
   }
 
-  function buildLbgEntriesForTeacher(t, monday) {
+  function buildLbgEntriesForTeacher(t, monday, adjInfo) {
     const rows = [];
-    const tt = t.timetable || {};
+    const tCells = getTeacherEffectiveCells(t, adjInfo);
     (state.gridSpec.columns || []).forEach((col, colIdx) => {
       const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + colIdx);
       const dayLabel = `${col.label} (${formatVnDate(dayDate)})`;
       (state.gridSpec.sessions || []).forEach((sess, sessIdx) => {
         const sLabel = sess.label || (sess.key === 'afternoon' ? 'Chiều' : 'Sáng');
         (sess.rows || []).forEach((rowDef, rowIdx) => {
-          const items = (tt.cells && tt.cells[sessIdx] && tt.cells[sessIdx][rowIdx] && tt.cells[sessIdx][rowIdx][colIdx]) || [];
+          const items = (tCells[sessIdx] && tCells[sessIdx][rowIdx] && tCells[sessIdx][rowIdx][colIdx]) || [];
           items.forEach((it) => {
             const cls = (it.students || []).join(', ');
             const subj = it.subject || '';
@@ -9761,7 +9895,8 @@
               session: sLabel,
               period: rowDef.label || `Tiết ${rowIdx + 1}`,
               classes: cls,
-              subject: subj + room
+              subject: subj + room,
+              note: it.changeTag || ''
             });
           });
         });
@@ -9775,6 +9910,7 @@
       showToast('Chưa có dữ liệu TKB để xuất Lịch báo giảng.', 'error');
       return;
     }
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const selVal = els.selLbgTeacher ? els.selLbgTeacher.value : '__ALL__';
     const targets = selVal && selVal !== '__ALL__'
       ? state.teachersList.filter((t) => t.name === selVal)
@@ -9794,24 +9930,24 @@
       const sheets = targets.map((t, idx) => {
         const nm = t.displayName || t.name;
         const subjs = Array.from(getTeacherSubjectsSet(t)).join(', ');
-        const entries = buildLbgEntriesForTeacher(t, monday);
+        const entries = buildLbgEntriesForTeacher(t, monday, adjInfo);
         const sheetRows = [
           [`LỊCH BÁO GIẢNG TUẦN (${weekRange})`],
-          [`${schoolName} • Giáo viên: ${nm} • Môn: ${subjs} • Tổng số tiết: ${entries.length}`],
+          [`${schoolName} • Giáo viên: ${nm} • Môn: ${subjs} • Tổng số tiết: ${entries.length}${adjInfo && adjInfo.planCount ? ' • Đã đồng bộ Dạy thay / Học bù / Đổi giờ' : ''}`],
           ['Thứ / Ngày', 'Buổi', 'Tiết', 'Lớp', 'Môn học', 'Tên bài dạy / Nội dung', 'Ghi chú']
         ];
         if (!entries.length) {
           sheetRows.push(['(Không có tiết dạy trong tuần)', '', '', '', '', '', '']);
         } else {
           entries.forEach((e) => {
-            sheetRows.push([e.dayLabel, e.session, e.period, e.classes, e.subject, '', '']);
+            sheetRows.push([e.dayLabel, e.session, e.period, e.classes, e.subject, '', e.note || '']);
           });
         }
-        let sName = nm.replace(/[\\/*?:\[\]]/g, '').trim().slice(0, 27) || `GV_${idx + 1}`;
+        let sName = nm.replace(/[\\/*?:\[\]]/g, '').trim().slice(0, 27) || `GV ${idx + 1}`;
         let uniqueName = sName;
         let c = 1;
         while (usedNames.has(uniqueName)) {
-          uniqueName = `${sName.slice(0, 24)}_${c++}`;
+          uniqueName = `${sName.slice(0, 24)} ${c++}`;
         }
         usedNames.add(uniqueName);
         return {
@@ -9821,8 +9957,8 @@
         };
       });
       const wb = window.ExcelTkbImporter.createWorkbook(sheets);
-      const fileTag = targets.length === 1 ? `-${(targets[0].displayName || targets[0].name).replace(/\s+/g, '_')}` : '-ToanTruong';
-      const dlRes = await window.ZipExporter.triggerBlobDownload(wb, `LichBaoGiang${fileTag}${getEffectiveDateSuffix()}.xlsx`);
+      const fileTag = targets.length === 1 ? ` - ${(targets[0].displayName || targets[0].name).trim()}` : ' - Toan truong';
+      const dlRes = await window.ZipExporter.triggerBlobDownload(wb, `Lich bao giang${fileTag}${getEffectiveDateSuffix().replace(/_/g, ' ')}.xlsx`);
       if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
         showToast(`✓ Đã xuất Lịch báo giảng Excel (${targets.length} GV)!`);
       }
@@ -9832,7 +9968,7 @@
     const blocks = targets.map((t, idx) => {
       const nm = t.displayName || t.name;
       const subjs = Array.from(getTeacherSubjectsSet(t)).join(', ');
-      const entries = buildLbgEntriesForTeacher(t, monday);
+      const entries = buildLbgEntriesForTeacher(t, monday, adjInfo);
       const trs = entries.length
         ? entries.map((e) => `<tr>
             <td>${escapeHtmlText(e.dayLabel)}</td>
@@ -9841,7 +9977,7 @@
             <td style="text-align:center;font-weight:700;">${escapeHtmlText(e.classes)}</td>
             <td>${escapeHtmlText(e.subject)}</td>
             <td></td>
-            <td></td>
+            <td style="text-align:center;">${escapeHtmlText(e.note || '')}</td>
           </tr>`).join('')
         : '<tr><td colspan="7" style="text-align:center;color:#64748b;">Không có tiết dạy trong tuần</td></tr>';
       const pageBreak = idx < targets.length - 1 ? '<div style="page-break-after:always;"></div>' : '';
@@ -9884,6 +10020,25 @@
     try { localStorage.setItem(WEEKLY_DUTY_KEY, JSON.stringify(map || {})); } catch (_) {}
   }
 
+  function getWeeklyDutyTeacherBusyStatus(tName, cIdx, sIdx, adjInfo) {
+    if (!tName) return { busy: false, reason: '' };
+    const tObj = (state.teachersList || []).find((x) => x.name === tName);
+    if (adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${tName}||${cIdx}||${sIdx}`)) {
+      return { busy: true, reason: 'Đang báo nghỉ buổi này' };
+    }
+    const cells = (adjInfo && adjInfo.teacherCellsMap && adjInfo.teacherCellsMap.has(tName))
+      ? (adjInfo.teacherCellsMap.get(tName)[sIdx] || [])
+      : ((tObj && tObj.timetable && tObj.timetable.cells && tObj.timetable.cells[sIdx]) || []);
+    const busyPeriods = [];
+    cells.forEach((rowArr, rIdx) => {
+      if (Array.isArray(rowArr && rowArr[cIdx]) && rowArr[cIdx].length > 0) busyPeriods.push(rIdx + 1);
+    });
+    if (busyPeriods.length > 0) {
+      return { busy: true, reason: `Có tiết dạy (T${busyPeriods.join(', ')})` };
+    }
+    return { busy: false, reason: '' };
+  }
+
   function autoAssignWeeklyDuty() {
     if (!state.fetData || !state.gridSpec || !state.teachersList.length) {
       showToast('Chưa có dữ liệu TKB để xếp lịch trực ban!', 'error');
@@ -9892,6 +10047,7 @@
     const perSess = Math.max(1, Math.min(2, Number(document.getElementById('selWeeklyDutyCount')?.value) || 1));
     const cols = state.gridSpec.columns || [];
     const sessions = state.gridSpec.sessions || [];
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const counts = new Map();
     state.teachersList.forEach((t) => counts.set(t.name, 0));
     const nextMap = {};
@@ -9899,11 +10055,7 @@
     cols.forEach((col, cIdx) => {
       sessions.forEach((sess, sIdx) => {
         const key = `${cIdx}|${sIdx}`;
-        const candidates = state.teachersList.filter((t) => {
-          const cells = (t.timetable && t.timetable.cells && t.timetable.cells[sIdx]) || [];
-          const hasBusy = cells.some((rowArr) => Array.isArray(rowArr && rowArr[cIdx]) && rowArr[cIdx].length > 0);
-          return !hasBusy;
-        });
+        const candidates = state.teachersList.filter((t) => !getWeeklyDutyTeacherBusyStatus(t.name, cIdx, sIdx, adjInfo).busy);
         const pool = candidates.length ? candidates : state.teachersList.slice();
         pool.sort((a, b) => (counts.get(a.name) || 0) - (counts.get(b.name) || 0) || (a.totalPeriods || 0) - (b.totalPeriods || 0));
         const picked = [];
@@ -9919,7 +10071,9 @@
     });
     saveWeeklyDutyMap(nextMap);
     renderWeeklyDutyTable();
-    showToast('✓ Đã tự động xếp lịch trực ban tuần cho các buổi trống tiết!');
+    showToast(adjInfo && adjInfo.planCount
+      ? '✓ Đã tự động xếp lịch trực ban tuần (đã đồng bộ Dạy thay / Học bù / Đổi giờ)!'
+      : '✓ Đã tự động xếp lịch trực ban tuần cho các buổi trống tiết!');
   }
 
   function renderWeeklyDutyTable() {
@@ -9933,6 +10087,7 @@
     const map = loadWeeklyDutyMap();
     const cols = state.gridSpec.columns || [];
     const sessions = state.gridSpec.sessions || [];
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const optsHtml = (selectedName) => '<option value="">-- Trống --</option>' +
       state.teachersList.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'))
         .map((t) => `<option value="${escapeHtmlText(t.name)}" title="${escapeHtmlText(t.displayName || t.name)}"${t.name === selectedName ? ' selected' : ''}>${escapeHtmlText(t.name)}</option>`)
@@ -9942,9 +10097,17 @@
       const sessCells = sessions.map((sess, sIdx) => {
         const key = `${cIdx}|${sIdx}`;
         const arr = Array.isArray(map[key]) ? map[key] : [];
-        const selects = Array.from({ length: perSess }).map((_, k) =>
-          `<select class="sc-filter-select js-weekly-duty-sel" data-key="${key}" data-pos="${k}" style="width:100%;padding:4px 6px;font-size:12px;margin-bottom:${k < perSess - 1 ? '4px' : '0'};">${optsHtml(arr[k] || '')}</select>`
-        ).join('');
+        const selects = Array.from({ length: perSess }).map((_, k) => {
+          const selVal = arr[k] || '';
+          const st = selVal ? getWeeklyDutyTeacherBusyStatus(selVal, cIdx, sIdx, adjInfo) : { busy: false, reason: '' };
+          const warnHtml = st.busy
+            ? `<div style="font-size:10.5px;color:#b45309;font-weight:700;margin-top:2px;">⚠️ ${escapeHtmlText(st.reason)}</div>`
+            : '';
+          return `<div style="margin-bottom:${k < perSess - 1 ? '5px' : '0'};">
+            <select class="sc-filter-select js-weekly-duty-sel" data-key="${key}" data-pos="${k}" style="width:100%;padding:4px 6px;font-size:12px;${st.busy ? 'border-color:#f59e0b;background:#fffbeb;' : ''}">${optsHtml(selVal)}</select>
+            ${warnHtml}
+          </div>`;
+        }).join('');
         return `<td style="vertical-align:middle;">${selects}</td>`;
       }).join('');
       return `<tr><td style="font-weight:800;color:#1e3a8a;white-space:nowrap;">${escapeHtmlText(col.label)}</td>${sessCells}</tr>`;
@@ -9967,6 +10130,7 @@
         if (!Array.isArray(cur[k])) cur[k] = [];
         cur[k][pos] = sel.value;
         saveWeeklyDutyMap(cur);
+        renderWeeklyDutyTable();
       });
     });
   }
@@ -10260,12 +10424,20 @@
     const sess = state.gridSpec.sessions[sessIdx] || { label: '' };
     const row = (sess.rows && sess.rows[rowIdx]) || { label: '' };
     const slotLabel = `${col.label} • ${sess.label} • ${row.label}`;
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+
+    const tagColors = {
+      'Dạy thay': 'background:#dcfce7;color:#166534;border:1px solid #86efac;',
+      'Học bù': 'background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;',
+      'Đổi môn': 'background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;',
+      'Đổi giờ': 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;',
+      'Đổi buổi': 'background:#ccfbf1;color:#115e59;border:1px solid #5eead4;'
+    };
 
     const activeRows = [];
     const emptyClasses = [];
     (state.classesList || []).forEach((cls) => {
-      const cells = cls.timetable && cls.timetable.sessions && cls.timetable.sessions[sessIdx] && cls.timetable.sessions[sessIdx].grid && cls.timetable.sessions[sessIdx].grid[rowIdx];
-      const cell = cells && cells[colIdx];
+      const cell = getDutyEffectiveClassEntries(cls, sessIdx, rowIdx, colIdx, adjInfo);
       if (!cell || !cell.length) {
         emptyClasses.push(cls.displayName || cls.name);
         return;
@@ -10274,27 +10446,38 @@
       const subjTxt = cell.map((e) => e.subject || '').filter(Boolean).join(' / ');
       const teaTxt = cell.map((e) => (e.teachers || []).join(', ')).filter(Boolean).join(' / ');
       const roomTxt = cell.map((e) => e.room || '').filter(Boolean).join(' / ');
-      const hay = `${clsName} ${subjTxt} ${teaTxt} ${roomTxt}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const tags = Array.from(new Set(cell.map((e) => e.changeTag).filter(Boolean)));
+      const notes = cell.map((e) => e.changeNote).filter(Boolean).join(' • ');
+      const hay = `${clsName} ${subjTxt} ${teaTxt} ${roomTxt} ${tags.join(' ')}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       if (qTokens.length && !qTokens.every((t) => hay.includes(t))) return;
-      activeRows.push({ clsName, subjTxt, teaTxt, roomTxt });
+      activeRows.push({ clsName, subjTxt, teaTxt, roomTxt, tags, notes });
     });
 
     const trs = activeRows.length
-      ? activeRows.map((r, i) => `
-          <tr>
+      ? activeRows.map((r, i) => {
+          const tagHtml = r.tags.map((tg) => `<span style="display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[tg] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(tg)}</span>`).join('');
+          const noteHtml = r.notes ? `<div style="font-size:10.5px;color:#0369a1;font-weight:500;">↳ ${escapeHtmlText(r.notes)}</div>` : '';
+          return `
+          <tr${r.tags.length ? ' style="background:#f0f9ff;"' : ''}>
             <td style="text-align:center;">${i + 1}</td>
             <td style="font-weight:800;color:#1e3a8a;">${escapeHtmlText(r.clsName)}</td>
-            <td style="font-weight:700;color:#0f766e;">${escapeHtmlText(r.subjTxt || '—')}</td>
-            <td><strong>${escapeHtmlText(r.teaTxt || '—')}</strong></td>
+            <td style="font-weight:700;color:#0f766e;">${escapeHtmlText(r.subjTxt || '—')}${tagHtml}</td>
+            <td><strong>${escapeHtmlText(r.teaTxt || '—')}</strong>${noteHtml}</td>
             <td style="color:#475569;">${escapeHtmlText(r.roomTxt || '—')}</td>
           </tr>
-        `).join('')
+        `;
+        }).join('')
       : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px;">Không có lớp nào đang có tiết khớp bộ lọc tại khung giờ này.</td></tr>';
+
+    const syncBadge = adjInfo && adjInfo.planCount
+      ? '<span style="padding:4px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700;border:1px solid #7dd3fc;">🔄 Đã đồng bộ Dạy thay / Học bù / Đổi giờ</span>'
+      : '';
 
     box.innerHTML = `
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;align-items:center;">
         <span style="padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-weight:800;">🕒 ${escapeHtmlText(slotLabel)}</span>
         <span style="padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;font-weight:700;">Đang lên lớp: ${activeRows.length} lớp</span>
+        ${syncBadge}
         ${emptyClasses.length ? `<span style="padding:4px 10px;border-radius:999px;background:#f8fafc;color:#64748b;font-weight:600;">Lớp trống tiết: ${escapeHtmlText(emptyClasses.join(', '))}</span>` : ''}
       </div>
       <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
@@ -10347,13 +10530,13 @@
 
     const weekConflicts = [];
     const slotUsage = new Map();
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
     (state.classesList || []).forEach((clsObj) => {
-      const tt = clsObj.timetable || {};
       (state.gridSpec.columns || []).forEach((col, colIdx) => {
         (state.gridSpec.sessions || []).forEach((sess, sessIdx) => {
           (sess.rows || []).forEach((rowDef, rowIdx) => {
-            const items = (tt.cells && tt.cells[sessIdx] && tt.cells[sessIdx][rowIdx] && tt.cells[sessIdx][rowIdx][colIdx]) || [];
+            const items = getDutyEffectiveClassEntries(clsObj, sessIdx, rowIdx, colIdx, adjInfo) || [];
             items.forEach((it) => {
               const rm = String(it.room || '').trim();
               if (!rm) return;
@@ -10968,6 +11151,7 @@
     const cols = state.gridSpec.columns || [];
     const sessions = state.gridSpec.sessions || [];
     const teaMap = new Map(state.teachersList.map((t) => [t.name, t]));
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
     const usedSlots = new Set();
     const results = [];
 
@@ -10981,7 +11165,9 @@
             const rows = (sess && sess.rows) || [];
             rows.forEach((rowDef, rIdx) => {
               const allFree = members.every((t) => {
-                const cells = (t.timetable && t.timetable.cells && t.timetable.cells[sIdx]) || [];
+                if (adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${t.name}||${cIdx}||${sIdx}`)) return false;
+                const tCells = getTeacherEffectiveCells(t, adjInfo);
+                const cells = tCells[sIdx] || [];
                 const cell = cells[rIdx] && cells[rIdx][cIdx];
                 return !Array.isArray(cell) || cell.length === 0;
               });
@@ -14416,8 +14602,10 @@
       if (typeof renderGroupFreeResult === 'function') renderGroupFreeResult();
     }
     populateDutyFilters();
+    if (typeof populateLiveTeachFilters === 'function') populateLiveTeachFilters();
     if (els.auditDutySection && els.auditDutySection.style.display !== 'none') {
       renderDutyTable();
+      if (typeof renderLiveTeachingNow === 'function') renderLiveTeachingNow();
       renderAuditReport();
       if (typeof renderTeachingLoadTable === 'function') renderTeachingLoadTable();
       if (typeof populateLbgTeacherSelect === 'function') populateLbgTeacherSelect();

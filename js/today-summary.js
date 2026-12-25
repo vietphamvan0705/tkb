@@ -579,7 +579,14 @@
 
   function loadSavedNameMaps() {
     try {
-      const raw = localStorage.getItem('fet_img_exporter_settings_v2') || localStorage.getItem('fet_img_exporter_settings_v1');
+      const rawNm = localStorage.getItem('fet_img_exporter_namemap_v1');
+      if (rawNm) {
+        const nm = JSON.parse(rawNm);
+        if (nm && (nm.teachers || nm.subjects || nm.classes)) return nm;
+      }
+      const raw = localStorage.getItem('fet_img_exporter_settings_v3')
+        || localStorage.getItem('fet_img_exporter_settings_v2')
+        || localStorage.getItem('fet_img_exporter_settings_v1');
       if (raw) {
         const p = JSON.parse(raw);
         if (p && p.nameMaps) return p.nameMaps;

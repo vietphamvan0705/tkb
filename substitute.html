@@ -263,7 +263,7 @@
         margin: 0 !important;
       }
       header {
-        padding: 10px 10px !important;
+        padding: 6px 8px !important;
         width: 100% !important;
         max-width: 100vw !important;
         overflow: hidden !important;
@@ -277,13 +277,16 @@
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        gap: 8px !important;
+        gap: 6px !important;
         padding: 0 !important;
         margin: 0 !important;
       }
       .brand {
         width: 100% !important;
         text-align: center !important;
+      }
+      body.in-iframe header .brand {
+        display: none !important;
       }
       .brand h1 {
         text-align: center !important;
@@ -292,7 +295,7 @@
       .nav-tabs {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 6px !important;
+        gap: 5px !important;
         overflow: visible !important;
         padding: 0 !important;
         margin: 0 auto !important;
@@ -305,23 +308,26 @@
         width: 100% !important;
         margin: 0 !important;
         box-sizing: border-box !important;
-        border-width: 2px !important;
+        border-width: 1.5px !important;
         text-align: center !important;
         white-space: normal !important;
-        font-size: 11px !important;
-        line-height: 1.25 !important;
-        padding: 7px 4px !important;
-        min-height: 44px !important;
+        font-size: 10.5px !important;
+        line-height: 1.18 !important;
+        padding: 5px 4px !important;
+        min-height: 36px !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 3px !important;
+        gap: 1px !important;
+      }
+      .nav-tab .sub-nav-ico {
+        display: none !important;
       }
       .nav-tab.active {
-        font-size: 11px !important;
-        padding: 7px 4px !important;
-        border-width: 2px !important;
+        font-size: 10.5px !important;
+        padding: 5px 4px !important;
+        border-width: 1.5px !important;
         margin: 0 !important;
       }
       /* Đưa thanh chọn Phiên bản / Đợt xuống DƯỚI bảng TKB để mở tab là thấy ngay lịch dạy thay */
@@ -337,7 +343,7 @@
         order: 2 !important;
         margin-bottom: 0 !important;
       }
-      /* Cân đối thanh Phiên bản (Đợt dạy thay) thành lưới 2 cột đều nhau, ẩn nút ít dùng trên ĐT */
+      /* Cân đối thanh Phiên bản (Đợt dạy thay): select trọn 1 hàng + lưới 2x2 đều nhau 4 nút */
       #version-bar {
         display: flex !important;
         flex-direction: column !important;
@@ -347,48 +353,57 @@
       #version-bar > div:first-child {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        grid-auto-rows: minmax(42px, auto) !important;
+        grid-auto-rows: auto !important;
         align-items: stretch !important;
-        gap: 8px !important;
+        gap: 7px !important;
         width: 100% !important;
       }
       #version-bar > div:first-child > span:first-child {
+        order: 0 !important;
         grid-column: span 2 !important;
         text-align: center !important;
         line-height: 1.2 !important;
-        padding-bottom: 2px !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       #btn-ver-rename,
       #btn-ver-delete {
         display: none !important;
       }
+      #version-select {
+        order: 1 !important;
+        grid-column: span 2 !important;
+        width: 100% !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        padding: 6px 26px 6px 10px !important;
+        font-size: 12px !important;
+        text-align: left !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+      #btn-ver-original { order: 2 !important; }
+      #btn-ver-combined { order: 3 !important; }
+      #btn-ver-new { order: 4 !important; }
+      #btn-import-tiendo { order: 5 !important; }
       #btn-ver-original,
       #btn-ver-combined,
-      #btn-ver-new {
+      #btn-ver-new,
+      #btn-import-tiendo {
         width: 100% !important;
         height: 100% !important;
-        min-height: 44px !important;
+        min-height: 40px !important;
         min-width: 0 !important;
         max-width: 100% !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         text-align: center !important;
-        padding: 7px 8px !important;
+        padding: 6px 8px !important;
         font-size: 11.5px !important;
-        line-height: 1.25 !important;
-        box-sizing: border-box !important;
-        margin: 0 !important;
-      }
-      #version-select {
-        width: 100% !important;
-        height: 100% !important;
-        min-height: 44px !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-        padding: 7px 22px 7px 8px !important;
-        font-size: 11.5px !important;
-        text-align: center !important;
+        line-height: 1.2 !important;
         box-sizing: border-box !important;
         margin: 0 !important;
       }
@@ -465,46 +480,78 @@
       .cal-board { gap: 3px !important; }
       .cal-head-row,
       .cal-row {
-        grid-template-columns: 26px repeat(var(--days, 5), minmax(0, 1fr)) !important;
-        gap: 2.5px !important;
+        grid-template-columns: 24px repeat(var(--days, 5), minmax(0, 1fr)) !important;
+        gap: 2px !important;
         padding: 0 !important;
       }
       .cal-day-pill {
         padding: 2px 1px !important;
-        border-radius: 6px !important;
+        border-radius: 5px !important;
         box-shadow: none !important;
       }
-      .cal-day-name { font-size: 10px !important; line-height: 1.1 !important; }
-      .cal-day-cnt { font-size: 8.5px !important; margin-top: 0 !important; line-height: 1.05 !important; }
+      .cal-day-name { font-size: 9.5px !important; line-height: 1.1 !important; }
+      .cal-day-cnt { font-size: 8px !important; margin-top: 0 !important; line-height: 1.05 !important; }
       .cal-day-bar { display: none !important; }
       .cal-session-block {
-        padding: 3px !important;
-        border-radius: 7px !important;
+        padding: 2.5px !important;
+        border-radius: 6px !important;
       }
       .cal-session-title {
-        font-size: 9px !important;
+        font-size: 8.5px !important;
         padding: 1px 5px !important;
         margin-bottom: 2px !important;
       }
       .cal-rows { gap: 2px !important; }
       .cal-period-tag {
-        font-size: 9.5px !important;
+        font-size: 9px !important;
+        min-height: 26px !important;
+        border-radius: 4px !important;
+      }
+      .empty-cell {
+        min-height: 26px !important;
+        height: 26px !important;
         border-radius: 5px !important;
       }
       .slot-btn {
-        min-height: 25px !important;
-        padding: 1px 2px !important;
+        min-height: 26px !important;
+        padding: 1.5px 3px !important;
         border-radius: 5px !important;
         border-left-width: 2.5px !important;
         gap: 0 !important;
-        line-height: 1.08 !important;
+        line-height: 1.05 !important;
         box-shadow: none !important;
       }
       .slot-btn:hover { transform: none !important; box-shadow: none !important; }
-      .slot-btn > div,
-      .slot-btn > span {
-        font-size: 9.5px !important;
+      .slot-top {
+        gap: 2px !important;
+      }
+      .slot-main {
+        font-size: 10.5px !important;
         line-height: 1.08 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .slot-sub {
+        font-size: 9px !important;
+        line-height: 1.05 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .slot-ontn-tag {
+        font-size: 7px !important;
+        padding: 0.5px 2.5px !important;
+        border-radius: 3px !important;
+        flex-shrink: 0 !important;
+        line-height: 1.1 !important;
+      }
+      .slot-btn.has-plan::after {
+        top: 2px !important;
+        right: 2px !important;
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 8px !important;
       }
       table { font-size: 12px !important; }
       .header-select { max-width: 100% !important; flex: 1 1 auto !important; }
@@ -1023,6 +1070,13 @@
           </div>
           <span id="version-mode-badge" class="badge badge-blue" style="font-size:11.5px; padding:3px 9px;"></span>
         </div>
+        <div id="tiendo-auto-banner" class="hidden" style="margin-top:6px; padding:6px 10px; border-radius:8px; background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border:1px solid #7dd3fc; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12.5px;">
+          <div id="tiendo-auto-banner-text" style="color:#0c4a6e; font-weight:600;"></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" id="tiendo-auto-banner-open" class="btn btn-primary btn-sm" style="background:#0284c7; padding:3px 10px; font-size:12px; font-weight:700;">📥 Xem &amp; Nạp ngay</button>
+            <button type="button" id="tiendo-auto-banner-dismiss" class="btn btn-outline btn-sm" style="padding:2px 7px; font-size:12px;" title="Ẩn thông báo này">✕</button>
+          </div>
+        </div>
       </div>
 
       <div class="workspace-grid">
@@ -1125,6 +1179,7 @@
                 <button class="btn btn-success btn-sm" id="btn-export-6sheets-excel" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);" title="Xuất đúng 6 sheet mẫu quản lý sau khi dạy thay / đổi tiết / đổi buổi">📊 Excel 6 Sheet (Mẫu QL)</button>
                 <button class="btn btn-success btn-sm" id="btn-export-master-excel" style="background:linear-gradient(135deg,#047857,#0f766e);" title="Xuất 6 sheet TKB kèm 3 sheet chi tiết &amp; thống kê dạy thay">📚 Excel tổng hợp (9 sheet)</button>
               </div>
+              <button class="btn btn-primary btn-sm" id="btn-weekly-summary" style="width:100%; background:linear-gradient(135deg,#0f766e,#0284c7); font-weight:700;" title="Tổng hợp toàn bộ biến động cả tuần (Dạy thay, Học bù, Đổi môn, Đổi giờ/buổi, Coi thi) ra Ảnh gửi Zalo hoặc Word 1 trang">📋 Ảnh &amp; Word Tổng kết biến động cả tuần</button>
             </div>
           </div>
         </div>
@@ -1545,6 +1600,31 @@
         <div style="display:flex; gap:8px;">
           <button type="button" id="tiendo-btn-cancel" class="btn btn-outline btn-sm">Hủy</button>
           <button type="button" id="tiendo-btn-confirm" class="btn btn-primary btn-sm" style="background:#0284c7; font-weight:700;">📥 Nạp các mục đã chọn</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TỔNG KẾT BIẾN ĐỘNG CẢ TUẦN (ẢNH ZALO + WORD 1 TRANG) -->
+  <div id="weekly-summary-modal" class="modal-backdrop hidden" style="z-index:215;">
+    <div class="modal-box" style="max-width:860px; max-height:92vh; width:95vw; display:flex; flex-direction:column;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f766e,#0284c7); color:#fff; border-radius:12px 12px 0 0;">
+        <div>
+          <div style="font-size:15.5px; font-weight:800;">📋 Tổng kết Biến động Tuần (Gửi BGH / Nhóm Zalo trường)</div>
+          <div id="weekly-summary-sub" style="font-size:12px; opacity:0.92; margin-top:2px;">Tổng hợp toàn bộ các đợt trong bộ TKB hiện tại + lịch coi thi (nếu có)</div>
+        </div>
+        <button id="weekly-summary-close" class="btn btn-outline btn-sm" style="font-size:15px; padding:2px 9px; background:rgba(255,255,255,0.18); color:#fff; border-color:rgba(255,255,255,0.35);">×</button>
+      </div>
+      <div class="modal-body" style="padding:14px 16px; overflow-y:auto; flex:1; text-align:center; background:#f1f5f9;">
+        <img id="weekly-summary-preview-img" alt="Ảnh tổng kết tuần" style="max-width:100%; border-radius:12px; box-shadow:0 8px 24px rgba(15,23,42,0.14); background:#fff;" />
+      </div>
+      <div class="modal-footer" style="padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div id="weekly-summary-hint" style="font-size:12px; color:var(--text-muted);"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="weekly-btn-copy-img" class="btn btn-success btn-sm" style="font-weight:700;">📋 Copy ảnh gửi Zalo</button>
+          <button type="button" id="weekly-btn-dl-img" class="btn btn-outline btn-sm" style="border-color:#0284c7; color:#0369a1; font-weight:700;">⬇️ Tải ảnh PNG</button>
+          <button type="button" id="weekly-btn-word" class="btn btn-primary btn-sm" style="font-weight:700;">📄 Xuất Word 1 trang</button>
+          <button type="button" id="weekly-btn-done" class="btn btn-outline btn-sm">Đóng</button>
         </div>
       </div>
     </div>
@@ -8194,6 +8274,7 @@
 
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
       $("tiendo-import-modal").classList.add("hidden");
+      if ($("tiendo-auto-banner")) $("tiendo-auto-banner").classList.add("hidden");
 
       if (mode === "new_only") {
         renderVersionBar();
@@ -8332,6 +8413,386 @@
       };
     }
     if ($("tiendo-btn-confirm")) $("tiendo-btn-confirm").onclick = () => executeTiendoImport();
+
+    // ==================== TỰ ĐỘNG PHÁT HIỆN THAY ĐỔI MỚI TỪ TIẾN ĐỘ GD ====================
+    let _tiendoAutoCache = null;
+    let _tiendoAutoLastCheck = 0;
+    let _tiendoAutoDismissedKey = "";
+
+    async function checkTiendoUpdatesBackground(force = false) {
+      const banner = $("tiendo-auto-banner");
+      if (!banner || !baseSchedule.length) return;
+      const now = Date.now();
+      if (!force && (now - _tiendoAutoLastCheck) < 20000) return;
+      _tiendoAutoLastCheck = now;
+      const base = window.__ZALO_BRIDGE_URL__ || (window.location && window.location.protocol.startsWith("http") ? window.location.origin : "");
+      if (!base) return;
+      try {
+        const resp = await fetch(`${base}/__scan-tiendo-json`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || !data.ok || !Array.isArray(data.files) || !data.files.length) {
+          banner.classList.add("hidden");
+          return;
+        }
+        const newest = data.files[0];
+        const r2 = await fetch(`${base}/__read-local-json`, {
+          method: "POST",
+          headers: { "X-File-Path": encodeURIComponent(newest.path) }
+        });
+        if (!r2.ok) return;
+        const parsed = await r2.json();
+        const logs = Array.isArray(parsed && parsed.swapLog) ? parsed.swapLog : [];
+        if (!logs.length) { banner.classList.add("hidden"); return; }
+        const weeks = Array.from(new Set(logs.map(x => Number(x && x.weekNum)).filter(Number.isFinite))).sort((a, b) => b - a);
+        if (!weeks.length) { banner.classList.add("hidden"); return; }
+        const latestWeek = weeks[0];
+        const entries = tiendoBuildEntriesForWeek(parsed, latestWeek);
+        const readyItems = entries.filter(x => x.status === "ok" && x.entry);
+        const bannerKey = `${newest.path}|${newest.mtime}|${latestWeek}|${readyItems.length}`;
+        if (!readyItems.length || bannerKey === _tiendoAutoDismissedKey) {
+          banner.classList.add("hidden");
+          return;
+        }
+        const byCat = { sub: 0, add: 0, changeSubj: 0, swap: 0 };
+        readyItems.forEach(x => { if (byCat[x.category] != null) byCat[x.category]++; });
+        const parts = [];
+        if (byCat.sub) parts.push(`${byCat.sub} dạy thay`);
+        if (byCat.add) parts.push(`${byCat.add} học bù`);
+        if (byCat.changeSubj) parts.push(`${byCat.changeSubj} đổi môn`);
+        if (byCat.swap) parts.push(`${byCat.swap} đổi giờ/buổi`);
+        _tiendoAutoCache = { newest, files: data.files, parsed, bannerKey };
+        $("tiendo-auto-banner-text").innerHTML =
+          `🔔 Phát hiện <strong>${readyItems.length} mục mới</strong> từ Tiến độ – Giờ dạy (<strong>Tuần ${latestWeek}</strong> • ${escapeHtml(newest.name)}): ${escapeHtml(parts.join(", "))}`;
+        banner.classList.remove("hidden");
+      } catch (_) {}
+    }
+
+    if ($("tiendo-auto-banner-open")) {
+      $("tiendo-auto-banner-open").onclick = () => {
+        if (_tiendoAutoCache && _tiendoAutoCache.parsed) {
+          openTiendoImportModal(_tiendoAutoCache.newest.name, _tiendoAutoCache.parsed, _tiendoAutoCache.files, _tiendoAutoCache.newest.path);
+        } else {
+          tiendoScanAndOpen(true);
+        }
+      };
+    }
+    if ($("tiendo-auto-banner-dismiss")) {
+      $("tiendo-auto-banner-dismiss").onclick = () => {
+        if (_tiendoAutoCache) _tiendoAutoDismissedKey = _tiendoAutoCache.bannerKey;
+        $("tiendo-auto-banner").classList.add("hidden");
+      };
+    }
+    window.addEventListener("focus", () => {
+      if (baseSchedule.length) checkTiendoUpdatesBackground(false);
+    });
+    setTimeout(() => {
+      if (baseSchedule.length) checkTiendoUpdatesBackground(true);
+    }, 1200);
+
+    // ==================== TỔNG KẾT BIẾN ĐỘNG CẢ TUẦN (ẢNH PNG + WORD 1 TRANG) ====================
+    let _weeklySummaryData = null;
+
+    function collectWeeklySummaryData() {
+      const sch = getActiveScheduleItem();
+      const vers = sch && Array.isArray(sch.versions) ? sch.versions : [];
+      const allPlans = [];
+      const absMap = new Map();
+      vers.forEach(v => {
+        (v.plan || []).forEach(p => allPlans.push({ ...p, _verName: v.name }));
+        (v.absences || []).forEach(a => {
+          const k = `${a.teacher}__${a.day}__${a.session}`;
+          if (!absMap.has(k)) absMap.set(k, a);
+        });
+      });
+      const stats = { total: allPlans.length, sub: 0, add: 0, changeSubj: 0, swap: 0, bulkSwap: 0, absences: absMap.size };
+      const subByTeacher = new Map();
+      const makeupByTeacher = new Map();
+      const bulkNotes = [];
+      const swapNotes = [];
+      const changeSubjNotes = [];
+
+      allPlans.forEach(p => {
+        const m = p.meta || {};
+        const a = p.action || {};
+        if (a.type === "add" || m.kind === "Học bù / Dạy bù" || m.kind === "Dạy bù") {
+          stats.add++;
+          if (m.toTeacher) makeupByTeacher.set(m.toTeacher, (makeupByTeacher.get(m.toTeacher) || 0) + 1);
+        } else if (a.type === "swapSession" || m.kind === "Đổi buổi" || m.kind === "Đổi tiết đồng loạt") {
+          stats.bulkSwap++;
+          bulkNotes.push(p.text || `${m.a || ""} ⇄ ${m.b || ""}`);
+        } else if (a.type === "swap" || m.kind === "Đổi tiết") {
+          stats.swap++;
+          swapNotes.push(p.text || m.note || "");
+        } else if (m.kind === "Đổi môn" || a.isSubjectChange) {
+          stats.changeSubj++;
+          changeSubjNotes.push(p.text || m.note || "");
+        } else {
+          stats.sub++;
+          if (m.toTeacher) subByTeacher.set(m.toTeacher, (subByTeacher.get(m.toTeacher) || 0) + 1);
+        }
+      });
+
+      // Đọc nhanh tổng quan Coi thi nếu có trong localStorage
+      let procInfo = null;
+      try {
+        const procMode = localStorage.getItem("fet_proctoring_active_mode_v1") || "tkb";
+        const procKey = procMode === "independent" ? "fet_proctoring_indep_v1" : "fet_proctoring_state_v1";
+        const rawProc = localStorage.getItem(procKey) || localStorage.getItem("fet_proctoring_state_v1") || localStorage.getItem("fet_proctoring_indep_v1");
+        if (rawProc) {
+          const pd = JSON.parse(rawProc);
+          const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+          const asgs = (pd && pd.assignments) || {};
+          const assignedSlots = slots.filter(sl => {
+            const ag = asgs[sl.id];
+            return ag && ((ag.rooms && Object.keys(ag.rooms).length > 0) || (Array.isArray(ag.hall) && ag.hall.some(Boolean)));
+          });
+          if (slots.length) {
+            procInfo = {
+              title: (pd.settings && pd.settings.examTitle) || "Kỳ kiểm tra",
+              totalSlots: slots.length,
+              assignedSlots: assignedSlots.length
+            };
+          }
+        }
+      } catch (_) {}
+
+      const topSub = Array.from(subByTeacher.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const topMakeup = Array.from(makeupByTeacher.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      return {
+        schName: (sch && sch.name) || "TKB hiện tại",
+        verCount: vers.length,
+        dateStr: getEffectiveReportDate().toLocaleDateString("vi-VN"),
+        weekNote: (reportSettings && reportSettings.weekNote) || "",
+        stats,
+        absencesList: Array.from(absMap.values()),
+        topSub,
+        topMakeup,
+        bulkNotes,
+        swapNotes,
+        changeSubjNotes,
+        procInfo,
+        allPlans
+      };
+    }
+
+    function createWeeklySummaryCanvas(data) {
+      const W = 900, padX = 28;
+      const sections = [];
+      if (data.bulkNotes.length) {
+        sections.push({ title: `🗓️ Đổi buổi / Đổi tiết đồng loạt (${data.bulkNotes.length})`, color: "#0f766e", lines: data.bulkNotes.slice(0, 6) });
+      }
+      if (data.topSub.length) {
+        sections.push({
+          title: `🔄 Dạy thay (${data.stats.sub} tiết • ${data.stats.absences} lượt GV báo nghỉ)`,
+          color: "#15803d",
+          lines: [data.topSub.map(([t, c]) => `${getDisplayTeacherName(t)} (${c}t)`).join("  •  ")]
+        });
+      }
+      if (data.topMakeup.length) {
+        sections.push({
+          title: `📚 Học bù / Dạy bù (${data.stats.add} tiết)`,
+          color: "#0369a1",
+          lines: [data.topMakeup.map(([t, c]) => `${getDisplayTeacherName(t)} (${c}t)`).join("  •  ")]
+        });
+      }
+      if (data.changeSubjNotes.length || data.swapNotes.length) {
+        const comb = [...data.changeSubjNotes, ...data.swapNotes].slice(0, 6);
+        sections.push({ title: `🔀 Đổi môn & Đổi giờ (${data.stats.changeSubj + data.stats.swap} mục)`, color: "#6d28d9", lines: comb });
+      }
+      if (data.procInfo) {
+        sections.push({
+          title: `📝 Phân công Coi thi`,
+          color: "#b45309",
+          lines: [`${data.procInfo.title}: đã xếp ${data.procInfo.assignedSlots}/${data.procInfo.totalSlots} buổi thi.`]
+        });
+      }
+
+      const mCtx = document.createElement("canvas").getContext("2d");
+      mCtx.font = "600 15px 'Segoe UI', Arial, sans-serif";
+      const preparedSec = sections.map(sec => {
+        const wrapped = [];
+        sec.lines.forEach(ln => {
+          wrapCanvasText(mCtx, "• " + ln, W - padX * 2 - 44).forEach(w => wrapped.push(w));
+        });
+        const h = 42 + wrapped.length * 23 + 16;
+        return { ...sec, wrapped, h };
+      });
+
+      const headerH = 116, kpiH = 84, footerH = 48;
+      const bodyH = preparedSec.reduce((a, b) => a + b.h + 12, 0) || 60;
+      const H = headerH + 22 + kpiH + 20 + bodyH + footerH + 24;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, W, H);
+      drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 20);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
+
+      ctx.save();
+      drawRoundedRect(ctx, 12, 12, W - 24, headerH, 20);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(12, 12, W - 12, headerH);
+      grad.addColorStop(0, "#0f766e"); grad.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = grad; ctx.fillRect(12, 12, W - 24, headerH);
+      ctx.restore();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "700 14px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("SỞ GD&ĐT PHÚ THỌ  •  TRƯỜNG THPT SÁNG SƠN", W / 2, 42);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 24px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("TỔNG KẾT BIẾN ĐỘNG TKB & ĐIỀU HÀNH TUẦN", W / 2, 76);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "600 14.5px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(`${data.weekNote ? data.weekNote + " • " : ""}${data.schName} • Ngày lập: ${data.dateStr}`, W / 2, 105);
+
+      // 5 KPI boxes
+      const kpis = [
+        { lbl: "Tổng biến động", val: data.stats.total, bg: "#eff6ff", bd: "#93c5fd", col: "#1d4ed8" },
+        { lbl: "Dạy thay", val: data.stats.sub, bg: "#f0fdf4", bd: "#86efac", col: "#15803d" },
+        { lbl: "Học bù / Dạy bù", val: data.stats.add, bg: "#f0f9ff", bd: "#7dd3fc", col: "#0369a1" },
+        { lbl: "Đổi môn / Giờ", val: data.stats.changeSubj + data.stats.swap + data.stats.bulkSwap, bg: "#f5f3ff", bd: "#ddd6fe", col: "#6d28d9" },
+        { lbl: "Lượt GV nghỉ", val: data.stats.absences, bg: "#fffbeb", bd: "#fcd34d", col: "#b45309" }
+      ];
+      const gap = 10;
+      const boxW = (W - padX * 2 - gap * (kpis.length - 1)) / kpis.length;
+      const kpiY = headerH + 26;
+      kpis.forEach((k, i) => {
+        const bx = padX + i * (boxW + gap);
+        drawRoundedRect(ctx, bx, kpiY, boxW, kpiH, 12);
+        ctx.fillStyle = k.bg; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = k.bd; ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = k.col;
+        ctx.font = "800 28px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(String(k.val), bx + boxW / 2, kpiY + 42);
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 13px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(k.lbl, bx + boxW / 2, kpiY + 67);
+      });
+
+      let y = kpiY + kpiH + 20;
+      preparedSec.forEach(sec => {
+        drawRoundedRect(ctx, padX, y, W - padX * 2, sec.h, 12);
+        ctx.fillStyle = "#f8fafc"; ctx.fill();
+        ctx.lineWidth = 1.2; ctx.strokeStyle = "#cbd5e1"; ctx.stroke();
+        drawRoundedRect(ctx, padX, y, 7, sec.h, 4);
+        ctx.fillStyle = sec.color; ctx.fill();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = sec.color;
+        ctx.font = "800 16px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(sec.title, padX + 20, y + 28);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "600 14.5px 'Segoe UI', Arial, sans-serif";
+        let ly = y + 53;
+        sec.wrapped.forEach(ln => { ctx.fillText(ln, padX + 22, ly); ly += 23; });
+        y += sec.h + 12;
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "italic 600 13.5px 'Segoe UI', Arial, sans-serif";
+      ctx.fillText(`Tổng hợp tự động từ ${data.verCount} đợt nhật ký — Phần mềm Quản lý TKB AllInOne`, W / 2, H - 24);
+      return canvas;
+    }
+
+    function openWeeklySummaryModal() {
+      const data = collectWeeklySummaryData();
+      if (!data.stats.total && !data.procInfo) {
+        showToast("Chưa có dữ liệu biến động nào trong tuần để tổng kết.");
+        return;
+      }
+      _weeklySummaryData = data;
+      const canvas = createWeeklySummaryCanvas(data);
+      const dataUrl = canvas.toDataURL("image/png");
+      _weeklySummaryData.dataUrl = dataUrl;
+      $("weekly-summary-preview-img").src = dataUrl;
+      $("weekly-summary-sub").textContent = `${data.schName} • Gộp ${data.verCount} đợt nhật ký (${data.stats.total} mục biến động)`;
+      $("weekly-summary-hint").textContent = `Ngày lập: ${data.dateStr} • Sẵn sàng copy gửi nhóm Zalo hoặc xuất Word 1 trang`;
+      $("weekly-summary-modal").classList.remove("hidden");
+    }
+
+    function exportWeeklySummaryWord(data) {
+      if (!data) return;
+      const d = getEffectiveReportDate();
+      const dateFull = `ngày ${String(d.getDate()).padStart(2, "0")} tháng ${String(d.getMonth() + 1).padStart(2, "0")} năm ${d.getFullYear()}`;
+      const loc = (reportSettings && reportSettings.location) || "Tam Sơn";
+      const rowsHtml = [
+        ["1", "Tổng số lượt thay đổi TKB trong tuần", `${data.stats.total} lượt`],
+        ["2", "Dạy thay (GV nghỉ dạy / công tác)", `${data.stats.sub} tiết (${data.stats.absences} lượt GV báo nghỉ)`],
+        ["3", "Học bù / Dạy bù (K12 & các lớp)", `${data.stats.add} tiết`],
+        ["4", "Đổi môn & Hoán đổi giờ", `${data.stats.changeSubj} đổi môn • ${data.stats.swap} đổi giờ`],
+        ["5", "Đổi buổi / Đổi tiết đồng loạt", data.bulkNotes.length ? data.bulkNotes.join("; ") : "Không có"],
+        ...(data.procInfo ? [["6", "Phân công Coi thi", `${data.procInfo.title} (đã xếp ${data.procInfo.assignedSlots}/${data.procInfo.totalSlots} buổi)`]] : [])
+      ].map(r => `<tr><td style="text-align:center;">${r[0]}</td><td><strong>${escapeHtml(r[1])}</strong></td><td>${escapeHtml(r[2])}</td></tr>`).join("");
+
+      const detailLines = [];
+      if (data.topSub.length) detailLines.push(`<p><strong>• Giáo viên dạy thay nhiều nhất:</strong> ${data.topSub.map(([t, c]) => `${escapeHtml(getDisplayTeacherName(t))} (${c} tiết)`).join(", ")}.</p>`);
+      if (data.topMakeup.length) detailLines.push(`<p><strong>• Giáo viên dạy bù nhiều nhất:</strong> ${data.topMakeup.map(([t, c]) => `${escapeHtml(getDisplayTeacherName(t))} (${c} tiết)`).join(", ")}.</p>`);
+
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.35;margin:1.5cm 1.8cm;}
+        table{border-collapse:collapse;width:100%;}
+        .hdr td{border:none;text-align:center;vertical-align:top;}
+        .tbl th,.tbl td{border:1px solid #000;padding:6px 8px;}
+        .tbl th{background:#f1f5f9;}
+      </style></head><body>
+        <table class="hdr"><tr>
+          <td style="width:45%;">SỞ GD&amp;ĐT PHÚ THỌ<br><strong>TRƯỜNG THPT SÁNG SƠN</strong><br>───────</td>
+          <td style="width:55%;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong>Độc lập - Tự do - Hạnh phúc</strong><br>─────────────<br><em>${escapeHtml(loc)}, ${dateFull}</em></td>
+        </tr></table>
+        <h2 style="text-align:center;margin:16px 0 4px;font-size:15pt;">BÁO CÁO TỔNG KẾT BIẾN ĐỘNG TKB TUẦN</h2>
+        <p style="text-align:center;margin:0 0 14px;"><em>${escapeHtml(data.weekNote ? data.weekNote + " — " : "")}${escapeHtml(data.schName)} (Gộp ${data.verCount} đợt nhật ký)</em></p>
+        <table class="tbl">
+          <thead><tr><th style="width:45px;">TT</th><th style="width:42%;">Nội dung tổng hợp</th><th>Số liệu / Chi tiết</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="margin-top:12px;">${detailLines.join("")}</div>
+        <table class="hdr" style="margin-top:26px;"><tr>
+          <td style="width:50%;"><strong>NGƯỜI LẬP BẢNG</strong><br><br><br><br><strong>${escapeHtml((reportSettings && reportSettings.creatorName) || "")}</strong></td>
+          <td style="width:50%;"><strong>${escapeHtml((reportSettings && reportSettings.approverTitle) || "DUYỆT CỦA BAN GIÁM HIỆU")}</strong><br><br><br><br><strong>${escapeHtml((reportSettings && reportSettings.approverName) || "")}</strong></td>
+        </tr></table>
+      </body></html>`;
+      const fname = `Bao cao tong ket bien dong tuan ${new Date().toISOString().slice(0, 10)}.doc`;
+      const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword;charset=utf-8" });
+      saveBlobFile(blob, fname);
+    }
+
+    if ($("btn-weekly-summary")) $("btn-weekly-summary").onclick = () => openWeeklySummaryModal();
+    if ($("weekly-summary-close")) $("weekly-summary-close").onclick = () => $("weekly-summary-modal").classList.add("hidden");
+    if ($("weekly-btn-done")) $("weekly-btn-done").onclick = () => $("weekly-summary-modal").classList.add("hidden");
+    if ($("weekly-btn-copy-img")) {
+      $("weekly-btn-copy-img").onclick = async () => {
+        if (!_weeklySummaryData || !_weeklySummaryData.dataUrl) return;
+        try {
+          const blob = await (await fetch(_weeklySummaryData.dataUrl)).blob();
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          showToast("✓ Đã copy ảnh tổng kết tuần — chỉ cần dán (Ctrl+V) vào Zalo!");
+        } catch (_) {
+          showToast("Không copy trực tiếp được ảnh, vui lòng bấm 'Tải ảnh PNG'.");
+        }
+      };
+    }
+    if ($("weekly-btn-dl-img")) {
+      $("weekly-btn-dl-img").onclick = async () => {
+        if (!_weeklySummaryData || !_weeklySummaryData.dataUrl) return;
+        const blob = await (await fetch(_weeklySummaryData.dataUrl)).blob();
+        const fname = `Tong ket bien dong tuan ${new Date().toISOString().slice(0, 10)}.png`;
+        saveBlobFile(blob, fname);
+      };
+    }
+    if ($("weekly-btn-word")) {
+      $("weekly-btn-word").onclick = () => exportWeeklySummaryWord(_weeklySummaryData);
+    }
+    // ==================== HẾT MODULE TỰ BÁO & TỔNG KẾT TUẦN ====================
     // ==================== HẾT MODULE NẠP TIẾN ĐỘ - GIỜ DẠY ====================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && selectedSlot && !$("tab-board").classList.contains("hidden")) {

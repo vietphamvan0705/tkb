@@ -851,7 +851,15 @@
   function open(defaultTab) {
     if (defaultTab) _activeTab = defaultTab;
     render();
-    ensureModal().classList.add('open');
+    const modal = ensureModal();
+    modal.classList.add('open');
+    if (global.innerWidth <= 900) {
+      document.body.classList.add('mp-exam-tab-active');
+      if (global.MobilePWA && typeof global.MobilePWA.syncBottomNavActive === 'function') {
+        global.MobilePWA.syncBottomNavActive('exam');
+      }
+      global.scrollTo(0, 0);
+    }
     if (_refreshTimer) clearInterval(_refreshTimer);
     _refreshTimer = setInterval(() => {
       if (!_modalEl || !_modalEl.classList.contains('open')) return;
@@ -863,6 +871,7 @@
 
   function close() {
     if (_modalEl) _modalEl.classList.remove('open');
+    document.body.classList.remove('mp-exam-tab-active');
     if (_refreshTimer) {
       clearInterval(_refreshTimer);
       _refreshTimer = null;
