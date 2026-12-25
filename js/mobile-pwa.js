@@ -971,15 +971,27 @@
 
   // ==================== XEM PHÓNG TO ẢNH TKB TOÀN MÀN HÌNH (HD 3K LIGHTBOX) ====================
   let _tkbZoomBackdrop = null;
-  let _tkbZoomPct = 150;
+  let _tkbZoomPct = 100;
 
   function applyTkbZoomScale(pct) {
     if (!_tkbZoomBackdrop) return;
     _tkbZoomPct = Math.max(100, Math.min(300, Math.round(Number(pct) || 100)));
     const img = _tkbZoomBackdrop.querySelector('#tkbZoomImg');
+    const stage = _tkbZoomBackdrop.querySelector('#tkbZoomStage');
+    const isFit = _tkbZoomPct <= 102;
     if (img) {
-      img.style.width = `${_tkbZoomPct}%`;
-      img.style.maxWidth = 'none';
+      if (isFit) {
+        img.style.width = '';
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '100%';
+      } else {
+        img.style.width = `${_tkbZoomPct}%`;
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
+      }
+    }
+    if (stage) {
+      stage.classList.toggle('is-fit', isFit);
     }
     _tkbZoomBackdrop.querySelectorAll('.tz-preset').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.tzPct) === _tkbZoomPct);
@@ -998,8 +1010,7 @@
       if (img) img.src = canvas.toDataURL('image/png');
     } catch (_) {}
     if (resetScale) {
-      const isLandscape = global.innerWidth > global.innerHeight;
-      applyTkbZoomScale(isLandscape ? 100 : 150);
+      applyTkbZoomScale(100);
       const stage = _tkbZoomBackdrop.querySelector('#tkbZoomStage');
       if (stage) { stage.scrollLeft = 0; stage.scrollTop = 0; }
     }
@@ -1030,8 +1041,8 @@
         <img id="tkbZoomImg" class="tz-img" alt="Ảnh Thời khóa biểu phóng to" />
       </div>
       <div class="tz-bottombar">
-        <button type="button" class="tz-preset" data-tz-pct="100">Vừa</button>
-        <button type="button" class="tz-preset active" data-tz-pct="150">150%</button>
+        <button type="button" class="tz-preset active" data-tz-pct="100">Vừa</button>
+        <button type="button" class="tz-preset" data-tz-pct="150">150%</button>
         <button type="button" class="tz-preset" data-tz-pct="200">200%</button>
         <button type="button" class="tz-preset" data-tz-pct="250">250%</button>
       </div>

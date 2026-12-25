@@ -2793,6 +2793,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .tz-img {
     display: block !important;
+    margin: auto !important;
     height: auto !important;
     background: #ffffff !important;
     border-radius: 8px !important;
