@@ -7700,7 +7700,7 @@
     const cfg = getSettings();
     const rooms = getRoomsList();
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
     const nameMap = new Map(getTeachersCatalog().map((t) => [t.name, t.displayName]));
     const disp = (k) => nameMap.get(k) || k || '';
@@ -11283,7 +11283,7 @@
     const slots = readySlots.length ? readySlots : rawSlots;
     if (!slots.length) return;
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
     const thSt = 'border:0.5pt solid #334155;mso-border-alt:solid #334155 .5pt;background:#dbeafe;color:#1e3a8a;font-weight:bold;text-align:center;padding:2.5pt 3.5pt;font-size:9.5pt;';
     const tdSt = 'border:0.5pt solid #334155;mso-border-alt:solid #334155 .5pt;padding:1.4pt 4pt;height:13.8pt;vertical-align:middle;font-size:9.3pt;';
@@ -12476,7 +12476,7 @@
     const enabled = getEnabledTeachers();
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
 
     const pages = pState.slots.map((slot, sIdx) => {
@@ -13565,7 +13565,7 @@
     const enabled = getEnabledTeachers();
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
 
     const rowsData = [];
@@ -14522,7 +14522,7 @@
       const subj = ($('selGradingSubject') && $('selGradingSubject').value) || 'Môn thi';
       const mode = Number($('selGradingMode') && $('selGradingMode').value) === 1 ? 1 : 2;
       const appSet = getAppBridgeState().settings || {};
-      const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+      const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
       const schoolName = appSet.school || 'TRƯỜNG THPT';
       const nameMap = new Map(catalog.map((t) => [t.name, t.displayName]));
       const disp = (k) => nameMap.get(k) || k || '';
@@ -14863,7 +14863,7 @@
     }
     const cfg = getSettings();
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
 
     const detectGradeGroup = (s) => {
@@ -15093,7 +15093,7 @@
     const enabled = getEnabledTeachers();
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
     const now = new Date();
     const dateLine = `ngày ${String(now.getDate()).padStart(2, '0')} tháng ${String(now.getMonth() + 1).padStart(2, '0')} năm ${now.getFullYear()}`;
@@ -16043,7 +16043,7 @@
     const cfg = getSettings();
     const rooms = getRoomsList();
     const appSet = getAppBridgeState().settings || {};
-    const deptName = appSet.department || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
     const nameMap = new Map(getTeachersCatalog().map((t) => [t.name, t.displayName]));
     const disp = (k) => nameMap.get(k) || k || '';

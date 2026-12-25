@@ -1000,13 +1000,15 @@ function escapeHtml(str) {
       if (dom.scZaloBatchStatus) {
         dom.scZaloBatchStatus.textContent = 'Lỗi: ' + (err.message || err);
       }
-      alert('Lỗi gửi Zalo PC:\n' + (err.message || err));
+      if (global.showAppAlert) global.showAppAlert('Lỗi gửi Zalo PC:\n' + (err.message || err), 'Lỗi gửi Zalo', 'danger');
+      else alert('Lỗi gửi Zalo PC:\n' + (err.message || err));
     }
   }
 
   async function runZaloBatchSend(onlyChecked) {
     if (!global.__FET_DESKTOP_BRIDGE__) {
-      alert('Tính năng tự động gửi hàng loạt qua Zalo PC chỉ hoạt động khi mở bằng ứng dụng TKB-AllInOne.exe.');
+      if (global.showAppAlert) global.showAppAlert('Tính năng tự động gửi hàng loạt qua Zalo PC chỉ hoạt động khi mở bằng ứng dụng TKB-AllInOne.exe.', 'Yêu cầu ứng dụng Desktop', 'warn');
+      else alert('Tính năng tự động gửi hàng loạt qua Zalo PC chỉ hoạt động khi mở bằng ứng dụng TKB-AllInOne.exe.');
       return;
     }
     if (modState.zaloBatchRunning) return;
@@ -2305,9 +2307,9 @@ function escapeHtml(str) {
       renderDirectoryPane(ctx);
       ctx.showToast(`Đã cập nhật danh bạ cho ${matched} Lớp / Giáo viên!`);
     } else {
-      alert(
-        'Chưa khớp được dòng nào! Hãy kiểm tra tên Lớp hoặc Giáo viên trùng với danh sách đang có.'
-      );
+      const msg = 'Chưa khớp được dòng nào! Hãy kiểm tra tên Lớp hoặc Giáo viên trùng với danh sách đang có.';
+      if (global.showAppAlert) global.showAppAlert(msg, 'Chưa khớp dữ liệu', 'warn');
+      else alert(msg);
     }
   }
 
@@ -2370,8 +2372,8 @@ function escapeHtml(str) {
       });
     }
 
-    const blob = global.XlsxHelper.buildXlsxBlob(rows, 'Danh_Ba_To_CM', [12, 22, 26, 16, 26, 20, 20, 28, 20]);
-    global.ZipExporter.triggerBlobDownload(blob, 'mau_danh_ba_to_chuyen_mon.xlsx');
+    const blob = global.XlsxHelper.buildXlsxBlob(rows, 'Danh Ba To CM', [12, 22, 26, 16, 26, 20, 20, 28, 20]);
+    global.ZipExporter.triggerBlobDownload(blob, 'Mau danh ba To chuyen mon.xlsx');
     ctx.showToast(`Đã tải file Excel mẫu gộp (gồm ${rows.length - 1} Lớp & Giáo viên + Tổ CM)!`);
   }
 
@@ -2879,21 +2881,23 @@ function escapeHtml(str) {
           if (meta.deptCount > 0) parts.push(`${meta.deptCount} cán bộ Tổ CM`);
           ctx.showToast(`✓ Đã nạp thành công: ${parts.join(' & ')}!`);
         } else {
-          alert(
-            'Đã đọc file nhưng chưa khớp được Lớp / Giáo viên nào!\nHãy đảm bảo tên Lớp/GV trong Excel khớp với danh sách đang mở (khuyên dùng nút "Tải file Excel mẫu (.xlsx)").'
-          );
+          const msg = 'Đã đọc file nhưng chưa khớp được Lớp / Giáo viên nào!\nHãy đảm bảo tên Lớp/GV trong Excel khớp với danh sách đang mở (khuyên dùng nút "Tải file Excel mẫu (.xlsx)").';
+          if (global.showAppAlert) global.showAppAlert(msg, 'Chưa khớp dữ liệu', 'warn');
+          else alert(msg);
         }
       } catch (err) {
-        alert('Lỗi đọc file Excel:\n' + (err.message || String(err)));
+        if (global.showAppAlert) global.showAppAlert('Lỗi đọc file Excel:\n' + (err.message || String(err)), 'Lỗi đọc file', 'danger');
+        else alert('Lỗi đọc file Excel:\n' + (err.message || String(err)));
       }
     });
 
-    dom.btnExportContactsJson.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(modState.contacts, null, 2)], {
-        type: 'application/json;charset=utf-8'
-      });
-      global.ZipExporter.triggerBlobDownload(blob, 'danh_ba_tkb_fet.json');
-      modState.ctxProvider().showToast('Đã tải file danh_ba_tkb_fet.json');
+    dom.btnExportContactsJson.addEventListener('click', async () => {
+      const payload = JSON.stringify(modState.contacts, null, 2);
+      const fname = 'Danh ba TKB.json';
+      const res = typeof global.saveJsonToAppDir === 'function'
+        ? await global.saveJsonToAppDir(fname, payload)
+        : await global.ZipExporter.triggerBlobDownload(new Blob([payload], { type: 'application/json;charset=utf-8' }), fname);
+      modState.ctxProvider().showToast(res && res.path ? `Đã tự lưu danh bạ tại: ${res.path}` : `Đã tải file ${fname}`);
     });
 
     dom.btnImportContactsJson.addEventListener('click', () => dom.contactsJsonInput.click());
@@ -2909,7 +2913,8 @@ function escapeHtml(str) {
         renderActiveTabContent();
         modState.ctxProvider().showToast('Đã nạp danh bạ từ file JSON!');
       } catch (err) {
-        alert('File JSON danh bạ không hợp lệ: ' + err.message);
+        if (global.showAppAlert) global.showAppAlert('File JSON danh bạ không hợp lệ: ' + err.message, 'Lỗi đọc file JSON', 'danger');
+        else alert('File JSON danh bạ không hợp lệ: ' + err.message);
       }
     });
 

@@ -666,22 +666,30 @@
   font-weight: 600;
 }
 .pmv-shift-pills {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  align-items: stretch;
   gap: 6px;
   margin-top: 8px;
+  width: 100%;
+  box-sizing: border-box;
 }
 .pmv-shift-pill {
-  flex: 1 1 0;
-  min-width: 110px;
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   border: 1.5px solid #c7d2fe;
   background: #f5f3ff;
   color: #4338ca;
   font-size: 12px;
   font-weight: 800;
-  padding: 7px 8px;
+  padding: 6px 8px;
   border-radius: 9px;
   cursor: pointer;
+  box-sizing: border-box;
 }
 .pmv-shift-pill.active {
   background: #4338ca;
@@ -2215,6 +2223,93 @@ body.mp-kb-open #pmvPresetWrap {
   #sendCenterModal.inline-tab-mode .sc-body {
     padding: 8px !important;
     overflow: visible !important;
+  }
+
+  /* Căn đều 100% chiều rộng các cụm nút segmented trong Danh bạ, Cài đặt & Quản lý Phiên TKB */
+  #styleTargetSwitch {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #styleTargetSwitch > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #styleTargetSwitch .style-target-btn {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 6px 6px !important;
+    box-sizing: border-box !important;
+  }
+  .sc-type-pills {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .sc-type-pill {
+    width: 100% !important;
+    min-height: 36px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+  .sess-modal-toolbar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .sess-modal-toolbar button {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin-left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #btnClearAllSessions {
+    grid-column: span 2 !important;
+  }
+  /* Lược gọn mục PC-only trong Danh bạ & Cài đặt và căn đều nút còn lại trên ĐT */
+  #btnDownloadExcelTemplate,
+  #btnToggleContactBulk,
+  #scContactBulkBox,
+  #scPaneDirectory .sc-guide-card {
+    display: none !important;
+  }
+  #scPaneDirectory div:has(> #btnImportContactsExcel) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #btnImportContactsExcel {
+    grid-column: span 2 !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #btnExportContactsJson,
+  #btnImportContactsJson {
+    width: 100% !important;
+    min-height: 38px !important;
+    justify-content: center !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
   }
 
   /* Mọi popup / modal vừa khít màn hình iPhone */

@@ -249,7 +249,7 @@
     const wb = global.ExcelTkbImporter.createWorkbook([
       { name: 'CanBo', rows, opts: { styled: true, headerRowIdx: 0, colWidths: [6, 26, 30, 22, 26] } }
     ]);
-    await global.ZipExporter.triggerBlobDownload(wb, 'Mau_To_Chuyen_Mon.xlsx');
+    await global.ZipExporter.triggerBlobDownload(wb, 'Mau To chuyen mon.xlsx');
   }
 
   function setTeacherDept(rawName, displayName, subjectsSet, deptName) {

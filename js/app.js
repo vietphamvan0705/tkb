@@ -19,7 +19,7 @@
   }
 
   const DEFAULT_SETTINGS = {
-    governingBody: 'SỞ GIÁO DỤC VÀ ĐÀO TẠO',
+    governingBody: 'SỞ GD&ĐT PHÚ THỌ',
     schoolName: '',
     semesterText: 'Học kỳ I — Năm học 2026 - 2027',
     effectiveDate: '',
@@ -6905,6 +6905,7 @@
     const selObsSessEl = document.getElementById('selObsSessionFilter');
     const requireLeader = chkReqLeaderEl ? !!chkReqLeaderEl.checked : true;
     const sessionFilter = selObsSessEl ? String(selObsSessEl.value || 'all') : 'all';
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
     const candidates = [];
     state.gridSpec.columns.forEach((col, colIdx) => {
@@ -6913,8 +6914,9 @@
         if (sessionFilter === 'morning' && isAfternoon) return;
         if (sessionFilter === 'afternoon' && !isAfternoon) return;
         const sessLabel = isAfternoon ? 'Chiều' : 'Sáng';
+        const targetCellsAll = getTeacherEffectiveCells(target, adjInfo);
         (sess.rows || []).forEach((rowDef, rowIdx) => {
-          const tCells = target.timetable && target.timetable.cells && target.timetable.cells[sessIdx] && target.timetable.cells[sessIdx][rowIdx];
+          const tCells = targetCellsAll && targetCellsAll[sessIdx] && targetCellsAll[sessIdx][rowIdx];
           const tEntries = (tCells && tCells[colIdx]) || [];
           if (!tEntries.length) return; // Target teacher must be teaching in this period
 
@@ -6930,7 +6932,9 @@
           let presentLeaderCount = 0;
 
           peers.forEach((p) => {
-            const pSess = p.item.timetable && p.item.timetable.cells && p.item.timetable.cells[sessIdx];
+            if (adjInfo && adjInfo.absentAllSlots && adjInfo.absentAllSlots.has(`${p.item.name}||${colIdx}||${sessIdx}`)) return;
+            const pCellsAll = getTeacherEffectiveCells(p.item, adjInfo);
+            const pSess = pCellsAll && pCellsAll[sessIdx];
             const pEntries = (pSess && pSess[rowIdx] && pSess[rowIdx][colIdx]) || [];
             if (pEntries.length > 0) return; // Busy this period
 
@@ -9350,10 +9354,12 @@
       return;
     }
     const opts = ['<option value="">-- Chọn tiết muốn đổi --</option>'];
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const tCellsAll = getTeacherEffectiveCells(tObj, adjInfo);
     (state.gridSpec.columns || []).forEach((col, cIdx) => {
       (state.gridSpec.sessions || []).forEach((sess, sIdx) => {
         const sLbl = sIdx === 1 ? 'Chiều' : 'Sáng';
-        const cells = (tObj.timetable.cells && tObj.timetable.cells[sIdx]) || [];
+        const cells = (tCellsAll && tCellsAll[sIdx]) || [];
         cells.forEach((rowArr, rIdx) => {
           const cell = rowArr && rowArr[cIdx];
           if (Array.isArray(cell) && cell.length) {
@@ -9391,9 +9397,12 @@
     const teaA = teaMap.get(teaAName);
     const clsObj = (state.classesList || []).find((c) => c.name === clsName || c.displayName === clsName);
     if (!teaA || !clsObj || !clsObj.timetable) return;
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
     const isTeacherFreeAt = (tObj, cIdx, sIdx, rIdx) => {
-      const cells = (tObj && tObj.timetable && tObj.timetable.cells && tObj.timetable.cells[sIdx]) || [];
+      if (adjInfo && adjInfo.absentAllSlots && tObj && adjInfo.absentAllSlots.has(`${tObj.name}||${cIdx}||${sIdx}`)) return false;
+      const tCells = getTeacherEffectiveCells(tObj, adjInfo);
+      const cells = (tCells && tCells[sIdx]) || [];
       const cell = cells[rIdx] && cells[rIdx][cIdx];
       return !Array.isArray(cell) || cell.length === 0;
     };
@@ -9401,10 +9410,9 @@
     const matches = [];
     (state.gridSpec.columns || []).forEach((col, cIdx) => {
       (state.gridSpec.sessions || []).forEach((sess, sIdx) => {
-        const grid = (clsObj.timetable.sessions && clsObj.timetable.sessions[sIdx] && clsObj.timetable.sessions[sIdx].grid) || [];
-        grid.forEach((rowArr, rIdx) => {
+        (sess.rows || []).forEach((rowDef, rIdx) => {
           if (cIdx === colA && sIdx === sessA && rIdx === rowA) return;
-          const cell = rowArr && rowArr[cIdx];
+          const cell = getDutyEffectiveClassEntries(clsObj, sIdx, rIdx, cIdx, adjInfo);
           if (!Array.isArray(cell) || !cell.length) return;
           const entry = cell[0];
           const bName = entry.teachers && entry.teachers[0];
@@ -9564,17 +9572,20 @@
       : {};
     const sender = window.SenderAssistant;
 
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+
     const getTeacherTodaySchedule = (tObj) => {
       if (!state.gridSpec || !slot || !tObj || !tObj.timetable) return '';
+      const tCells = getTeacherEffectiveCells(tObj, adjInfo);
       const parts = [];
       (state.gridSpec.sessions || []).forEach((s, sIdx) => {
         const sLbl = sIdx === 0 ? 'Sáng' : 'Chiều';
-        const cells = (tObj.timetable.cells && tObj.timetable.cells[sIdx]) || [];
+        const cells = (tCells && tCells[sIdx]) || [];
         const ps = [];
         cells.forEach((rowArr, rIdx) => {
           const cell = rowArr && rowArr[slot.dayIdx];
           if (Array.isArray(cell) && cell.length) {
-            const cTxt = cell.map((e) => `${(e.students || []).join('/')} (${e.subject || ''})`).join(', ');
+            const cTxt = cell.map((e) => `${(e.students || []).join('/')} (${e.subject || ''}${e.changeTag ? ' - ' + e.changeTag : ''})`).join(', ');
             ps.push(`T${rIdx + 1}: ${cTxt}`);
           }
         });
@@ -9588,12 +9599,11 @@
       const parts = [];
       (state.gridSpec.sessions || []).forEach((s, sIdx) => {
         const sLbl = sIdx === 0 ? 'Sáng' : 'Chiều';
-        const grid = (cObj.timetable.sessions && cObj.timetable.sessions[sIdx] && cObj.timetable.sessions[sIdx].grid) || [];
         const ps = [];
-        grid.forEach((rowArr, rIdx) => {
-          const cell = rowArr && rowArr[slot.dayIdx];
+        (s.rows || []).forEach((rowDef, rIdx) => {
+          const cell = getDutyEffectiveClassEntries(cObj, sIdx, rIdx, slot.dayIdx, adjInfo);
           if (Array.isArray(cell) && cell.length) {
-            const cTxt = cell.map((e) => `${e.subject || ''}${e.teachers && e.teachers.length ? ' (' + e.teachers.join(', ') + ')' : ''}`).join(', ');
+            const cTxt = cell.map((e) => `${e.subject || ''}${e.teachers && e.teachers.length ? ' (' + e.teachers.join(', ') + ')' : ''}${e.changeTag ? ' [' + e.changeTag + ']' : ''}`).join(', ');
             ps.push(`T${rIdx + 1}: ${cTxt}`);
           }
         });
@@ -11749,14 +11759,15 @@
       showToast('Đã xóa trắng danh sách quy đổi của mục đang xem.');
     });
 
-    els.btnExportNameMapJson.addEventListener('click', () => {
+    els.btnExportNameMapJson.addEventListener('click', async () => {
       const payload = JSON.stringify(state.nmDraftMaps || state.nameMaps, null, 2);
-      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-      window.ZipExporter.triggerBlobDownload(blob, 'bang_quy_doi_ten_fet.json').then((dlRes) => {
-        if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
-          showToast('Đã tải file cấu hình bang_quy_doi_ten_fet.json');
-        }
-      });
+      const fname = 'Bang quy doi ten TKB.json';
+      const dlRes = typeof window.saveJsonToAppDir === 'function'
+        ? await window.saveJsonToAppDir(fname, payload)
+        : await window.ZipExporter.triggerBlobDownload(new Blob([payload], { type: 'application/json;charset=utf-8' }), fname);
+      if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
+        showToast(dlRes.path ? `Đã tự lưu file cấu hình tại: ${dlRes.path}` : `Đã tải file cấu hình ${fname}`);
+      }
     });
 
     els.btnImportNameMapJson.addEventListener('click', () => {
@@ -12096,7 +12107,7 @@
         <div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:2px solid ${tc[0]};padding-bottom:8px;">
             <div>
-              <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">${escapeHtmlText(s.governingBody || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO')}</div>
+              <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">${escapeHtmlText(s.governingBody || 'SỞ GD&ĐT PHÚ THỌ')}</div>
               <div style="font-size:13px;font-weight:800;color:#0f172a;">${escapeHtmlText(s.schoolName || 'TRƯỜNG THPT MẪU')}</div>
             </div>
             <div style="text-align:right;font-size:11.5px;color:#334155;">

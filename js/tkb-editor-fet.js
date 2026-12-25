@@ -881,7 +881,7 @@
       return;
     }
     const school = (st && st.settings && st.settings.schoolName) || 'TRƯỜNG THPT';
-    const dept = (st && st.settings && st.settings.departmentName) || 'SỞ GIÁO DỤC VÀ ĐÀO TẠO';
+    const dept = (st && st.settings && st.settings.departmentName) || 'SỞ GD&ĐT PHÚ THỌ';
     const actSess = (st && Array.isArray(st.savedSessions))
       ? st.savedSessions.find((s) => s && s.id === st.activeSessionId)
       : null;

@@ -455,17 +455,12 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:800;" id="btnTodayQuickSearch">🔎 Tra cứu nhanh</button>
         <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:800;" id="btnTodayNotes">📌 Ghi chú tuần</button>
       </div>
     `;
 
     body.querySelectorAll('[data-tq-tab]').forEach((b) => {
       b.addEventListener('click', () => goTab(b.dataset.tqTab));
-    });
-    body.querySelector('#btnTodayQuickSearch').addEventListener('click', () => {
-      close();
-      document.getElementById('btnGlobalQuickSearch')?.click();
     });
     body.querySelector('#btnTodayNotes').addEventListener('click', () => {
       close();

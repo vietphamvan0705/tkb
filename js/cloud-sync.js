@@ -268,9 +268,10 @@
           updatedAt: res.serverUpdatedAt,
           deviceName: res.serverDeviceName
         });
-        const okForce = confirm(
-          `⚠️ Phát hiện xung đột!\n\nCloud đang có bản mới hơn (v${res.serverVersion}, cập nhật lúc ${formatTime(res.serverUpdatedAt)} từ "${res.serverDeviceName || 'thiết bị khác'}").\n\nBạn có chắc muốn GHI ĐÈ bản trên Cloud bằng dữ liệu ở máy này không?\n(Bấm Hủy để bấm "Tải về máy" trước.)`
-        );
+        const forceMsg = `⚠️ Phát hiện xung đột!\n\nCloud đang có bản mới hơn (v${res.serverVersion}, cập nhật lúc ${formatTime(res.serverUpdatedAt)} từ "${res.serverDeviceName || 'thiết bị khác'}").\n\nBạn có chắc muốn GHI ĐÈ bản trên Cloud bằng dữ liệu ở máy này không?\n(Bấm Hủy để bấm "Tải về máy" trước.)`;
+        const okForce = typeof window.showAppConfirm === 'function'
+          ? await window.showAppConfirm({ title: 'Xung đột dữ liệu Cloud', message: forceMsg, tone: 'danger', okText: 'Ghi đè lên Cloud' })
+          : confirm(forceMsg);
         if (okForce) {
           toggleBusy(false);
           return handlePush(true);
@@ -404,9 +405,10 @@
   async function handlePull(skipConfirm) {
     const cfg = readFormCfg();
     if (!skipConfirm) {
-      const ok = confirm(
-        'Tải dữ liệu từ Google Drive về thiết bị này?\n\nLưu ý: Phiên TKB & cài đặt hiện tại trên máy này sẽ được thay bằng bản trên Cloud.'
-      );
+      const pullMsg = 'Tải dữ liệu từ Google Drive về thiết bị này?\n\nLưu ý: Phiên TKB & cài đặt hiện tại trên máy này sẽ được thay bằng bản trên Cloud.';
+      const ok = typeof window.showAppConfirm === 'function'
+        ? await window.showAppConfirm({ title: 'Tải dữ liệu từ Cloud', message: pullMsg, tone: 'warn', okText: 'Tải về máy' })
+        : confirm(pullMsg);
       if (!ok) return;
     }
     toggleBusy(true);
@@ -576,10 +578,14 @@
         setDotState('remoteNew', `Trên Cloud có bản mới v${res.version} — bấm để tải về`);
         showRemoteUpdateBanner(res);
       } else {
-        alert(`✅ Dữ liệu đang mới nhất (v${cfg.lastVersion || res.version || 0}).`);
+        const upMsg = `✅ Dữ liệu đang mới nhất (v${cfg.lastVersion || res.version || 0}).`;
+        if (typeof window.showAppAlert === 'function') window.showAppAlert(upMsg, 'Đồng bộ Cloud', 'info');
+        else alert(upMsg);
       }
     } catch (err) {
-      alert('Không kiểm tra được Cloud: ' + (err.message || err));
+      const errMsg = 'Không kiểm tra được Cloud: ' + (err.message || err);
+      if (typeof window.showAppAlert === 'function') window.showAppAlert(errMsg, 'Lỗi kết nối Cloud', 'danger');
+      else alert(errMsg);
     } finally {
       if (btnEl) {
         btnEl.disabled = false;
