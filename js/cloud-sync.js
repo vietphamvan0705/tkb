@@ -473,17 +473,17 @@
 
           <label class="cloud-sync-field">
             <span>URL ứng dụng web Apps Script (<code>.../exec</code>)</span>
-            <input type="url" id="cloudSyncUrl" placeholder="https://script.google.com/macros/s/.../exec" value="${cfg.url.replace(/"/g, '&quot;')}" />
+            <input type="url" id="cloudSyncUrl" name="tkb-cloud-endpoint-url" autocomplete="off" data-lpignore="true" placeholder="https://script.google.com/macros/s/.../exec" value="${cfg.url.replace(/"/g, '&quot;')}" />
           </label>
 
           <div class="cloud-sync-row2">
             <label class="cloud-sync-field">
               <span>Mã bảo vệ đồng bộ (SYNC_TOKEN)</span>
-              <input type="password" id="cloudSyncToken" placeholder="Tối thiểu 6 ký tự" value="${cfg.token.replace(/"/g, '&quot;')}" />
+              <input type="password" id="cloudSyncToken" name="tkb-cloud-sync-token" autocomplete="new-password" data-lpignore="true" placeholder="Tối thiểu 6 ký tự" value="${cfg.token.replace(/"/g, '&quot;')}" />
             </label>
             <label class="cloud-sync-field">
               <span>Tên thiết bị này</span>
-              <input type="text" id="cloudSyncDevice" placeholder="VD: PC trường / iPhone" value="${cfg.deviceName.replace(/"/g, '&quot;')}" />
+              <input type="text" id="cloudSyncDevice" name="tkb-cloud-device-name" autocomplete="off" data-lpignore="true" placeholder="VD: PC trường / iPhone" value="${cfg.deviceName.replace(/"/g, '&quot;')}" />
             </label>
           </div>
 
