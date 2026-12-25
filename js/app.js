@@ -8358,10 +8358,10 @@
     let statusLabel = '';
     if (mins >= lunchS && mins < lunchE) {
       status = 'lunch';
-      statusLabel = `🍜 Nghỉ trưa (${cfg.lunchStart}–${cfg.lunchEnd})`;
+      statusLabel = '🍜 Nghỉ trưa';
     } else if (mins >= eveS || mins < eveE) {
       status = 'evening';
-      statusLabel = `🌙 Nghỉ tối / Ngoài giờ (${cfg.eveningStart}–${cfg.eveningEnd})`;
+      statusLabel = '🌙 Ngoài giờ';
     }
 
     const afternoonSwitchMins = lunchE || Math.min(12 * 60 + 30, Math.max(11 * 60 + 45, afternoonMins[0] - 30));
@@ -8735,9 +8735,9 @@
     const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
     const emptySectionHtml = emptyChips.length
       ? `<details class="duty-empty-details"${!isMobileView ? ' open' : ''} style="margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:8px 10px;">
-          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span>🌙 Lớp trống tiết / Nghỉ (${emptyChips.length} lớp)</span>
-            <span style="font-size:11px;font-weight:700;color:#1d4ed8;">Xem / thu gọn ▾</span>
+            <span style="font-size:11px;font-weight:800;color:#1d4ed8;white-space:nowrap;flex-shrink:0;">Mở / Ẩn ▾</span>
           </summary>
           <div class="duty-empty-grid">${emptyChips.join('')}</div>
         </details>`
