@@ -1513,10 +1513,10 @@
       <div class="thc-todo-box ${pendingNotes.length === 0 && !_todoAdding ? 'is-empty' : ''}">
         <div class="thc-todo-head">
           <span>📌 ${pendingNotes.length > 0 ? `Việc cần làm (${pendingNotes.length})` : 'Chưa có việc cần làm'}</span>
-          <div style="display:flex;gap:5px;align-items:center;">
+          <div class="thc-head-btns">
             ${hasMoreTodo ? `<button type="button" class="thc-todo-btn" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Xem hết (${pendingNotes.length}) ▾`}</button>` : ''}
-            <button type="button" class="thc-todo-btn" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm'}</button>
-            <button type="button" class="thc-todo-btn" id="btnThcTodoOpenAll">Sổ</button>
+            <button type="button" class="thc-todo-btn" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm việc'}</button>
+            <button type="button" class="thc-todo-btn" id="btnThcTodoOpenAll">Mở sổ</button>
           </div>
         </div>
         ${todoAddHtml}
@@ -1540,9 +1540,9 @@
       <div class="thc-sub-box ${totalSubToday > 0 ? 'has-items' : ''}">
         <div class="thc-sub-head">
           <span>🔄 Dạy thay hôm nay${totalSubToday > 0 ? ` <strong>(${totalSubToday})</strong>` : ''}</span>
-          <div style="display:flex;gap:5px;align-items:center;">
+          <div class="thc-head-btns">
             ${hasMoreSubs ? `<button type="button" class="thc-sub-tgl-btn" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
-            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">Mở tab</button>
+            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">Mở tab Dạy thay</button>
           </div>
         </div>
         ${absNote}
@@ -1577,7 +1577,7 @@
         <button type="button" class="thc-btn" data-thc-tab="free">🔍 GV trống</button>
         <button type="button" class="thc-btn" data-thc-tab="substitute">🔄 Dạy thay</button>
         <button type="button" class="thc-btn" data-thc-action="exam">📝 Lịch thi</button>
-        <button type="button" class="thc-btn" id="btnThcDailyBulletin" style="background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;border-color:#0284c7;font-weight:800;">📰 Bản tin ngày</button>
+        <button type="button" class="thc-btn thc-btn-bulletin" id="btnThcDailyBulletin">📰 Bản tin ngày</button>
       </div>
     `;
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
@@ -1697,36 +1697,21 @@
       bulletinBtn.addEventListener('click', () => openDailyBulletinModal(0));
     }
     card.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
-      ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
+      ab.addEventListener('click', () => {
+        const targetTab = ab.dataset.thcAlertTab;
+        if (targetTab === 'proctoring' && global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('schedule');
+          return;
+        }
+        goTab(targetTab);
+      });
     });
 
-    // Thanh Điều hành nhanh trên giao diện máy tính (tab đầu tiên: Quản lý & Nạp TKB)
+    // Ẩn thanh Điều hành nhanh trùng lặp trên cả Web và Điện thoại (PC đã có nút Bản tin ngày trên Topbar; ĐT đã có thẻ Hôm nay của trường)
     const pcBar = document.getElementById('pcDailyOpsBar');
     if (pcBar) {
-      const dutyTxt = liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length
-        ? ` • 🛡️ Trực ban: ${liveDuty.dutyNames.join(', ')}`
-        : '';
-      pcBar.style.display = 'flex';
-      pcBar.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;margin-bottom:12px;padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 60%,#f0fdf4 100%);border:1.5px solid #bae6fd;box-shadow:0 4px 14px rgba(15,23,42,0.06);';
-      pcBar.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:14px;font-weight:800;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
-            <span style="font-size:12.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slotBadge)}</span>
-            ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:800;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
-            <button type="button" id="btnPcDailyTomorrow" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:800;padding:5px 11px;font-size:12px;">📅 Bản tin Ngày mai</button>
-          </div>
-        </div>
-        ${actionAlertsHtml || '<div style="font-size:12px;color:#15803d;font-weight:600;">✅ Không có cảnh báo tồn đọng (Trực ban, Dạy thay, Coi thi đều ổn định).</div>'}
-      `;
-      pcBar.querySelector('#btnPcDailyToday')?.addEventListener('click', () => openDailyBulletinModal(0));
-      pcBar.querySelector('#btnPcDailyTomorrow')?.addEventListener('click', () => openDailyBulletinModal(1));
-      pcBar.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
-        ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
-      });
+      pcBar.style.display = 'none';
+      pcBar.innerHTML = '';
     }
     const topBulBtn = document.getElementById('btnTopDailyBulletin');
     if (topBulBtn && !topBulBtn.dataset.wired) {
@@ -1739,22 +1724,52 @@
   let _homeTiendoHint = null;
   let _homeTiendoCheckedAt = 0;
 
-  function checkHomeTiendoHintAsync() {
+  function checkHomeTiendoHintAsync(force) {
     if (!(global.location && global.location.protocol.startsWith('http'))) return;
     const now = Date.now();
-    if ((now - _homeTiendoCheckedAt) < 45000) return;
+    if (!force && (now - _homeTiendoCheckedAt) < 25000) return;
     _homeTiendoCheckedAt = now;
     fetch('/__scan-tiendo-json')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data && data.ok && Array.isArray(data.files) && data.files.length > 0) {
-          const newest = data.files[0];
-          const prev = _homeTiendoHint;
-          _homeTiendoHint = { name: newest.name, mtime: newest.mtime };
-          if (!prev || prev.name !== newest.name || prev.mtime !== newest.mtime) {
-            renderHomeCard();
-          }
+        if (!data || !data.ok || !Array.isArray(data.files) || !data.files.length) {
+          if (_homeTiendoHint) { _homeTiendoHint = null; renderHomeCard(); }
+          return null;
         }
+        const newest = data.files[0];
+        return fetch('/__read-local-json', {
+          method: 'POST',
+          headers: { 'X-File-Path': encodeURIComponent(newest.path) }
+        })
+          .then((r2) => (r2.ok ? r2.json() : null))
+          .then((parsed) => {
+            const logs = Array.isArray(parsed && parsed.swapLog) ? parsed.swapLog : [];
+            const weeks = Array.from(new Set(logs.map((x) => Number(x && x.weekNum)).filter(Number.isFinite))).sort((a, b) => b - a);
+            if (!weeks.length) {
+              if (_homeTiendoHint) { _homeTiendoHint = null; renderHomeCard(); }
+              return;
+            }
+            const latestWeek = weeks[0];
+            const weekLogs = logs.filter((x) => Number(x && x.weekNum) === latestWeek);
+            const importedIds = new Set();
+            try {
+              const rawSt = localStorage.getItem('tkb_tool_schedules_v2');
+              if (rawSt) {
+                const st = JSON.parse(rawSt);
+                const act = st && st.activeId && st.items ? st.items[st.activeId] : null;
+                (act && Array.isArray(act.versions) ? act.versions : []).forEach((v) => {
+                  (v && Array.isArray(v.plan) ? v.plan : []).forEach((p) => {
+                    if (p && p.meta && p.meta.sourceId) importedIds.add(String(p.meta.sourceId));
+                  });
+                });
+              }
+            } catch (_) {}
+            const newCount = weekLogs.filter((x, idx) => !importedIds.has(String((x && x.id) || `td_${latestWeek}_${idx}`))).length;
+            const nextHint = newCount > 0 ? { name: newest.name, mtime: newest.mtime, week: latestWeek, newCount } : null;
+            const changed = JSON.stringify(nextHint) !== JSON.stringify(_homeTiendoHint);
+            _homeTiendoHint = nextHint;
+            if (changed) renderHomeCard();
+          });
       })
       .catch(() => {});
   }
@@ -1844,24 +1859,19 @@
       }
     } catch (_) {}
 
-    // 4. File Tiến độ GD sẵn sàng đồng bộ trong thư mục app
-    if (_homeTiendoHint) {
+    // 4. File Tiến độ GD có mục mới chưa nạp trong thư mục app
+    if (_homeTiendoHint && _homeTiendoHint.newCount > 0) {
       items.push({
         tab: 'substitute',
         tone: 'blue',
-        text: `📥 Có file Tiến độ GD (${_homeTiendoHint.mtime}) sẵn sàng đồng bộ`
+        text: `📥 Có ${_homeTiendoHint.newCount} mục mới từ Tiến độ GD (Tuần ${_homeTiendoHint.week})`
       });
     }
 
     if (!items.length) return '';
-    const palette = {
-      red: 'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;',
-      amber: 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;',
-      blue: 'background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;'
-    };
     return `
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;">
-        ${items.map((it) => `<button type="button" data-thc-alert-tab="${it.tab}" style="cursor:pointer;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:700;${palette[it.tone] || palette.blue}">${escapeHtml(it.text)} →</button>`).join('')}
+      <div class="thc-action-alerts">
+        ${items.map((it) => `<button type="button" class="thc-alert-row tone-${it.tone || 'blue'}" data-thc-alert-tab="${it.tab}"><span class="thc-alert-txt">${escapeHtml(it.text)}</span><span class="thc-alert-arr">→</span></button>`).join('')}
       </div>
     `;
   }
@@ -2113,12 +2123,13 @@
 
     const backdrop = document.createElement('div');
     backdrop.id = 'dailyBulletinBackdrop';
+    backdrop.className = 'mp-bulletin-backdrop';
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
     backdrop.innerHTML = `
-      <div style="background:#fff;border-radius:14px;width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
-        <div style="padding:11px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div class="mp-bul-card" style="background:#fff;border-radius:14px;width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
+        <div class="mp-bul-head" style="padding:11px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <strong style="font-size:15px;">📰 Bản tin Điều hành theo Ngày (Ảnh Zalo &amp; In A4)</strong>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div class="mp-bul-day-btns" style="display:flex;gap:6px;align-items:center;">
             <button type="button" class="btn btn-sm" id="btnBulToday" style="padding:3px 10px;font-size:12px;font-weight:700;">Hôm nay</button>
             <button type="button" class="btn btn-sm" id="btnBulTomorrow" style="padding:3px 10px;font-size:12px;font-weight:700;">Ngày mai</button>
             <button type="button" id="btnBulClose" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
@@ -2127,7 +2138,7 @@
         <div style="padding:12px 16px;overflow-y:auto;flex:1;text-align:center;background:#f1f5f9;">
           <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;" />
         </div>
-        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
+        <div class="mp-bul-footer" style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
           <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">📋 Copy ảnh gửi Zalo</button>
           <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Tải ảnh PNG</button>
           <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4 (In)</button>

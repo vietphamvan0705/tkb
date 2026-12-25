@@ -1262,19 +1262,62 @@
 
     const filtered = getFilteredTabItems();
     els.entityListContainer.innerHTML = '';
+    els.entityListContainer.dataset.entityMode = state.activeTab;
 
     if (!state.fetData) return;
 
     if (filtered.length === 0) {
       const empty = document.createElement('div');
-      empty.style.cssText = 'padding: 24px 12px; text-align: center; color: #64748b; font-size: 12.8px;';
+      empty.style.cssText = 'padding: 24px 12px; text-align: center; color: #64748b; font-size: 12.8px; grid-column: 1 / -1;';
       empty.textContent = 'Không tìm thấy kết quả phù hợp.';
       els.entityListContainer.appendChild(empty);
       return;
     }
 
+    const getCompactShortMob = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s || s.length <= 11 || s.includes('.')) return s;
+      const parts = s.split(/\s+/).filter(Boolean);
+      if (parts.length <= 1) return s;
+      const last = parts[parts.length - 1];
+      const prev = parts[parts.length - 2];
+      const prevNorm = stripAccents(prev).toLowerCase();
+      if (parts.length >= 3 && (prevNorm === 'thi' || prevNorm === 'van')) {
+        return `${parts[0][0]}.${prev[0]}.${last}`;
+      }
+      const last2 = `${prev} ${last}`;
+      return last2.length <= 11 ? last2 : `${prev[0]}.${last}`;
+    };
+
+    const getGradeKey = (lbl) => {
+      const m = String(lbl || '').trim().match(/^(\d{1,2})(?!\d)/);
+      return m ? m[1] : 'Khác';
+    };
+
+    const gradeCounts = new Map();
+    if (state.activeTab === 'class') {
+      filtered.forEach((it) => {
+        const gk = getGradeKey(it.displayName || it.name);
+        gradeCounts.set(gk, (gradeCounts.get(gk) || 0) + 1);
+      });
+    }
+    const useGradeHeaders = state.activeTab === 'class' && gradeCounts.size > 0 && Array.from(gradeCounts.keys()).some((k) => /^\d+$/.test(k));
+    let lastGradeKey = null;
+
     const frag = document.createDocumentFragment();
     filtered.forEach((item) => {
+      if (useGradeHeaders) {
+        const gk = getGradeKey(item.displayName || item.name);
+        if (gk !== lastGradeKey) {
+          lastGradeKey = gk;
+          const hdr = document.createElement('div');
+          hdr.className = 'entity-grade-hdr';
+          const gTitle = /^\d+$/.test(gk) ? `Khối ${gk}` : gk;
+          hdr.innerHTML = `<span>${escapeHtmlText(gTitle)}</span><span class="entity-grade-cnt">${gradeCounts.get(gk) || 0} lớp</span>`;
+          frag.appendChild(hdr);
+        }
+      }
+
       const row = document.createElement('div');
       const isActive =
         state.selectedType === state.activeTab && state.selectedName === item.name;
@@ -1303,6 +1346,14 @@
       nameSpan.title = item.displayName !== item.name ? `${item.displayName} (${item.name})` : item.name;
       nameCol.appendChild(nameSpan);
 
+      const shortMobSpan = document.createElement('span');
+      shortMobSpan.className = 'entity-short-mob';
+      shortMobSpan.textContent = state.activeTab === 'teacher'
+        ? getCompactShortMob(item.name || item.displayName)
+        : (item.displayName || item.name);
+      shortMobSpan.title = item.displayName || item.name;
+      nameCol.appendChild(shortMobSpan);
+
       if (item.displayName && item.displayName !== item.name) {
         const subSpan = document.createElement('span');
         subSpan.className = 'entity-subcode';
@@ -1314,10 +1365,15 @@
       metaSpan.className = 'entity-meta';
       metaSpan.textContent = `${item.totalPeriods} tiết`;
 
+      const metaShortSpan = document.createElement('span');
+      metaShortSpan.className = 'entity-meta-short';
+      metaShortSpan.textContent = `${item.totalPeriods}t`;
+
       row.appendChild(cb);
       row.appendChild(avatar);
       row.appendChild(nameCol);
       row.appendChild(metaSpan);
+      row.appendChild(metaShortSpan);
 
       row.addEventListener('click', () => {
         state.selectedType = state.activeTab;
@@ -8505,7 +8561,7 @@
     });
 
     const syncPill = adjInfo && adjInfo.planCount
-      ? ` <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11.5px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">🔄 Đã đồng bộ Dạy thay / Học bù / Đổi giờ (${changedCount} lớp thay đổi ở tiết này)</span>`
+      ? `<span class="duty-sync-pill${changedCount > 0 ? ' has-chg' : ''}">${changedCount > 0 ? `🔄 Đã đồng bộ Dạy thay • ${changedCount} lớp thay đổi` : '✓ Đã đồng bộ Dạy thay • Không có thay đổi'}</span>`
       : '';
 
     const gradeKeys = Array.from(activeByGrade.keys()).sort((a, b) => {
@@ -8537,8 +8593,9 @@
       : '';
 
     els.dutyResultContainer.innerHTML = `
-      <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
-        <span>${escapeHtmlText(col.label)} • Buổi ${sessLbl} • Tiết ${escapeHtmlText(pLbl)} — <span style="color:#1d4ed8;">${teachingCount}/${dutyClasses.length} lớp đang học</span></span>${syncPill}
+      <div class="duty-res-head">
+        <span class="duty-res-title">${escapeHtmlText(col.label)} • Buổi ${sessLbl} • Tiết ${escapeHtmlText(pLbl)} — <span style="color:#1d4ed8;">${teachingCount}/${dutyClasses.length} lớp đang học</span></span>
+        ${syncPill}
       </div>
       ${activeSectionHtml}
       ${emptySectionHtml}
@@ -10080,6 +10137,9 @@
 
   function saveWeeklyDutyMap(map) {
     try { localStorage.setItem(WEEKLY_DUTY_KEY, JSON.stringify(map || {})); } catch (_) {}
+    if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+      window.TodaySummary.refreshHomeCard();
+    }
   }
 
   function getWeeklyDutyTeacherBusyStatus(tName, cIdx, sIdx, adjInfo) {
@@ -11258,6 +11318,7 @@
     if (old) old.remove();
     const backdrop = document.createElement('div');
     backdrop.id = 'deptMeetingModalBackdrop';
+    backdrop.className = 'mp-dept-meet-backdrop';
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(780px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
@@ -11822,8 +11883,27 @@
       }
     });
 
+    const importNameMapFromParsed = (parsed) => {
+      if (state.nmDraftMaps) {
+        state.nmDraftMaps.teachers = Object.assign(state.nmDraftMaps.teachers, parsed.teachers || {});
+        state.nmDraftMaps.subjects = Object.assign(state.nmDraftMaps.subjects, parsed.subjects || {});
+        state.nmDraftMaps.classes = Object.assign(state.nmDraftMaps.classes, parsed.classes || {});
+        renderNameMapModalContent();
+        showToast('Đã nạp dữ liệu quy đổi từ file JSON!');
+      }
+    };
+
     els.btnImportNameMapJson.addEventListener('click', () => {
-      els.nameMapJsonInput.click();
+      if (typeof window.openLocalJsonQuickRestoreModal === 'function') {
+        window.openLocalJsonQuickRestoreModal({
+          kind: 'namemap',
+          title: 'Nạp Bảng quy đổi tên (.json)',
+          onLoaded: (parsed) => importNameMapFromParsed(parsed),
+          onPickOther: () => els.nameMapJsonInput.click()
+        });
+      } else {
+        els.nameMapJsonInput.click();
+      }
     });
     els.nameMapJsonInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -11831,13 +11911,7 @@
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        if (state.nmDraftMaps) {
-          state.nmDraftMaps.teachers = Object.assign(state.nmDraftMaps.teachers, parsed.teachers || {});
-          state.nmDraftMaps.subjects = Object.assign(state.nmDraftMaps.subjects, parsed.subjects || {});
-          state.nmDraftMaps.classes = Object.assign(state.nmDraftMaps.classes, parsed.classes || {});
-          renderNameMapModalContent();
-          showToast('Đã nạp dữ liệu quy đổi từ file JSON!');
-        }
+        importNameMapFromParsed(parsed);
       } catch (err) {
         showAppAlertModal('File JSON không hợp lệ: ' + err.message);
       }
@@ -13190,6 +13264,9 @@
           els.heroLanding.style.display = 'flex';
           els.workspace.classList.remove('active');
           setActiveMainNavTab('data');
+          if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+            window.TodaySummary.refreshHomeCard();
+          }
         } else if (tab === 'substitute') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';

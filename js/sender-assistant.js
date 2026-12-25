@@ -2900,18 +2900,33 @@ function escapeHtml(str) {
       modState.ctxProvider().showToast(res && res.path ? `Đã tự lưu danh bạ tại: ${res.path}` : `Đã tải file ${fname}`);
     });
 
-    dom.btnImportContactsJson.addEventListener('click', () => dom.contactsJsonInput.click());
+    const importContactsFromParsed = (parsed) => {
+      modState.contacts.class = Object.assign(modState.contacts.class || {}, parsed.class || {});
+      modState.contacts.teacher = Object.assign(modState.contacts.teacher || {}, parsed.teacher || {});
+      persistContacts();
+      renderActiveTabContent();
+      modState.ctxProvider().showToast('Đã nạp danh bạ từ file JSON!');
+    };
+
+    dom.btnImportContactsJson.addEventListener('click', () => {
+      if (typeof global.openLocalJsonQuickRestoreModal === 'function') {
+        global.openLocalJsonQuickRestoreModal({
+          kind: 'contacts',
+          title: 'Nạp Danh bạ TKB (.json)',
+          onLoaded: (parsed) => importContactsFromParsed(parsed),
+          onPickOther: () => dom.contactsJsonInput.click()
+        });
+      } else {
+        dom.contactsJsonInput.click();
+      }
+    });
     dom.contactsJsonInput.addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        modState.contacts.class = Object.assign(modState.contacts.class || {}, parsed.class || {});
-        modState.contacts.teacher = Object.assign(modState.contacts.teacher || {}, parsed.teacher || {});
-        persistContacts();
-        renderActiveTabContent();
-        modState.ctxProvider().showToast('Đã nạp danh bạ từ file JSON!');
+        importContactsFromParsed(parsed);
       } catch (err) {
         if (global.showAppAlert) global.showAppAlert('File JSON danh bạ không hợp lệ: ' + err.message, 'Lỗi đọc file JSON', 'danger');
         else alert('File JSON danh bạ không hợp lệ: ' + err.message);

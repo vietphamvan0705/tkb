@@ -107,6 +107,62 @@
     return String(roomKey || '');
   }
 
+  function buildFullToShortTeacherMap() {
+    const map = new Map();
+    const put = (full, short) => {
+      const f = String(full || '').trim();
+      const s = String(short || '').trim();
+      if (!f || !s) return;
+      map.set(f.toLowerCase(), s);
+      map.set(stripVi(f), s);
+    };
+    try {
+      const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
+        ? global.__TKB_APP_BRIDGE__.getState()
+        : null;
+      if (st && Array.isArray(st.teachersList)) {
+        st.teachersList.forEach((t) => {
+          if (t && t.name) {
+            if (t.displayName) put(t.displayName, t.name);
+            put(t.name, t.name);
+          }
+        });
+      }
+    } catch (_) {}
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_namemap_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const tMap = parsed && parsed.teachers && typeof parsed.teachers === 'object' ? parsed.teachers : {};
+        Object.keys(tMap).forEach((shortKey) => {
+          const fullVal = tMap[shortKey];
+          if (fullVal) put(fullVal, shortKey);
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function formatShortTeacherName(rawName, revMap) {
+    const s = String(rawName || '').trim();
+    if (!s) return '—';
+    if (revMap) {
+      const hit = revMap.get(s.toLowerCase()) || revMap.get(stripVi(s));
+      if (hit) return hit;
+    }
+    if (s.length <= 12 || s.includes('.')) return s;
+    const parts = s.split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return s;
+    const last = parts[parts.length - 1];
+    const prev = parts[parts.length - 2];
+    const prevNorm = stripVi(prev);
+    if (parts.length >= 3 && (prevNorm === 'thi' || prevNorm === 'van')) {
+      return `${parts[0][0]}.${prev[0]}.${last}`;
+    }
+    const last2 = `${prev} ${last}`;
+    return last2.length <= 12 ? last2 : `${prev[0]}.${last}`;
+  }
+
   function formatSlotTitle(slot) {
     const parts = [];
     if (slot.date) parts.push(slot.date);
@@ -619,41 +675,33 @@
     }).join('');
 
     const timeStr = formatSlotTime(slot);
+    const revShortMap = buildFullToShortTeacherMap();
     let tableHtml = '';
     if (!roomKeys.length) {
       tableHtml = '<div class="pmv-empty">Buổi thi này chưa được xếp phòng trên máy tính.</div>';
     } else {
-      const rowsHtml = roomKeys.map((rk) => {
+      const cardsHtml = roomKeys.map((rk) => {
         const list = Array.isArray(roomsObj[rk]) ? roomsObj[rk] : (roomsObj[rk] ? [roomsObj[rk]] : []);
-        const gt1 = list[0] ? escapeHtml(list[0]) : '—';
-        const gt2 = list[1] ? escapeHtml(list[1]) : '—';
+        const gts = list.length >= 2 ? list : [list[0] || '', list[1] || ''];
+        const gtRowsHtml = gts.map((rawGt, idx) => {
+          const fullGt = rawGt ? String(rawGt).trim() : '';
+          const shortGt = fullGt ? formatShortTeacherName(fullGt, revShortMap) : '—';
+          const tagCls = idx === 0 ? 'g1' : (idx === 1 ? 'g2' : 'g3');
+          return `<div class="pmv-gt-row" title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span></div>`;
+        }).join('');
         return `
-          <tr>
-            <td class="pmv-td-room">${escapeHtml(getDisplayRoomName(state, rk))}</td>
-            <td>${gt1}</td>
-            <td>${gt2}</td>
-          </tr>
+          <div class="pmv-room-card">
+            <div class="pmv-room-head">${escapeHtml(getDisplayRoomName(state, rk))}</div>
+            <div class="pmv-room-body">${gtRowsHtml}</div>
+          </div>
         `;
       }).join('');
 
-      tableHtml = `
-        <div class="pmv-tbl-wrap">
-          <table class="pmv-tbl">
-            <thead>
-              <tr>
-                <th style="width:72px;">Phòng</th>
-                <th>GT 1</th>
-                <th>GT 2</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      `;
+      tableHtml = `<div class="pmv-rooms-grid">${cardsHtml}</div>`;
     }
 
     const hallHtml = hallArr.length
-      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill">${escapeHtml(h)}</span>`).join(' ')}</div>`
+      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill" title="${escapeHtml(h)}">${escapeHtml(formatShortTeacherName(h, revShortMap))}</span>`).join(' ')}</div>`
       : '';
 
     _curRenderState = state;
