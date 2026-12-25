@@ -969,6 +969,167 @@
     }, true);
   }
 
+  // ==================== XEM PHÓNG TO ẢNH TKB TOÀN MÀN HÌNH (HD 3K LIGHTBOX) ====================
+  let _tkbZoomBackdrop = null;
+  let _tkbZoomPct = 150;
+
+  function applyTkbZoomScale(pct) {
+    if (!_tkbZoomBackdrop) return;
+    _tkbZoomPct = Math.max(100, Math.min(300, Math.round(Number(pct) || 100)));
+    const img = _tkbZoomBackdrop.querySelector('#tkbZoomImg');
+    if (img) {
+      img.style.width = `${_tkbZoomPct}%`;
+      img.style.maxWidth = 'none';
+    }
+    _tkbZoomBackdrop.querySelectorAll('.tz-preset').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.tzPct) === _tkbZoomPct);
+    });
+  }
+
+  function refreshTkbZoomImage(resetScale) {
+    if (!_tkbZoomBackdrop) return;
+    const canvas = document.getElementById('previewCanvas');
+    if (!canvas || !canvas.width || !canvas.height) return;
+    const img = _tkbZoomBackdrop.querySelector('#tkbZoomImg');
+    const titleEl = _tkbZoomBackdrop.querySelector('#tkbZoomTitle');
+    const entityLbl = (document.getElementById('currentEntityLabel')?.textContent || 'Thời khóa biểu').trim();
+    if (titleEl) titleEl.textContent = entityLbl;
+    try {
+      if (img) img.src = canvas.toDataURL('image/png');
+    } catch (_) {}
+    if (resetScale) {
+      const isLandscape = global.innerWidth > global.innerHeight;
+      applyTkbZoomScale(isLandscape ? 100 : 150);
+      const stage = _tkbZoomBackdrop.querySelector('#tkbZoomStage');
+      if (stage) { stage.scrollLeft = 0; stage.scrollTop = 0; }
+    }
+  }
+
+  function closeTkbZoomLightbox() {
+    if (_tkbZoomBackdrop) _tkbZoomBackdrop.classList.remove('open');
+  }
+
+  function ensureTkbZoomLightbox() {
+    if (_tkbZoomBackdrop) return _tkbZoomBackdrop;
+    const wrap = document.createElement('div');
+    wrap.id = 'tkbZoomBackdrop';
+    wrap.className = 'tz-backdrop';
+    wrap.innerHTML = `
+      <div class="tz-topbar">
+        <div class="tz-nav-group">
+          <button type="button" class="tz-ico-btn" id="btnTzPrev" aria-label="Trước">‹</button>
+          <span class="tz-title" id="tkbZoomTitle">Thời khóa biểu</span>
+          <button type="button" class="tz-ico-btn" id="btnTzNext" aria-label="Sau">›</button>
+        </div>
+        <div class="tz-top-actions">
+          <button type="button" class="tz-share-btn" id="btnTzShare">📤 Chia sẻ</button>
+          <button type="button" class="tz-close-btn" id="btnTzClose" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <div class="tz-stage" id="tkbZoomStage">
+        <img id="tkbZoomImg" class="tz-img" alt="Ảnh Thời khóa biểu phóng to" />
+      </div>
+      <div class="tz-bottombar">
+        <button type="button" class="tz-preset" data-tz-pct="100">Vừa</button>
+        <button type="button" class="tz-preset active" data-tz-pct="150">150%</button>
+        <button type="button" class="tz-preset" data-tz-pct="200">200%</button>
+        <button type="button" class="tz-preset" data-tz-pct="250">250%</button>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    wrap.querySelector('#btnTzClose').addEventListener('click', closeTkbZoomLightbox);
+    wrap.querySelector('#btnTzShare').addEventListener('click', shareCurrentCanvasPng);
+    wrap.querySelector('#btnTzPrev').addEventListener('click', () => {
+      document.getElementById('btnPrevEntity')?.click();
+      setTimeout(() => refreshTkbZoomImage(false), 70);
+    });
+    wrap.querySelector('#btnTzNext').addEventListener('click', () => {
+      document.getElementById('btnNextEntity')?.click();
+      setTimeout(() => refreshTkbZoomImage(false), 70);
+    });
+    wrap.querySelectorAll('.tz-preset').forEach((btn) => {
+      btn.addEventListener('click', () => applyTkbZoomScale(Number(btn.dataset.tzPct)));
+    });
+
+    // Hỗ trợ chạm đúp (double-tap) và chụm 2 ngón (pinch-to-zoom) mượt trên iPhone
+    const stage = wrap.querySelector('#tkbZoomStage');
+    let lastTapAt = 0;
+    let pinchStartDist = 0;
+    let pinchStartPct = 150;
+    const touchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 2) {
+        pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+        pinchStartPct = _tkbZoomPct;
+      } else if (e.touches && e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapAt < 280) {
+          e.preventDefault();
+          applyTkbZoomScale(_tkbZoomPct <= 115 ? 200 : 100);
+          lastTapAt = 0;
+        } else {
+          lastTapAt = now;
+        }
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length === 2 && pinchStartDist > 10) {
+        e.preventDefault();
+        const d = touchDist(e.touches[0], e.touches[1]);
+        applyTkbZoomScale(pinchStartPct * (d / pinchStartDist));
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', (e) => {
+      if (!e.touches || e.touches.length < 2) pinchStartDist = 0;
+    });
+
+    global.addEventListener('orientationchange', () => {
+      if (_tkbZoomBackdrop && _tkbZoomBackdrop.classList.contains('open')) {
+        setTimeout(() => refreshTkbZoomImage(true), 220);
+      }
+    });
+
+    _tkbZoomBackdrop = wrap;
+    return wrap;
+  }
+
+  function openTkbZoomLightbox() {
+    const canvas = document.getElementById('previewCanvas');
+    if (!canvas || !canvas.width || !canvas.height) return;
+    ensureTkbZoomLightbox();
+    refreshTkbZoomImage(true);
+    _tkbZoomBackdrop.classList.add('open');
+  }
+
+  function wireTkbImageZoomLightbox() {
+    const wrapper = document.getElementById('canvasWrapper');
+    const canvas = document.getElementById('previewCanvas');
+    if (!wrapper || !canvas || wrapper.dataset.tzWired) return;
+    wrapper.dataset.tzWired = '1';
+
+    if (!wrapper.querySelector('.mp-zoom-hint-pill')) {
+      const hint = document.createElement('button');
+      hint.type = 'button';
+      hint.className = 'mp-zoom-hint-pill';
+      hint.textContent = '🔍 Phóng to';
+      hint.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openTkbZoomLightbox();
+      });
+      wrapper.appendChild(hint);
+    }
+
+    canvas.addEventListener('click', () => {
+      if (global.innerWidth <= 900) {
+        openTkbZoomLightbox();
+      }
+    });
+  }
+
   function cleanupReloadParam() {
     try {
       const u = new URL(global.location.href);
@@ -1004,6 +1165,7 @@
     injectMobileShareButton();
     injectZaloPcMobileNotice();
     wireCurrentEntityLabelPicker();
+    wireTkbImageZoomLightbox();
   }
 
   if (document.readyState === 'loading') {
@@ -1018,6 +1180,7 @@
     shareCurrentCanvasPng,
     checkForNewVersion,
     showUpdateBanner,
-    openSelectPicker: openMobilePickerForSelect
+    openSelectPicker: openMobilePickerForSelect,
+    openTkbZoomLightbox
   };
 })(window);

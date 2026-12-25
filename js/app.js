@@ -1396,6 +1396,10 @@
 
   function applyCanvasZoom() {
     if (!state.fetData || !els.previewCanvas.width) return;
+    if (window.innerWidth <= 900) {
+      els.canvasWrapper.style.width = '100%';
+      return;
+    }
     const logicalW = 1600;
     if (state.zoomMode === 'fit') {
       const availW = Math.max(360, els.canvasViewport.clientWidth - 24);

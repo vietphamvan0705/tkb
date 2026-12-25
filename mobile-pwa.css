@@ -2253,6 +2253,12 @@ body.mp-kb-open #pmvPresetWrap {
   line-height: 1.5;
 }
 
+/* ---- Nút gợi ý Phóng to & Hộp xem ảnh TKB HD toàn màn hình (ẩn trên PC) ---- */
+.mp-zoom-hint-pill,
+.tz-backdrop {
+  display: none;
+}
+
 /* ---- Mobile Bottom Nav & More Sheet (ẩn trên PC) ---- */
 .mobile-bottom-nav,
 .mobile-more-backdrop,
@@ -2615,14 +2621,14 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap !important;
   }
 
-  /* TAB TKB (.workspace): Phương án 2 — 1. Ảnh TKB -> 2. Ẩn tiết ảo | Gửi/Chia sẻ -> 3. Lớp học | Giáo viên -> 4. < Lớp/GV > */
+  /* TAB TKB (.workspace): Phương án 2 — 1. Ảnh TKB tràn viền 100% -> 2. Ẩn tiết ảo | Gửi/Chia sẻ -> 3. Lớp học | Giáo viên -> 4. < Lớp/GV > */
   .workspace.active {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-content: start !important;
     align-items: stretch !important;
     gap: 6px !important;
-    padding: 6px 8px 12px !important;
+    padding: 4px 5px 12px !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
@@ -2645,14 +2651,176 @@ body.mp-kb-open #pmvPresetWrap {
   .workspace .canvas-viewport {
     order: 1 !important;
     grid-column: 1 / -1 !important;
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 2px !important;
+    padding: 0 !important;
     margin: 0 !important;
-    overflow-x: auto !important;
+    overflow: visible !important;
     box-sizing: border-box !important;
+  }
+  .workspace #canvasWrapper {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+    cursor: zoom-in !important;
+    box-sizing: border-box !important;
+  }
+  .mp-zoom-hint-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    position: absolute !important;
+    right: 6px !important;
+    bottom: 6px !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    padding: 4px 9px !important;
+    border-radius: 999px !important;
+    line-height: 1.15 !important;
+    cursor: pointer !important;
+    z-index: 4 !important;
+  }
+  /* Hộp xem ảnh TKB phóng to toàn màn hình (HD Lightbox) */
+  .tz-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    z-index: 10090 !important;
+    background: #0f172a !important;
+    display: none !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+  .tz-backdrop.open {
+    display: flex !important;
+  }
+  .tz-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px !important;
+    background: #1e293b !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    flex-shrink: 0 !important;
+  }
+  .tz-nav-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .tz-title {
+    color: #ffffff !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+  .tz-ico-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  .tz-top-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .tz-share-btn {
+    height: 32px !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: #059669 !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+  }
+  .tz-close-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: rgba(239, 68, 68, 0.85) !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    cursor: pointer !important;
+  }
+  .tz-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    padding: 8px !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+  }
+  .tz-img {
+    display: block !important;
+    height: auto !important;
+    background: #ffffff !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+  }
+  .tz-bottombar {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #1e293b !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    flex-shrink: 0 !important;
+  }
+  .tz-preset {
+    height: 36px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #e2e8f0 !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+  .tz-preset.active {
+    background: #2563eb !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
   }
   .workspace .panel-left .sidebar-filter-box,
   .workspace .panel-left #entityListContainer {
