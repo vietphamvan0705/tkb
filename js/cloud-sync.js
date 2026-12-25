@@ -558,6 +558,36 @@
     }
   }
 
+  async function quickCheckAndPull(btnEl) {
+    const cfg = loadCfg();
+    if (!cfg.url || cfg.token.length < 6) {
+      openModal();
+      return;
+    }
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = '…';
+    }
+    try {
+      const res = await callApi(cfg, { action: 'syncStatus' });
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Lỗi kết nối Cloud');
+      if (res.hasData && Number(res.version || 0) > Number(cfg.lastVersion || 0)) {
+        _remoteNewMeta = res;
+        setDotState('remoteNew', `Trên Cloud có bản mới v${res.version} — bấm để tải về`);
+        showRemoteUpdateBanner(res);
+      } else {
+        alert(`✅ Dữ liệu đang mới nhất (v${cfg.lastVersion || res.version || 0}).`);
+      }
+    } catch (err) {
+      alert('Không kiểm tra được Cloud: ' + (err.message || err));
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = '↻';
+      }
+    }
+  }
+
   function injectTopbarButton() {
     if (document.getElementById('btnCloudSyncTop')) return;
     const center = document.querySelector('.topbar-center');
@@ -570,6 +600,18 @@
     btn.innerHTML = '<span class="cloud-sync-dot" style="width:7px;height:7px;border-radius:999px;background:#fbbf24;display:inline-block;"></span><span>☁️ Đồng bộ</span>';
     btn.addEventListener('click', openModal);
     center.appendChild(btn);
+
+    if (!document.getElementById('btnCloudQuickRefresh')) {
+      const refBtn = document.createElement('button');
+      refBtn.type = 'button';
+      refBtn.id = 'btnCloudQuickRefresh';
+      refBtn.className = 'btn btn-sm btn-soft mp-cloud-ref-btn';
+      refBtn.title = 'Kiểm tra nhanh bản mới trên Google Drive';
+      refBtn.textContent = '↻';
+      refBtn.addEventListener('click', () => quickCheckAndPull(refBtn));
+      center.appendChild(refBtn);
+    }
+
     installDirtyListeners();
     updateStatusBadge();
     setTimeout(() => autoCheckCloudSilently(true), 2500);

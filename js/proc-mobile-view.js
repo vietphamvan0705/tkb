@@ -17,7 +17,17 @@
   let _activeTab = 'schedule'; // 'schedule' | 'rooms'
   let _activeSlotId = '';
   let _activeShiftIdx = 0;
+  let _teacherQuery = '';
   let _refreshTimer = null;
+
+  function stripVi(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase();
+  }
 
   function loadModePresets(mode) {
     const key = mode === 'independent' ? PRESETS_INDEP : PRESETS_TKB;
@@ -253,6 +263,92 @@
     });
   }
 
+  function buildTeacherSearchResults(state, slots, query) {
+    const q = stripVi(query).trim();
+    if (!q) return '';
+    const assignments = state.assignments || {};
+    const hits = [];
+
+    slots.forEach((slot, sIdx) => {
+      const asg = assignments[slot.id];
+      if (!asg) return;
+      const rt = getSlotRealtimeStatus(slot);
+      const subDefs = Array.isArray(slot.subExams) ? slot.subExams.filter(Boolean) : [];
+
+      const scanBlock = (roomsObj, hallArr, shiftLabel) => {
+        if (roomsObj && typeof roomsObj === 'object') {
+          Object.keys(roomsObj).forEach((rk) => {
+            const list = Array.isArray(roomsObj[rk]) ? roomsObj[rk] : (roomsObj[rk] ? [roomsObj[rk]] : []);
+            list.forEach((tName, posIdx) => {
+              if (tName && stripVi(tName).includes(q)) {
+                hits.push({
+                  slot, sIdx, rt, shiftLabel,
+                  teacher: String(tName),
+                  role: `GT ${posIdx + 1}`,
+                  room: getDisplayRoomName(state, rk),
+                  isHall: false
+                });
+              }
+            });
+          });
+        }
+        if (Array.isArray(hallArr)) {
+          hallArr.forEach((hName) => {
+            if (hName && stripVi(hName).includes(q)) {
+              hits.push({
+                slot, sIdx, rt, shiftLabel,
+                teacher: String(hName),
+                role: 'Hành lang',
+                room: 'Hành lang',
+                isHall: true
+              });
+            }
+          });
+        }
+      };
+
+      const asgSub = Array.isArray(asg.subExams) ? asg.subExams : [];
+      if (asgSub.some((se) => se && se.rooms && Object.keys(se.rooms).length > 0)) {
+        asgSub.forEach((se, si) => {
+          if (!se) return;
+          const def = subDefs[si] || se;
+          scanBlock(se.rooms, se.hall, `Ca ${si + 1}: ${def.subject || ('Môn ' + (si + 1))}`);
+        });
+      } else {
+        scanBlock(asg.rooms, asg.hall, '');
+      }
+    });
+
+    if (!hits.length) {
+      return `<div class="pmv-empty">Không tìm thấy giám thị khớp với "<strong>${escapeHtml(query)}</strong>".</div>`;
+    }
+    hits.sort((a, b) => (a.rt.rank - b.rt.rank) || (a.sIdx - b.sIdx));
+
+    return `<div class="pmv-list pmv-search-results">
+      <div class="pmv-slot-info" style="text-align:left;margin:0 0 2px;">Tìm thấy <strong>${hits.length}</strong> lượt coi thi khớp "<strong>${escapeHtml(query)}</strong>":</div>
+      ${hits.map((h) => {
+        const rtBadge = h.rt.label ? `<span class="pmv-rt-badge ${h.rt.cls}">${escapeHtml(h.rt.label)}</span>` : '';
+        const tStr = formatSlotTime(h.slot);
+        return `
+          <button type="button" class="pmv-slot-card rt-${h.rt.cls}" data-pmv-jump-slot="${escapeHtml(h.slot.id)}">
+            <div class="pmv-slot-top">
+              <strong class="pmv-slot-title">${escapeHtml(h.teacher)}</strong>
+              <span class="pmv-badge ${h.isHall ? 'wait' : 'ok'}">${h.isHall ? '🚶 Hành lang' : ('🏫 ' + escapeHtml(h.room) + ' • ' + escapeHtml(h.role))}</span>
+            </div>
+            <div class="pmv-slot-meta">
+              ${rtBadge}
+              <span>#${h.sIdx + 1}: ${escapeHtml(h.slot.subject || h.slot.name || 'Buổi thi')}</span>
+              ${h.shiftLabel ? `<span class="pmv-shift-tag">${escapeHtml(h.shiftLabel)}</span>` : ''}
+              ${h.slot.date ? `<span>📅 ${escapeHtml(h.slot.date)}</span>` : ''}
+              ${h.slot.session ? `<span>🌤 ${escapeHtml(h.slot.session)}</span>` : ''}
+              ${tStr ? `<span>⏰ ${escapeHtml(tStr)}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>`;
+  }
+
   function renderRoomAssignments(state, slots, body) {
     if (!slots.length) {
       body.innerHTML = '<div class="pmv-empty">Chưa có buổi thi nào để xem phân phòng.</div>';
@@ -343,16 +439,57 @@
       ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill">${escapeHtml(h)}</span>`).join(' ')}</div>`
       : '';
 
-    body.innerHTML = `
-      <div class="pmv-slot-picker">
-        <select id="pmvSlotSelect" class="pmv-select" title="Chọn buổi thi để xem phân phòng">${optionsHtml}</select>
-        ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
-        ${shiftTabsHtml}
-        ${activeShiftDetailHtml}
+    const searchHtml = `
+      <div class="pmv-search-bar">
+        <input type="search" id="pmvTeacherSearch" class="pmv-search-inp" placeholder="🔍 Tìm GV coi phòng nào (không dấu)..." value="${escapeHtml(_teacherQuery)}" autocomplete="off" />
+        ${_teacherQuery ? '<button type="button" id="btnPmvClearSearch" class="pmv-clear-btn" aria-label="Xóa">✕</button>' : ''}
       </div>
-      ${tableHtml}
-      ${hallHtml}
     `;
+
+    if (_teacherQuery.trim()) {
+      body.innerHTML = `${searchHtml}${buildTeacherSearchResults(state, slots, _teacherQuery)}`;
+    } else {
+      body.innerHTML = `
+        ${searchHtml}
+        <div class="pmv-slot-picker">
+          <select id="pmvSlotSelect" class="pmv-select" title="Chọn buổi thi để xem phân phòng">${optionsHtml}</select>
+          ${timeStr ? `<div class="pmv-slot-info">⏰ ${escapeHtml(timeStr)} • ${roomKeys.length} phòng đã xếp</div>` : `<div class="pmv-slot-info">${roomKeys.length} phòng đã xếp</div>`}
+          ${shiftTabsHtml}
+          ${activeShiftDetailHtml}
+        </div>
+        ${tableHtml}
+        ${hallHtml}
+      `;
+    }
+
+    const searchInp = body.querySelector('#pmvTeacherSearch');
+    if (searchInp) {
+      searchInp.addEventListener('input', () => {
+        _teacherQuery = searchInp.value;
+        const pos = searchInp.selectionStart || _teacherQuery.length;
+        renderRoomAssignments(state, slots, body);
+        const nextInp = body.querySelector('#pmvTeacherSearch');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+    const clearBtn = body.querySelector('#btnPmvClearSearch');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        _teacherQuery = '';
+        renderRoomAssignments(state, slots, body);
+      });
+    }
+    body.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        _activeSlotId = btn.dataset.pmvJumpSlot;
+        _teacherQuery = '';
+        _activeShiftIdx = 0;
+        renderRoomAssignments(state, slots, body);
+      });
+    });
 
     const sel = body.querySelector('#pmvSlotSelect');
     if (sel) {
