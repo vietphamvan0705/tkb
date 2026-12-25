@@ -13,6 +13,45 @@
   let _activeMode = 'tkb';
   let _activeTab = 'schedule'; // 'schedule' | 'rooms'
   let _activeSlotId = '';
+  let _refreshTimer = null;
+
+  function parseDateYmd(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = s.match(/(\d{1,2})[-/](\d{1,2})/);
+    if (m) return new Date(new Date().getFullYear(), Number(m[2]) - 1, Number(m[1]));
+    return null;
+  }
+
+  function parseTimeMins(raw) {
+    const m = String(raw || '').trim().match(/(\d{1,2}):(\d{2})/);
+    return m ? (Number(m[1]) * 60 + Number(m[2])) : null;
+  }
+
+  function getSlotRealtimeStatus(slot) {
+    const d = parseDateYmd(slot && slot.date);
+    if (!d) return { key: 'unknown', label: '', cls: '', rank: 4 };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const slotDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.round((slotDay.getTime() - today.getTime()) / 86400000);
+    if (diffDays < 0) return { key: 'past', label: 'Đã qua', cls: 'past', rank: 5 };
+    if (diffDays > 0) return { key: 'upcoming', label: diffDays === 1 ? 'Ngày mai' : 'Sắp tới', cls: 'upcoming', rank: 3 };
+
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const ws = parseTimeMins(slot.workStart || slot.timeStart);
+    const we = parseTimeMins(slot.workEnd || slot.timeEnd);
+    if (ws !== null && we !== null) {
+      if (nowMins >= ws && nowMins <= we) return { key: 'live', label: '🔴 ĐANG THI', cls: 'live', rank: 0 };
+      if (nowMins < ws) return { key: 'today', label: '🟢 Hôm nay', cls: 'today', rank: 1 };
+      return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
+    }
+    return { key: 'today', label: '🟢 Hôm nay', cls: 'today', rank: 1 };
+  }
 
   function escapeHtml(s) {
     return String(s === undefined || s === null ? '' : s)
@@ -118,14 +157,17 @@
       const timeStr = formatSlotTime(slot);
       const roomCnt = slot.roomCount || roomKeys.length || 0;
       const wave = slot.waveName ? `<span class="pmv-chip pmv-chip-gray">${escapeHtml(slot.waveName)}</span>` : '';
+      const rt = getSlotRealtimeStatus(slot);
+      const rtBadge = rt.label ? `<span class="pmv-rt-badge ${rt.cls}">${escapeHtml(rt.label)}</span>` : '';
       return `
-        <button type="button" class="pmv-slot-card ${isDone ? 'is-done' : ''}" data-pmv-slot="${escapeHtml(slot.id)}">
+        <button type="button" class="pmv-slot-card ${isDone ? 'is-done' : ''} rt-${rt.cls}" data-pmv-slot="${escapeHtml(slot.id)}">
           <div class="pmv-slot-top">
             <span class="pmv-slot-idx">#${idx + 1}</span>
             <strong class="pmv-slot-title">${escapeHtml(slot.subject || slot.name || ('Buổi ' + (idx + 1)))}</strong>
             <span class="pmv-badge ${isDone ? 'ok' : 'wait'}">${isDone ? 'Đã xếp' : 'Chưa xếp'}</span>
           </div>
           <div class="pmv-slot-meta">
+            ${rtBadge}
             ${slot.date ? `<span>📅 ${escapeHtml(slot.date)}</span>` : ''}
             ${slot.session ? `<span>🌤 ${escapeHtml(slot.session)}</span>` : ''}
             ${timeStr ? `<span>⏰ ${escapeHtml(timeStr)}</span>` : ''}
@@ -152,8 +194,15 @@
     }
     const assignments = state.assignments || {};
     if (!_activeSlotId || !slots.some((s) => s.id === _activeSlotId)) {
-      const firstAssigned = slots.find((s) => assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0);
-      _activeSlotId = (firstAssigned || slots[0]).id;
+      const ranked = slots
+        .map((s) => ({
+          s,
+          hasRooms: !!(assignments[s.id] && assignments[s.id].rooms && Object.keys(assignments[s.id].rooms).length > 0),
+          rt: getSlotRealtimeStatus(s)
+        }))
+        .sort((a, b) => (a.rt.rank - b.rt.rank) || ((b.hasRooms ? 1 : 0) - (a.hasRooms ? 1 : 0)));
+      const best = ranked.find((x) => x.rt.rank <= 3 && x.hasRooms) || ranked.find((x) => x.hasRooms) || ranked[0];
+      _activeSlotId = best ? best.s.id : slots[0].id;
     }
     const slot = slots.find((s) => s.id === _activeSlotId) || slots[0];
     const asg = assignments[slot.id] || null;
@@ -265,10 +314,18 @@
     if (defaultTab) _activeTab = defaultTab;
     render();
     ensureModal().classList.add('open');
+    if (_refreshTimer) clearInterval(_refreshTimer);
+    _refreshTimer = setInterval(() => {
+      if (_modalEl && _modalEl.classList.contains('open')) render();
+    }, 30000);
   }
 
   function close() {
     if (_modalEl) _modalEl.classList.remove('open');
+    if (_refreshTimer) {
+      clearInterval(_refreshTimer);
+      _refreshTimer = null;
+    }
   }
 
   function injectMoreMenuItem() {

@@ -256,6 +256,128 @@
   cursor: pointer;
 }
 
+/* ---- Thẻ Hôm nay của trường trên trang chủ mobile (ẩn trên PC) ---- */
+.today-home-card {
+  display: none;
+}
+@media (max-width: 900px) {
+  .today-home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    order: -2 !important;
+    background: #ffffff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 14px;
+    padding: 11px 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .thc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .thc-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .thc-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 1px;
+  }
+  .thc-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .thc-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .thc-stat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .thc-stat strong {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .thc-stat span {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .thc-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .thc-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+}
+
+.pmv-slot-card.rt-live {
+  border-color: #ef4444;
+  border-left-color: #dc2626;
+  background: #fef2f2;
+}
+.pmv-slot-card.rt-today {
+  border-color: #10b981;
+  border-left-color: #059669;
+  background: #ecfdf5;
+}
+.pmv-rt-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.pmv-rt-badge.live {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.pmv-rt-badge.today {
+  background: #d1fae5;
+  color: #065f46;
+}
+.pmv-rt-badge.upcoming {
+  background: #fef3c7;
+  color: #92400e;
+}
+.pmv-rt-badge.past {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
 /* ---- Chế độ CHỈ XEM Lịch thi & Phân phòng coi thi (Mobile) ---- */
 .pmv-backdrop {
   position: fixed;

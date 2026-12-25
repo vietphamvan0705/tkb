@@ -222,8 +222,61 @@
     grid.prepend(btn);
   }
 
+  function renderHomeCard() {
+    const heroContainer = document.querySelector('#heroLanding .hero-container');
+    if (!heroContainer) return;
+    let card = document.getElementById('todayHomeCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'todayHomeCard';
+      card.className = 'today-home-card';
+      heroContainer.prepend(card);
+    }
+    const slot = detectCurrentSlotLabel();
+    const counts = countEntities();
+    const obsCount = countObsLogs();
+    const subCount = countSubstitutePlans();
+    const slotBadge = slot.period ? `${slot.session} • ${slot.period}` : slot.session;
+
+    card.innerHTML = `
+      <div class="thc-head">
+        <div>
+          <div class="thc-title">⚡ Hôm nay của trường</div>
+          <div class="thc-sub">${slot.dayName}, ${slot.dateStr} • ${slot.timeStr}</div>
+        </div>
+        <span class="thc-pill">${slotBadge}</span>
+      </div>
+      <div class="thc-stats">
+        <div class="thc-stat"><strong>${counts.classes}</strong><span>Lớp</span></div>
+        <div class="thc-stat"><strong>${counts.teachers}</strong><span>GV</span></div>
+        <div class="thc-stat"><strong>${obsCount}</strong><span>Dự giờ</span></div>
+        <div class="thc-stat"><strong>${subCount}</strong><span>Dạy thay</span></div>
+      </div>
+      <div class="thc-actions">
+        <button type="button" class="thc-btn" data-thc-tab="audit">📋 Trực ban</button>
+        <button type="button" class="thc-btn" data-thc-tab="free">🔍 GV trống</button>
+        <button type="button" class="thc-btn" data-thc-tab="substitute">🔄 Dạy thay</button>
+        <button type="button" class="thc-btn" data-thc-action="exam">📝 Lịch thi</button>
+      </div>
+    `;
+    card.querySelectorAll('[data-thc-tab]').forEach((b) => {
+      b.addEventListener('click', () => goTab(b.dataset.thcTab));
+    });
+    const examBtn = card.querySelector('[data-thc-action="exam"]');
+    if (examBtn) {
+      examBtn.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('schedule');
+        }
+      });
+    }
+  }
+
   function init() {
     injectGradeChips();
+    renderHomeCard();
+    setTimeout(renderHomeCard, 500);
+    setInterval(renderHomeCard, 30000);
     setTimeout(injectTodayMenuItem, 120);
   }
 
