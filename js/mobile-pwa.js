@@ -471,8 +471,9 @@
           btn.addEventListener('click', () => {
             if (sel.value !== it.value) {
               sel.value = it.value;
-              sel.dispatchEvent(new Event('change', { bubbles: true }));
-              sel.dispatchEvent(new Event('input', { bubbles: true }));
+              const Evt = (sel.ownerDocument && sel.ownerDocument.defaultView && sel.ownerDocument.defaultView.Event) || Event;
+              sel.dispatchEvent(new Evt('change', { bubbles: true }));
+              sel.dispatchEvent(new Evt('input', { bubbles: true }));
             }
             closeMobilePicker();
           });
@@ -684,15 +685,93 @@
     }, true);
   }
 
+  function applyCollapsibleSection(secEl, defaultCollapsed) {
+    if (!secEl || secEl.dataset.mpCollapsibleInit) return;
+    if (global.innerWidth > 900) return;
+
+    const firstChild = secEl.firstElementChild;
+    if (!firstChild) return;
+
+    const restNodes = Array.from(secEl.children).slice(1);
+    if (!restNodes.length) return;
+
+    secEl.dataset.mpCollapsibleInit = '1';
+    secEl.classList.add('mp-collapsible');
+
+    const rowCount = secEl.querySelectorAll('tbody tr').length;
+
+    const head = document.createElement('div');
+    head.className = 'mp-collapse-head';
+    secEl.insertBefore(head, firstChild);
+    head.appendChild(firstChild);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mp-collapse-btn';
+    head.appendChild(btn);
+
+    const body = document.createElement('div');
+    body.className = 'mp-collapse-body';
+    restNodes.forEach((n) => body.appendChild(n));
+    secEl.appendChild(body);
+
+    const syncState = () => {
+      const collapsed = secEl.classList.contains('is-collapsed');
+      if (collapsed) {
+        btn.textContent = rowCount > 0 ? `Mở (${rowCount}) ▸` : 'Mở rộng ▸';
+      } else {
+        btn.textContent = 'Thu gọn ▾';
+      }
+    };
+
+    if (defaultCollapsed) {
+      secEl.classList.add('is-collapsed');
+    }
+    syncState();
+
+    head.addEventListener('click', (e) => {
+      e.preventDefault();
+      secEl.classList.toggle('is-collapsed');
+      syncState();
+    });
+  }
+
+  function enhanceAuditCollapsibles() {
+    if (global.innerWidth > 900) return;
+    const ids = ['auditSecConflicts', 'auditSecHeavy', 'auditSecGaps'];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.mpCollapsibleInit) return;
+      const rows = el.querySelectorAll('tbody tr').length;
+      applyCollapsibleSection(el, rows > 5);
+    });
+  }
+
+  function installCollapsibleObserver() {
+    const targets = ['auditResultContainer', 'auditPedagogyContainer'];
+    targets.forEach((tid) => {
+      const host = document.getElementById(tid);
+      if (!host || host.dataset.mpObs) return;
+      host.dataset.mpObs = '1';
+      const mo = new MutationObserver(() => {
+        enhanceAuditCollapsibles();
+      });
+      mo.observe(host, { childList: true });
+    });
+    enhanceAuditCollapsibles();
+  }
+
   function init() {
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
     cleanMobileLabels();
     installMobileSelectInterceptor();
+    installCollapsibleObserver();
     global.addEventListener('resize', () => {
       updateMobileClass();
       cleanMobileLabels();
+      enhanceAuditCollapsibles();
     });
     buildMobileNav();
     injectMobileShareButton();
@@ -710,6 +789,7 @@
     switchMainTab,
     shareCurrentCanvasPng,
     checkForNewVersion,
-    showUpdateBanner
+    showUpdateBanner,
+    openSelectPicker: openMobilePickerForSelect
   };
 })(window);

@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v24';
+const CACHE_NAME = 'tkb-allinone-pwa-v30';
 const CORE_ASSETS = [
   './',
   './index.html',

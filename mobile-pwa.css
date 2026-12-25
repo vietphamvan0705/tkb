@@ -347,11 +347,12 @@
     padding: 5px 8px !important;
     border-radius: 8px !important;
   }
-  /* Ẩn nút Tải xuống kiểu PC trên mobile */
-  .topbar-center #btnGlobalDownloads {
+  /* Ẩn nút Tải xuống & Tra cứu (đã có tìm nhanh trong bảng chọn GV/Lớp) trên mobile */
+  .topbar-center #btnGlobalDownloads,
+  .topbar-center #btnGlobalQuickSearch,
+  .mm-item[data-mm-action="search"] {
     display: none !important;
   }
-  .topbar-center #btnGlobalQuickSearch,
   .topbar-center #btnQuickNotes,
   .topbar-center #btnCloudSyncTop {
     order: 2 !important;
@@ -638,6 +639,183 @@
     max-width: 100% !important;
     display: block !important;
     border-radius: 8px !important;
+  }
+
+  /* ---- CĂN ĐỀU CHIỀU CAO, CHIỀU RỘNG & THẲNG HÀNG 2 MÉP CHO TẤT CẢ CÁC KHUNG ĐIỀU KHIỂN ---- */
+  /* 1) Dự giờ: #obsSuggestCard */
+  .obs-compact-toolbar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .obs-compact-toolbar #obsTargetDropdownWrap,
+  .obs-compact-toolbar .obs-filter-chip,
+  .obs-compact-toolbar #selObsSessionFilter {
+    grid-column: span 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .obs-compact-toolbar #btnObsTargetDropdown {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+  .obs-compact-toolbar .obs-filter-chip {
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 6px 12px !important;
+    margin: 0 !important;
+  }
+  .obs-compact-toolbar #selObsSessionFilter {
+    min-height: 42px !important;
+    padding: 8px 12px !important;
+    margin: 0 !important;
+  }
+  .obs-compact-toolbar #btnObsSuggestRun,
+  .obs-compact-toolbar #btnObsSuggestClear {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 42px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+
+  /* 2) Họp Tổ & Tiết trống: #groupFreeCard */
+  #groupFreeCard .group-toolbar-cluster {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #groupFreeCard .group-toolbar-cluster > span,
+  #groupFreeCard #selGroupSubject {
+    grid-column: span 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #groupFreeCard #selGroupSubject {
+    min-height: 42px !important;
+  }
+  #groupFreeCard #btnGroupSelectBySubj,
+  #groupFreeCard #btnGroupTeacherDropdown,
+  #groupFreeCard #btnEditGvcnGroup,
+  #groupFreeCard #btnCreateCustomGroup,
+  #groupFreeCard #btnGroupClear {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  #groupFreeCard #groupTeaDropdownWrap {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #groupFreeCard #btnGroupClear {
+    grid-column: span 2 !important;
+  }
+
+  /* 3) GV trống tiết: #selFreeDay / #selFreeSession / #selFreePeriod / các nút */
+  .free-filter-row-top > div:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .free-filter-row-top > div:first-child > span:first-child,
+  .free-filter-row-top #freeRealtimeClockBadge {
+    grid-column: span 2 !important;
+    text-align: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .free-filter-row-top #selFreePeriod {
+    grid-column: span 2 !important;
+  }
+  .free-filter-row-top select,
+  .free-filter-row-top label,
+  .free-filter-row-top button {
+    width: 100% !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  .free-filter-row-top select {
+    display: block !important;
+    padding: 8px 10px !important;
+  }
+
+  /* 4) Trực ban: #auditCard1 */
+  #auditCard1 .free-card-title > div:nth-child(2) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #auditCard1 #btnDutyNow,
+  #auditCard1 #btnTogglePeriodTimesDuty {
+    width: 100% !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #auditCard1 .free-filters-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #auditCard1 .free-filters-grid select {
+    width: 100% !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 5) Kiểm tra dữ liệu TKB: #auditCard2 */
+  #auditCard2 #btnRefreshAudit {
+    width: 100% !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #auditCard2 .free-card-title > div {
+    width: 100% !important;
+  }
+
+  /* 6) Trang chủ: thẻ Phiên TKB */
+  .sess-row-actions {
+    align-items: stretch !important;
+  }
+  .sess-row-actions .btn {
+    min-height: 40px !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
   }
 
   /* Các section tab khác cũng cuộn mượt, không cắt ngang */
@@ -1145,7 +1323,7 @@
   }
   #auditSecHeavy tbody td:nth-child(3)::after,
   #auditSecGaps tbody td:nth-child(3)::after {
-    content: " tiết";
+    content: "\00a0tiết";
     font-weight: 700;
   }
   #auditSecHeavy tbody td:nth-child(4) {
@@ -1210,6 +1388,52 @@
   }
   #auditSecGaps tbody td:nth-child(6):empty {
     display: none !important;
+  }
+
+  /* ---- Khối Thu gọn / Mở rộng cho danh sách dài trên điện thoại ---- */
+  .mp-collapse-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 9px 11px !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    margin-bottom: 8px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mp-collapse-head > div:first-child {
+    margin-bottom: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+  }
+  .mp-collapse-btn {
+    border: 1px solid #93c5fd !important;
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    padding: 5px 10px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    cursor: pointer !important;
+  }
+  .mp-collapsible.is-collapsed .mp-collapse-body {
+    display: none !important;
+  }
+  .mp-collapsible.is-collapsed .mp-collapse-head {
+    margin-bottom: 2px !important;
+  }
+  .mp-collapsible.is-collapsed .mp-collapse-btn {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
   }
 
   /* Đảm bảo bảng Kiểm tra & Trực ban đọc trọn vẹn, không gãy ST/T, không cắt chữ, không cao thừa khi 0 dòng */
@@ -1522,11 +1746,12 @@
     font-weight: 800 !important;
   }
 
-  /* Sắp 4 nút thao tác chính ở tab TKB thành lưới 2x2 gọn đẹp */
+  /* Sắp 4 nút thao tác chính ở tab TKB thành lưới 2x2 đều cao, đều rộng */
   .studio-toolbar {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 7px !important;
+    align-items: stretch !important;
+    gap: 8px !important;
     padding: 8px !important;
     width: 100% !important;
     box-sizing: border-box !important;
@@ -1540,10 +1765,14 @@
   .studio-toolbar #btnQuickSavePng,
   .studio-toolbar #btnMobileShareTkb {
     width: 100% !important;
+    height: 100% !important;
+    min-height: 40px !important;
     justify-content: center !important;
-    padding: 9px 6px !important;
+    align-items: center !important;
+    padding: 8px 6px !important;
     font-size: 12.5px !important;
     font-weight: 800 !important;
+    box-sizing: border-box !important;
   }
 
   .mobile-zalo-notice {
