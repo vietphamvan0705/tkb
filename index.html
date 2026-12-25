@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=616" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=616" />
+  <link rel="stylesheet" href="styles.css?v=622" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=622" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -36,7 +36,7 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.616 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.622 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -185,7 +185,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=616" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=622" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -605,9 +605,7 @@
       </div>
       </div>
 
-      <div class="audit-sub-panel" data-audit-panel="tools">
-      <!-- Cặp B: Xếp Lịch Trực ban Tuần & Bù trừ Nghỉ dạy / Dạy thay -->
-      <div class="audit-pair-split">
+      <div class="audit-sub-panel is-active" data-audit-panel="duty">
         <!-- Card 6: Xếp Lịch Trực ban Tuần tự động -->
         <div id="auditCardWeeklyDuty" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
@@ -617,11 +615,14 @@
               <button type="button" class="btn btn-sm btn-primary" id="btnAutoWeeklyDuty" style="background:#059669;border-color:#059669;font-weight:800;">⚡ Tự động xếp lịch tuần</button>
               <button type="button" class="btn btn-sm btn-soft" id="btnExportWeeklyDutyWord" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">📄 Xuất Word (A4)</button>
               <button type="button" class="btn btn-sm btn-primary" id="btnSendWeeklyDutyNotify" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border-color:#6d28d9;font-weight:700;">📤 Gửi lịch trực (Zalo / Email)</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnClearWeeklyDuty" style="border-color:#fecaca;color:#dc2626;background:#fef2f2;font-weight:700;" title="Xóa trắng toàn bộ lịch trực ban tuần hiện tại">🗑️ Xóa tất cả</button>
             </div>
           </div>
           <div id="weeklyDutyContainer"></div>
         </div>
+      </div>
 
+      <div class="audit-sub-panel" data-audit-panel="load">
         <!-- Card 9: Bảng Tổng hợp Bù trừ Nghỉ dạy & Dạy thay theo Tháng -->
         <div id="auditCardSubBalance" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
@@ -635,7 +636,6 @@
           </div>
           <div id="subBalanceContainer"></div>
         </div>
-      </div>
       </div>
 
       <div class="audit-sub-panel" data-audit-panel="load">
@@ -2949,23 +2949,23 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=616"></script>
-  <script src="js/sample-fet.js?v=616"></script>
-  <script src="js/canvas-renderer.js?v=616"></script>
-  <script src="js/zip-exporter.js?v=616"></script>
-  <script src="js/docx-helper.js?v=616"></script>
-  <script src="js/xlsx-helper.js?v=616"></script>
-  <script src="js/excel-tkb-importer.js?v=616"></script>
-  <script src="js/session-store.js?v=616"></script>
-  <script src="js/sender-assistant.js?v=616"></script>
-  <script src="js/tkb-bridge.js?v=616"></script>
-  <script src="js/to-chuyen-mon.js?v=616"></script>
-  <script src="js/proctoring.js?v=616"></script>
-  <script src="js/tkb-editor-fet.js?v=616"></script>
-  <script src="js/cloud-sync.js?v=616"></script>
-  <script src="js/today-summary.js?v=616"></script>
-  <script src="js/proc-mobile-view.js?v=616"></script>
-  <script src="js/mobile-pwa.js?v=616"></script>
-  <script src="js/app.js?v=616"></script>
+  <script src="js/fet-parser.js?v=622"></script>
+  <script src="js/sample-fet.js?v=622"></script>
+  <script src="js/canvas-renderer.js?v=622"></script>
+  <script src="js/zip-exporter.js?v=622"></script>
+  <script src="js/docx-helper.js?v=622"></script>
+  <script src="js/xlsx-helper.js?v=622"></script>
+  <script src="js/excel-tkb-importer.js?v=622"></script>
+  <script src="js/session-store.js?v=622"></script>
+  <script src="js/sender-assistant.js?v=622"></script>
+  <script src="js/tkb-bridge.js?v=622"></script>
+  <script src="js/to-chuyen-mon.js?v=622"></script>
+  <script src="js/proctoring.js?v=622"></script>
+  <script src="js/tkb-editor-fet.js?v=622"></script>
+  <script src="js/cloud-sync.js?v=622"></script>
+  <script src="js/today-summary.js?v=622"></script>
+  <script src="js/proc-mobile-view.js?v=622"></script>
+  <script src="js/mobile-pwa.js?v=622"></script>
+  <script src="js/app.js?v=622"></script>
 </body>
 </html>

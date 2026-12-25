@@ -123,9 +123,21 @@
           try { clearedAll = localStorage.getItem(CLEARED_ALL_KEY) === '1'; } catch (_) {}
 
           if (items.length > 0) {
-            // IndexedDB đang có phiên: coi IndexedDB là nguồn chuẩn, không nạp ngược phiên cũ từ đĩa
+            // Gộp thêm các phiên hợp lệ có trên đĩa nhưng chưa có trong IndexedDB (và chưa nằm trong deletedSet)
+            const existingIds = new Set(items.map((x) => x && x.id).filter(Boolean));
+            const missingFromDb = !clearedAll ? validDisk.filter((d) => d && d.id && !existingIds.has(d.id)) : [];
+            if (missingFromDb.length > 0) {
+              await new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const st = tx.objectStore(STORE_NAME);
+                missingFromDb.forEach((d) => st.put(d));
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              });
+              items = items.concat(missingFromDb).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            }
             const sameIds = items.length === validDisk.length && items.every((x, idx) => validDisk[idx] && validDisk[idx].id === x.id && (validDisk[idx].updatedAt || 0) === (x.updatedAt || 0));
-            if (!sameIds || toDeleteInDb.length > 0 || validDisk.length !== diskList.length) {
+            if (!sameIds || toDeleteInDb.length > 0 || validDisk.length !== diskList.length || missingFromDb.length > 0) {
               await pushToDisk(items, deletedArr);
             }
           } else if (!clearedAll && validDisk.length > 0) {

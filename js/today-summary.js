@@ -1874,11 +1874,11 @@
       : `<div class="thc-sub-empty">${todaySub.totalAllWeek > 0 ? `Hôm nay chưa có tiết dạy thay (cả tuần có ${todaySub.totalAllWeek} phương án).` : 'Chưa có phân công dạy thay hôm nay.'}</div>`;
     const todaySubHtml = `
       <div class="thc-sub-box ${totalSubToday > 0 ? 'has-items' : ''}">
-        <div class="thc-sub-head">
+        <div class="thc-sub-head${hasMoreSubs ? '' : ' is-single-btn'}">
           <span>🔄 Dạy thay hôm nay${totalSubToday > 0 ? ` <strong>(${totalSubToday})</strong>` : ''}</span>
           <div class="thc-head-btns">
             ${hasMoreSubs ? `<button type="button" class="thc-sub-tgl-btn" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
-            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">Mở tab Dạy thay</button>
+            <button type="button" class="thc-sub-open-btn" id="btnThcOpenSub">${hasMoreSubs ? 'Mở tab' : 'Mở tab ›'}</button>
           </div>
         </div>
         ${absNote}
@@ -1887,6 +1887,68 @@
     `;
 
     const actionAlertsHtml = buildHomeActionAlertsHtml();
+
+    // Thẻ gọn "Chuẩn bị Ngày mai" tự hiện vào buổi tối (sau giờ nghỉ tối) hoặc Chủ Nhật
+    let tomorrowPrepHtml = '';
+    try {
+      const nowDt = new Date();
+      const cfgPt = loadPeriodTimesCfg();
+      const eveMins = parseHmToMins(cfgPt.eveningStart, 17 * 60 + 35);
+      const curMins = nowDt.getHours() * 60 + nowDt.getMinutes();
+      const isEveningOrSun = nowDt.getDay() === 0 || curMins >= eveMins;
+      if (isEveningOrSun) {
+        const tmr = collectDailyBulletinData(1);
+        if (tmr && tmr.dayLabel && tmr.dayLabel !== 'Chủ Nhật') {
+          const mDuty = (tmr.dutyMorning || []).filter(Boolean);
+          const aDuty = (tmr.dutyAfternoon || []).filter(Boolean);
+          let dutyLine = '🛡️ Trực ban: Chưa phân công';
+          if (mDuty.length || aDuty.length) {
+            if (mDuty.length && aDuty.length && mDuty.join('|') === aDuty.join('|')) {
+              dutyLine = `🛡️ Trực ban cả ngày: <strong>${escapeHtml(mDuty.join(', '))}</strong>`;
+            } else {
+              const dp = [];
+              if (mDuty.length) dp.push(`Sáng: <strong>${escapeHtml(mDuty.join(', '))}</strong>`);
+              if (aDuty.length) dp.push(`Chiều: <strong>${escapeHtml(aDuty.join(', '))}</strong>`);
+              dutyLine = `🛡️ Trực ban — ${dp.join(' • ')}`;
+            }
+          }
+          const absLine = tmr.dayAbsences.length
+            ? `<div class="thc-tmr-line is-abs">🗓️ Báo nghỉ (${tmr.dayAbsences.length}): ${escapeHtml(tmr.dayAbsences.slice(0, 4).join('; '))}${tmr.dayAbsences.length > 4 ? ` (+${tmr.dayAbsences.length - 4})` : ''}</div>`
+            : '';
+          const subLine = tmr.dayChanges.length
+            ? `🔄 <strong>${tmr.dayChanges.length} tiết</strong> dạy thay / học bù / đổi lịch`
+            : '🔄 Chưa có phân công dạy thay / học bù';
+          const examLines = tmr.dayExams.length
+            ? tmr.dayExams.map((ex) => `<div class="thc-tmr-line is-exam">📝 ${escapeHtml(ex)}</div>`).join('')
+            : '';
+          const extraParts = [];
+          if (tmr.dayObs && tmr.dayObs.length) extraParts.push(`🎯 ${tmr.dayObs.length} tiết dự giờ`);
+          if (tmr.dayNotes && tmr.dayNotes.length) extraParts.push(`📌 ${tmr.dayNotes.length} việc nhắc`);
+          const extraLine = extraParts.length
+            ? `<div class="thc-tmr-line">${escapeHtml(extraParts.join(' • '))}</div>`
+            : '';
+          tomorrowPrepHtml = `
+            <div class="thc-tmr-box" id="thcTomorrowPrepBox">
+              <div class="thc-tmr-head">
+                <span>🌅 Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
+              </div>
+              <div class="thc-tmr-lines">
+                <div class="thc-tmr-line">${dutyLine}</div>
+                ${absLine}
+                <div class="thc-tmr-line">${subLine}</div>
+                ${examLines}
+                ${extraLine}
+              </div>
+              <div class="thc-tmr-actions">
+                <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân mai</button>
+                <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin Ngày mai ›</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+    } catch (_) {}
+
     const quickLookupHtml = `
       <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
         <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp giờ này đang ở đâu...</span>
@@ -1902,6 +1964,7 @@
         <span class="thc-pill tone-${slot.countdownTone || 'off'}">${escapeHtml(slotBadge)}</span>
       </div>
       ${countdownHtml}
+      ${tomorrowPrepHtml}
       ${quickLookupHtml}
       ${actionAlertsHtml}
       ${examBannerHtml}
@@ -1931,6 +1994,20 @@
         } else {
           document.getElementById('btnGlobalQuickSearch')?.click();
         }
+      });
+    }
+    const tmrBulBtn = card.querySelector('#btnThcTmrBulletin');
+    if (tmrBulBtn) {
+      tmrBulBtn.addEventListener('click', () => openDailyBulletinModal(1));
+    }
+    const tmrSchedBtn = card.querySelector('#btnThcTmrMySched');
+    if (tmrSchedBtn) {
+      tmrSchedBtn.addEventListener('click', () => {
+        _schedViewMode = 'tomorrow';
+        renderHomeCard();
+        setTimeout(() => {
+          document.querySelector('#todayHomeCard .thc-my-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
       });
     }
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
@@ -2085,11 +2162,52 @@
       });
     });
 
-    // Ẩn thanh Điều hành nhanh trùng lặp trên cả Web và Điện thoại (PC đã có nút Bản tin ngày trên Topbar; ĐT đã có thẻ Hôm nay của trường)
+    // Thanh Điều hành nhanh trên giao diện máy tính (PC > 900px); ẩn trên điện thoại để không trùng thẻ Hôm nay của trường
     const pcBar = document.getElementById('pcDailyOpsBar');
     if (pcBar) {
-      pcBar.style.display = 'none';
-      pcBar.innerHTML = '';
+      if (global.innerWidth <= 900) {
+        pcBar.style.display = 'none';
+        pcBar.innerHTML = '';
+      } else {
+        const dutyTxt = liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length
+          ? ` • 🛡️ Trực ban: ${liveDuty.dutyNames.join(', ')}`
+          : '';
+        let pcCollapsed = false;
+        try {
+          const cm = JSON.parse(localStorage.getItem('fet_collapsed_cards_v1') || '{}') || {};
+          pcCollapsed = Boolean(cm.pcDailyOpsBar);
+        } catch (_) {}
+        pcBar.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%;max-width:100%;box-sizing:border-box;margin-bottom:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 60%,#f0fdf4 100%);border:1.5px solid #bae6fd;box-shadow:0 4px 14px rgba(15,23,42,0.06);';
+        pcBar.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:14px;font-weight:800;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
+              <span style="font-size:12.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slotBadge)}</span>
+              ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:800;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
+              <button type="button" id="btnPcDailyTomorrow" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:800;padding:5px 11px;font-size:12px;">📅 Bản tin Ngày mai</button>
+              <button type="button" id="btnPcDailyCollapse" class="card-collapse-toggle-btn">${pcCollapsed ? '▸ Mở rộng' : '▾ Thu gọn'}</button>
+            </div>
+          </div>
+          ${pcCollapsed ? '' : (actionAlertsHtml || '<div style="font-size:12px;color:#15803d;font-weight:600;">✅ Không có cảnh báo tồn đọng (Trực ban, Dạy thay, Coi thi đều ổn định).</div>')}
+        `;
+        pcBar.querySelector('#btnPcDailyToday')?.addEventListener('click', () => openDailyBulletinModal(0));
+        pcBar.querySelector('#btnPcDailyTomorrow')?.addEventListener('click', () => openDailyBulletinModal(1));
+        pcBar.querySelector('#btnPcDailyCollapse')?.addEventListener('click', () => {
+          try {
+            const cm = JSON.parse(localStorage.getItem('fet_collapsed_cards_v1') || '{}') || {};
+            if (cm.pcDailyOpsBar) delete cm.pcDailyOpsBar;
+            else cm.pcDailyOpsBar = 1;
+            localStorage.setItem('fet_collapsed_cards_v1', JSON.stringify(cm));
+          } catch (_) {}
+          renderHomeCard();
+        });
+        pcBar.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
+          ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
+        });
+      }
     }
     const topBulBtn = document.getElementById('btnTopDailyBulletin');
     if (topBulBtn && !topBulBtn.dataset.wired) {
@@ -2267,8 +2385,29 @@
     const shortDate = `${dd}/${mm}`;
     const subDayKey = SUB_DAY_KEY_BY_DOW[dow] || '';
     const colIdx = dow >= 1 && dow <= 6 ? dow - 1 : -1;
+    const dayNum = dow >= 1 && dow <= 6 ? String(dow + 1) : '';
+    const dayLabelNorm = stripVi(dayLabel);
+    const subKeyNorm = stripVi(subDayKey);
 
-    // 1. GV trực ban
+    const matchDayVal = (d) => {
+      if (!subKeyNorm) return false;
+      const s = stripVi(d);
+      if (!s) return false;
+      if (s === subKeyNorm || s === dayLabelNorm) return true;
+      if (dayNum && (s === `thu ${dayNum}` || s === `t${dayNum}` || s === dayNum)) return true;
+      return false;
+    };
+    const textMentionsDay = (txt) => {
+      if (!subKeyNorm) return false;
+      const s = stripVi(txt);
+      if (!s) return false;
+      if (dayLabelNorm && s.includes(dayLabelNorm)) return true;
+      if (dayNum && (s.includes(`thu ${dayNum}`) || new RegExp(`\\bt${dayNum}\\b`).test(s))) return true;
+      if (s.includes(shortDate)) return true;
+      return false;
+    };
+
+    // 1. GV trực ban (Sáng / Chiều)
     const dutyMorning = [];
     const dutyAfternoon = [];
     try {
@@ -2282,61 +2421,180 @@
       }
     } catch (_) {}
 
-    // 2. Dạy thay / Học bù / Đổi môn / Đổi giờ / Đổi buổi & GV báo nghỉ trong ngày
+    // 2. Dạy thay / Học bù / Đổi môn / Đổi giờ / Đổi buổi / Đổi tiết đồng loạt & GV báo nghỉ
     const { plan, absences } = loadActiveSubPlanAndAbsences();
     const dayChanges = [];
     const dayAbsences = [];
     if (subDayKey) {
-      const matchDay = (d) => String(d || '').trim().toUpperCase() === subDayKey;
+      const absSeen = new Set();
       absences.forEach((a) => {
-        if (a && matchDay(a.day)) {
-          dayAbsences.push(`${a.teacher} (${a.session || ''}${a.reason ? ' — ' + a.reason : ''})`);
+        if (a && matchDayVal(a.day)) {
+          const line = `${a.teacher} (${a.session || 'Cả ngày'}${a.reason ? ' — ' + a.reason : ''})`;
+          if (!absSeen.has(line)) {
+            absSeen.add(line);
+            dayAbsences.push(line);
+          }
         }
       });
+      const cleanTxt = (t) => String(t || '').replace(/^\s*[•\-–]\s*/, '').trim();
+      const inferSessOrder = (sess, txt) => {
+        const s = stripVi(sess || '');
+        if (s.includes('chieu')) return 1;
+        if (s.includes('sang')) return 0;
+        const ts = stripVi(txt || '');
+        return ts.includes('chieu') && !ts.includes('sang') ? 1 : 0;
+      };
+      const inferPeriodOrder = (per, txt) => {
+        const n = Number(per);
+        if (!isNaN(n) && n > 0) return n;
+        const m = String(txt || '').match(/\bT(?:iết)?\s*(\d)/i);
+        return m ? Number(m[1]) : 9;
+      };
+
       plan.forEach((p) => {
-        const m = p && p.meta ? p.meta : {};
-        const a = p && p.action ? p.action : {};
-        if (a.type === 'swapSession' && a.a && a.b) {
-          if (matchDay(a.a.day) || matchDay(a.b.day)) {
-            dayChanges.push({ kind: 'Đổi buổi', text: p.text || `${m.a || ''} ⇄ ${m.b || ''}` });
+        if (!p) return;
+        const m = p.meta || {};
+        const a = p.action || {};
+        const rawText = cleanTxt(p.text);
+        let hit = false;
+        let kind = 'Dạy thay';
+        let text = rawText;
+        let sessHint = a.session || m.session || '';
+        let perHint = a.period || m.period || 0;
+
+        if ((a.type === 'swapSession' || a.type === 'swapPeriod') && a.a && a.b) {
+          if (matchDayVal(a.a.day) || matchDayVal(a.b.day)) {
+            hit = true;
+            kind = a.type === 'swapPeriod' ? 'Đổi tiết đồng loạt' : 'Đổi buổi';
+            text = rawText || `${m.a || ''} ⇄ ${m.b || ''}`;
+            const side = matchDayVal(a.a.day) ? a.a : a.b;
+            sessHint = side.session || sessHint;
+            perHint = side.period || perHint;
           }
         } else if (a.type === 'swap' && a.a && a.b) {
-          if (matchDay(a.a.day) || matchDay(a.b.day)) {
-            dayChanges.push({ kind: 'Đổi giờ', text: p.text || m.note || '' });
+          if (matchDayVal(a.a.day) || matchDayVal(a.b.day)) {
+            hit = true;
+            kind = 'Đổi giờ';
+            text = rawText || m.note || '';
+            const side = matchDayVal(a.a.day) ? a.a : a.b;
+            sessHint = side.session || sessHint;
+            perHint = side.period || perHint;
           }
-        } else if (matchDay(m.day || a.day)) {
-          const kind = (a.type === 'add' || m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù')
+        } else if (matchDayVal(m.day || a.day)) {
+          hit = true;
+          kind = (a.type === 'add' || m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù')
             ? 'Học bù'
             : (m.kind === 'Đổi môn' || a.isSubjectChange ? 'Đổi môn' : 'Dạy thay');
-          dayChanges.push({ kind, text: p.text || `${m.session || ''} T${m.period || ''} Lớp ${m.className || ''}: ${m.toTeacher || ''}` });
+          text = rawText || `${m.session || a.session || ''} T${m.period || a.period || ''} Lớp ${m.className || a.className || ''}: ${m.toTeacher || a.toTeacher || ''}`.trim();
+        } else if (rawText && textMentionsDay(rawText)) {
+          hit = true;
+          const low = stripVi(rawText);
+          if (low.includes('doi buoi')) kind = 'Đổi buổi';
+          else if (low.includes('doi tiet dong loat')) kind = 'Đổi tiết đồng loạt';
+          else if (low.includes('doi tiet') || low.includes('doi gio') || rawText.includes('⇄')) kind = 'Đổi giờ';
+          else if (low.includes('hoc bu') || low.includes('day bu')) kind = 'Học bù';
+          else if (low.includes('doi mon')) kind = 'Đổi môn';
+          text = rawText;
+        }
+
+        if (hit && text) {
+          dayChanges.push({
+            kind,
+            text,
+            sessOrder: inferSessOrder(sessHint, text),
+            periodOrder: inferPeriodOrder(perHint, text)
+          });
         }
       });
+      dayChanges.sort((x, y) => (x.sessOrder - y.sessOrder) || (x.periodOrder - y.periodOrder));
     }
 
-    // 3. Lịch coi thi trong ngày
+    // 3. Lịch coi thi trong ngày (quét cả 2 kho TKB & Độc lập, hỗ trợ mọi định dạng ngày YYYY-MM-DD / DD/MM/YYYY và subExams)
     const dayExams = [];
-    try {
-      const mode = localStorage.getItem('fet_proctoring_active_mode_v1') || 'tkb';
-      const rawProc = localStorage.getItem(mode === 'independent' ? PROC_KEY_INDEP : PROC_KEY_TKB)
-        || localStorage.getItem(PROC_KEY_TKB)
-        || localStorage.getItem(PROC_KEY_INDEP);
-      if (rawProc) {
+    const examSeen = new Set();
+    [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((storageKey) => {
+      try {
+        const rawProc = localStorage.getItem(storageKey);
+        if (!rawProc) return;
         const pd = JSON.parse(rawProc);
         const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
         const asgs = (pd && pd.assignments) || {};
         slots.forEach((sl, idx) => {
-          const sDate = String(sl && sl.date || '').trim();
-          if (sDate.includes(shortDate) || sDate.includes(dateStr)) {
-            const ag = asgs[sl.id];
-            const roomCnt = ag && ag.rooms ? Object.keys(ag.rooms).length : 0;
-            const hallCnt = ag && Array.isArray(ag.hall) ? ag.hall.filter(Boolean).length : 0;
-            dayExams.push(`Buổi ${idx + 1} (${sl.session || ''}${sl.time ? ' ' + sl.time : ''}): ${sl.subject || 'Kiểm tra'} — ${roomCnt} phòng, ${hallCnt} HL`);
+          if (!sl) return;
+          const d = parseExamDateYmd(sl.date);
+          const sDate = String(sl.date || '').trim();
+          const matched = (d && sameCalendarDay(d, target))
+            || (!d && (sDate.includes(shortDate) || sDate.includes(dateStr)));
+          if (!matched) return;
+          const sig = `${sl.date || ''}|${sl.session || ''}|${sl.subject || sl.name || ''}`;
+          if (examSeen.has(sig)) return;
+          examSeen.add(sig);
+
+          const ag = asgs[sl.id] || null;
+          let roomCnt = Number(sl.roomCount) || 0;
+          if (ag && ag.rooms && Object.keys(ag.rooms).length > 0) {
+            roomCnt = Object.keys(ag.rooms).length;
+          } else if (ag && Array.isArray(ag.subExams)) {
+            ag.subExams.forEach((se) => {
+              const c = se && se.rooms ? Object.keys(se.rooms).length : 0;
+              if (c > roomCnt) roomCnt = c;
+            });
           }
+          let hallCnt = ag && Array.isArray(ag.hall) ? ag.hall.filter(Boolean).length : 0;
+          if (!hallCnt && ag && Array.isArray(ag.subExams)) {
+            ag.subExams.forEach((se) => {
+              const hc = se && Array.isArray(se.hall) ? se.hall.filter(Boolean).length : 0;
+              if (hc > hallCnt) hallCnt = hc;
+            });
+          }
+          const ws = String(sl.workStart || sl.timeStart || '').trim();
+          const we = String(sl.workEnd || sl.timeEnd || '').trim();
+          const timeTxt = (ws && we) ? `${ws}–${we}` : (ws || we || String(sl.time || '').trim());
+          const sessTime = [sl.session || '', timeTxt].filter(Boolean).join(' ');
+          const statParts = [];
+          if (roomCnt > 0) statParts.push(`${roomCnt} phòng`);
+          if (hallCnt > 0) statParts.push(`${hallCnt} HL`);
+          const statStr = statParts.length ? ` — ${statParts.join(', ')}` : ' — Chưa xếp phòng';
+          dayExams.push(`Buổi ${dayExams.length + 1}${sessTime ? ` (${sessTime})` : ''}: ${sl.subject || sl.name || 'Kiểm tra'}${statStr}`);
         });
+      } catch (_) {}
+    });
+
+    // 4. Lịch / Kế hoạch Dự giờ khớp thứ trong ngày
+    const dayObs = [];
+    try {
+      const rawObs = localStorage.getItem('fet_observation_log_v1');
+      if (rawObs && dayLabelNorm) {
+        const logs = JSON.parse(rawObs) || [];
+        if (Array.isArray(logs)) {
+          logs.forEach((lg) => {
+            if (!lg) return;
+            if (matchDayVal(lg.dayLabel)) {
+              const obsList = Array.isArray(lg.observers) && lg.observers.length ? ` • Dự: ${lg.observers.join(', ')}` : '';
+              dayObs.push(`${lg.sessLabel || ''} T${lg.periodLabel || ''} — ${lg.slotClasses || ''} (${lg.slotSubj || ''}): GV ${lg.targetName || ''}${obsList}`.trim());
+            }
+          });
+        }
       }
     } catch (_) {}
 
-    return { dayOffset, dayLabel, dateStr, dutyMorning, dutyAfternoon, dayAbsences, dayChanges, dayExams };
+    // 5. Ghi chú & Nhắc việc Giáo vụ chưa hoàn thành (ưu tiên việc nhắc đúng ngày/thứ)
+    const dayNotes = [];
+    try {
+      const rawNotes = localStorage.getItem(QUICK_NOTES_KEY);
+      if (rawNotes) {
+        const arr = JSON.parse(rawNotes) || [];
+        if (Array.isArray(arr)) {
+          const pending = arr.filter((n) => n && !n.done && String(n.text || '').trim());
+          const matchedNotes = pending.filter((n) => textMentionsDay(n.text));
+          const otherNotes = pending.filter((n) => !textMentionsDay(n.text));
+          const ordered = [...matchedNotes, ...otherNotes].slice(0, 8);
+          ordered.forEach((n) => dayNotes.push(String(n.text).trim()));
+        }
+      }
+    } catch (_) {}
+
+    return { dayOffset, dayLabel, dateStr, dutyMorning, dutyAfternoon, dayAbsences, dayChanges, dayExams, dayObs, dayNotes };
   }
 
   function wrapBulletinLines(ctx, text, maxW) {
@@ -2377,7 +2635,11 @@
       sections.push({
         title: `🔄 DẠY THAY • HỌC BÙ • ĐỔI GIỜ (${data.dayChanges.length} mục)`,
         color: '#0f766e',
-        lines: data.dayChanges.slice(0, 18).map((c) => `[${c.kind}] ${c.text}`)
+        dense: data.dayChanges.length > 14,
+        lines: data.dayChanges.map((c, idx) => {
+          const body = /^\[/.test(c.text) ? c.text : `[${c.kind}] ${c.text}`;
+          return `${idx + 1}. ${body}`;
+        })
       });
     } else {
       sections.push({
@@ -2386,13 +2648,24 @@
         lines: ['Không có biến động TKB trong ngày — thực hiện theo TKB chính khóa.']
       });
     }
+    if (data.dayObs && data.dayObs.length) {
+      sections.push({ title: `🎯 LỊCH DỰ GIỜ (${data.dayObs.length} tiết)`, color: '#7c3aed', lines: data.dayObs });
+    }
+    if (data.dayNotes && data.dayNotes.length) {
+      sections.push({ title: `📌 NHẮC VIỆC / GHI CHÚ GIÁO VỤ (${data.dayNotes.length})`, color: '#0369a1', lines: data.dayNotes });
+    }
 
     const mCtx = document.createElement('canvas').getContext('2d');
-    mCtx.font = "600 16.5px 'Segoe UI', Arial, sans-serif";
     const prep = sections.map((sec) => {
+      const fontSz = sec.dense ? 14.5 : 16;
+      const lineStep = sec.dense ? 22 : 25;
+      mCtx.font = `600 ${fontSz}px 'Segoe UI', Arial, sans-serif`;
       const wrapped = [];
-      sec.lines.forEach((ln) => wrapBulletinLines(mCtx, '• ' + ln, W - padX * 2 - 44).forEach((w) => wrapped.push(w)));
-      return { ...sec, wrapped, h: 44 + wrapped.length * 25 + 16 };
+      sec.lines.forEach((ln) => {
+        const prefix = /^\d+\.\s/.test(ln) ? '' : '• ';
+        wrapBulletinLines(mCtx, prefix + ln, W - padX * 2 - 44).forEach((w) => wrapped.push(w));
+      });
+      return { ...sec, fontSz, lineStep, wrapped, h: 44 + wrapped.length * lineStep + 14 };
     });
 
     const headerH = 116, footerH = 46;
@@ -2444,9 +2717,9 @@
       ctx.fillText(sec.title, padX + 20, y + 29);
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = "600 16px 'Segoe UI', Arial, sans-serif";
-      let ly = y + 56;
-      sec.wrapped.forEach((ln) => { ctx.fillText(ln, padX + 22, ly); ly += 25; });
+      ctx.font = `600 ${sec.fontSz}px 'Segoe UI', Arial, sans-serif`;
+      let ly = y + 54;
+      sec.wrapped.forEach((ln) => { ctx.fillText(ln, padX + 22, ly); ly += sec.lineStep; });
       y += sec.h + 12;
     });
 
@@ -2461,8 +2734,15 @@
     const changesHtml = data.dayChanges.length
       ? data.dayChanges.map((c, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;"><strong>${escapeHtml(c.kind)}</strong></td><td>${escapeHtml(c.text)}</td></tr>`).join('')
       : '<tr><td colspan="3" style="text-align:center;font-style:italic;">Không có biến động TKB trong ngày — thực hiện theo TKB chính khóa.</td></tr>';
+    let secNo = 3;
     const examsHtml = data.dayExams.length
-      ? `<p><strong>3. Lịch coi thi trong ngày:</strong><br>${data.dayExams.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
+      ? `<p><strong>${secNo++}. Lịch coi thi trong ngày:</strong><br>${data.dayExams.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
+      : '';
+    const obsHtml = data.dayObs && data.dayObs.length
+      ? `<p><strong>${secNo++}. Lịch dự giờ trong ngày:</strong><br>${data.dayObs.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
+      : '';
+    const notesHtml = data.dayNotes && data.dayNotes.length
+      ? `<p><strong>${secNo++}. Ghi chú &amp; Nhắc việc giáo vụ:</strong><br>${data.dayNotes.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
       : '';
     const absHtml = data.dayAbsences.length
       ? `<p><strong>GV báo nghỉ:</strong> ${escapeHtml(data.dayAbsences.join('; '))}</p>`
@@ -2484,6 +2764,8 @@
       <p style="margin-bottom:6px;"><strong>2. Chi tiết Dạy thay / Học bù / Đổi môn / Đổi giờ:</strong></p>
       <table class="tbl"><thead><tr><th style="width:42px;">TT</th><th style="width:110px;">Hình thức</th><th>Nội dung thực hiện</th></tr></thead><tbody>${changesHtml}</tbody></table>
       ${examsHtml}
+      ${obsHtml}
+      ${notesHtml}
     </body></html>`;
     const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
     const fname = `Ban tin dieu hanh ${data.dateStr.replace(/\//g, '-')}.doc`;

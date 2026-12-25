@@ -1,11 +1,30 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v83';
+const CACHE_NAME = 'tkb-allinone-pwa-v87';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './substitute.html',
   './styles.css',
   './mobile-pwa.css',
-  './manifest.json'
+  './manifest.json',
+  './js/app.js',
+  './js/canvas-renderer.js',
+  './js/cloud-sync.js',
+  './js/docx-helper.js',
+  './js/excel-tkb-importer.js',
+  './js/fet-parser.js',
+  './js/mobile-pwa.js',
+  './js/proc-mobile-view.js',
+  './js/proctoring.js',
+  './js/sample-fet.js',
+  './js/sender-assistant.js',
+  './js/session-store.js',
+  './js/tkb-bridge.js',
+  './js/tkb-editor-fet.js',
+  './js/to-chuyen-mon.js',
+  './js/today-summary.js',
+  './js/xlsx-helper.js',
+  './js/zip-exporter.js'
 ];
 
 self.addEventListener('install', (event) => {

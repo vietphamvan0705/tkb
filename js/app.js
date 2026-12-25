@@ -10182,6 +10182,226 @@
     await window.ZipExporter.triggerBlobDownload(wb, `PhanBo-TaiGiangDay-TheoThu${getEffectiveDateSuffix()}.xlsx`);
   }
 
+  function openTeacherMasterScheduleModal(rawTeacherName) {
+    if (!state.fetData || !state.gridSpec) {
+      showToast('Chưa có dữ liệu TKB!');
+      return;
+    }
+    const tObj = (state.teachersList || []).find((t) => t.name === rawTeacherName || t.displayName === rawTeacherName);
+    if (!tObj) {
+      showToast('Không tìm thấy thông tin giáo viên này.');
+      return;
+    }
+    const dispName = tObj.displayName || tObj.name;
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const tCells = getTeacherEffectiveCells(tObj, adjInfo);
+    const cols = state.gridSpec.columns || [];
+    const sessions = state.gridSpec.sessions || [];
+
+    // 1. Lịch giảng dạy tuần (sau đồng bộ dạy thay / học bù / đổi giờ)
+    const teachRows = [];
+    let totalTeach = 0;
+    cols.forEach((col, cIdx) => {
+      sessions.forEach((sess, sIdx) => {
+        const sLbl = sess.key === 'afternoon' ? 'Chiều' : 'Sáng';
+        const rows = (tCells && tCells[sIdx]) || [];
+        const ps = [];
+        rows.forEach((rowArr, rIdx) => {
+          const cell = rowArr && rowArr[cIdx];
+          if (Array.isArray(cell) && cell.length) {
+            totalTeach++;
+            const txt = cell.map((e) => `${(e.students || []).join('/')} (${e.subject || ''}${e.changeTag ? ' — ' + e.changeTag : ''})`).join(', ');
+            ps.push(`T${rIdx + 1}: ${txt}`);
+          }
+        });
+        if (ps.length) {
+          teachRows.push({ day: col.label, session: sLbl, detail: ps.join(' • ') });
+        }
+      });
+    });
+
+    // 2. Lịch Trực ban tuần
+    const dutyList = [];
+    try {
+      const dMap = loadWeeklyDutyMap();
+      cols.forEach((col, cIdx) => {
+        sessions.forEach((sess, sIdx) => {
+          const arr = Array.isArray(dMap[`${cIdx}|${sIdx}`]) ? dMap[`${cIdx}|${sIdx}`] : [];
+          if (arr.includes(tObj.name)) {
+            dutyList.push(`${col.label} (${sess.key === 'afternoon' ? 'Buổi Chiều' : 'Buổi Sáng'})`);
+          }
+        });
+      });
+    } catch (_) {}
+
+    // 3. Lịch Coi thi
+    const examList = [];
+    try {
+      const mode = localStorage.getItem('fet_proctoring_active_mode_v1') || 'tkb';
+      const rawProc = localStorage.getItem(mode === 'independent' ? 'fet_proctoring_indep_v1' : 'fet_proctoring_state_v1')
+        || localStorage.getItem('fet_proctoring_state_v1')
+        || localStorage.getItem('fet_proctoring_indep_v1');
+      if (rawProc) {
+        const pd = JSON.parse(rawProc);
+        const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+        const asgs = (pd && pd.assignments) || {};
+        slots.forEach((sl, sIdx) => {
+          const ag = asgs[sl.id];
+          if (!ag) return;
+          const roles = [];
+          Object.entries(ag.rooms || {}).forEach(([rm, pair]) => {
+            if (Array.isArray(pair)) {
+              if (pair[0] === tObj.name) roles.push(`Phòng ${rm} (GT1)`);
+              if (pair[1] === tObj.name) roles.push(`Phòng ${rm} (GT2)`);
+            }
+          });
+          (ag.hall || []).forEach((hn, hIdx) => {
+            if (hn === tObj.name) roles.push(`Hành lang #${hIdx + 1}`);
+          });
+          if (roles.length) {
+            examList.push(`Buổi ${sIdx + 1} (${sl.date || ''} ${sl.session || ''}${sl.subject ? ' — ' + sl.subject : ''}): ${roles.join(', ')}`);
+          }
+        });
+      }
+    } catch (_) {}
+
+    // 4. Báo nghỉ trong tuần
+    const absList = [];
+    if (adjInfo && adjInfo.absentAllSlots) {
+      cols.forEach((col, cIdx) => {
+        sessions.forEach((sess, sIdx) => {
+          if (adjInfo.absentAllSlots.has(`${tObj.name}||${cIdx}||${sIdx}`)) {
+            absList.push(`${col.label} (${sess.key === 'afternoon' ? 'Buổi Chiều' : 'Buổi Sáng'})`);
+          }
+        });
+      });
+    }
+
+    const zaloLines = [
+      `📋 LỊCH CÔNG TÁC TUẦN — ${dispName.toUpperCase()}`,
+      `1. Giảng dạy (${totalTeach} tiết — đã đồng bộ dạy thay / học bù / đổi giờ):`,
+      ...(teachRows.length ? teachRows.map((r) => `   • ${r.day} (${r.session}): ${r.detail}`) : ['   • Không có tiết dạy']),
+      `2. Lịch Coi thi (${examList.length} buổi):`,
+      ...(examList.length ? examList.map((x) => `   • ${x}`) : ['   • Không có lịch coi thi']),
+      `3. Lịch Trực ban tuần (${dutyList.length} buổi):`,
+      ...(dutyList.length ? dutyList.map((x) => `   • ${x}`) : ['   • Không có lịch trực ban']),
+      ...(absList.length ? [`4. Đã đăng ký nghỉ dạy: ${absList.join(', ')}`] : [])
+    ];
+    const zaloText = zaloLines.join('\n');
+
+    const old = document.getElementById('teacherMasterSchedBackdrop');
+    if (old) old.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'teacherMasterSchedBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(780px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
+        <div style="padding:12px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:15.5px;font-weight:800;">📋 Lịch tổng hợp tuần — ${escapeHtmlText(dispName)}</div>
+            <div style="font-size:12px;opacity:0.92;">${totalTeach} tiết dạy • ${examList.length} buổi coi thi • ${dutyList.length} buổi trực ban</div>
+          </div>
+          <button type="button" id="btnCloseMasterSched" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
+        </div>
+        <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px;">
+          <div>
+            <div style="font-weight:800;color:#1e3a8a;margin-bottom:6px;">📚 1. Lịch giảng dạy tuần (${totalTeach} tiết — đã đồng bộ Dạy thay / Học bù / Đổi giờ)</div>
+            <table class="free-table" style="margin:0;">
+              <thead><tr><th style="width:95px;">Thứ</th><th style="width:72px;">Buổi</th><th>Chi tiết tiết dạy</th></tr></thead>
+              <tbody>
+                ${teachRows.length ? teachRows.map((r) => `<tr><td><strong>${escapeHtmlText(r.day)}</strong></td><td style="text-align:center;">${escapeHtmlText(r.session)}</td><td>${escapeHtmlText(r.detail)}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#64748b;">Không có tiết dạy trong tuần</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
+              <div style="font-weight:800;color:#b45309;margin-bottom:5px;">📝 2. Lịch Coi thi (${examList.length} buổi)</div>
+              ${examList.length ? examList.map((x) => `<div style="font-size:12.5px;margin-bottom:3px;">• ${escapeHtmlText(x)}</div>`).join('') : '<div style="font-size:12px;color:#64748b;">Không có lịch coi thi</div>'}
+            </div>
+            <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;">
+              <div style="font-weight:800;color:#0369a1;margin-bottom:5px;">🛡️ 3. Lịch Trực ban tuần (${dutyList.length} buổi)</div>
+              ${dutyList.length ? dutyList.map((x) => `<div style="font-size:12.5px;margin-bottom:3px;">• ${escapeHtmlText(x)}</div>`).join('') : '<div style="font-size:12px;color:#64748b;">Không có lịch trực ban</div>'}
+            </div>
+          </div>
+          ${absList.length ? `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 12px;color:#b91c1c;font-weight:700;font-size:12.5px;">🗓️ Đã đăng ký nghỉ dạy: ${escapeHtmlText(absList.join(', '))}</div>` : ''}
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#f8fafc;">
+          <button type="button" id="btnMasterCopyZalo" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">📋 Copy gửi Zalo</button>
+          <button type="button" id="btnMasterExportWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4</button>
+          <button type="button" id="btnMasterDone" class="btn btn-sm btn-soft">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    const close = () => backdrop.remove();
+    backdrop.querySelector('#btnCloseMasterSched')?.addEventListener('click', close);
+    backdrop.querySelector('#btnMasterDone')?.addEventListener('click', close);
+    backdrop.querySelector('#btnMasterCopyZalo')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(zaloText);
+        showToast(`✓ Đã copy lịch tổng hợp của ${dispName} — dán vào Zalo để gửi!`);
+      } catch (_) {
+        showToast('Không copy được vào bộ nhớ tạm.');
+      }
+    });
+    backdrop.querySelector('#btnMasterExportWord')?.addEventListener('click', async () => {
+      const bodyHtml = `
+        <p><strong>1. Lịch giảng dạy tuần (${totalTeach} tiết — đã đồng bộ Dạy thay / Học bù / Đổi giờ):</strong></p>
+        <table class="tbl"><thead><tr><th style="width:100px;">Thứ</th><th style="width:80px;">Buổi</th><th>Chi tiết tiết dạy</th></tr></thead><tbody>
+          ${teachRows.length ? teachRows.map((r) => `<tr><td style="text-align:center;"><strong>${escapeHtmlText(r.day)}</strong></td><td style="text-align:center;">${escapeHtmlText(r.session)}</td><td>${escapeHtmlText(r.detail)}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;">Không có tiết dạy</td></tr>'}
+        </tbody></table>
+        <p style="margin-top:10px;"><strong>2. Lịch Coi thi (${examList.length} buổi):</strong> ${examList.length ? '<br>' + examList.map((x) => '• ' + escapeHtmlText(x)).join('<br>') : 'Không có'}</p>
+        <p><strong>3. Lịch Trực ban tuần (${dutyList.length} buổi):</strong> ${dutyList.length ? escapeHtmlText(dutyList.join('; ')) : 'Không có'}</p>
+        ${absList.length ? `<p><strong>4. Đăng ký nghỉ dạy:</strong> ${escapeHtmlText(absList.join('; '))}</p>` : ''}
+      `;
+      await downloadWordHtmlDoc(
+        `LỊCH CÔNG TÁC TUẦN — ${dispName.toUpperCase()}`,
+        `Áp dụng: ${state.settings.effectiveDate || new Date().toLocaleDateString('vi-VN')}`,
+        bodyHtml,
+        `Lich tong hop ${dispName}`,
+        'portrait'
+      );
+    });
+  }
+
+  async function runDailyAutoBackupIfNeeded() {
+    try {
+      if (!(window.location && window.location.protocol.startsWith('http'))) return;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('tkb_last_auto_backup_day_v1') === todayKey) return;
+      if (!window.SessionStore || typeof window.SessionStore.listSessions !== 'function') return;
+      const sessions = await window.SessionStore.listSessions();
+      const lsSnapshot = (window.TKBBridge && typeof window.TKBBridge.exportAllStorageSnapshot === 'function')
+        ? window.TKBBridge.exportAllStorageSnapshot()
+        : {};
+      if (!sessions.length && Object.keys(lsSnapshot).length === 0) return;
+      const payload = {
+        __allInOneBackup: true,
+        __autoDailyBackup: true,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        sessions,
+        localStorage: lsSnapshot
+      };
+      const fname = `Tu dong sao luu AllInOne ${todayKey}.json`;
+      const resp = await fetch('/__auto-backup-json', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'X-File-Name': encodeURIComponent(fname)
+        },
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) {
+        const res = await resp.json();
+        if (res && res.ok) {
+          localStorage.setItem('tkb_last_auto_backup_day_v1', todayKey);
+        }
+      }
+    } catch (_) {}
+  }
+  setTimeout(runDailyAutoBackupIfNeeded, 8000);
+
   function openGlobalQuickSearchModal() {
     const old = document.getElementById('globalQuickSearchBackdrop');
     if (old) old.remove();
@@ -10434,7 +10654,10 @@
               <strong class="gqs-item-title">${escapeHtmlText(h.title)}</strong>
               <span class="gqs-item-badge">${escapeHtmlText(h.badge)}</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary gqs-open-btn js-gsearch-open" data-kind="${h.kind}" data-name="${escapeHtmlText(h.rawName)}">TKB ↗</button>
+            <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+              ${h.kind === 'teacher' ? `<button type="button" class="btn btn-sm btn-soft js-gsearch-master" data-name="${escapeHtmlText(h.rawName)}" style="border-color:#0f766e;color:#0f766e;font-weight:700;padding:4px 8px;font-size:11.5px;">📋 Lịch tổng hợp</button>` : ''}
+              <button type="button" class="btn btn-sm btn-primary gqs-open-btn js-gsearch-open" data-kind="${h.kind}" data-name="${escapeHtmlText(h.rawName)}">TKB ↗</button>
+            </div>
           </div>
           <div class="gqs-live-badge is-${h.liveState}">${escapeHtmlText(h.liveText)}</div>
           ${h.nextText ? `<div class="gqs-next-line">${escapeHtmlText(h.nextText)}</div>` : ''}
@@ -10443,6 +10666,13 @@
         </div>
       `).join('');
 
+      box.querySelectorAll('.js-gsearch-master').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tName = btn.dataset.name;
+          close();
+          openTeacherMasterScheduleModal(tName);
+        });
+      });
       box.querySelectorAll('.js-gsearch-open').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.kind;
@@ -13720,6 +13950,64 @@
     if (btnExpWeeklyEl) btnExpWeeklyEl.addEventListener('click', exportWeeklyDutyWord);
     const btnSendWeeklyEl = document.getElementById('btnSendWeeklyDutyNotify');
     if (btnSendWeeklyEl) btnSendWeeklyEl.addEventListener('click', openWeeklyDutyNotifyModal);
+    const btnClearWeeklyEl = document.getElementById('btnClearWeeklyDuty');
+    if (btnClearWeeklyEl) {
+      btnClearWeeklyEl.addEventListener('click', async () => {
+        const cur = loadWeeklyDutyMap();
+        const hasAny = Object.values(cur).some((v) => Array.isArray(v) ? v.some(Boolean) : Boolean(v));
+        if (!hasAny) {
+          showToast('Lịch trực ban tuần hiện đang trống.');
+          return;
+        }
+        const ok = typeof window.showAppConfirm === 'function'
+          ? await window.showAppConfirm({
+              title: 'Xóa toàn bộ Lịch Trực ban Tuần',
+              message: 'Bạn có chắc muốn xóa trắng toàn bộ danh sách giáo viên đã xếp trong Lịch Trực ban Tuần không?',
+              okText: '🗑️ Xóa tất cả',
+              cancelText: 'Hủy',
+              tone: 'danger'
+            })
+          : true;
+        if (!ok) return;
+        saveWeeklyDutyMap({});
+        renderWeeklyDutyTable();
+        showToast('✓ Đã xóa sạch toàn bộ Lịch Trực ban Tuần!');
+      });
+    }
+
+    // Gắn nút Thu gọn / Mở rộng cho toàn bộ các khung nội dung dài ở Tab 3 & Tab 4
+    (function initCollapsibleSectionCards() {
+      const COLLAPSE_KEY = 'fet_collapsed_cards_v1';
+      let savedMap = {};
+      try { savedMap = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}') || {}; } catch (_) { savedMap = {}; }
+      const saveMap = () => { try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(savedMap)); } catch (_) {} };
+      const cards = document.querySelectorAll('#freeTeachersSection .free-card, #auditDutySection .free-card');
+      cards.forEach((card, idx) => {
+        const titleEl = card.querySelector(':scope > .free-card-title');
+        if (!titleEl || titleEl.querySelector('.card-collapse-toggle-btn')) return;
+        const cardKey = card.id || `card_${idx}_${(titleEl.textContent || '').trim().slice(0, 24)}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-collapse-toggle-btn';
+        const syncBtn = (collapsed) => {
+          card.classList.toggle('is-card-collapsed', collapsed);
+          btn.textContent = collapsed ? '▸ Mở rộng' : '▾ Thu gọn';
+          btn.title = collapsed ? 'Mở rộng nội dung khung này' : 'Thu gọn khung này cho thoáng màn hình';
+        };
+        syncBtn(Boolean(savedMap[cardKey]));
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const next = !card.classList.contains('is-card-collapsed');
+          savedMap[cardKey] = next ? 1 : 0;
+          if (!next) delete savedMap[cardKey];
+          saveMap();
+          syncBtn(next);
+        });
+        const actionsBox = titleEl.querySelector(':scope > div');
+        if (actionsBox) actionsBox.appendChild(btn);
+        else titleEl.appendChild(btn);
+      });
+    })();
     const btnGlobalSearchEl = document.getElementById('btnGlobalQuickSearch');
     if (btnGlobalSearchEl) btnGlobalSearchEl.addEventListener('click', openGlobalQuickSearchModal);
     const btnQuickNotesEl = document.getElementById('btnQuickNotes');

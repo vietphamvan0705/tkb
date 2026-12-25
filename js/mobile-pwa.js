@@ -222,8 +222,23 @@
     `;
     document.body.appendChild(nav);
 
-    // Nút menu phụ (⋯) nhỏ gọn ngay trên thanh header xanh
+    // Nút F5 (↻) và menu phụ (⋯) nhỏ gọn ngay trên thanh header xanh trên điện thoại
     const topCenter = document.querySelector('.topbar-center');
+    if (topCenter && !document.getElementById('btnMobileTopReload')) {
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.id = 'btnMobileTopReload';
+      reloadBtn.className = 'btn btn-sm btn-soft mp-reload-top-btn';
+      reloadBtn.title = 'Tải lại trang & cập nhật bản mới nhất (F5)';
+      reloadBtn.setAttribute('aria-label', 'Tải lại trang (F5)');
+      reloadBtn.textContent = '↻';
+      reloadBtn.addEventListener('click', async () => {
+        reloadBtn.disabled = true;
+        reloadBtn.textContent = '…';
+        await forceHardReload();
+      });
+      topCenter.appendChild(reloadBtn);
+    }
     if (topCenter && !document.getElementById('btnMobileMoreTop')) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
@@ -252,7 +267,7 @@
           <button type="button" class="mm-item" data-mm-tab="proctoring"><span>📝</span>Phân công Coi thi</button>
           <button type="button" class="mm-item" data-mm-tab="email"><span>📧</span>Gửi Email</button>
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
-          <button type="button" class="mm-item mm-reload" data-mm-action="reload"><span>🔄</span>Tải lại trang (F5 / Cập nhật mới nhất)</button>
+          <button type="button" class="mm-item mm-reload" data-mm-action="reload"><span>🔄</span>Tải lại trang (F5)</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
       </div>
@@ -1321,7 +1336,73 @@
     const countEl = wrap.querySelector('#mpDirFilterCount');
     let activeType = 'all';
 
+    const enhanceCompactRows = () => {
+      dirList.querySelectorAll('.sc-dir-row').forEach((row) => {
+        if (row.dataset.mpCompactWired) return;
+        row.dataset.mpCompactWired = '1';
+        const nameCol = row.querySelector('.sc-row-info');
+        if (!nameCol) return;
+        const selects = row.querySelectorAll('select.sc-inline-input');
+        const inputs = row.querySelectorAll('input.sc-inline-input');
+        const deptSel = selects[1] || null;
+        const emailInp = inputs[0] || null;
+        const zaloInp = inputs[1] || null;
+
+        const right = document.createElement('div');
+        right.className = 'mp-dir-row-right';
+        right.innerHTML = `
+          <span class="mp-dir-summary-txt"></span>
+          <a class="mp-dir-call-btn" style="display:none;" title="Gọi điện nhanh" aria-label="Gọi điện">📞</a>
+          <button type="button" class="mp-dir-edit-btn">Sửa ▾</button>
+        `;
+        nameCol.appendChild(right);
+
+        const sumEl = right.querySelector('.mp-dir-summary-txt');
+        const callEl = right.querySelector('.mp-dir-call-btn');
+        const editBtn = right.querySelector('.mp-dir-edit-btn');
+
+        const refreshSummary = () => {
+          const deptVal = deptSel && !deptSel.disabled ? (deptSel.value || '').trim() : '';
+          const rawPhone = zaloInp ? (zaloInp.value || '').trim() : '';
+          const cleanPhone = rawPhone.replace(/[^\d+]/g, '');
+          const rawEmail = emailInp ? (emailInp.value || '').trim() : '';
+          // Ưu tiên hiện SĐT trước để không bị tên Tổ CM dài che mất số ngay cạnh nút gọi 📞
+          const summaryTxt = rawPhone || deptVal || rawEmail || 'Chưa có SĐT';
+          sumEl.textContent = summaryTxt;
+          sumEl.classList.toggle('is-muted', !rawPhone && !deptVal && !rawEmail);
+          if (cleanPhone.length >= 8) {
+            callEl.href = 'tel:' + cleanPhone;
+            callEl.style.display = 'inline-flex';
+          } else {
+            callEl.removeAttribute('href');
+            callEl.style.display = 'none';
+          }
+        };
+
+        const toggleExpand = () => {
+          const exp = row.classList.toggle('is-expanded');
+          editBtn.textContent = exp ? 'Thu ▴' : 'Sửa ▾';
+        };
+
+        callEl.addEventListener('click', (e) => e.stopPropagation());
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleExpand();
+        });
+        nameCol.addEventListener('click', (e) => {
+          if (global.innerWidth > 900) return;
+          if (e.target && e.target.closest && e.target.closest('.sc-entity-title, .mp-dir-call-btn, .mp-dir-edit-btn')) return;
+          toggleExpand();
+        });
+        if (deptSel) deptSel.addEventListener('change', refreshSummary);
+        if (zaloInp) zaloInp.addEventListener('change', refreshSummary);
+        if (emailInp) emailInp.addEventListener('change', refreshSummary);
+        refreshSummary();
+      });
+    };
+
     const applyFilter = () => {
+      enhanceCompactRows();
       if (global.innerWidth > 900) {
         dirList.querySelectorAll('.sc-dir-row').forEach((r) => r.classList.remove('mp-dir-hidden'));
         return;
@@ -1487,6 +1568,36 @@
     global.addEventListener('resize', updateVis, { passive: true });
   }
 
+  // ==================== 4) THANH BÁO NGOẠI TUYẾN NHẸ TRÊN ĐIỆN THOẠI ====================
+  function wireMobileOfflineBanner() {
+    if (document.getElementById('mpOfflineBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'mpOfflineBanner';
+    bar.className = 'mp-offline-banner';
+    bar.setAttribute('role', 'status');
+    bar.textContent = '📡 Đang ngoại tuyến — vẫn xem TKB & lịch đã lưu bình thường';
+    document.body.appendChild(bar);
+
+    const syncOnline = () => {
+      const offline = navigator.onLine === false;
+      bar.classList.toggle('is-offline', offline);
+      document.body.classList.toggle('mp-is-offline', offline);
+      if (offline && global.innerWidth <= 900) {
+        const bh = Math.ceil(bar.getBoundingClientRect().height || 28);
+        document.documentElement.style.setProperty('--mp-offline-h', bh + 'px');
+      } else {
+        document.documentElement.style.setProperty('--mp-offline-h', '0px');
+      }
+    };
+    global.addEventListener('offline', syncOnline);
+    global.addEventListener('online', syncOnline);
+    global.addEventListener('resize', syncOnline, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncOnline();
+    });
+    syncOnline();
+  }
+
   function cleanupReloadParam() {
     try {
       const u = new URL(global.location.href);
@@ -1526,6 +1637,14 @@
     wireMobileDirectorySearch();
     wireMobileSettingsPreviewControls();
     wireMobileScrollTopButton();
+    wireMobileOfflineBanner();
+    const uncollapseCardsOnMobile = () => {
+      if (global.innerWidth > 900) return;
+      document.querySelectorAll('.free-card.is-card-collapsed').forEach((c) => c.classList.remove('is-card-collapsed'));
+    };
+    uncollapseCardsOnMobile();
+    setTimeout(uncollapseCardsOnMobile, 350);
+    setTimeout(uncollapseCardsOnMobile, 1200);
   }
 
   if (document.readyState === 'loading') {
