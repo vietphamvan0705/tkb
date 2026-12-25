@@ -1414,6 +1414,72 @@
     }
   }
 
+  const RECENT_ENTITIES_KEY = 'tkb_recent_entities_v1';
+
+  function loadRecentEntities() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RECENT_ENTITIES_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((x) => x && x.type && x.name) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function recordRecentEntity(type, entity) {
+    if (!entity || !entity.name) return;
+    const rawDisp = entity.displayName || entity.name;
+    const label = type === 'teacher' ? compactDutyTeacherName(rawDisp) : rawDisp;
+    const list = loadRecentEntities().filter((x) => !(x.type === type && x.name === entity.name));
+    list.unshift({ type, name: entity.name, label });
+    try { localStorage.setItem(RECENT_ENTITIES_KEY, JSON.stringify(list.slice(0, 6))); } catch (_) {}
+    renderRecentEntitiesBar();
+  }
+
+  function renderRecentEntitiesBar() {
+    const toolbar = document.querySelector('#previewToolbar .studio-toolbar');
+    if (!toolbar) return;
+    let bar = document.getElementById('tkbRecentBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'tkbRecentBar';
+      bar.className = 'tkb-recent-bar';
+      toolbar.appendChild(bar);
+    }
+    const clsSet = new Set((state.classesList || []).map((x) => x.name));
+    const teaSet = new Set((state.teachersList || []).map((x) => x.name));
+    const valid = loadRecentEntities().filter((x) =>
+      x.type === 'teacher' ? teaSet.has(x.name) : clsSet.has(x.name)
+    ).slice(0, 4);
+
+    if (valid.length < 2) {
+      bar.classList.remove('has-items');
+      bar.innerHTML = '';
+      return;
+    }
+
+    bar.classList.add('has-items');
+    bar.innerHTML =
+      `<span class="tkb-recent-lbl">🕒 Gần đây:</span>` +
+      `<div class="tkb-recent-chips">${valid.map((it) => {
+        const isAct = state.selectedType === it.type && state.selectedName === it.name;
+        const ico = it.type === 'teacher' ? '👤' : '🏫';
+        return `<button type="button" class="tkb-recent-chip${isAct ? ' active' : ''}" data-rec-type="${escapeHtmlText(it.type)}" data-rec-name="${escapeHtmlText(it.name)}">${ico} ${escapeHtmlText(it.label)}</button>`;
+      }).join('')}</div>`;
+
+    bar.querySelectorAll('.tkb-recent-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.recType === 'teacher' ? 'teacher' : 'class';
+        const n = btn.dataset.recName;
+        if (!n) return;
+        state.activeTab = t;
+        state.selectedType = t;
+        state.selectedName = n;
+        renderEntitySidebar();
+        renderCurrentPreview();
+      });
+    });
+  }
+
   function renderCurrentPreview() {
     const entity = getSelectedEntityObj();
     if (!entity) return;
@@ -1433,6 +1499,7 @@
     );
 
     applyCanvasZoom();
+    recordRecentEntity(state.selectedType, entity);
   }
 
   function stepEntity(delta) {
@@ -8433,6 +8500,49 @@
     if (!opts.silent) showToast('Đã cập nhật theo khung giờ hiện tại.');
   }
 
+  function stepDutySlot(delta) {
+    if (!state.gridSpec || !els.selDutyDay || !els.selDutySession || !els.selDutyPeriod) return;
+    const cols = state.gridSpec.columns || [];
+    const sessions = state.gridSpec.sessions || [];
+    if (!cols.length || !sessions.length) return;
+
+    let dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
+    let sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
+    let periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
+
+    const step = delta < 0 ? -1 : 1;
+    periodIdx += step;
+    const curRowsLen = (sessions[sessIdx] && sessions[sessIdx].rows && sessions[sessIdx].rows.length) || 5;
+
+    if (periodIdx >= curRowsLen) {
+      periodIdx = 0;
+      sessIdx += 1;
+      if (sessIdx >= sessions.length) {
+        sessIdx = 0;
+        dayIdx = (dayIdx + 1) % cols.length;
+      }
+    } else if (periodIdx < 0) {
+      sessIdx -= 1;
+      if (sessIdx < 0) {
+        sessIdx = sessions.length - 1;
+        dayIdx = (dayIdx - 1 + cols.length) % cols.length;
+      }
+      const prevRowsLen = (sessions[sessIdx] && sessions[sessIdx].rows && sessions[sessIdx].rows.length) || 5;
+      periodIdx = Math.max(0, prevRowsLen - 1);
+    }
+
+    if (els.chkDutyRealtime) els.chkDutyRealtime.checked = false;
+    els.selDutyDay.value = String(dayIdx);
+    els.selDutySession.value = String(sessIdx);
+    updateDutyPeriodOptions(String(periodIdx));
+    renderDutyTable();
+
+    const colLbl = (cols[dayIdx] && cols[dayIdx].label) || '';
+    const sessLbl = (sessions[sessIdx] && sessions[sessIdx].key === 'afternoon') ? 'Chiều' : 'Sáng';
+    const pLbl = (sessions[sessIdx] && sessions[sessIdx].rows && sessions[sessIdx].rows[periodIdx] && sessions[sessIdx].rows[periodIdx].label) || String(periodIdx + 1);
+    showToast(`⏭️ ${colLbl} • ${sessLbl} • Tiết ${pLbl}`);
+  }
+
   function selectDutyByCurrentClock(options) {
     const opts = options || {};
     const slot = getCurrentClockSlot();
@@ -12944,6 +13054,10 @@
         selectDutyByCurrentClock({ silent: false, forceRender: true });
       });
     }
+    const btnDutyNext = document.getElementById('btnDutyNextSlot');
+    if (btnDutyNext) {
+      btnDutyNext.addEventListener('click', () => stepDutySlot(1));
+    }
     if (els.chkDutyRealtime) {
       els.chkDutyRealtime.addEventListener('change', () => {
         if (els.chkDutyRealtime.checked) {
@@ -15307,6 +15421,27 @@
         if (exportBtn) exportBtn.click();
         if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
           window.MobilePWA.syncBottomNavActive('export');
+        }
+        window.scrollTo(0, 0);
+        return true;
+      },
+      openDutySlot: (dayIdx, sessIdx, periodIdx) => {
+        const auditBtn = document.querySelector('.main-nav-tab[data-main-tab="audit"]');
+        if (auditBtn) auditBtn.click();
+        const dutySubBtn = document.querySelector('.free-subtab-btn[data-audit-subtab="duty"]');
+        if (dutySubBtn) dutySubBtn.click();
+        if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
+          window.MobilePWA.syncBottomNavActive('audit');
+        }
+        if (dayIdx == null || sessIdx == null || periodIdx == null) {
+          if (els.chkDutyRealtime) els.chkDutyRealtime.checked = true;
+          selectDutyByCurrentClock({ silent: true, forceRender: true });
+        } else {
+          if (els.chkDutyRealtime) els.chkDutyRealtime.checked = false;
+          if (els.selDutyDay) els.selDutyDay.value = String(dayIdx);
+          if (els.selDutySession) els.selDutySession.value = String(sessIdx);
+          updateDutyPeriodOptions(String(periodIdx));
+          renderDutyTable();
         }
         window.scrollTo(0, 0);
         return true;

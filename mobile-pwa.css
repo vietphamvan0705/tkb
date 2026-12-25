@@ -976,7 +976,7 @@
   .thc-exam-box.is-today .thc-exam-item {
     border-color: #fecaca;
   }
-  /* Thanh Trực ban tức thời 1 dòng gọn */
+  /* Thanh Trực ban tức thời gọn + nút Tiết này | Tiết tới */
   .thc-duty-strip {
     width: 100%;
     border: 1px solid #93c5fd;
@@ -992,24 +992,79 @@
     cursor: pointer;
     box-sizing: border-box;
   }
+  .thc-duty-box {
+    width: 100%;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e3a8a;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-sizing: border-box;
+  }
   .thc-duty-main {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
     min-width: 0;
     flex: 1;
   }
   .thc-duty-line1 {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     color: #1e3a8a;
     line-height: 1.3;
   }
   .thc-duty-line2 {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #047857;
+    line-height: 1.25;
+  }
+  .thc-duty-strip .thc-duty-line2 {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+  }
+  .thc-duty-line3 {
     font-size: 11px;
     font-weight: 600;
     color: #475569;
     line-height: 1.25;
+  }
+  .thc-duty-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .thc-duty-act-btn {
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+  }
+  .thc-duty-act-btn.is-now {
+    background: #ffffff;
+    border: 1px solid #93c5fd;
+    color: #1d4ed8;
+  }
+  .thc-duty-act-btn.is-next {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #047857;
   }
   .thc-duty-go {
     font-size: 11px;
@@ -1025,6 +1080,23 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  .thc-my-next-pill {
+    width: 100%;
+    margin-top: 2px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid #86efac;
+    background: #f0fdf4;
+    color: #065f46;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
   }
   /* Bộ chuyển 3 nút Hôm nay | Ngày mai | Cả tuần trải đều 100% chiều rộng */
   .thc-day-seg {
@@ -2253,9 +2325,10 @@ body.mp-kb-open #pmvPresetWrap {
   line-height: 1.5;
 }
 
-/* ---- Nút gợi ý Phóng to & Hộp xem ảnh TKB HD toàn màn hình (ẩn trên PC) ---- */
+/* ---- Nút gợi ý Phóng to, Hộp xem ảnh TKB HD & Dải xem gần đây (ẩn trên PC) ---- */
 .mp-zoom-hint-pill,
-.tz-backdrop {
+.tz-backdrop,
+#tkbRecentBar {
   display: none;
 }
 
@@ -2821,6 +2894,16 @@ body.mp-kb-open #pmvPresetWrap {
   .tz-preset.active {
     background: #2563eb !important;
     border-color: #60a5fa !important;
+    color: #ffffff !important;
+  }
+  .tz-rotate-btn {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.5) !important;
+    color: #a7f3d0 !important;
+  }
+  .tz-rotate-btn.is-rotated {
+    background: #059669 !important;
+    border-color: #34d399 !important;
     color: #ffffff !important;
   }
   .workspace .panel-left .sidebar-filter-box,
@@ -3565,15 +3648,19 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #auditCard1 .free-card-title > div:nth-child(2) {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
   }
   #auditCard1 #btnDutyNow,
+  #auditCard1 #btnDutyNextSlot,
   #auditCard1 #btnTogglePeriodTimesDuty {
     width: 100% !important;
-    min-height: 38px !important;
+    min-height: 36px !important;
+    padding: 4px 5px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
     justify-content: center !important;
     box-sizing: border-box !important;
   }
@@ -4826,6 +4913,63 @@ body.mp-kb-open #pmvPresetWrap {
   .studio-toolbar .nav-stepper {
     order: 6 !important;
     grid-column: 1 / -1 !important;
+  }
+  /* Dải Xem gần đây gọn 1 hàng dưới bộ chuyển < Lớp/GV > trên điện thoại */
+  .studio-toolbar #tkbRecentBar {
+    display: none !important;
+  }
+  .studio-toolbar #tkbRecentBar.has-items {
+    order: 7 !important;
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding: 5px 8px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .tkb-recent-lbl {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #64748b !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .tkb-recent-chips {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tkb-recent-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .tkb-recent-chip {
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    border-radius: 999px !important;
+    padding: 3px 9px !important;
+    min-height: 26px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    cursor: pointer !important;
+  }
+  .tkb-recent-chip.active {
+    background: #eff6ff !important;
+    border-color: #60a5fa !important;
+    color: #1d4ed8 !important;
+    font-weight: 800 !important;
   }
   /* Mặc định ẩn 4 nút Gửi / Xuất trên điện thoại cho thoáng, bấm nút Gửi / Chia sẻ mới bung ra ngay bên dưới nút */
   .studio-toolbar:not(.mp-export-open) #btnCopyClipboard,

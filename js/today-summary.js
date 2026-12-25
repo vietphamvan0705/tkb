@@ -1058,40 +1058,79 @@
     } catch (_) {}
     const dutyNames = dutyTeachers.map((t) => resolveTeacherEntry(ctx, t).displayName);
 
-    let totalClasses = 0;
-    let activeClasses = 0;
-    if (periodIdx >= 0 && currentSlot && currentSlot.countdownTone === 'live') {
+    const countClassesAtSlot = (sIdx, pIdx) => {
       const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
         ? appState.classesList
         : [];
+      if (!classesList.length) return { total: 0, active: 0 };
       const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
         ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
         : null;
-      if (classesList.length) {
-        totalClasses = classesList.length;
-        classesList.forEach((cls) => {
-          let entries = null;
-          if (adjInfo && adjInfo.classCellsMap) {
-            const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
-            const k2 = String(cls.name || '').trim().toLowerCase();
-            const cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2);
-            if (cg && cg[sessIdx] && cg[sessIdx][periodIdx]) entries = cg[sessIdx][periodIdx][colIdx];
-          }
-          if (!entries) {
-            const c = cls.timetable && cls.timetable.cells && cls.timetable.cells[sessIdx];
-            entries = (c && c[periodIdx] && c[periodIdx][colIdx]) || [];
-          }
-          if (entries && entries.length > 0) activeClasses++;
-        });
-      }
+      let active = 0;
+      classesList.forEach((cls) => {
+        let entries = null;
+        if (adjInfo && adjInfo.classCellsMap) {
+          const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+          const k2 = String(cls.name || '').trim().toLowerCase();
+          const cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2);
+          if (cg && cg[sIdx] && cg[sIdx][pIdx]) entries = cg[sIdx][pIdx][colIdx];
+        }
+        if (!entries) {
+          const c = cls.timetable && cls.timetable.cells && cls.timetable.cells[sIdx];
+          entries = (c && c[pIdx] && c[pIdx][colIdx]) || [];
+        }
+        if (entries && entries.length > 0) active++;
+      });
+      return { total: classesList.length, active };
+    };
+
+    let totalClasses = 0;
+    let activeClasses = 0;
+    if (periodIdx >= 0 && currentSlot && currentSlot.countdownTone === 'live') {
+      const res = countClassesAtSlot(sessIdx, periodIdx);
+      totalClasses = res.total;
+      activeClasses = res.active;
     }
+
+    // Tìm tiết kế tiếp trong ngày hôm nay (để xem trước lớp nào sắp học & nhảy 1 chạm vào Trực ban)
+    let nextSlot = null;
+    try {
+      const cfg = loadPeriodTimesCfg();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const sessions = (ctx.gridSpec && ctx.gridSpec.sessions) || [];
+      const candidates = [];
+      const addSessCandidates = (arr, sIdx, sessLabel, fallbackBase) => {
+        const sObj = sessions[sIdx];
+        if (!sObj || !Array.isArray(sObj.rows)) return;
+        arr.forEach((hm, pIdx) => {
+          if (pIdx >= sObj.rows.length) return;
+          const st = parseHmToMins(hm, fallbackBase + pIdx * 50);
+          candidates.push({ colIdx, sessIdx: sIdx, periodIdx: pIdx, sessLabel, periodNum: pIdx + 1, startMins: st, startHm: minsToHmStr(st) });
+        });
+      };
+      addSessCandidates(cfg.morning, 0, 'Sáng', 435);
+      addSessCandidates(cfg.afternoon, 1, 'Chiều', 810);
+      candidates.sort((a, b) => a.startMins - b.startMins);
+      const hitNext = candidates.find((c) => c.startMins > nowMins);
+      if (hitNext) {
+        const nr = countClassesAtSlot(hitNext.sessIdx, hitNext.periodIdx);
+        if (nr.total > 0) {
+          nextSlot = Object.assign({}, hitNext, {
+            activeClasses: nr.active,
+            totalClasses: nr.total,
+            emptyClasses: Math.max(0, nr.total - nr.active)
+          });
+        }
+      }
+    } catch (_) {}
 
     return {
       isLive: periodIdx >= 0 && currentSlot && currentSlot.countdownTone === 'live' && totalClasses > 0,
       activeClasses,
       totalClasses,
       emptyClasses: Math.max(0, totalClasses - activeClasses),
-      dutyNames
+      dutyNames,
+      nextSlot
     };
   }
 
@@ -1240,6 +1279,10 @@
       const alertsHtml = alerts.length
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
+      const nextItem = isTodayView ? [...sch.sang, ...sch.chieu].find((x) => x && x.timeState === 'next') : null;
+      const nextHintHtml = nextItem
+        ? `<button type="button" class="thc-my-next-pill" data-open-cls="${escapeHtml(nextItem.primaryClass || '')}" title="Bấm xem TKB lớp sắp dạy">⏭️ Tiết tới: <strong>${escapeHtml(nextItem.pLabel)} (${escapeHtml(nextItem.startHm)})</strong> • ${escapeHtml(nextItem.text)} ›</button>`
+        : '';
       const bodyHtml = sch.total > 0
         ? `<div class="thc-grid-wrap">${renderColsHeader(false)}${renderGridRow(false, sch.sangMap, sch.sang, '', false)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false)}</div>`
         : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết dạy.</div>`;
@@ -1252,6 +1295,7 @@
           </div>
           ${alertsHtml}
           ${bodyHtml}
+          ${nextHintHtml}
         </div>
       `;
     }).join('');
@@ -1450,25 +1494,44 @@
         </div>`
       : '';
 
-    // 4) Thanh Trực ban tức thời (số lớp đang học + GV trực ban hôm nay)
+    // 4) Thanh Trực ban tức thời (số lớp đang học + tiết tới + GV trực ban hôm nay)
     const liveDuty = getLiveDutySummary(slot);
     let dutyStripHtml = '';
-    if (liveDuty && (liveDuty.isLive || liveDuty.dutyNames.length)) {
+    if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
       const line1 = liveDuty.isLive
         ? `🏫 Đang học: ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
         : `🏫 Trực ban hôm nay (${slot.badgeText})`;
-      const line2 = liveDuty.dutyNames.length
-        ? `Trực ban: ${liveDuty.dutyNames.join(', ')}`
-        : 'Bấm xem chi tiết từng lớp đang học';
-      dutyStripHtml = `
-        <button type="button" class="thc-duty-strip" id="btnThcLiveDuty">
-          <div class="thc-duty-main">
-            <span class="thc-duty-line1">${escapeHtml(line1)}</span>
-            <span class="thc-duty-line2">${escapeHtml(line2)}</span>
+      const ns = liveDuty.nextSlot;
+      if (ns) {
+        const line2 = `⏭️ Tiết tới (${ns.sessLabel} T${ns.periodNum} • ${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`;
+        const line3 = liveDuty.dutyNames.length ? `Trực ban: ${liveDuty.dutyNames.join(', ')}` : '';
+        dutyStripHtml = `
+          <div class="thc-duty-box">
+            <div class="thc-duty-main">
+              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
+              ${line3 ? `<span class="thc-duty-line3">${escapeHtml(line3)}</span>` : ''}
+            </div>
+            <div class="thc-duty-actions">
+              <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
+              <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
+            </div>
           </div>
-          <span class="thc-duty-go">Xem ›</span>
-        </button>
-      `;
+        `;
+      } else {
+        const line2 = liveDuty.dutyNames.length
+          ? `Trực ban: ${liveDuty.dutyNames.join(', ')}`
+          : 'Bấm xem chi tiết từng lớp đang học';
+        dutyStripHtml = `
+          <button type="button" class="thc-duty-strip" id="btnThcLiveDuty">
+            <div class="thc-duty-main">
+              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+              <span class="thc-duty-line2">${escapeHtml(line2)}</span>
+            </div>
+            <span class="thc-duty-go">Xem ›</span>
+          </button>
+        `;
+      }
     }
 
     // 1 & 2) Lịch cá nhân (Hôm nay | Ngày mai | Cả tuần + cảnh báo phát sinh + bấm mở TKB)
@@ -1589,7 +1652,32 @@
       });
     }
     const liveDutyBtn = card.querySelector('#btnThcLiveDuty');
-    if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => goTab('audit'));
+    if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => {
+      if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openDutySlot === 'function') {
+        global.__TKB_APP_BRIDGE__.openDutySlot(null, null, null);
+      } else {
+        goTab('audit');
+      }
+    });
+    const dutyNowBtn = card.querySelector('#btnThcDutyNow');
+    if (dutyNowBtn) dutyNowBtn.addEventListener('click', () => {
+      if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openDutySlot === 'function') {
+        global.__TKB_APP_BRIDGE__.openDutySlot(null, null, null);
+      } else {
+        goTab('audit');
+      }
+    });
+    const dutyNextBtn = card.querySelector('#btnThcDutyNext');
+    if (dutyNextBtn) dutyNextBtn.addEventListener('click', () => {
+      const dIdx = Number(dutyNextBtn.dataset.dutyDay);
+      const sIdx = Number(dutyNextBtn.dataset.dutySess);
+      const pIdx = Number(dutyNextBtn.dataset.dutyPeriod);
+      if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openDutySlot === 'function') {
+        global.__TKB_APP_BRIDGE__.openDutySlot(dIdx, sIdx, pIdx);
+      } else {
+        goTab('audit');
+      }
+    });
     card.querySelectorAll('.thc-day-btn[data-thc-mode]').forEach((dBtn) => {
       dBtn.addEventListener('click', () => {
         const m = dBtn.dataset.thcMode;
@@ -1609,7 +1697,7 @@
         }
       });
     });
-    card.querySelectorAll('.thc-cell[data-open-cls], .thc-my-pill[data-open-cls]').forEach((cBtn) => {
+    card.querySelectorAll('.thc-cell[data-open-cls], .thc-my-pill[data-open-cls], .thc-my-next-pill[data-open-cls]').forEach((cBtn) => {
       cBtn.addEventListener('click', () => {
         const cls = cBtn.dataset.openCls;
         if (cls && global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
