@@ -304,6 +304,25 @@
       } else {
         toolbar.appendChild(btn);
       }
+
+      // Thêm nút thu gọn / mở rộng cụm Gửi & Chia sẻ trên điện thoại (mặc định thu gọn cho thoáng)
+      if (!document.getElementById('btnMobileToggleExports')) {
+        const tgl = document.createElement('button');
+        tgl.type = 'button';
+        tgl.id = 'btnMobileToggleExports';
+        tgl.className = 'btn btn-sm btn-soft mp-export-toggle-btn';
+        tgl.textContent = '📤 Gửi / Chia sẻ ▾';
+        tgl.addEventListener('click', () => {
+          const opened = toolbar.classList.toggle('mp-export-open');
+          tgl.textContent = opened ? '📤 Ẩn Gửi / Chia sẻ ▴' : '📤 Gửi / Chia sẻ ▾';
+        });
+        const virtualWrap = document.getElementById('quickHideVirtualWrap');
+        if (virtualWrap && virtualWrap.parentElement === toolbar) {
+          virtualWrap.insertAdjacentElement('afterend', tgl);
+        } else {
+          toolbar.appendChild(tgl);
+        }
+      }
     }
   }
 

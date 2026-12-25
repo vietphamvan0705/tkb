@@ -635,6 +635,7 @@
 .mobile-bottom-nav,
 .mobile-more-backdrop,
 .mobile-share-inline,
+.mp-export-toggle-btn,
 .mobile-zalo-notice {
   display: none;
 }
@@ -2220,13 +2221,41 @@
     box-sizing: border-box !important;
   }
   .studio-toolbar .nav-stepper,
-  .studio-toolbar #quickHideVirtualWrap {
+  .studio-toolbar #quickHideVirtualWrap,
+  .studio-toolbar #btnMobileToggleExports {
     grid-column: span 2 !important;
   }
-  .studio-toolbar #btnCopyClipboard,
-  .studio-toolbar #btnCopyZaloText,
-  .studio-toolbar #btnQuickSavePng,
-  .studio-toolbar #btnMobileShareTkb {
+  .studio-toolbar #btnMobileToggleExports {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #eff6ff !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #1e3a8a !important;
+    font-weight: 800 !important;
+    font-size: 12.5px !important;
+    border-radius: 9px !important;
+    box-sizing: border-box !important;
+  }
+  .studio-toolbar.mp-export-open #btnMobileToggleExports {
+    background: #1d4ed8 !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
+  /* Mặc định ẩn 4 nút Gửi / Xuất trên điện thoại cho thoáng, bấm nút Gửi / Chia sẻ mới bung ra */
+  .studio-toolbar:not(.mp-export-open) #btnCopyClipboard,
+  .studio-toolbar:not(.mp-export-open) #btnCopyZaloText,
+  .studio-toolbar:not(.mp-export-open) #btnQuickSavePng,
+  .studio-toolbar:not(.mp-export-open) #btnMobileShareTkb {
+    display: none !important;
+  }
+  .studio-toolbar.mp-export-open #btnCopyClipboard,
+  .studio-toolbar.mp-export-open #btnCopyZaloText,
+  .studio-toolbar.mp-export-open #btnQuickSavePng,
+  .studio-toolbar.mp-export-open #btnMobileShareTkb {
+    display: inline-flex !important;
     width: 100% !important;
     height: 100% !important;
     min-height: 40px !important;

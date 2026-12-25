@@ -13011,7 +13011,9 @@
     if (els.selActiveSession) {
       els.selActiveSession.addEventListener('change', () => {
         if (els.selActiveSession.value) {
-          activateSavedSession(els.selActiveSession.value);
+          const curMainTab = document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || '';
+          const preserveMainTab = Boolean(curMainTab && curMainTab !== 'data');
+          activateSavedSession(els.selActiveSession.value, false, { preserveMainTab });
         }
       });
     }
