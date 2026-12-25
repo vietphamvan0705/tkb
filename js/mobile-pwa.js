@@ -318,15 +318,23 @@
     syncBottomNavActive();
   }
 
+  function notifyAlert(msg, title, tone) {
+    if (typeof global.showAppAlert === 'function') {
+      global.showAppAlert(msg, title || 'Thông báo', tone || 'warn');
+    } else if (typeof global.showAppToast === 'function') {
+      global.showAppToast(msg);
+    }
+  }
+
   async function shareCurrentCanvasPng() {
     const canvas = document.getElementById('previewCanvas');
     if (!canvas || !canvas.width || !canvas.height) {
-      alert('Chưa có ảnh Thời khóa biểu để chia sẻ. Hãy nạp phiên TKB hoặc chọn Lớp/GV trước.');
+      notifyAlert('Chưa có ảnh Thời khóa biểu để chia sẻ. Hãy nạp phiên TKB hoặc chọn Lớp/GV trước.', 'Chia sẻ ảnh TKB', 'warn');
       return;
     }
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) {
-      alert('Không tạo được tệp ảnh PNG.');
+      notifyAlert('Không tạo được tệp ảnh PNG.', 'Lỗi xuất ảnh', 'danger');
       return;
     }
     const label = (document.querySelector('#itemSelect option:checked')?.textContent || 'Thoi-Khoa-Bieu').trim();

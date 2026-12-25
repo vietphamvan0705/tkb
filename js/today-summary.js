@@ -1554,11 +1554,19 @@
     if (_pinPickerEl) _pinPickerEl.classList.remove('open');
   }
 
+  function notifyUser(msg, title, tone) {
+    if (typeof global.showAppAlert === 'function') {
+      global.showAppAlert(msg, title || 'Thông báo', tone || 'warn');
+    } else if (typeof global.showAppToast === 'function') {
+      global.showAppToast(msg);
+    }
+  }
+
   function openMultiTeacherPinPicker() {
     const allTeachers = getAllTeachersForPicker();
     const allClasses = getAllClassesForPicker();
     if (!allTeachers.length && !allClasses.length) {
-      alert('Chưa có dữ liệu Giáo viên / Lớp học. Hãy mở hoặc đồng bộ 1 phiên TKB trước.');
+      notifyUser('Chưa có dữ liệu Giáo viên / Lớp học. Hãy mở hoặc đồng bộ 1 phiên TKB trước.', 'Chưa có dữ liệu TKB', 'warn');
       return;
     }
 
@@ -2509,7 +2517,7 @@
           <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;" />
         </div>
         <div class="mp-bul-footer" style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
-          <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">📋 Copy ảnh gửi Zalo</button>
+          <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">${global.innerWidth <= 900 ? '📤 Chia sẻ ảnh Zalo' : '📋 Copy ảnh gửi Zalo'}</button>
           <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Tải ảnh PNG</button>
           <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4 (In)</button>
           <button type="button" id="btnBulDone" class="btn btn-sm btn-soft">Đóng</button>
@@ -2537,12 +2545,30 @@
     backdrop.querySelector('#btnBulToday')?.addEventListener('click', () => { curOffset = 0; render(); });
     backdrop.querySelector('#btnBulTomorrow')?.addEventListener('click', () => { curOffset = 1; render(); });
     backdrop.querySelector('#btnBulCopyImg')?.addEventListener('click', async () => {
+      const blob = await (await fetch(curDataUrl)).blob();
+      const fname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
+      const isMob = global.innerWidth <= 900;
+      if (isMob && typeof File === 'function' && navigator.canShare) {
+        const file = new File([blob], fname, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: `Bản tin điều hành ${curData.dateStr}` });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+      }
       try {
-        const blob = await (await fetch(curDataUrl)).blob();
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         if (global.showAppToast) global.showAppToast('✓ Đã copy ảnh bản tin ngày — dán (Ctrl+V) vào Zalo để gửi!');
-      } catch (_) {
-        if (global.showAppToast) global.showAppToast('Không copy trực tiếp được ảnh, vui lòng bấm "Tải ảnh PNG".');
+        return;
+      } catch (_) {}
+      if (global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
+        global.ZipExporter.triggerBlobDownload(blob, fname);
+        if (global.showAppToast) global.showAppToast('Trình duyệt không hỗ trợ copy trực tiếp — đã tải ảnh PNG về máy để gửi Zalo.');
+      } else {
+        notifyUser('Không chia sẻ hoặc copy trực tiếp được ảnh, vui lòng bấm "Tải ảnh PNG".', 'Bản tin ngày', 'warn');
       }
     });
     backdrop.querySelector('#btnBulDlPng')?.addEventListener('click', async () => {

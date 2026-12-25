@@ -421,10 +421,18 @@
     return lines;
   }
 
+  function notifyAlert(msg, title, tone) {
+    if (typeof global.showAppAlert === 'function') {
+      global.showAppAlert(msg, title || 'Thông báo', tone || 'warn');
+    } else if (typeof global.showAppToast === 'function') {
+      global.showAppToast(msg);
+    }
+  }
+
   async function shareRoomAssignmentImage(opts) {
     const { state, slot, roomKeys, roomsObj, hallArr, shiftTitle, timeDetail, examName } = opts;
     if (!roomKeys || !roomKeys.length) {
-      alert('Buổi / ca thi này chưa có dữ liệu phân phòng để xuất ảnh.');
+      notifyAlert('Buổi / ca thi này chưa có dữ liệu phân phòng để xuất ảnh.', 'Xuất ảnh phân phòng', 'warn');
       return;
     }
 
@@ -589,7 +597,7 @@
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) {
-      alert('Không tạo được tệp ảnh PNG.');
+      notifyAlert('Không tạo được tệp ảnh PNG.', 'Lỗi xuất ảnh', 'danger');
       return;
     }
 

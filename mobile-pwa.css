@@ -565,6 +565,7 @@
 
 /* ---- Ẩn thanh Điều hành nhanh trùng lặp & dropdown chọn khối trùng (đã có hàng nút 1 chạm K10/K11/K12) ---- */
 #pcDailyOpsBar,
+.pc-daily-ops-bar,
 #auditCard1 #selDutyGrade {
   display: none !important;
 }
