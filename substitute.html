@@ -400,9 +400,9 @@
         box-sizing: border-box !important;
       }
       /* Cân đối khu chọn GV / Lớp & các nút bên dưới bảng Dạy thay */
+      #teacher-search { display: none !important; }
       #view-teacher-controls,
       #view-class-controls,
-      #teacher-search,
       #teacher-select,
       #class-select {
         width: 100% !important;
@@ -443,48 +443,55 @@
         box-sizing: border-box !important;
       }
       .card { padding: 8px !important; overflow-x: auto !important; }
-      /* Thu gọn chiều cao bảng TKB Dạy thay trên điện thoại để thấy cả Sáng/Chiều & khu chọn GV ngay dưới */
-      .board-card { padding: 6px !important; margin-bottom: 8px !important; }
-      .cal-board { gap: 4px !important; }
+      /* Thu gọn chiều cao bảng TKB Dạy thay tối đa & bỏ hiệu ứng rườm rà trên điện thoại */
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .board-card { padding: 5px !important; margin-bottom: 6px !important; box-shadow: none !important; }
+      .cal-board { gap: 3px !important; }
       .cal-head-row,
       .cal-row {
-        grid-template-columns: 30px repeat(var(--days, 5), minmax(0, 1fr)) !important;
-        gap: 3px !important;
+        grid-template-columns: 26px repeat(var(--days, 5), minmax(0, 1fr)) !important;
+        gap: 2.5px !important;
         padding: 0 !important;
       }
       .cal-day-pill {
-        padding: 2px 2px 3px !important;
+        padding: 2px 1px !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+      }
+      .cal-day-name { font-size: 10px !important; line-height: 1.1 !important; }
+      .cal-day-cnt { font-size: 8.5px !important; margin-top: 0 !important; line-height: 1.05 !important; }
+      .cal-day-bar { display: none !important; }
+      .cal-session-block {
+        padding: 3px !important;
         border-radius: 7px !important;
       }
-      .cal-day-name { font-size: 10.5px !important; line-height: 1.15 !important; }
-      .cal-day-cnt { font-size: 9px !important; margin-top: 0 !important; line-height: 1.1 !important; }
-      .cal-day-bar { height: 2px !important; margin-top: 2px !important; }
-      .cal-session-block {
-        padding: 4px !important;
-        border-radius: 8px !important;
-      }
       .cal-session-title {
-        font-size: 9.5px !important;
-        padding: 2px 6px !important;
-        margin-bottom: 3px !important;
+        font-size: 9px !important;
+        padding: 1px 5px !important;
+        margin-bottom: 2px !important;
       }
-      .cal-rows { gap: 2.5px !important; }
+      .cal-rows { gap: 2px !important; }
       .cal-period-tag {
-        font-size: 10px !important;
-        border-radius: 6px !important;
+        font-size: 9.5px !important;
+        border-radius: 5px !important;
       }
       .slot-btn {
-        min-height: 31px !important;
-        padding: 2px 3px !important;
-        border-radius: 6px !important;
-        border-left-width: 3px !important;
+        min-height: 25px !important;
+        padding: 1px 2px !important;
+        border-radius: 5px !important;
+        border-left-width: 2.5px !important;
         gap: 0 !important;
-        line-height: 1.12 !important;
+        line-height: 1.08 !important;
+        box-shadow: none !important;
       }
+      .slot-btn:hover { transform: none !important; box-shadow: none !important; }
       .slot-btn > div,
       .slot-btn > span {
-        font-size: 10px !important;
-        line-height: 1.12 !important;
+        font-size: 9.5px !important;
+        line-height: 1.08 !important;
       }
       table { font-size: 12px !important; }
       .header-select { max-width: 100% !important; flex: 1 1 auto !important; }

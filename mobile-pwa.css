@@ -265,6 +265,29 @@
 }
 
 @media (max-width: 900px) {
+  /* Tắt hiệu ứng chuyển động & làm mờ nặng để app phản hồi tức thì, nhẹ máy trên điện thoại */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cloud-sync-backdrop,
+  .mp-backdrop,
+  .mobile-more-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .free-card,
+  .obs-section-card,
+  .sess-row,
+  .cloud-sync-meta-card,
+  .mp-option {
+    box-shadow: none !important;
+  }
+
   html,
   body {
     width: 100% !important;
@@ -347,10 +370,11 @@
     padding: 5px 8px !important;
     border-radius: 8px !important;
   }
-  /* Ẩn nút Tải xuống & Tra cứu (đã có tìm nhanh trong bảng chọn GV/Lớp) trên mobile */
+  /* Ẩn nút Tải xuống, Tra cứu & ô Tìm nhanh trùng lặp (đã có tìm nhanh trong bảng chọn GV/Lớp) trên mobile */
   .topbar-center #btnGlobalDownloads,
   .topbar-center #btnGlobalQuickSearch,
-  .mm-item[data-mm-action="search"] {
+  .mm-item[data-mm-action="search"],
+  .panel-left .search-input-wrap {
     display: none !important;
   }
   .topbar-center #btnQuickNotes,
