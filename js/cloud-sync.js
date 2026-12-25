@@ -14,7 +14,10 @@
     'tkb_zalo_group_name',
     'tkb_zalo_scope_mode',
     'tkb_zalo_send_mode',
-    'tkb_zalo_sent_map'
+    'tkb_zalo_sent_map',
+    'tkb_duty_view_mode_v1',
+    'tkb_recent_entities_v1',
+    'tkb_highlight_today_v1'
   ]);
   const SYNC_PREFIXES = ['fet_', 'tkb_'];
 

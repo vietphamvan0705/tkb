@@ -1079,6 +1079,9 @@
     }
     updateWarningBannerUI();
     renderEntitySidebar();
+    if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+      window.TodaySummary.refreshHomeCard();
+    }
     if (els.workspace && els.workspace.classList.contains('active')) {
       state.previewNeedsRender = false;
       requestAnimationFrame(() => {
@@ -1093,6 +1096,9 @@
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mainTab === tabName);
     });
+    if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
+      window.MobilePWA.syncBottomNavActive(tabName === 'data' ? 'today' : tabName);
+    }
   }
 
   function closeInlineSendCenterIfOpen() {
@@ -13401,6 +13407,10 @@
       if (state.fetData && state.gridSpec) {
         selectLiveTeachByClock(true);
       }
+      renderTkbLiveOverlay();
+      if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+        window.TodaySummary.refreshHomeCard();
+      }
     };
     if (els.btnSavePeriodTimes) {
       els.btnSavePeriodTimes.addEventListener('click', () => {
@@ -13420,6 +13430,9 @@
         }
         try { localStorage.setItem(PERIOD_TIMES_STORAGE_KEY, JSON.stringify(nextCfg)); } catch (_) {}
         syncAllRealtimeViews();
+        if (window.CloudSync && typeof window.CloudSync.markDirty === 'function') {
+          window.CloudSync.markDirty();
+        }
         if (els.periodTimesConfigPanel) els.periodTimesConfigPanel.style.display = 'none';
         showToast('✓ Đã lưu khung giờ bắt đầu từng tiết!');
       });
@@ -13437,6 +13450,9 @@
         try { localStorage.removeItem(PERIOD_TIMES_STORAGE_KEY); } catch (_) {}
         syncPeriodTimesToInputs();
         syncAllRealtimeViews();
+        if (window.CloudSync && typeof window.CloudSync.markDirty === 'function') {
+          window.CloudSync.markDirty();
+        }
         showToast('Đã khôi phục khung giờ mặc định.');
       });
     }
@@ -13969,6 +13985,8 @@
               renderCurrentPreview();
             } else {
               applyCanvasZoom();
+              renderTkbLiveOverlay();
+              renderRecentEntitiesBar();
             }
           });
         } else if (tab === 'free') {

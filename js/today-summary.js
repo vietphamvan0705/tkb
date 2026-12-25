@@ -576,6 +576,9 @@
         localStorage.removeItem(LEGACY_PINNED_KEY);
       }
     } catch (_) {}
+    if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') {
+      global.CloudSync.markDirty();
+    }
     return uniq;
   }
 
@@ -802,6 +805,12 @@
       ctx.resolver,
       { hideVirtualPeriods: ctx.hideVirtual }
     );
+    const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+      ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
+      : null;
+    const adjTeacherCells = (adjInfo && adjInfo.teacherCellsMap && adjInfo.teacherCellsMap.has(info.code))
+      ? adjInfo.teacherCellsMap.get(info.code)
+      : null;
     const now = new Date();
     const nowMins = now.getHours() * 60 + now.getMinutes();
     const sang = [];
@@ -818,7 +827,9 @@
       const targetArr = isAfternoon ? chieu : sang;
       const targetMap = isAfternoon ? chieuMap : sangMap;
       (sess.rows || []).forEach((row, rIdx) => {
-        const entries = (tt.cells[sIdx] && tt.cells[sIdx][rIdx] && tt.cells[sIdx][rIdx][colIdx]) || [];
+        const entries = (adjTeacherCells && adjTeacherCells[sIdx] && adjTeacherCells[sIdx][rIdx])
+          ? (adjTeacherCells[sIdx][rIdx][colIdx] || [])
+          : ((tt.cells[sIdx] && tt.cells[sIdx][rIdx] && tt.cells[sIdx][rIdx][colIdx]) || []);
         if (!entries.length) return;
         const pMatch = String((row && (row.label || row.name)) || (rIdx + 1)).match(/(\d+)/);
         const pNum = pMatch ? Number(pMatch[1]) : (rIdx + 1);
