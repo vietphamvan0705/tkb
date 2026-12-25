@@ -8249,11 +8249,11 @@
     updateDutyPeriodOptions(prevP);
 
     if (els.selDutyGrade) {
-      const prevG = els.selDutyGrade.value;
+      const prevG = state.dutyGradeFilter || els.selDutyGrade.value || '';
       const grades = Array.from(new Set(
         state.classesList
           .map((c) => {
-            const m = String(c.displayName || c.name || '').trim().match(/^(\d{1,2})\b/);
+            const m = String(c.displayName || c.name || '').trim().match(/^(\d{1,2})(?!\d)/);
             return m ? m[1] : '';
           })
           .filter(Boolean)
@@ -8261,7 +8261,12 @@
       els.selDutyGrade.innerHTML =
         '<option value="">Tất cả các khối</option>' +
         grades.map((g) => `<option value="${escapeHtmlText(g)}">Khối ${escapeHtmlText(g)}</option>`).join('');
-      if (prevG && grades.includes(prevG)) els.selDutyGrade.value = prevG;
+      if (prevG && grades.includes(prevG)) {
+        els.selDutyGrade.value = prevG;
+        state.dutyGradeFilter = prevG;
+      } else {
+        state.dutyGradeFilter = '';
+      }
     }
   }
 
@@ -8445,7 +8450,9 @@
   }
 
   function getFilteredDutyClasses() {
-    const g = els.selDutyGrade ? els.selDutyGrade.value : '';
+    const g = (typeof state.dutyGradeFilter === 'string' && state.dutyGradeFilter)
+      ? state.dutyGradeFilter
+      : (els.selDutyGrade ? els.selDutyGrade.value : '');
     if (!g) return state.classesList;
     return state.classesList.filter((c) => {
       const m = String(c.displayName || c.name || '').trim().match(/^(\d{1,2})(?!\d)/);
@@ -8537,7 +8544,9 @@
     const dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
     const periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
-    const curGradeVal = els.selDutyGrade ? els.selDutyGrade.value : '';
+    const curGradeVal = (typeof state.dutyGradeFilter === 'string' && state.dutyGradeFilter)
+      ? state.dutyGradeFilter
+      : (els.selDutyGrade ? els.selDutyGrade.value : '');
     const dutyClasses = getFilteredDutyClasses();
     const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
 
@@ -8694,7 +8703,7 @@
     const viewSwitchHtml = `
       <div class="duty-view-bar">
         <button type="button" class="duty-view-btn${viewMode === 'list' ? ' active' : ''}" data-duty-view="list">☰ Danh sách</button>
-        <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2">⊞ Ô 2 cột</button>
+        <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2">⊞ Dạng ô</button>
       </div>
     `;
 
@@ -8757,10 +8766,12 @@
       ${emptySectionHtml}
     `;
 
-    // Gắn sự kiện lọc Khối 1 chạm (đồng bộ ngược vào #selDutyGrade)
+    // Gắn sự kiện lọc Khối 1 chạm (đồng bộ ngược vào state.dutyGradeFilter & #selDutyGrade)
     els.dutyResultContainer.querySelectorAll('[data-duty-grade-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (els.selDutyGrade) els.selDutyGrade.value = btn.getAttribute('data-duty-grade-pick') || '';
+        const val = btn.getAttribute('data-duty-grade-pick') || '';
+        state.dutyGradeFilter = val;
+        if (els.selDutyGrade) els.selDutyGrade.value = val;
         renderDutyTable();
       });
     });
@@ -13047,7 +13058,12 @@
         }
       }
     }, 15000);
-    if (els.selDutyGrade) els.selDutyGrade.addEventListener('change', renderDutyTable);
+    if (els.selDutyGrade) {
+      els.selDutyGrade.addEventListener('change', () => {
+        state.dutyGradeFilter = els.selDutyGrade.value || '';
+        renderDutyTable();
+      });
+    }
     if (els.btnExportDutyExcel) els.btnExportDutyExcel.addEventListener('click', exportDutyExcel);
     if (els.btnExportDutyWord) els.btnExportDutyWord.addEventListener('click', exportDutyWord);
     if (els.btnRefreshAudit) {

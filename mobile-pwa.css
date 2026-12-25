@@ -276,9 +276,29 @@
   cursor: pointer;
 }
 
-/* ---- Ẩn thanh Điều hành nhanh trùng lặp trên cả Web và Điện thoại ---- */
-#pcDailyOpsBar {
+/* ---- Ẩn thanh Điều hành nhanh trùng lặp & dropdown chọn khối trùng (đã có hàng nút 1 chạm K10/K11/K12) ---- */
+#pcDailyOpsBar,
+#auditCard1 #selDutyGrade {
   display: none !important;
+}
+@media (min-width: 901px) {
+  .duty-quick-controls {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .duty-grade-pills {
+    width: auto !important;
+    min-width: 260px !important;
+  }
+  .duty-view-bar {
+    width: auto !important;
+    min-width: 220px !important;
+  }
+  .duty-tools-strip {
+    flex: 1 1 280px !important;
+  }
 }
 
 /* ---- Tiêu đề & nhãn đồng bộ bảng Trực ban (gọn 1 dòng, thẳng lề) ---- */
