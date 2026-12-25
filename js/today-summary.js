@@ -688,21 +688,27 @@
   function findDayColIdx(gridSpec, dow) {
     if (!gridSpec || !Array.isArray(gridSpec.columns)) return -1;
     const cols = gridSpec.columns;
-    const kwMap = {
-      1: ['hai', 't2', 'mon', 'thu 2'],
-      2: ['ba', 't3', 'tue', 'thu 3'],
-      3: ['tu', 't4', 'wed', 'thu 4'],
-      4: ['nam', 't5', 'thu', 'thu 5'],
-      5: ['sau', 't6', 'fri', 'thu 6'],
-      6: ['bay', 't7', 'sat', 'thu 7']
+    const reMap = {
+      1: /\b(hai|t2|mon|monday|thu\s*2)\b/,
+      2: /\b(ba|t3|tue|tuesday|thu\s*3)\b/,
+      3: /\b(tu|t4|wed|wednesday|thu\s*4)\b/,
+      4: /\b(nam|t5|thursday|thu\s*5)\b/,
+      5: /\b(sau|t6|fri|friday|thu\s*6)\b/,
+      6: /\b(bay|t7|sat|saturday|thu\s*7)\b/
     };
-    const kws = kwMap[dow] || [];
+    const re = reMap[dow];
     for (let i = 0; i < cols.length; i++) {
       const lbl = stripVi((cols[i] && (cols[i].label || cols[i].name)) || '');
-      if (dow === 2 && lbl.includes('bay')) continue;
-      if (kws.some((k) => lbl === k || lbl.includes(k))) return i;
+      if (!lbl) continue;
+      if (dow === 2 && /\bbay\b/.test(lbl)) continue;
+      if (dow === 4 && lbl === 'thu') return i;
+      if (re && re.test(lbl)) return i;
     }
     return (dow >= 1 && dow <= cols.length) ? (dow - 1) : -1;
+  }
+
+  function escapeRegExpStr(s) {
+    return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   function resolveTeacherEntry(ctx, pinKey) {
@@ -712,17 +718,22 @@
     if (exact) return { code: exact.name, displayName: exact.displayName || ctx.resolver.teacher(exact.name) || exact.name };
 
     const q = stripVi(raw);
-    const fuzzy = list.find((t) => {
-      const nCode = stripVi(t.name);
-      const nDisp = stripVi(t.displayName);
-      return nCode === q || nDisp === q || (q.length >= 2 && (nDisp.includes(q) || q.includes(nDisp)));
-    });
-    if (fuzzy) return { code: fuzzy.name, displayName: fuzzy.displayName || ctx.resolver.teacher(fuzzy.name) || fuzzy.name };
+    const exactNorm = list.find((t) => stripVi(t.name) === q || stripVi(t.displayName) === q);
+    if (exactNorm) return { code: exactNorm.name, displayName: exactNorm.displayName || ctx.resolver.teacher(exactNorm.name) || exactNorm.name };
 
-    // Fallback tìm trực tiếp trong fetData.teachers
+    // Fallback tìm trực tiếp trong fetData.teachers theo khớp chuẩn không dấu
     const rawTeachers = (ctx && ctx.fetData && ctx.fetData.teachers) || [];
     const tMatch = rawTeachers.find((t) => t === raw || stripVi(t) === q || stripVi(ctx.resolver.teacher(t)) === q);
     if (tMatch) return { code: tMatch, displayName: ctx.resolver.teacher(tMatch) || tMatch };
+
+    // Chỉ dùng khớp biên từ khi không trùng lặp (tránh 'An' khớp vào 'Văn'/'Lan' hoặc 'Hoa' khớp 'Hoàn')
+    if (q.length >= 3) {
+      const wbRe = new RegExp(`(?:^|[\\s.])${escapeRegExpStr(q)}(?:$|[\\s.])`);
+      const hits = list.filter((t) => wbRe.test(stripVi(t.displayName || '')) || wbRe.test(stripVi(t.name || '')));
+      if (hits.length === 1) {
+        return { code: hits[0].name, displayName: hits[0].displayName || ctx.resolver.teacher(hits[0].name) || hits[0].name };
+      }
+    }
 
     return { code: raw, displayName: raw };
   }
@@ -856,6 +867,7 @@
         const clsList = [];
         const subjList = [];
         let primaryClass = '';
+        let changeTag = '';
         entries.forEach((en) => {
           if (Array.isArray(en.students)) {
             en.students.forEach((stName) => {
@@ -868,6 +880,7 @@
           }
           const subj = String(en.subject || en.rawSubject || '').trim();
           if (subj && !subjList.includes(subj)) subjList.push(subj);
+          if (!changeTag && en.changeTag) changeTag = String(en.changeTag).trim();
         });
         const clsText = clsList.join('/') || 'Lớp';
         const subjText = subjList.join('/') || '';
@@ -891,6 +904,7 @@
           pLabel,
           clsText,
           subjText,
+          changeTag,
           text: subjText ? `${clsText} • ${subjText}` : clsText,
           primaryClass,
           startMins: timing.start,
@@ -1068,9 +1082,11 @@
         const subjList = [];
         const teaList = [];
         let primaryTeacher = '';
+        let changeTag = '';
         entries.forEach((en) => {
           const subj = String(en.subject || en.rawSubject || '').trim();
           if (subj && !subjList.includes(subj)) subjList.push(subj);
+          if (!changeTag && en.changeTag) changeTag = String(en.changeTag).trim();
           if (Array.isArray(en.teachers)) {
             en.teachers.forEach((tn) => {
               const s = String(tn || '').trim();
@@ -1105,6 +1121,7 @@
           clsText: formatCompactSubj(rawSubj),
           subjText: teaText || '—',
           colorSubj: rawSubj,
+          changeTag,
           text: teaText ? `${formatCompactSubj(rawSubj)} • ${teaText}` : formatCompactSubj(rawSubj),
           primaryClass: info.code,
           primaryTeacher,
@@ -1211,7 +1228,17 @@
     if (!a || !info) return false;
     const c = stripVi(info.code);
     const d = stripVi(info.displayName);
-    return (c && a === c) || (d && a === d) || (d && a.length >= 4 && (d.includes(a) || a.includes(d)));
+    if ((c && a === c) || (d && a === d)) return true;
+    try {
+      const rev = buildShortTeacherLookup();
+      const shortA = stripVi(rev.get(a) || '');
+      if (shortA && c && shortA === c) return true;
+    } catch (_) {}
+    if (d && a.includes(' ') && a.length >= 5) {
+      const wbA = new RegExp(`(?:^|\\s)${escapeRegExpStr(a)}(?:$|\\s)`);
+      if (wbA.test(d)) return true;
+    }
+    return false;
   }
 
   function getTeacherDayAlerts(info, targetDate, targetDow) {
@@ -1453,13 +1480,16 @@
         } else {
           const stCls = it.timeState !== 'normal' ? ` st-${it.timeState}` : '';
           const subjCls = getSubjectColorClass(it.colorSubj || it.subjText);
+          const chgCls = it.changeTag ? ' is-sub-changed' : '';
+          const chgBadge = it.changeTag ? `<span class="thc-cell-chg" aria-label="${escapeHtml(it.changeTag)}">🔄</span>` : '';
           const subjDisp = isClassItem ? (it.subjText || '—') : formatCompactSubj(it.subjText);
           const dataAttr = (isClassItem && it.primaryTeacher)
             ? `data-open-tea="${escapeHtml(it.primaryTeacher)}"`
             : `data-open-cls="${escapeHtml(it.primaryClass || '')}"`;
-          const tip = `${weekDayTag ? weekDayTag + ' • ' : ''}T${p} (${it.startHm}) • ${it.text} — Bấm xem TKB`;
+          const tip = `${weekDayTag ? weekDayTag + ' • ' : ''}T${p} (${it.startHm}) • ${it.text}${it.changeTag ? ` [${it.changeTag}]` : ''} — Bấm xem TKB`;
           cellsHtml.push(
-            `<button type="button" class="thc-cell is-busy ${subjCls}${stCls}" ${dataAttr} title="${escapeHtml(tip)}">` +
+            `<button type="button" class="thc-cell is-busy ${subjCls}${stCls}${chgCls}" ${dataAttr} title="${escapeHtml(tip)}">` +
+              chgBadge +
               `<strong class="thc-cell-cls">${escapeHtml(it.clsText)}</strong>` +
               `<span class="thc-cell-subj">${escapeHtml(subjDisp)}</span>` +
             `</button>`
