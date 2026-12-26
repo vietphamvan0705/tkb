@@ -7598,21 +7598,21 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-item {
   background: #ffffff;
-  border: 1.5px solid #b6c6dc;
+  border: 1.5px solid #c3d3ea;
   border-radius: 13px;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 .mp-lv-item.status-applied,
 .mp-lv-item.status-substituted {
-  border-color: #99f6e4;
+  border-color: #a7f3d0;
 }
 .mp-lv-item-head {
-  background: linear-gradient(135deg, #172554, #1e3a8a 58%, #1e40af);
+  background: linear-gradient(135deg, #25468c, #2f5fb5);
   color: #ffffff;
   padding: 8px 11px;
   display: flex;
@@ -7623,7 +7623,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-item.status-applied .mp-lv-item-head,
 .mp-lv-item.status-substituted .mp-lv-item-head {
-  background: linear-gradient(135deg, #115e59, #0f766e 60%, #0d9488);
+  background: linear-gradient(135deg, #158074, #149689);
 }
 .mp-lv-tea-wrap {
   display: flex;
