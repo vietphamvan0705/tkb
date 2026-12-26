@@ -165,7 +165,14 @@
 
   function buildTeacherPhoneMap() {
     const phoneMap = new Map();
-    const cleanNum = (v) => String(v || '').replace(/[^\d+]/g, '');
+    const cleanNum = (v) => {
+      let d = String(v || '').replace(/[^\d+]/g, '');
+      if (!d) return '';
+      if (d.startsWith('+84')) d = '0' + d.slice(3);
+      else if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2);
+      else if (/^[35789]\d{8}$/.test(d)) d = '0' + d;
+      return d;
+    };
     const putPhone = (nameKey, phone) => {
       const k = String(nameKey || '').trim();
       if (!k || phone.length < 8) return;
@@ -176,7 +183,11 @@
       const raw = localStorage.getItem('fet_img_exporter_contacts_v1');
       if (!raw) return phoneMap;
       const parsed = JSON.parse(raw);
-      const tContacts = (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {};
+      const tContacts = Object.assign(
+        {},
+        (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {},
+        (parsed && parsed.teacher && typeof parsed.teacher === 'object') ? parsed.teacher : {}
+      );
       const revShort = buildFullToShortTeacherMap();
       const shortToFull = new Map();
       try {
@@ -191,9 +202,10 @@
       } catch (_) {}
       Object.keys(tContacts).forEach((k) => {
         const rec = tContacts[k];
-        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel));
+        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel || rec.sdt));
         if (num.length < 8) return;
         putPhone(k, num);
+        if (rec && rec.name) putPhone(rec.name, num);
         const sh = revShort.get(k.toLowerCase()) || revShort.get(stripVi(k));
         if (sh) putPhone(sh, num);
         const fl = shortToFull.get(stripVi(k));

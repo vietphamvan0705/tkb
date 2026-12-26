@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v109';
+  const WEB_UI_VERSION = 'v110';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -892,7 +892,14 @@
 
   function buildTeacherPhoneMap() {
     const phoneMap = new Map();
-    const cleanNum = (v) => String(v || '').replace(/[^\d+]/g, '');
+    const cleanNum = (v) => {
+      let d = String(v || '').replace(/[^\d+]/g, '');
+      if (!d) return '';
+      if (d.startsWith('+84')) d = '0' + d.slice(3);
+      else if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2);
+      else if (/^[35789]\d{8}$/.test(d)) d = '0' + d;
+      return d;
+    };
     const put = (k, num) => {
       const s = String(k || '').trim();
       if (!s || num.length < 8) return;
@@ -903,7 +910,11 @@
       const raw = localStorage.getItem('fet_img_exporter_contacts_v1');
       if (!raw) return phoneMap;
       const parsed = JSON.parse(raw);
-      const tMap = (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {};
+      const tMap = Object.assign(
+        {},
+        (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {},
+        (parsed && parsed.teacher && typeof parsed.teacher === 'object') ? parsed.teacher : {}
+      );
       const shortMap = buildShortTeacherMap();
       const st = global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
         ? global.__TKB_APP_BRIDGE__.getState()
@@ -916,9 +927,10 @@
       }
       Object.keys(tMap).forEach((k) => {
         const rec = tMap[k];
-        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel));
+        const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel || rec.sdt));
         if (num.length < 8) return;
         put(k, num);
+        if (rec && rec.name) put(rec.name, num);
         const sh = shortMap.get(k.toLowerCase()) || shortMap.get(stripVi(k));
         if (sh) put(sh, num);
         const fl = shortToFull.get(stripVi(k));
@@ -2756,6 +2768,8 @@
   // ==================== MODULE QUẢN LÝ BÁO NGHỈ GV (TUẦN TỚI & NGÀY SẮP TỚI) ====================
   const LEAVE_CACHE_KEY = 'lv_cache_v1';
   const DEFAULT_PUBLIC_LEAVE_URL = 'https://vietphamvan0705.github.io/bao-nghi/';
+  const EMBEDDED_LEAVE_SCRIPT_ID = 'AKfycbwP-_c3WjxQd6MQeqrg9PTYiMThgUXK20PXGMSDuY7crreNvj2euQUCtMdEUStU9mJw';
+  const EMBEDDED_LEAVE_FORM_KEY = 'bn6dac3d0db55844c5';
   try { localStorage.removeItem('tkb_leave_cache_v1'); } catch (_) {}
   const LEAVE_DAY_NAMES = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const LEAVE_DAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -3101,8 +3115,16 @@
     const sep = base.includes('?') ? '&' : '?';
 
     const m = url.match(/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec/i);
-    if (m && m[1]) {
-      return `${base}${sep}s=${encodeURIComponent(m[1])}&k=${encodeURIComponent(fk)}`;
+    const scriptId = (m && m[1]) ? m[1] : '';
+    const isDefaultHost = base.replace(/\/+$/, '').toLowerCase() === DEFAULT_PUBLIC_LEAVE_URL.replace(/\/+$/, '').toLowerCase();
+
+    // Khi dùng đúng trang riêng đã nhúng sẵn mã công khai: link siêu gọn không cần đuôi ?s=...&k=...
+    if (isDefaultHost && scriptId === EMBEDDED_LEAVE_SCRIPT_ID) {
+      if (fk === EMBEDDED_LEAVE_FORM_KEY) return base;
+      return `${base}${sep}k=${encodeURIComponent(fk)}`;
+    }
+    if (scriptId) {
+      return `${base}${sep}s=${encodeURIComponent(scriptId)}&k=${encodeURIComponent(fk)}`;
     }
     return `${base}${sep}api=${encodeURIComponent(url)}&k=${encodeURIComponent(fk)}`;
   }
