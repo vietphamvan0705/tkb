@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v114';
+  const WEB_UI_VERSION = 'v115';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -3437,11 +3437,15 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       </div>
     ` : '';
 
-    const itemsHtml = list.length ? list.map((e) => {
+    const showWeekTag = _leaveState.scopeFilter === 'all' || _leaveState.scopeFilter === 'upcoming';
+
+    const renderEntryDetailsHtml = (e, isGroupedSub) => {
       const bk = lvWeekBucket(e.date);
-      const bkBadge = bk === 'this'
-        ? '<span class="mp-lv-tag is-red">🔴 Tuần này</span>'
-        : (bk === 'next' ? '<span class="mp-lv-tag is-blue">🔵 Tuần tới</span>' : '<span class="mp-lv-tag is-purple">🟣 Sắp tới</span>');
+      const bkBadge = showWeekTag
+        ? (bk === 'this'
+          ? '<span class="mp-lv-tag is-red">🔴 Tuần này</span>'
+          : (bk === 'next' ? '<span class="mp-lv-tag is-blue">🔵 Tuần tới</span>' : '<span class="mp-lv-tag is-purple">🟣 Sắp tới</span>'))
+        : '';
       const prioBadge = e.priority === 'prefer'
         ? '<span class="mp-lv-tag is-amber">🟡 Hạn chế</span>'
         : '<span class="mp-lv-tag is-red-soft">🔴 Bắt buộc</span>';
@@ -3451,31 +3455,115 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       else if (e.status === 'rejected') stBadge = '<span class="mp-lv-tag is-muted">✕ Đã hủy</span>';
 
       const imp = lvComputeTkbImpact(e);
-      const tel = resolvePhoneFromNames(e.teacherName, phoneMap) || resolvePhoneFromNames(e.teacherDisplay, phoneMap);
+      const inner = `
+        <div class="mp-lv-item-meta ${isGroupedSub ? 'is-sub-meta' : ''}">
+          <div class="mp-lv-meta-main">
+            <strong>${escapeQuickHtml(lvFmtDayFull(e.date))}</strong> • <span class="mp-lv-scope-txt">${escapeQuickHtml(lvDescribeScope(e))}</span>
+          </div>
+          <div class="mp-lv-meta-tags">
+            ${bkBadge} ${prioBadge} ${isGroupedSub ? stBadge : ''}
+          </div>
+        </div>
+        ${imp.available && imp.text ? `<div class="mp-lv-impact ${imp.count > 0 ? 'has-impact' : ''}">${escapeQuickHtml(imp.text)}</div>` : ''}
+        ${e.reason ? `<div class="mp-lv-reason">💬 ${escapeQuickHtml(e.reason)}</div>` : ''}
+        <div class="mp-lv-item-acts">
+          <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✅ Xếp TKB</button>
+          <button type="button" class="mp-lv-act ${e.status === 'substituted' ? 'is-active-teal' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="substituted">🔄 Dạy thay</button>
+          ${e.status !== 'pending' ? `<button type="button" class="mp-lv-act" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="pending">↩️ Chờ</button>` : ''}
+          <button type="button" class="mp-lv-act is-del" data-lv-del-id="${escapeQuickHtml(e.id)}" title="Xóa phiếu này">🗑️</button>
+        </div>
+      `;
+      return { html: inner, stBadge };
+    };
+
+    // Gộp các đơn cùng 1 Giáo viên vào chung 1 thẻ (giữ dữ liệu từng ngày riêng biệt để thao tác linh hoạt)
+    const groupMap = new Map();
+    list.forEach((e) => {
+      const key = String(e.teacherName || e.teacherDisplay || '').trim() || e.id;
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          key,
+          teacherName: e.teacherName || '',
+          teacherDisplay: e.teacherDisplay || e.teacherName || '',
+          entries: []
+        });
+      }
+      groupMap.get(key).entries.push(e);
+    });
+
+    const groups = Array.from(groupMap.values()).map((g) => {
+      g.entries.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      g.pendingIds = g.entries.filter((x) => !x.status || x.status === 'pending').map((x) => x.id);
+      g.pendingCount = g.pendingIds.length;
+      g.earliestDate = g.entries[0] ? String(g.entries[0].date || '') : '';
+      return g;
+    });
+
+    groups.sort((a, b) => {
+      const pa = a.pendingCount > 0 ? 0 : 1;
+      const pb = b.pendingCount > 0 ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      const dc = a.earliestDate.localeCompare(b.earliestDate);
+      if (dc !== 0) return dc;
+      return String(a.teacherDisplay).localeCompare(String(b.teacherDisplay), 'vi');
+    });
+
+    const summaryBarHtml = list.length
+      ? `<div class="mp-lv-group-summary">Đang hiển thị <strong>${list.length} lượt nghỉ</strong> • <strong>${groups.length} giáo viên</strong></div>`
+      : '';
+
+    const itemsHtml = groups.length ? groups.map((g) => {
+      const tel = resolvePhoneFromNames(g.teacherName, phoneMap) || resolvePhoneFromNames(g.teacherDisplay, phoneMap);
+      const displayTitle = `${escapeQuickHtml(g.teacherDisplay || g.teacherName)}${g.teacherDisplay && g.teacherDisplay !== g.teacherName ? ' (' + escapeQuickHtml(g.teacherName) + ')' : ''}`;
+
+      if (g.entries.length === 1) {
+        const e = g.entries[0];
+        const det = renderEntryDetailsHtml(e, false);
+        return `
+          <div class="mp-lv-item status-${escapeQuickHtml(e.status || 'pending')}">
+            <div class="mp-lv-item-head">
+              <div class="mp-lv-tea-wrap">
+                <button type="button" class="mp-lv-tea-btn" data-lv-open-tkb="${escapeQuickHtml(g.teacherName)}">${displayTitle}</button>
+                ${tel ? `<a class="mp-lv-call-btn" href="tel:${escapeQuickHtml(tel)}" title="Gọi ${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">📞</a>` : ''}
+              </div>
+              ${det.stBadge}
+            </div>
+            ${det.html}
+          </div>
+        `;
+      }
+
+      const allSub = g.pendingCount === 0 && g.entries.every((x) => x.status === 'substituted');
+      const grpStCls = g.pendingCount > 0 ? 'status-pending' : (allSub ? 'status-substituted' : 'status-applied');
+      const grpStBadge = g.pendingCount > 0
+        ? `<span class="mp-lv-tag is-pending">⏳ ${g.pendingCount} chờ</span>`
+        : '<span class="mp-lv-tag is-green">✅ Đã xử lý</span>';
+
+      const subRowsHtml = g.entries.map((e) => {
+        const det = renderEntryDetailsHtml(e, true);
+        return `<div class="mp-lv-subrow status-${escapeQuickHtml(e.status || 'pending')}">${det.html}</div>`;
+      }).join('');
+
+      const bulkHtml = g.pendingCount >= 2 ? `
+        <button type="button" class="mp-lv-bulk-btn" data-lv-bulk-ids="${escapeQuickHtml(g.pendingIds.join(','))}" data-lv-bulk-tea="${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">
+          ✅ Xếp TKB cả ${g.pendingCount} ngày chờ
+        </button>
+      ` : '';
 
       return `
-        <div class="mp-lv-item status-${escapeQuickHtml(e.status || 'pending')}">
-          <div class="mp-lv-item-head">
+        <div class="mp-lv-item is-grouped ${grpStCls}">
+          <div class="mp-lv-item-head is-group-head">
             <div class="mp-lv-tea-wrap">
-              <button type="button" class="mp-lv-tea-btn" data-lv-open-tkb="${escapeQuickHtml(e.teacherName)}">
-                ${escapeQuickHtml(e.teacherDisplay || e.teacherName)}${e.teacherDisplay && e.teacherDisplay !== e.teacherName ? ' (' + escapeQuickHtml(e.teacherName) + ')' : ''}
-              </button>
-              ${tel ? `<a class="mp-lv-call-btn" href="tel:${escapeQuickHtml(tel)}" title="Gọi ${escapeQuickHtml(e.teacherDisplay || e.teacherName)}">📞</a>` : ''}
+              <button type="button" class="mp-lv-tea-btn" data-lv-open-tkb="${escapeQuickHtml(g.teacherName)}">${displayTitle}</button>
+              ${tel ? `<a class="mp-lv-call-btn" href="tel:${escapeQuickHtml(tel)}" title="Gọi ${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">📞</a>` : ''}
             </div>
-            ${stBadge}
+            <div class="mp-lv-head-tags">
+              <span class="mp-lv-tag is-blue">${g.entries.length} ngày</span>
+              ${grpStBadge}
+            </div>
           </div>
-          <div class="mp-lv-item-meta">
-            <strong>${escapeQuickHtml(lvFmtDayFull(e.date))}</strong> • <span class="mp-lv-scope-txt">${escapeQuickHtml(lvDescribeScope(e))}</span>
-            ${bkBadge} ${prioBadge}
-          </div>
-          ${imp.available && imp.text ? `<div class="mp-lv-impact ${imp.count > 0 ? 'has-impact' : ''}">${escapeQuickHtml(imp.text)}</div>` : ''}
-          ${e.reason ? `<div class="mp-lv-reason">💬 ${escapeQuickHtml(e.reason)}</div>` : ''}
-          <div class="mp-lv-item-acts">
-            <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✅ Xếp TKB</button>
-            <button type="button" class="mp-lv-act ${e.status === 'substituted' ? 'is-active-teal' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="substituted">🔄 Dạy thay</button>
-            ${e.status !== 'pending' ? `<button type="button" class="mp-lv-act" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="pending">↩️ Chờ</button>` : ''}
-            <button type="button" class="mp-lv-act is-del" data-lv-del-id="${escapeQuickHtml(e.id)}" title="Xóa phiếu này">🗑️</button>
-          </div>
+          <div class="mp-lv-sublist">${subRowsHtml}</div>
+          ${bulkHtml}
         </div>
       `;
     }).join('') : `<div class="mp-lv-empty">Không có đơn báo nghỉ nào khớp bộ lọc hiện tại.</div>`;
@@ -3498,6 +3586,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         </select>
       </div>
       ${lockBarHtml}
+      ${summaryBarHtml}
       <div class="mp-lv-list">${itemsHtml}</div>
     `;
   }
@@ -3778,6 +3867,34 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         }
       });
     }
+
+    body.querySelectorAll('[data-lv-bulk-ids]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const ids = String(btn.dataset.lvBulkIds || '').split(',').map((s) => s.trim()).filter(Boolean);
+        if (!ids.length) return;
+        const teaLbl = btn.dataset.lvBulkTea || '';
+        btn.disabled = true;
+        const oldTxt = btn.textContent;
+        btn.textContent = `⏳ Đang cập nhật ${ids.length} ngày...`;
+        try {
+          for (let i = 0; i < ids.length; i++) {
+            const id = ids[i];
+            const res = await lvCallAdminApi({ action: 'leaveAdminUpdateEntry', entryId: id, status: 'applied' });
+            const target = _leaveState.entries.find((e) => e.id === id);
+            if (target && res.entry) Object.assign(target, res.entry);
+            else if (target) target.status = 'applied';
+          }
+          lvSaveCache();
+          updateLeaveBadges();
+          renderLeaveModalBody();
+          if (global.showAppToast) global.showAppToast(`✅ Đã đánh dấu xếp TKB cả ${ids.length} ngày cho ${teaLbl}!`);
+        } catch (err) {
+          if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi cập nhật nhóm', 'danger');
+          btn.disabled = false;
+          btn.textContent = oldTxt;
+        }
+      });
+    });
 
     body.querySelectorAll('[data-lv-st-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
