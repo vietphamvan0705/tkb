@@ -225,13 +225,28 @@
     return { subjects, classes, weeklyPeriods };
   }
 
+  let _teachersCatalogCache = null;
+
   function getTeachersCatalog() {
     const appSt = getAppBridgeState();
     const list = Array.isArray(appSt.teachersList) ? appSt.teachersList : [];
     const tcm = global.ToChuyenMon;
+    const nowMs = Date.now();
+    const isIndep = pState.workMode === 'independent';
+    const srcRef = isIndep ? pState.customProctors : list;
+    const srcLen = Array.isArray(srcRef) ? srcRef.length : 0;
+    if (
+      _teachersCatalogCache &&
+      _teachersCatalogCache.isIndep === isIndep &&
+      _teachersCatalogCache.srcRef === srcRef &&
+      _teachersCatalogCache.srcLen === srcLen &&
+      (nowMs - _teachersCatalogCache.ts) < 1200
+    ) {
+      return _teachersCatalogCache.result;
+    }
 
-    if (pState.workMode === 'independent') {
-      return (pState.customProctors || []).map((cp) => ({
+    if (isIndep) {
+      const outIndep = (pState.customProctors || []).map((cp) => ({
         name: cp.name,
         displayName: cp.displayName || cp.name,
         role: cp.role || '',
@@ -243,9 +258,11 @@
         weeklyPeriods: 0,
         rawCells: null
       })).sort((a, b) => a.displayName.localeCompare(b.displayName, 'vi'));
+      _teachersCatalogCache = { isIndep, srcRef, srcLen, ts: nowMs, result: outIndep };
+      return outIndep;
     }
 
-    return list.map((t) => {
+    const outTkb = list.map((t) => {
       const metaInfo = getTeacherTkbMeta(t);
       const subjs = metaInfo.subjects;
       const disp = t.displayName || t.name;
@@ -271,6 +288,8 @@
         rawCells: t.timetable && Array.isArray(t.timetable.cells) ? t.timetable.cells : null
       };
     }).sort((a, b) => a.displayName.localeCompare(b.displayName, 'vi'));
+    _teachersCatalogCache = { isIndep, srcRef, srcLen, ts: nowMs, result: outTkb };
+    return outTkb;
   }
 
   const tkbSessionCache = new Map(); // sessionId -> { name, gridSpec, teachersMap }
@@ -1925,28 +1944,57 @@
     return parts.length ? parts.join(' • ') : 'Tiết lẻ';
   }
 
+  let _webLeaveSlotCacheKey = '';
+  let _webLeaveSlotCacheMap = new Map();
+  let _webLeaveNormCacheKey = '';
+  let _webLeaveNormMap = new Map();
+  const _EMPTY_LEAVE_MAP = new Map();
+
+  function getFastTeacherNormMap() {
+    const isIndep = pState.workMode === 'independent';
+    const srcList = isIndep
+      ? (Array.isArray(pState.customProctors) ? pState.customProctors : [])
+      : (Array.isArray(getAppBridgeState().teachersList) ? getAppBridgeState().teachersList : []);
+    const key = `${isIndep ? 'I' : 'T'}|${srcList.length}|${srcList[0] ? srcList[0].name : ''}`;
+    if (key === _webLeaveNormCacheKey && _webLeaveNormMap.size > 0) return _webLeaveNormMap;
+    const byNorm = new Map();
+    for (let i = 0; i < srcList.length; i++) {
+      const t = srcList[i];
+      if (!t || !t.name) continue;
+      byNorm.set(stripAccents(t.name), t.name);
+      if (t.displayName) byNorm.set(stripAccents(t.displayName), t.name);
+    }
+    _webLeaveNormCacheKey = key;
+    _webLeaveNormMap = byNorm;
+    return byNorm;
+  }
+
   function getWebLeaveMapForSlot(slot) {
-    const res = new Map();
-    if (!slot || !global.CloudSync || typeof global.CloudSync.getCachedLeaveEntries !== 'function') return res;
+    if (!slot || !global.CloudSync || typeof global.CloudSync.getCachedLeaveEntries !== 'function') return _EMPTY_LEAVE_MAP;
     const cached = global.CloudSync.getCachedLeaveEntries();
     const entries = Array.isArray(cached && cached.entries) ? cached.entries : [];
-    if (!entries.length) return res;
+    if (!entries.length) return _EMPTY_LEAVE_MAP;
     const slotIso = parseProcSlotDateIso(slot.date);
-    if (!slotIso) return res;
+    if (!slotIso) return _EMPTY_LEAVE_MAP;
     const sessNorm = stripAccents(String(slot.session || ''));
     const isAfternoon = sessNorm.includes('chieu');
     const isMorning = !isAfternoon;
 
-    const catalog = getTeachersCatalog();
-    const byNorm = new Map();
-    catalog.forEach((t) => {
-      byNorm.set(stripAccents(t.name), t.name);
-      if (t.displayName) byNorm.set(stripAccents(t.displayName), t.name);
-    });
+    const batchKey = `${cached.fetchedAt || 0}|${entries.length}|${pState.workMode}`;
+    if (batchKey !== _webLeaveSlotCacheKey) {
+      _webLeaveSlotCacheKey = batchKey;
+      _webLeaveSlotCacheMap = new Map();
+    }
+    const slotKey = `${slotIso}|${isAfternoon ? '1' : '0'}`;
+    const hit = _webLeaveSlotCacheMap.get(slotKey);
+    if (hit) return hit;
 
-    entries.forEach((entry) => {
-      if (!entry || entry.status === 'rejected') return;
-      if (parseProcSlotDateIso(entry.date) !== slotIso) return;
+    const byNorm = getFastTeacherNormMap();
+    const res = new Map();
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (!entry || entry.status === 'rejected') continue;
+      if (parseProcSlotDateIso(entry.date) !== slotIso) continue;
       const sc = String(entry.scope || 'full');
       let hitsSession = false;
       if (sc === 'full') hitsSession = true;
@@ -1957,12 +2005,12 @@
         const ap = Array.isArray(entry.afternoonPeriods) ? entry.afternoonPeriods : [];
         if ((isMorning && mp.length > 0) || (isAfternoon && ap.length > 0)) hitsSession = true;
       }
-      if (!hitsSession) return;
+      if (!hitsSession) continue;
 
       const rawName = String(entry.teacherName || '').trim();
       const rawDisp = String(entry.teacherDisplay || '').trim();
       const matchedName = byNorm.get(stripAccents(rawName)) || byNorm.get(stripAccents(rawDisp)) || rawName;
-      if (!matchedName) return;
+      if (!matchedName) continue;
 
       const isMust = entry.priority !== 'prefer';
       const prev = res.get(matchedName);
@@ -1976,7 +2024,8 @@
           status: String(entry.status || 'pending')
         });
       }
-    });
+    }
+    _webLeaveSlotCacheMap.set(slotKey, res);
     return res;
   }
 

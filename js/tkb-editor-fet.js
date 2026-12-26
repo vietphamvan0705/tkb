@@ -1006,6 +1006,15 @@
 
           <div id="deCurrentSlotInfo" style="padding:7px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;"></div>
 
+          <!-- Lưới TKB mini click chọn nhanh ô tiết -->
+          <div id="deQuickGridWrap" style="border:1px solid #bfdbfe;border-radius:9px;background:#fff;overflow:hidden;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 10px;background:#f0f9ff;border-bottom:1px solid #dbeafe;">
+              <strong style="font-size:11.5px;color:#0369a1;">🗓️ Bảng TKB chọn nhanh ô tiết (click thẳng vào ô để thêm / sửa học bù)</strong>
+              <button type="button" id="btnDeToggleQuickGrid" class="btn btn-sm btn-soft" style="padding:1px 8px;font-size:11px;font-weight:700;">▾ Thu gọn</button>
+            </div>
+            <div id="deQuickGridBody" style="padding:6px 8px;overflow-x:auto;"></div>
+          </div>
+
           <!-- TAB 1: THÊM / SỬA -->
           <div id="dePaneAdd" style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:12px;align-items:start;">
@@ -1338,7 +1347,10 @@
         if (cur !== '' && Number(cur) < cnt) pEl.value = cur;
         else pEl.value = String(Math.min(cnt - 1, Number(defRow) || 0));
       };
-      populatePeriods(selSession, selPeriod, (initialOpts && initialOpts.rowIdx) || 0);
+      const defRowIdx = (initialOpts && initialOpts.rowIdx != null)
+        ? initialOpts.rowIdx
+        : ((initialOpts && initialOpts.periodIdx != null) ? initialOpts.periodIdx : 0);
+      populatePeriods(selSession, selPeriod, defRowIdx);
       populatePeriods(selSwapSession, selSwapPeriod, 0);
       if ($m('selDeSessASess') && $m('selDeSessAPer')) populatePeriods($m('selDeSessASess'), $m('selDeSessAPer'), 0);
       if ($m('selDeSessBSess') && $m('selDeSessBPer')) populatePeriods($m('selDeSessBSess'), $m('selDeSessBPer'), 4);
@@ -1350,10 +1362,11 @@
       $m('dlDeSubjects').innerHTML = subjects.map((s) => `<option value="${escHtml(s)}"></option>`).join('');
 
       const teachers = Array.from(ctx.byTeacher.keys()).sort((a, b) => ctx.resolver.teacher(a).localeCompare(ctx.resolver.teacher(b), 'vi'));
-      const prevT = selTeacher.value;
+      const prevT = selTeacher.value || (!selTeacher.dataset.inited && initialOpts && initialOpts.teacherName ? initialOpts.teacherName : '');
       const tOpts = teachers.map((t) => `<option value="${escHtml(t)}">${escHtml(ctx.resolver.teacher(t))}</option>`).join('');
       selTeacher.innerHTML = `<option value="">-- Chọn giáo viên --</option>${tOpts}`;
       if (prevT && teachers.includes(prevT)) selTeacher.value = prevT;
+      selTeacher.dataset.inited = '1';
       selCoTeacher.innerHTML = `<option value="">-- Chọn GV ghép cùng --</option>${tOpts}`;
     };
 
@@ -1462,6 +1475,68 @@
         : '<span style="color:#059669;font-weight:700;">(Ô đang trống — sẵn sàng thêm tiết)</span>';
       $m('deCurrentSlotInfo').innerHTML = `📍 <strong>${escHtml(ctx.resolver.student(cls))}</strong> • <strong>${sessLbl} ${escHtml(dayLbl)} — Tiết ${rowIdx + 1}${span > 1 ? `→${Math.min(sessRows, rowIdx + span)}` : ''}</strong> • Hiện tại: ${curDesc}`;
 
+      // Render mini quick-click TKB grid for selected class
+      const qGridBody = $m('deQuickGridBody');
+      const qToggleBtn = $m('btnDeToggleQuickGrid');
+      if (qToggleBtn && !qToggleBtn.dataset.wired) {
+        qToggleBtn.dataset.wired = '1';
+        qToggleBtn.addEventListener('click', () => {
+          const isHidden = qGridBody && qGridBody.style.display === 'none';
+          if (qGridBody) qGridBody.style.display = isHidden ? '' : 'none';
+          qToggleBtn.textContent = isHidden ? '▾ Thu gọn' : '▸ Mở rộng';
+        });
+      }
+      if (qGridBody && qGridBody.style.display !== 'none') {
+        const qCols = getColLabels(ctx.gridSpec);
+        const qSessions = (ctx.gridSpec.sessions && ctx.gridSpec.sessions.length)
+          ? ctx.gridSpec.sessions
+          : [{ key: 'morning', label: 'SÁNG' }, { key: 'afternoon', label: 'CHIỀU' }];
+        let gHtml = '<table style="width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;"><thead><tr><th style="width:54px;background:#f1f5f9;border:1px solid #cbd5e1;padding:3px 4px;text-align:center;">Buổi/T</th>';
+        qCols.forEach((lbl) => {
+          gHtml += `<th style="background:#f1f5f9;border:1px solid #cbd5e1;padding:3px 4px;text-align:center;color:#1e3a8a;">${escHtml(lbl)}</th>`;
+        });
+        gHtml += '</tr></thead><tbody>';
+        qSessions.forEach((sObj, sI) => {
+          const rCnt = getSessionRowCount(ctx.gridSpec, sI);
+          const sShort = (sObj.key === 'afternoon' || /chiều/i.test(sObj.label || '')) ? 'C' : 'S';
+          for (let rI = 0; rI < rCnt; rI++) {
+            gHtml += `<tr><td style="border:1px solid #cbd5e1;background:#f8fafc;text-align:center;font-weight:800;color:${sShort === 'C' ? '#b45309' : '#0369a1'};padding:2px;">${sShort} T${rI + 1}</td>`;
+            for (let cI = 0; cI < qCols.length; cI++) {
+              const acts = ctx.classSlotMap.get(`${cls}||${cI}|${sI}|${rI}`) || [];
+              const isSelected = (cI === colIdx && sI === sessIdx && rI >= rowIdx && rI < rowIdx + span);
+              const isHocBu = acts.some((a) => (a.activityTags || []).includes('HocBu'));
+              const bg = isSelected ? '#dbeafe' : (isHocBu ? '#dcfce7' : (acts.length ? '#ffffff' : '#f8fafc'));
+              const bd = isSelected ? '2px solid #2563eb' : '1px solid #cbd5e1';
+              const cellTxt = acts.length
+                ? acts.map((a) => {
+                    const tShort = (a.teachers || []).map((tn) => ctx.resolver.teacher(tn)).join(',');
+                    return `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;"><strong>${escHtml(ctx.resolver.subject(a.subject))}</strong>${tShort ? ` <span style="color:#475569;">(${escHtml(tShort)})</span>` : ''}</div>`;
+                  }).join('')
+                : '<span style="color:#94a3b8;font-size:10px;">+ Trống</span>';
+              gHtml += `<td class="de-qgrid-cell" data-c="${cI}" data-s="${sI}" data-r="${rI}" style="border:${bd};background:${bg};padding:2px 4px;cursor:pointer;text-align:center;vertical-align:middle;" title="Bấm chọn ${sShort === 'C' ? 'Chiều' : 'Sáng'} ${escHtml(qCols[cI])} Tiết ${rI + 1}">${cellTxt}</td>`;
+            }
+            gHtml += '</tr>';
+          }
+        });
+        gHtml += '</tbody></table>';
+        qGridBody.innerHTML = gHtml;
+        qGridBody.querySelectorAll('.de-qgrid-cell').forEach((td) => {
+          td.addEventListener('click', () => {
+            const cI = Number(td.dataset.c);
+            const sI = Number(td.dataset.s);
+            const rI = Number(td.dataset.r);
+            selDay.value = String(cI);
+            if (Number(selSession.value) !== sI) {
+              selSession.value = String(sI);
+              const cnt = getSessionRowCount(ctx.gridSpec, sI);
+              selPeriod.innerHTML = Array.from({ length: cnt }, (_, i) => `<option value="${i}">Tiết ${i + 1}</option>`).join('');
+            }
+            selPeriod.value = String(rI);
+            refreshPreviewsOnly();
+          });
+        });
+      }
+
       // ===== TAB 1: Conflicts & Session Load =====
       const allTargetClasses = [cls, ...mergedClasses];
       const ignoreClsSet = new Set(allTargetClasses);
@@ -1517,6 +1592,51 @@
         const procRole = proctoringBusy.get(tName) || proctoringBusy.get(tDisp);
         if (procRole) {
           conflicts.push(`📝 <strong>TRÙNG LỊCH COI THI</strong>: GV <strong>${escHtml(tDisp)}</strong> đang được phân công <strong>${escHtml(procRole)}</strong> vào ${sessLbl} ${escHtml(dayLbl)}!`);
+        }
+        // Check Web Leave request (từ cache CloudSync)
+        if (global.CloudSync && typeof global.CloudSync.getCachedLeaveEntries === 'function') {
+          const wlCached = global.CloudSync.getCachedLeaveEntries();
+          const wlEntries = Array.isArray(wlCached && wlCached.entries) ? wlCached.entries : [];
+          if (wlEntries.length) {
+            const effRaw = String(dispEff || (st.settings && st.settings.effectiveDate) || '').trim();
+            let effIso = '';
+            let mE = effRaw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+            if (mE) effIso = `${mE[1]}-${String(Number(mE[2])).padStart(2, '0')}-${String(Number(mE[3])).padStart(2, '0')}`;
+            else {
+              mE = effRaw.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+              if (mE) effIso = `${mE[3]}-${String(Number(mE[2])).padStart(2, '0')}-${String(Number(mE[1])).padStart(2, '0')}`;
+            }
+            if (effIso) {
+              const ep = effIso.split('-').map(Number);
+              const baseD = new Date(ep[0], ep[1] - 1, ep[2], 12, 0, 0);
+              const dow = baseD.getDay();
+              baseD.setDate(baseD.getDate() + (dow === 0 ? -6 : 1 - dow) + colIdx);
+              const slotIso = `${baseD.getFullYear()}-${String(baseD.getMonth() + 1).padStart(2, '0')}-${String(baseD.getDate()).padStart(2, '0')}`;
+              const normKey = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+              const k1 = normKey(tName), k2 = normKey(tDisp);
+              const hitWl = wlEntries.find((en) => {
+                if (!en || en.status === 'rejected' || String(en.date || '').trim() !== slotIso) return false;
+                const ek1 = normKey(en.teacherName), ek2 = normKey(en.teacherDisplay);
+                if (ek1 !== k1 && ek1 !== k2 && ek2 !== k1 && ek2 !== k2) return false;
+                const sc = String(en.scope || 'full');
+                if (sc === 'full') return true;
+                if (sc === 'morning' && sessIdx === 0) return true;
+                if (sc === 'afternoon' && sessIdx === 1) return true;
+                if (sc === 'periods') {
+                  const arr = sessIdx === 0 ? (en.morningPeriods || []) : (en.afternoonPeriods || []);
+                  for (let k = 0; k < span && rowIdx + k < sessRows; k++) {
+                    if (arr.map(Number).includes(rowIdx + k + 1)) return true;
+                  }
+                }
+                return false;
+              });
+              if (hitWl) {
+                const isMust = hitWl.priority !== 'prefer';
+                const rsn = hitWl.reason ? ` — Lý do: ${escHtml(hitWl.reason)}` : '';
+                conflicts.push(`${isMust ? '🔴 <strong>ĐƠN BÁO NGHỈ WEB (Bắt buộc)</strong>' : '🟡 <strong>ĐƠN BÁO NGHỈ WEB (Ưu tiên)</strong>'}: GV <strong>${escHtml(tDisp)}</strong> đã xin nghỉ ngày ${slotIso.split('-').reverse().join('/')} (${sessLbl})${rsn}!`);
+              }
+            }
+          }
         }
 
         // Session load badge

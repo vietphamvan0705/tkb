@@ -19,35 +19,68 @@
 
   let _fallbackCounts = { classes: '0', teachers: '0' };
   let _todaySessionInfo = null;
+  let _allSavedSessions = [];
+  let _todayActiveFallbackSession = null;
   let _autoSelectedOnce = false;
 
   function parseEffDate(raw) {
     const s = String(raw || '').trim();
     if (!s) return null;
-    let m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-    m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    const valid = (y, m, d) => {
+      if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return dt;
+    };
+    let m = s.match(/(?:từ|ap dung|áp dụng)[^0-9]{0,8}(\d{1,2})[.\-_\/](\d{1,2})[.\-_\/](20\d{2})/i);
+    if (m) {
+      const ok = valid(Number(m[3]), Number(m[2]), Number(m[1]));
+      if (ok) return ok;
+    }
+    m = s.match(/(?:^|[^0-9])(20\d{2})[.\-_\/](0?[1-9]|1[0-2])[.\-_\/](0?[1-9]|[12]\d|3[01])(?:[^0-9]|$)/);
+    if (m) {
+      const ok = valid(Number(m[1]), Number(m[2]), Number(m[3]));
+      if (ok) return ok;
+    }
+    m = s.match(/(?:^|[^0-9])(0?[1-9]|[12]\d|3[01])[.\-_\/](0?[1-9]|1[0-2])[.\-_\/](20\d{2})(?:[^0-9]|$)/);
+    if (m) {
+      const ok = valid(Number(m[3]), Number(m[2]), Number(m[1]));
+      if (ok) return ok;
+    }
     return null;
+  }
+
+  function getSessionEffDateObj(s) {
+    if (!s) return null;
+    return parseEffDate(s.effectiveDate) || parseEffDate(s.name) || parseEffDate(s.sourceFileName);
+  }
+
+  function findActiveTodaySession(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const activePast = list
+      .map((s) => {
+        const d = getSessionEffDateObj(s);
+        return { s, ts: d ? d.getTime() : null };
+      })
+      .filter((x) => x.ts !== null && x.ts <= today)
+      .sort((a, b) => (b.ts - a.ts) || ((Number(b.s && b.s.updatedAt) || 0) - (Number(a.s && a.s.updatedAt) || 0)));
+    return activePast.length ? activePast[0].s : null;
   }
 
   function pickSessionForToday(list) {
     if (!Array.isArray(list) || !list.length) return null;
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const withDate = list
+    const activeToday = findActiveTodaySession(list);
+    if (activeToday) return activeToday;
+
+    const future = list
       .map((s) => {
-        const d = parseEffDate(s && s.effectiveDate);
+        const d = getSessionEffDateObj(s);
         return { s, ts: d ? d.getTime() : null };
       })
-      .filter((x) => x.ts !== null);
-
-    // Ưu tiên phiên có ngày áp dụng MỚI NHẤT nhưng <= hôm nay
-    const activePast = withDate.filter((x) => x.ts <= today).sort((a, b) => b.ts - a.ts);
-    if (activePast.length) return activePast[0].s;
-
-    // Nếu tất cả đều ở tương lai -> lấy phiên sắp áp dụng gần nhất
-    const future = withDate.sort((a, b) => a.ts - b.ts);
+      .filter((x) => x.ts !== null)
+      .sort((a, b) => a.ts - b.ts);
     if (future.length) return future[0].s;
 
     return list[0];
@@ -58,22 +91,25 @@
       if (global.SessionStore && typeof global.SessionStore.listSessions === 'function') {
         const list = await global.SessionStore.listSessions();
         if (Array.isArray(list) && list.length > 0) {
+          _allSavedSessions = list;
+          _todayActiveFallbackSession = findActiveTodaySession(list);
+          const sel = document.getElementById('selActiveSession');
+          const curSelected = (sel && sel.value) ? list.find((x) => x && x.id === sel.value) : null;
           const pick = pickSessionForToday(list);
-          if (pick) {
-            _todaySessionInfo = pick;
+          const activeInfo = curSelected || pick;
+          if (activeInfo) {
+            _todaySessionInfo = activeInfo;
             _fallbackCounts = {
-              classes: String(pick.classCount || 0),
-              teachers: String(pick.teacherCount || 0)
+              classes: String(activeInfo.classCount || 0),
+              teachers: String(activeInfo.teacherCount || 0)
             };
-            // Tự chọn đúng phiên theo ngày thực tế 1 lần khi mở app (giữ nguyên tab đang mở)
-            const sel = document.getElementById('selActiveSession');
-            if (!_autoSelectedOnce && sel && !sel.value) {
-              const hasOpt = Array.from(sel.options).some((o) => o.value === pick.id);
-              if (hasOpt) {
-                _autoSelectedOnce = true;
-                sel.value = pick.id;
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-              }
+          }
+          if (pick && !_autoSelectedOnce && sel && !sel.value) {
+            const hasOpt = Array.from(sel.options).some((o) => o.value === pick.id);
+            if (hasOpt) {
+              _autoSelectedOnce = true;
+              sel.value = pick.id;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
             }
           }
         }
@@ -837,45 +873,113 @@
   }
 
   function extractDateFromText(txt) {
-    const s = String(txt || '').trim();
-    if (!s) return null;
-    // Ưu tiên cụm "(Từ dd/mm/yyyy)" hoặc "dd/mm/yyyy" rõ ràng
-    let m = s.match(/(?:từ|ap dung|áp dụng)[^0-9]{0,8}(\d{1,2})[.\-/](\d{1,2})[.\-/](20\d{2})/i);
-    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-    m = s.match(/(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
-    if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    m = s.match(/(\d{1,2})[.\-/](\d{1,2})[.\-/](20\d{2})/);
-    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-    return null;
+    return parseEffDate(txt);
+  }
+
+  function getSavedSessionsPool() {
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const st = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    if (st && Array.isArray(st.savedSessions) && st.savedSessions.length) return st.savedSessions;
+    return _allSavedSessions;
+  }
+
+  function getCurrentActiveSessionId() {
+    const sel = document.getElementById('selActiveSession');
+    if (sel && sel.value) return sel.value;
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const st = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    if (st && st.activeSessionId) return st.activeSessionId;
+    return (_todaySessionInfo && _todaySessionInfo.id) || '';
   }
 
   function parseSessionEffDate() {
-    // 1) Đọc trực tiếp từ phiên đang chọn trên thanh Topbar (luôn đúng tức thì khi đổi phiên)
-    const sel = document.getElementById('selActiveSession');
-    if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
-      const dSel = extractDateFromText(sel.options[sel.selectedIndex].textContent);
-      if (dSel) return dSel;
-    }
-    // 2) Đọc từ state của app chính (settings.effectiveDate / loadedFileName)
     const bridge = global.__TKB_APP_BRIDGE__;
     const st = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
-    if (st) {
-      if (st.settings && st.settings.effectiveDate) {
-        const dSt = extractDateFromText(st.settings.effectiveDate);
-        if (dSt) return dSt;
-      }
-      if (st.loadedFileName) {
-        const dFn = extractDateFromText(st.loadedFileName);
-        if (dFn) return dFn;
-      }
+    const curId = getCurrentActiveSessionId();
+    const pool = getSavedSessionsPool();
+    const actSess = curId ? pool.find((s) => s && s.id === curId) : null;
+
+    // 1) Ưu tiên ngày áp dụng chính thức của phiên đang mở
+    if (actSess && actSess.effectiveDate) {
+      const dAct = parseEffDate(actSess.effectiveDate);
+      if (dAct) return dAct;
     }
-    // 3) Fallback từ _todaySessionInfo
-    const rawEff = _todaySessionInfo && _todaySessionInfo.effectiveDate;
-    if (rawEff) {
-      const d = extractDateFromText(rawEff);
-      if (d) return d;
+    // 2) Đọc từ settings.effectiveDate của app chính
+    if (st && st.settings && st.settings.effectiveDate) {
+      const dSt = parseEffDate(st.settings.effectiveDate);
+      if (dSt) return dSt;
     }
-    return extractDateFromText(_todaySessionInfo && _todaySessionInfo.name);
+    // 3) Fallback sang tên phiên đang chọn trên thanh Topbar / tên file
+    if (actSess) {
+      const dActName = parseEffDate(actSess.name) || parseEffDate(actSess.sourceFileName);
+      if (dActName) return dActName;
+    }
+    const sel = document.getElementById('selActiveSession');
+    if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      const dSel = parseEffDate(sel.options[sel.selectedIndex].textContent);
+      if (dSel) return dSel;
+    }
+    if (st && st.loadedFileName) {
+      const dFn = parseEffDate(st.loadedFileName);
+      if (dFn) return dFn;
+    }
+    // 4) Fallback từ _todaySessionInfo
+    return getSessionEffDateObj(_todaySessionInfo);
+  }
+
+  function formatDateVn(d) {
+    if (!(d instanceof Date)) return '';
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  }
+
+  function formatDateShortVn(d) {
+    if (!(d instanceof Date)) return '';
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getFutureTkbInfo(refDate) {
+    const eff = parseSessionEffDate();
+    if (!eff) return { isFuture: false, effDate: null, effVn: '', effShort: '', effDayName: '', daysLeft: 0 };
+    const base = refDate instanceof Date ? refDate : new Date();
+    const refStart = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    const effStart = new Date(eff.getFullYear(), eff.getMonth(), eff.getDate());
+    const daysLeft = Math.round((effStart.getTime() - refStart.getTime()) / 86400000);
+    return {
+      isFuture: daysLeft > 0,
+      effDate: effStart,
+      effVn: formatDateVn(effStart),
+      effShort: formatDateShortVn(effStart),
+      effDayName: DAY_NAMES[effStart.getDay()] || '',
+      daysLeft
+    };
+  }
+
+  function getSwitchableTodaySession() {
+    const pool = getSavedSessionsPool();
+    const activeToday = findActiveTodaySession(pool) || _todayActiveFallbackSession;
+    if (!activeToday || !activeToday.id) return null;
+    const curId = getCurrentActiveSessionId();
+    if (curId && activeToday.id === curId) return null;
+    const d = getSessionEffDateObj(activeToday);
+    return {
+      id: activeToday.id,
+      name: activeToday.name || 'TKB hiện hành',
+      effShort: d ? formatDateShortVn(d) : ''
+    };
+  }
+
+  function switchToSessionById(sessId) {
+    if (!sessId) return;
+    const sel = document.getElementById('selActiveSession');
+    if (sel && Array.from(sel.options).some((o) => o.value === sessId)) {
+      sel.value = sessId;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    const bridge = global.__TKB_APP_BRIDGE__;
+    if (bridge && typeof bridge.activateSavedSession === 'function') {
+      bridge.activateSavedSession(sessId);
+    }
   }
 
   function getDayRelationInWeek(d, now) {
@@ -1505,6 +1609,7 @@
     const now = new Date();
     const dow = now.getDay();
     if (!ctx || dow === 0) return null;
+    if (getFutureTkbInfo(now).isFuture) return null;
 
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) return null;
@@ -1706,10 +1811,10 @@
       }
     }
 
-    // Buổi tối / hết tiết hôm nay / Chủ Nhật: nhắc nhẹ lịch Ngày mai (nếu mai là T2..T7)
+    // Buổi tối / hết tiết hôm nay / Chủ Nhật: nhắc nhẹ lịch Ngày mai (nếu mai là T2..T7 và TKB đang mở đã có hiệu lực vào ngày mai)
     const tmrDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const tmrDow = tmrDate.getDay();
-    if (tmrDow >= 1 && tmrDow <= 6) {
+    if (tmrDow >= 1 && tmrDow <= 6 && !getFutureTkbInfo(tmrDate).isFuture) {
       const tmrSch = isCls
         ? buildClassDaySchedule(ctx, parsed.code, tmrDow, null, 'future')
         : buildTeacherDaySchedule(ctx, parsed.code, tmrDow, null, 'future');
@@ -1901,7 +2006,11 @@
       }).join('');
 
       const commonFreeWeekHtml = buildCommonFreeHtml(ctx, pinnedList, 'week', 0);
-      return `${focusStripHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
+      const wkFuture = getFutureTkbInfo(now);
+      const wkCaptionHtml = wkFuture.isFuture
+        ? `<div class="thc-week-eff-note">📅 Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></div>`
+        : '';
+      return `${focusStripHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }
 
     // Chế độ Hôm nay / Ngày mai
@@ -1910,6 +2019,22 @@
     const dayPrefix = _schedViewMode === 'tomorrow' ? 'Ngày mai' : 'Hôm nay';
     if (dow === 0) {
       return `${focusStripHtml}<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết học chính khóa.</div>`;
+    }
+
+    const targetFuture = getFutureTkbInfo(targetDate);
+    if (targetFuture.isFuture) {
+      const swSess = getSwitchableTodaySession();
+      const targetShort = formatDateShortVn(targetDate);
+      return `
+        <div class="thc-future-empty-card">
+          <div class="thc-fe-title">⏳ ${dayPrefix} (${DAY_NAMES[dow]}, ${targetShort}) chưa thuộc TKB đang mở</div>
+          <div class="thc-fe-desc">Phiên TKB đang chọn bắt đầu áp dụng từ <strong>${escapeHtml(targetFuture.effDayName)}, ${escapeHtml(targetFuture.effVn)}</strong> (còn ${targetFuture.daysLeft} ngày).</div>
+          <div class="thc-fe-acts">
+            ${swSess ? `<button type="button" class="thc-fe-btn is-primary" data-thc-switch-sess="${escapeHtml(swSess.id)}">↩ Về TKB hiện hành${swSess.effShort ? ` (từ ${escapeHtml(swSess.effShort)})` : ''}</button>` : ''}
+            <button type="button" class="thc-fe-btn is-soft" data-thc-go-week="1">📅 Xem lịch cả tuần (từ ${escapeHtml(targetFuture.effShort)})</button>
+          </div>
+        </div>
+      `;
     }
 
     const effRel = isTodayView ? getDayRelationInWeek(dow, now) : 'future';
@@ -2333,11 +2458,13 @@
     // Lịch cá nhân (chế độ ⭐ Cá nhân — tối giản 100%, bỏ tiêu đề lặp)
     const pinnedList = getPinnedTeachers();
     const activeScope = getHomeScopeMode(pinnedList);
+    const todayFutureInfo = getFutureTkbInfo(new Date());
+    const switchTodaySess = todayFutureInfo.isFuture ? getSwitchableTodaySession() : null;
     let personalTodayTotal = 0;
     try {
       const ctxHome = getActiveTimetableContext();
       const todayDow = new Date().getDay();
-      if (ctxHome && todayDow >= 1 && todayDow <= 6 && pinnedList.length) {
+      if (!todayFutureInfo.isFuture && ctxHome && todayDow >= 1 && todayDow <= 6 && pinnedList.length) {
         pinnedList.forEach((pinKey) => {
           const parsed = parsePinKey(pinKey);
           const sch = parsed.kind === 'class'
@@ -2478,6 +2605,16 @@
       ? `<span class="thc-scope-badge is-urgent">${schoolUrgentCount}</span>`
       : '';
 
+    const futureBannerHtml = todayFutureInfo.isFuture
+      ? `<div class="thc-future-banner" role="status">
+          <div class="thc-fb-txt">
+            <strong>⏳ TKB áp dụng từ ${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effVn)}</strong>
+            <span>Chưa hiệu lực hôm nay (còn ${todayFutureInfo.daysLeft} ngày)</span>
+          </div>
+          ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
+        </div>`
+      : '';
+
     const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-hero-banner tone-${countdownTone}">
@@ -2490,6 +2627,7 @@
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
           </div>
         </div>
+        ${futureBannerHtml}
         <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
           <button type="button" class="thc-scope-btn is-personal ${activeScope === 'personal' ? 'active' : ''}" data-thc-scope="personal" aria-selected="${activeScope === 'personal' ? 'true' : 'false'}">
             <span>⭐ Cá nhân</span>${personalBadgeHtml}
@@ -2615,6 +2753,19 @@
       dBtn.addEventListener('click', () => {
         const m = dBtn.dataset.thcMode;
         _schedViewMode = (m === 'tomorrow' || m === 'week') ? m : 'today';
+        renderHomeCard();
+      });
+    });
+    card.querySelectorAll('[data-thc-switch-sess]').forEach((swBtn) => {
+      swBtn.addEventListener('click', () => {
+        const sid = swBtn.dataset.thcSwitchSess;
+        if (sid) switchToSessionById(sid);
+      });
+    });
+    card.querySelectorAll('[data-thc-go-week]').forEach((wkBtn) => {
+      wkBtn.addEventListener('click', () => {
+        setHomeScopeMode('personal');
+        _schedViewMode = 'week';
         renderHomeCard();
       });
     });
@@ -2765,6 +2916,10 @@
         const dutyTxt = liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length
           ? ` • 🛡️ Trực ban: ${liveDuty.dutyNames.join(', ')}`
           : '';
+        let pcFutureTkbBadge = '';
+        if (todayFutureInfo.isFuture) {
+          pcFutureTkbBadge = ` <span style="font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:2px 9px;border-radius:999px;" title="Phiên TKB đang chọn áp dụng từ tuần sau">⏳ Đang mở TKB từ ${escapeHtml(todayFutureInfo.effVn)}</span>`;
+        }
         let pcWebLeaveBadge = '';
         try {
           if (global.CloudSync && typeof global.CloudSync.getCachedLeaveEntries === 'function') {
@@ -2775,7 +2930,7 @@
               .filter((e) => e && e.status !== 'rejected' && String(e.date || '').trim() === todayIsoPc);
             if (todayWl.length > 0) {
               const names = todayWl.map((e) => e.teacherDisplay || e.teacherName).filter(Boolean).slice(0, 4).join(', ');
-              pcWebLeaveBadge = ` <span style="font-size:12px;font-weight:800;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;padding:2px 9px;border-radius:999px;" title="GV đã báo nghỉ qua Web hôm nay">🗓️ Báo nghỉ Web hôm nay (${todayWl.length}): ${escapeHtml(names)}${todayWl.length > 4 ? '...' : ''}</span>`;
+              pcWebLeaveBadge = ` <span style="font-size:12px;font-weight:700;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;padding:2px 9px;border-radius:999px;" title="GV đã báo nghỉ qua Web hôm nay">🗓️ Báo nghỉ Web hôm nay (${todayWl.length}): ${escapeHtml(names)}${todayWl.length > 4 ? '...' : ''}</span>`;
             }
           }
         } catch (_) {}
@@ -2790,7 +2945,7 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:14px;font-weight:700;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
               <span style="font-size:12.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slotBadge)}</span>
-              ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}${pcWebLeaveBadge}
+              ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}${pcFutureTkbBadge}${pcWebLeaveBadge}
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:700;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
@@ -4651,7 +4806,10 @@
       wireSessionChangeRefresh();
       refreshFallbackCounts().then(() => renderHomeCard());
     }, 600);
-    setTimeout(renderHomeCard, 1400);
+    setTimeout(() => {
+      wireSessionChangeRefresh();
+      refreshFallbackCounts().then(() => renderHomeCard());
+    }, 1500);
     const refreshIfIdle = () => {
       const ae = document.activeElement;
       if (_todoAdding || (ae && ae.id === 'inpThcQuickNote')) return;

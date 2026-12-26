@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=634" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=634" />
+  <link rel="stylesheet" href="styles.css?v=640" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=640" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -36,7 +36,7 @@
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.634 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.640 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -174,7 +174,7 @@
               <p>Chọn phiên để mở làm việc ngay, hoặc sửa tên / thay file</p>
             </div>
             <div class="sess-hero-actions">
-              <input type="search" id="inpHeroSessionSearch" name="hero-session-filter-q" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="sc-filter-select" placeholder="🔍 Tìm nhanh phiên..." style="width: 220px; padding: 6px 11px; font-size: 12.5px;" />
+              <input type="search" id="inpHeroSessionSearch" name="hero-session-filter-q" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" readonly class="sc-filter-select" placeholder="🔍 Tìm nhanh phiên..." style="width: 220px; padding: 6px 11px; font-size: 12.5px;" />
             </div>
           </div>
           <div class="sess-list" id="heroSessionsList"></div>
@@ -185,7 +185,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=634" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=640" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -2035,7 +2035,7 @@
                   <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="font-size: 11px; color: #2563eb; margin-left: 4px; text-decoration: underline;">Tạo ↗</a>
                 </label>
                 <div style="display: flex; gap: 4px; align-items: center;">
-                  <input type="password" id="inpSmtpPassword" placeholder="16 ký tự App Password" style="flex: 1; height: 34px; padding: 5px 8px; font-size: 12.5px;" />
+                  <input type="text" id="inpSmtpPassword" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-masked="1" placeholder="16 ký tự App Password" style="flex: 1; height: 34px; padding: 5px 8px; font-size: 12.5px; -webkit-text-security: disc;" />
                   <button type="button" class="btn btn-sm btn-soft" id="btnToggleSmtpPass" title="Hiện / Ẩn mật khẩu" style="height: 34px; box-sizing: border-box; padding: 0 9px;">👁️</button>
                 </div>
               </div>
@@ -2952,23 +2952,23 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=634"></script>
-  <script src="js/sample-fet.js?v=634"></script>
-  <script src="js/canvas-renderer.js?v=634"></script>
-  <script src="js/zip-exporter.js?v=634"></script>
-  <script src="js/docx-helper.js?v=634"></script>
-  <script src="js/xlsx-helper.js?v=634"></script>
-  <script src="js/excel-tkb-importer.js?v=634"></script>
-  <script src="js/session-store.js?v=634"></script>
-  <script src="js/sender-assistant.js?v=634"></script>
-  <script src="js/tkb-bridge.js?v=634"></script>
-  <script src="js/to-chuyen-mon.js?v=634"></script>
-  <script src="js/proctoring.js?v=634"></script>
-  <script src="js/tkb-editor-fet.js?v=634"></script>
-  <script src="js/cloud-sync.js?v=634"></script>
-  <script src="js/today-summary.js?v=634"></script>
-  <script src="js/proc-mobile-view.js?v=634"></script>
-  <script src="js/mobile-pwa.js?v=634"></script>
-  <script src="js/app.js?v=634"></script>
+  <script src="js/fet-parser.js?v=640"></script>
+  <script src="js/sample-fet.js?v=640"></script>
+  <script src="js/canvas-renderer.js?v=640"></script>
+  <script src="js/zip-exporter.js?v=640"></script>
+  <script src="js/docx-helper.js?v=640"></script>
+  <script src="js/xlsx-helper.js?v=640"></script>
+  <script src="js/excel-tkb-importer.js?v=640"></script>
+  <script src="js/session-store.js?v=640"></script>
+  <script src="js/sender-assistant.js?v=640"></script>
+  <script src="js/tkb-bridge.js?v=640"></script>
+  <script src="js/to-chuyen-mon.js?v=640"></script>
+  <script src="js/proctoring.js?v=640"></script>
+  <script src="js/tkb-editor-fet.js?v=640"></script>
+  <script src="js/cloud-sync.js?v=640"></script>
+  <script src="js/today-summary.js?v=640"></script>
+  <script src="js/proc-mobile-view.js?v=640"></script>
+  <script src="js/mobile-pwa.js?v=640"></script>
+  <script src="js/app.js?v=640"></script>
 </body>
 </html>

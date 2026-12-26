@@ -120,17 +120,26 @@
     return json;
   }
 
+  let _leaveCacheMem = null;
+  let _leaveCacheRaw = null;
+
   function getCachedLeaveEntries() {
     try {
       const raw = localStorage.getItem(LEAVE_CACHE_KEY);
-      if (!raw) return { entries: [], fetchedAt: 0, updatedAt: 0, today: '' };
+      if (raw === _leaveCacheRaw && _leaveCacheMem) return _leaveCacheMem;
+      _leaveCacheRaw = raw;
+      if (!raw) {
+        _leaveCacheMem = { entries: [], fetchedAt: 0, updatedAt: 0, today: '' };
+        return _leaveCacheMem;
+      }
       const parsed = JSON.parse(raw);
-      return {
+      _leaveCacheMem = {
         entries: Array.isArray(parsed && parsed.entries) ? parsed.entries : [],
         fetchedAt: Number((parsed && parsed.fetchedAt) || 0),
         updatedAt: Number((parsed && parsed.updatedAt) || 0),
         today: String((parsed && parsed.today) || '')
       };
+      return _leaveCacheMem;
     } catch (_) {
       return { entries: [], fetchedAt: 0, updatedAt: 0, today: '' };
     }
@@ -138,12 +147,16 @@
 
   function saveCachedLeaveEntries(data) {
     try {
-      localStorage.setItem(LEAVE_CACHE_KEY, JSON.stringify({
+      const clean = {
         entries: Array.isArray(data.entries) ? data.entries : [],
         fetchedAt: Number(data.fetchedAt || Date.now()),
         updatedAt: Number(data.updatedAt || 0),
         today: String(data.today || '')
-      }));
+      };
+      const raw = JSON.stringify(clean);
+      localStorage.setItem(LEAVE_CACHE_KEY, raw);
+      _leaveCacheRaw = raw;
+      _leaveCacheMem = clean;
     } catch (_) {}
   }
 
@@ -579,7 +592,7 @@
           <div class="cloud-sync-row2">
             <label class="cloud-sync-field">
               <span>Mã bảo vệ đồng bộ (SYNC_TOKEN)</span>
-              <input type="password" id="cloudSyncToken" name="tkb-cloud-sync-token" autocomplete="new-password" data-lpignore="true" placeholder="Tối thiểu 6 ký tự" value="${cfg.token.replace(/"/g, '&quot;')}" />
+              <input type="text" id="cloudSyncToken" name="tkb-cloud-sync-token" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="Tối thiểu 6 ký tự" style="-webkit-text-security: disc;" value="${cfg.token.replace(/"/g, '&quot;')}" />
             </label>
             <label class="cloud-sync-field">
               <span>Tên thiết bị này</span>

@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v119';
+  const WEB_UI_VERSION = 'v120';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2165,7 +2165,49 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function buildQuickTkbLiveOverlayHtml(canvas, gridSpec) {
+  function getQuickTkbEffectiveStatus(state) {
+    const parseAny = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const validIso = (y, m, d) => {
+        if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return '';
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      };
+      let m = s.match(/(?:từ|ap dung|áp dụng)[^0-9]{0,8}(\d{1,2})[.\-_\/](\d{1,2})[.\-_\/](20\d{2})/i);
+      if (m) { const ok = validIso(Number(m[3]), Number(m[2]), Number(m[1])); if (ok) return ok; }
+      m = s.match(/(?:^|[^0-9])(20\d{2})[.\-_\/](0?[1-9]|1[0-2])[.\-_\/](0?[1-9]|[12]\d|3[01])(?:[^0-9]|$)/);
+      if (m) { const ok = validIso(Number(m[1]), Number(m[2]), Number(m[3])); if (ok) return ok; }
+      m = s.match(/(?:^|[^0-9])(0?[1-9]|[12]\d|3[01])[.\-_\/](0?[1-9]|1[0-2])[.\-_\/](20\d{2})(?:[^0-9]|$)/);
+      if (m) { const ok = validIso(Number(m[3]), Number(m[2]), Number(m[1])); if (ok) return ok; }
+      return '';
+    };
+    const sel = document.getElementById('selActiveSession');
+    const curId = (sel && sel.value) || (state && state.activeSessionId) || '';
+    const actSess = (state && Array.isArray(state.savedSessions) && curId)
+      ? state.savedSessions.find((x) => x && x.id === curId)
+      : null;
+    const effIso = (actSess && parseAny(actSess.effectiveDate))
+      || (state && state.settings && parseAny(state.settings.effectiveDate))
+      || (actSess && (parseAny(actSess.name) || parseAny(actSess.sourceFileName)))
+      || (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex] && parseAny(sel.options[sel.selectedIndex].textContent))
+      || (state && parseAny(state.loadedFileName))
+      || '';
+    if (!effIso) return { isFuture: false, effIso: '', effVn: '', shortVn: '' };
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const p = effIso.split('-');
+    return {
+      isFuture: effIso > todayIso,
+      effIso,
+      effVn: `${p[2]}/${p[1]}/${p[0]}`,
+      shortVn: `${p[2]}/${p[1]}`
+    };
+  }
+
+  function buildQuickTkbLiveOverlayHtml(canvas, gridSpec, effSt) {
+    if (effSt && effSt.isFuture) return '';
     const meta = canvas && canvas.__tkbLayoutMeta;
     if (!meta || !meta.width || !meta.height || !meta.dayColRects) return '';
     const now = new Date();
@@ -2253,12 +2295,14 @@
     const entity = findEntityForQuickTkb(state, type, rawName);
     if (!entity || !entity.timetable) return false;
 
+    const effSt = getQuickTkbEffectiveStatus(state);
     const dispName = entity.displayName || entity.name;
     const titleLabel = type === 'class' ? `Lớp ${dispName}` : dispName;
     const periodCnt = Number(entity.totalPeriods) || 0;
-    const subLabel = periodCnt > 0
+    const baseSub = periodCnt > 0
       ? `${type === 'class' ? 'Tổng số tiết học' : 'Tổng số tiết dạy'}: ${periodCnt} tiết/tuần`
       : 'Thời khóa biểu tuần hiện tại';
+    const subLabel = effSt.isFuture ? `${baseSub} • ⏳ Áp dụng từ ${effSt.effVn}` : baseSub;
 
     const tmpCanvas = document.createElement('canvas');
     let built = null;
@@ -2270,7 +2314,7 @@
     } catch (_) {
       return false;
     }
-    const liveOverlayHtml = buildQuickTkbLiveOverlayHtml(tmpCanvas, state.gridSpec);
+    const liveOverlayHtml = buildQuickTkbLiveOverlayHtml(tmpCanvas, state.gridSpec, effSt);
 
     let telNum = '';
     if (type === 'teacher') {

@@ -3267,8 +3267,61 @@
       }
       if (!silent) showToast("Đã lưu cấu hình mẫu báo cáo!");
     }
+    let _subWlRaw = null;
+    let _subWlEntries = [];
+    function getWebLeaveEntriesCached() {
+      try {
+        const raw = localStorage.getItem("tkb_web_leave_cache_v1") || "";
+        if (raw === _subWlRaw) return _subWlEntries;
+        _subWlRaw = raw;
+        if (!raw) { _subWlEntries = []; return _subWlEntries; }
+        const parsed = JSON.parse(raw);
+        _subWlEntries = Array.isArray(parsed && parsed.entries) ? parsed.entries : [];
+        return _subWlEntries;
+      } catch (_) { return []; }
+    }
+    function normTeacherLeaveKey(s) {
+      return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    function getWebLeaveForTeacherSlot(teacher, day, session, period) {
+      const entries = getWebLeaveEntriesCached();
+      if (!entries.length || !teacher || !day) return null;
+      const dVn = getDateStrForDay(day, true);
+      const m = String(dVn || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return null;
+      const targetIso = `${m[3]}-${m[2]}-${m[1]}`;
+      const isAft = String(session || "").toLowerCase().includes("chiều");
+      const k1 = normTeacherLeaveKey(teacher);
+      const k2 = normTeacherLeaveKey(teacherFullNames[teacher] || "");
+      let best = null;
+      for (let i = 0; i < entries.length; i++) {
+        const en = entries[i];
+        if (!en || en.status === "rejected" || String(en.date || "").trim() !== targetIso) continue;
+        const ek1 = normTeacherLeaveKey(en.teacherName);
+        const ek2 = normTeacherLeaveKey(en.teacherDisplay);
+        if (ek1 !== k1 && ek1 !== k2 && ek2 !== k1 && ek2 !== k2) continue;
+        const sc = String(en.scope || "full");
+        let hits = false;
+        if (sc === "full") hits = true;
+        else if (sc === "morning" && !isAft) hits = true;
+        else if (sc === "afternoon" && isAft) hits = true;
+        else if (sc === "periods") {
+          const arr = (isAft ? (en.afternoonPeriods || []) : (en.morningPeriods || [])).map(Number);
+          if (period != null) hits = arr.includes(Number(period));
+          else hits = arr.length >= 5;
+        }
+        if (!hits) continue;
+        const isMust = en.priority !== "prefer";
+        if (!best || (isMust && !best.isMust)) {
+          best = { isMust, reason: String(en.reason || "").trim(), scope: sc };
+        }
+      }
+      return best;
+    }
     function isTeacherAbsent(teacher, day, session) {
-      return absences.some(a => a.teacher === teacher && a.day === day && a.session === session);
+      if (absences.some(a => a.teacher === teacher && a.day === day && a.session === session)) return true;
+      const wl = getWebLeaveForTeacherSlot(teacher, day, session, null);
+      return Boolean(wl && wl.isMust);
     }
     function getTeacherAbsenceReason(teacher, day, session) {
       const f = absences.find(a => a.teacher === teacher && a.day === day && a.session === session);
@@ -3610,6 +3663,14 @@
         v.absences = absences.slice();
         localStorage.setItem(STORE_KEY, JSON.stringify(store));
         renderVersionBar();
+        if (window.parent && window.parent !== window) {
+          if (window.parent.CloudSync && typeof window.parent.CloudSync.markDirty === "function") {
+            window.parent.CloudSync.markDirty();
+          }
+          if (window.parent.TodaySummary && typeof window.parent.TodaySummary.refreshHomeCard === "function") {
+            window.parent.TodaySummary.refreshHomeCard();
+          }
+        }
       } catch (e) {}
     }
     function applyPlanActionToSim(action) {
@@ -3627,12 +3688,13 @@
         simCount++;
       } else if (action.type === "add") {
         const pNum = Number(action.period);
+        const addTeacher = action.toTeacher || action.teacher || "";
         const existing = simSchedule.find(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === pNum);
         if (existing) {
           existing.origSubject = existing.origSubject || existing.subject;
           existing.subject = action.subject || existing.subject;
           existing.replacedFrom = existing.teacher;
-          existing.teacher = action.toTeacher;
+          existing.teacher = addTeacher;
           existing.isSub = true;
           existing.isMakeup = true;
         } else {
@@ -3643,7 +3705,7 @@
             period: pNum,
             subject: action.subject || "Dạy bù",
             origSubject: "",
-            teacher: action.toTeacher,
+            teacher: addTeacher,
             isSub: true,
             isMakeup: true
           });
@@ -4139,7 +4201,10 @@
             } else if (replacedOut) {
               html += `<button class="replaced-btn" data-day="${d}" data-session="${s}" data-period="${p}" data-class="${replacedOut.className}" title="Bấm để hủy phân công và chọn lại GV khác"><span style="font-size:11px; font-weight:800; color:#15803d;">✓ ${replacedOut.className}</span><span style="font-size:10px; color:#166534; font-weight:600;">${replacedOut.teacher} thay</span></button>`;
             } else {
-              html += `<div class="empty-cell"></div>`;
+              const emptyTitle = viewMode === "teacher"
+                ? `Bấm để xếp Học bù / Dạy bù cho GV ${targetVal} vào ${shortDay[d]||d} ${s} T${p}`
+                : `Bấm để xếp Học bù / Dạy bù cho lớp ${targetVal} vào ${shortDay[d]||d} ${s} T${p}`;
+              html += `<div class="empty-cell" data-day="${d}" data-session="${s}" data-period="${p}" title="${emptyTitle}" style="cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;font-weight:700;">+ Bù</div>`;
             }
           });
           html += `</div>`;
@@ -4161,10 +4226,23 @@
       });
       container.querySelectorAll(".empty-cell").forEach(cell => {
         cell.onclick = () => {
-          if (selectedSlot) {
-            selectedSlot = null;
-            renderBoard(); renderSlotDetail();
+          const d = cell.dataset.day;
+          const s = cell.dataset.session;
+          const p = Number(cell.dataset.period);
+          if (!d || !s || !p) {
+            if (selectedSlot) {
+              selectedSlot = null;
+              renderBoard(); renderSlotDetail();
+            }
+            return;
           }
+          openQuickMakeupModal({
+            day: d,
+            session: s,
+            period: p,
+            className: viewMode === "class" ? targetVal : "",
+            teacher: viewMode === "teacher" ? targetVal : ""
+          });
         };
       });
       container.querySelectorAll(".replaced-btn").forEach(btn => {
@@ -4183,6 +4261,300 @@
           }
         };
       });
+    }
+
+    function openQuickMakeupModal(opts) {
+      const old = document.getElementById("subQuickMakeupBackdrop");
+      if (old) old.remove();
+      const d = opts.day, s = opts.session, p = Number(opts.period);
+      const dayLbl = DAY_LABELS[d] || d;
+      const dStr = getDateStrForDay(d, true);
+      const busyMap = getBusyMap();
+      const tKey = slotKey(d, s, p);
+      const allClasses = Array.from(new Set(baseSchedule.map(x => x.className))).sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+      const allSubjects = Array.from(new Set(baseSchedule.map(x => x.subject).filter(Boolean))).sort((a, b) => a.localeCompare(b, "vi"));
+
+      const backdrop = document.createElement("div");
+      backdrop.id = "subQuickMakeupBackdrop";
+      backdrop.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:14px;";
+
+      const initCls = opts.className || allClasses[0] || "";
+      backdrop.innerHTML = `
+        <div style="background:#fff;border-radius:14px;width:min(620px,96vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,23,42,0.32);overflow:hidden;font-family:inherit;">
+          <div style="padding:11px 16px;background:linear-gradient(135deg,#0284c7,#0f766e);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;">
+            <div>
+              <div style="font-size:15px;font-weight:800;">📚 Xếp Học bù / Dạy bù vào tiết trống</div>
+              <div style="font-size:12px;opacity:0.92;margin-top:2px;">${dayLbl}${dStr ? ` (${dStr})` : ""} • ${s} — Tiết ${p}</div>
+            </div>
+            <button type="button" id="btnCloseQuickMakeupX" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:7px;padding:4px 9px;cursor:pointer;font-weight:800;">✕</button>
+          </div>
+          <div style="padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:13px;">
+            <div style="display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:end;">
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Lớp học</label>
+                <select id="selQmClass" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;background:#fff;">
+                  ${allClasses.map(c => `<option value="${c.replace(/"/g, '&quot;')}" ${c === initCls ? 'selected' : ''}>${c}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Ghi chú / Lý do</label>
+                <input id="inpQmReason" value="Học bù" placeholder="VD: Học bù nghỉ lễ / bù tiết coi thi..." style="width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;" />
+              </div>
+            </div>
+
+            <div style="padding:9px 10px;background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+                <strong id="qmQuickTitle" style="font-size:12px;color:#0369a1;">⚡ Chọn nhanh Môn — GV đang dạy lớp (bấm 1 chạm, bấm đúp lưu luôn)</strong>
+              </div>
+              <div id="qmQuickChips" style="display:flex;flex-wrap:wrap;gap:6px;max-height:165px;overflow-y:auto;"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.3fr 0.9fr;gap:8px;">
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Hoặc chọn Môn — GV khác</label>
+                <select id="selQmTeacher" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;background:#fff;"></select>
+              </div>
+              <div>
+                <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Môn học</label>
+                <select id="selQmSubject" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;background:#fff;">
+                  <option value="">-- Chọn môn --</option>
+                  ${allSubjects.map(sub => `<option value="${sub.replace(/"/g, '&quot;')}">${sub}</option>`).join("")}
+                  <option value="__other__">✏️ Nhập môn khác...</option>
+                </select>
+                <input id="inpQmSubjectCustom" placeholder="Nhập tên môn..." style="display:none;width:100%;box-sizing:border-box;margin-top:5px;padding:6px 9px;border:1.5px solid #38bdf8;border-radius:8px;font-weight:700;" />
+              </div>
+            </div>
+
+            <div id="qmWarnBox" style="display:none;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;font-size:12px;font-weight:600;"></div>
+          </div>
+          <div style="padding:10px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;">
+            <button type="button" id="btnCancelQuickMakeup" class="btn btn-sm" style="background:#e2e8f0;color:#334155;font-weight:700;">Hủy (Esc)</button>
+            <button type="button" id="btnSaveQuickMakeup" class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#0284c7,#0f766e);font-weight:800;padding:7px 16px;">✓ Lưu tiết Học bù</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      const selCls = document.getElementById("selQmClass");
+      const selTea = document.getElementById("selQmTeacher");
+      const selSub = document.getElementById("selQmSubject");
+      const inpSubCustom = document.getElementById("inpQmSubjectCustom");
+      const inpRea = document.getElementById("inpQmReason");
+      const warnBox = document.getElementById("qmWarnBox");
+      const chipsWrap = document.getElementById("qmQuickChips");
+      const quickTitle = document.getElementById("qmQuickTitle");
+
+      const getMainSubjectOfTeacher = (tName) => {
+        const set = teacherSubjects[tName];
+        if (set && set.size) return Array.from(set)[0];
+        const hit = baseSchedule.find(x => x.teacher === tName && x.subject);
+        return hit ? hit.subject : "";
+      };
+
+      const setSubjectValue = (val) => {
+        const v = String(val || "").trim();
+        if (!v) {
+          selSub.value = "";
+          inpSubCustom.style.display = "none";
+          return;
+        }
+        const matchOpt = Array.from(selSub.options).find(o => o.value === v || o.value.toLowerCase() === v.toLowerCase());
+        if (matchOpt) {
+          selSub.value = matchOpt.value;
+          inpSubCustom.style.display = "none";
+        } else {
+          selSub.value = "__other__";
+          inpSubCustom.value = v;
+          inpSubCustom.style.display = "block";
+        }
+      };
+
+      const getSubjectValue = () => {
+        if (selSub.value === "__other__") return inpSubCustom.value.trim() || "Học bù";
+        return selSub.value.trim() || "Học bù";
+      };
+
+      const renderClassQuickChips = (cls) => {
+        if (quickTitle) quickTitle.textContent = `⚡ Chọn nhanh Môn — GV đang dạy lớp ${cls} (bấm 1 chạm, bấm đúp lưu luôn)`;
+        const pairMap = new Map();
+        baseSchedule.filter(x => x.className === cls && x.teacher && x.subject).forEach(x => {
+          const key = `${x.subject}|||${x.teacher}`;
+          if (!pairMap.has(key)) pairMap.set(key, { subject: x.subject, teacher: x.teacher });
+        });
+        const pairs = Array.from(pairMap.values()).map(pr => {
+          const isBusy = busyMap.has(`${pr.teacher}__${tKey}`);
+          const isAbs = isTeacherAbsent(pr.teacher, d, s);
+          const wl = getWebLeaveForTeacherSlot(pr.teacher, d, s, p);
+          const sessCnt = getSessionCount(pr.teacher, d, s);
+          const free = !isBusy && !isAbs && !(wl && wl.isMust);
+          return Object.assign({}, pr, { isBusy, isAbs, wl, free, sessCnt });
+        }).sort((a, b) => (Number(b.free) - Number(a.free)) || (Number(b.sessCnt > 0) - Number(a.sessCnt > 0)) || a.subject.localeCompare(b.subject, "vi"));
+
+        if (!pairs.length) {
+          chipsWrap.innerHTML = `<span style="font-size:12px;color:#64748b;">Chưa có danh sách môn — GV cho lớp ${cls}.</span>`;
+          return;
+        }
+        const curTea = selTea.value;
+        const curSub = getSubjectValue();
+        chipsWrap.innerHTML = pairs.map(pr => {
+          const active = (pr.teacher === curTea && pr.subject === curSub);
+          const bg = active ? "#0284c7" : (pr.free ? (pr.wl ? "#fffbeb" : "#ffffff") : "#fef2f2");
+          const col = active ? "#ffffff" : (pr.free ? (pr.wl ? "#92400e" : "#0f172a") : "#991b1b");
+          const bd = active ? "#0284c7" : (pr.free ? (pr.wl ? "#fcd34d" : "#7dd3fc") : "#fca5a5");
+          const stTag = pr.wl
+            ? (pr.wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
+            : (pr.isAbs ? "🚫 Nghỉ" : (pr.isBusy ? "⚠️ Bận" : (pr.sessCnt > 0 ? "✓ Trống • Có giờ" : "✓ Trống")));
+          return `<button type="button" class="qm-pair-chip" data-tea="${pr.teacher.replace(/"/g, '&quot;')}" data-sub="${pr.subject.replace(/"/g, '&quot;')}" style="padding:5px 9px;border-radius:8px;border:1.5px solid ${bd};background:${bg};color:${col};font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.12s;">
+            <span>${pr.subject} — ${pr.teacher}</span>
+            <span style="font-size:10.5px;opacity:${active ? '0.95' : '0.8'};font-weight:600;">[${stTag}]</span>
+          </button>`;
+        }).join("");
+
+        chipsWrap.querySelectorAll(".qm-pair-chip").forEach(btn => {
+          btn.onclick = () => {
+            selTea.value = btn.dataset.tea;
+            setSubjectValue(btn.dataset.sub);
+            syncWarn();
+            renderClassQuickChips(selCls.value);
+          };
+          btn.ondblclick = () => {
+            selTea.value = btn.dataset.tea;
+            setSubjectValue(btn.dataset.sub);
+            doSaveMakeup();
+          };
+        });
+      };
+
+      const populateTeacherOptions = (keepTeacher) => {
+        const cls = selCls.value;
+        const classTeacherSubj = new Map();
+        baseSchedule.filter(x => x.className === cls).forEach(x => {
+          if (!classTeacherSubj.has(x.teacher)) classTeacherSubj.set(x.teacher, x.subject);
+        });
+        const ranked = teacherList.map(t => {
+          const isBusy = busyMap.has(`${t}__${tKey}`);
+          const isAbs = isTeacherAbsent(t, d, s);
+          const wl = getWebLeaveForTeacherSlot(t, d, s, p);
+          const teachesCls = classTeacherSubj.has(t);
+          const sessCnt = getSessionCount(t, d, s);
+          const subj = classTeacherSubj.get(t) || getMainSubjectOfTeacher(t) || "";
+          let score = 0;
+          if (!isBusy && !isAbs && !(wl && wl.isMust)) score += 100;
+          if (teachesCls) score += 40;
+          if (sessCnt > 0) score += 10;
+          const statusTxt = wl
+            ? (wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
+            : (isAbs ? "🚫 Nghỉ" : (isBusy ? "⚠️ Bận" : (sessCnt > 0 ? "✓ Trống • Có giờ buổi này" : "✓ Trống tiết")));
+          const prefix = subj ? `${subj} — ` : "";
+          const clsNote = teachesCls ? ` • Dạy ${cls}` : "";
+          return { t, score, label: `${prefix}${t} [${statusTxt}${clsNote}]`, subj };
+        }).sort((a, b) => (b.score - a.score) || a.t.localeCompare(b.t, "vi"));
+
+        const curVal = keepTeacher || selTea.value || opts.teacher || "";
+        selTea.innerHTML = `<option value="">-- Chọn Môn — GV dạy bù --</option>` +
+          ranked.map(r => `<option value="${r.t.replace(/"/g, '&quot;')}" data-subj="${r.subj.replace(/"/g, '&quot;')}" ${r.t === curVal ? 'selected' : ''}>${r.label}</option>`).join("");
+        const selOpt = selTea.options[selTea.selectedIndex];
+        if (selOpt && selOpt.dataset.subj) setSubjectValue(selOpt.dataset.subj);
+        renderClassQuickChips(cls);
+        syncWarn();
+      };
+
+      const syncWarn = () => {
+        const cls = selCls.value;
+        const tea = selTea.value;
+        const warns = [];
+        const clsBusy = simSchedule.find(x => x.className === cls && x.day === d && x.session === s && x.period === p);
+        if (clsBusy) warns.push(`Lớp ${cls} đang có tiết ${clsBusy.subject} (${clsBusy.teacher}) ở vị trí này.`);
+        if (tea) {
+          const wl = getWebLeaveForTeacherSlot(tea, d, s, p);
+          if (wl) warns.push(`GV ${tea} có đơn Báo nghỉ Web (${wl.isMust ? "Bắt buộc" : "Ưu tiên"})${wl.reason ? ` — Lý do: ${wl.reason}` : ""}.`);
+          else if (isTeacherAbsent(tea, d, s)) warns.push(`GV ${tea} đang có trong danh sách báo nghỉ buổi này.`);
+          const tBusy = simSchedule.find(x => x.teacher === tea && x.day === d && x.session === s && x.period === p);
+          if (tBusy) warns.push(`GV ${tea} đang bận dạy lớp ${tBusy.className} (${tBusy.subject}) ở tiết này.`);
+        }
+        if (warns.length) {
+          warnBox.style.display = "block";
+          warnBox.innerHTML = "⚠️ " + warns.join("<br>⚠️ ");
+        } else {
+          warnBox.style.display = "none";
+          warnBox.innerHTML = "";
+        }
+      };
+
+      const close = () => {
+        document.removeEventListener("keydown", onModalKey);
+        backdrop.remove();
+      };
+
+      const doSaveMakeup = () => {
+        const cls = selCls.value;
+        const tea = selTea.value;
+        const subj = getSubjectValue();
+        const reason = inpRea.value.trim() || "Học bù";
+        if (!cls) { showToast("Vui lòng chọn Lớp học!"); return; }
+        if (!tea) { showToast("Vui lòng chọn Môn — Giáo viên dạy bù!"); return; }
+        const timeTxt = `${dayLbl} ${s} T${p}`;
+        selectedPlan.push({
+          text: `Học bù lớp ${cls} (${timeTxt}): ${subj} - ${tea}`,
+          meta: {
+            kind: "Học bù / Dạy bù",
+            day: d,
+            session: s,
+            period: p,
+            className: cls,
+            subject: subj,
+            fromTeacher: "",
+            toTeacher: tea,
+            reason,
+            note: `${reason}: ${subj} - ${tea}`
+          },
+          action: {
+            type: "add",
+            day: d,
+            session: s,
+            period: p,
+            className: cls,
+            subject: subj,
+            toTeacher: tea,
+            teacher: tea
+          }
+        });
+        rebuildSimFromPlan();
+        saveDraft();
+        renderPlan();
+        renderBoard();
+        renderSlotDetail();
+        renderAbsencesAndStats();
+        close();
+        showToast(`✓ Đã xếp Học bù: Lớp ${cls} (${timeTxt}) — ${subj} (${tea})!`);
+      };
+
+      const onModalKey = (e) => {
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+        else if (e.key === "Enter" && e.target && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON") {
+          e.preventDefault();
+          doSaveMakeup();
+        }
+      };
+      document.addEventListener("keydown", onModalKey);
+
+      selCls.onchange = () => populateTeacherOptions("");
+      selTea.onchange = () => {
+        const selOpt = selTea.options[selTea.selectedIndex];
+        if (selOpt && selOpt.dataset.subj) setSubjectValue(selOpt.dataset.subj);
+        renderClassQuickChips(selCls.value);
+        syncWarn();
+      };
+      selSub.onchange = () => {
+        inpSubCustom.style.display = selSub.value === "__other__" ? "block" : "none";
+        if (selSub.value === "__other__") inpSubCustom.focus();
+        renderClassQuickChips(selCls.value);
+      };
+      populateTeacherOptions(opts.teacher || "");
+
+      document.getElementById("btnCloseQuickMakeupX").onclick = close;
+      document.getElementById("btnCancelQuickMakeup").onclick = close;
+      document.getElementById("btnSaveQuickMakeup").onclick = doSaveMakeup;
     }
 
     function renderSlotDetail() {

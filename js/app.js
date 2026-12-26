@@ -1492,13 +1492,34 @@
     };
   }
 
+  function getActiveTkbEffectiveStatus() {
+    const raw = String((state.settings && state.settings.effectiveDate) || '').trim();
+    const effIso = parseAnyDateToIso(raw);
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (!effIso) return { isFuture: false, effIso: '', effVn: '', shortVn: '' };
+    const p = effIso.split('-');
+    const effVn = `${p[2]}/${p[1]}/${p[0]}`;
+    const shortVn = `${p[2]}/${p[1]}`;
+    return { isFuture: effIso > todayIso, effIso, effVn, shortVn };
+  }
+
   function syncTkbHighlightToggleBtnUI() {
     const btn = document.getElementById('btnToggleTkbTodayHighlight');
     if (!btn) return;
+    const effSt = getActiveTkbEffectiveStatus();
     const on = isTkbHighlightTodayOn();
+    if (effSt.isFuture) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = `⏳ Từ ${effSt.shortVn}`;
+      btn.title = `TKB đang mở áp dụng từ ${effSt.effVn} (tuần sau) nên không tô cột Hôm nay.`;
+      return;
+    }
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.textContent = on ? '🎯 Hôm nay ✓' : '🎯 Hôm nay';
+    btn.title = 'Tô sáng cột Hôm nay & ô Tiết hiện tại khi xem (không ảnh hưởng ảnh xuất / gửi Zalo)';
   }
 
   function ensureTkbHighlightToggleBtn() {
@@ -1524,12 +1545,98 @@
     syncTkbHighlightToggleBtnUI();
   }
 
+  function ensureTkbCanvasCellClickInteraction() {
+    const wrapper = els.canvasWrapper;
+    const canvas = els.previewCanvas;
+    if (!wrapper || !canvas || canvas.dataset.deCellClickWired) return;
+    canvas.dataset.deCellClickWired = '1';
+
+    let hoverBox = document.getElementById('tkbCanvasCellHoverBox');
+    if (!hoverBox) {
+      hoverBox = document.createElement('div');
+      hoverBox.id = 'tkbCanvasCellHoverBox';
+      hoverBox.style.cssText = 'position:absolute;pointer-events:none;display:none;border:2px solid #059669;background:rgba(16,185,129,0.12);border-radius:4px;z-index:6;box-sizing:border-box;';
+      hoverBox.innerHTML = '<span style="position:absolute;top:-19px;left:0;background:#059669;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.18);">✏️ Bấm để thêm / sửa tiết</span>';
+      wrapper.appendChild(hoverBox);
+    }
+
+    const hitTestCell = (ev) => {
+      const meta = canvas.__tkbLayoutMeta;
+      if (!meta || !meta.width || !meta.height || !meta.cellRects) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const mx = (ev.clientX - rect.left) * (meta.width / rect.width);
+      const my = (ev.clientY - rect.top) * (meta.height / rect.height);
+      const keys = Object.keys(meta.cellRects);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const r = meta.cellRects[k];
+        if (mx >= r.left && mx <= r.left + r.width && my >= r.top && my <= r.top + r.height) {
+          const parts = k.split('|').map(Number);
+          return { sessIdx: parts[0], rowIdx: parts[1], colIdx: parts[2], rect: r, meta };
+        }
+      }
+      return null;
+    };
+
+    canvas.addEventListener('mousemove', (ev) => {
+      if (!state.fetData || !window.TkbDirectEditor || typeof window.TkbDirectEditor.openModal !== 'function') {
+        hoverBox.style.display = 'none';
+        canvas.style.cursor = '';
+        return;
+      }
+      const hit = hitTestCell(ev);
+      if (!hit) {
+        hoverBox.style.display = 'none';
+        canvas.style.cursor = '';
+        return;
+      }
+      const toPct = (v, tot) => `${((v / tot) * 100).toFixed(3)}%`;
+      hoverBox.style.left = toPct(hit.rect.left, hit.meta.width);
+      hoverBox.style.top = toPct(hit.rect.top, hit.meta.height);
+      hoverBox.style.width = toPct(hit.rect.width, hit.meta.width);
+      hoverBox.style.height = toPct(hit.rect.height, hit.meta.height);
+      hoverBox.style.display = 'block';
+      canvas.style.cursor = 'pointer';
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      hoverBox.style.display = 'none';
+      canvas.style.cursor = '';
+    });
+
+    canvas.addEventListener('click', (ev) => {
+      if (!state.fetData || !window.TkbDirectEditor || typeof window.TkbDirectEditor.openModal !== 'function') return;
+      const hit = hitTestCell(ev);
+      if (!hit) return;
+      const opts = {
+        colIdx: hit.colIdx,
+        sessIdx: hit.sessIdx,
+        rowIdx: hit.rowIdx
+      };
+      if (state.viewMode === 'class' && state.selectedName) {
+        opts.className = state.selectedName;
+      } else if (state.viewMode === 'teacher' && state.selectedName) {
+        opts.teacherName = state.selectedName;
+        const tObj = (state.teachersList || []).find((t) => t.name === state.selectedName);
+        const cellArr = tObj && tObj.timetable && tObj.timetable.cells &&
+          tObj.timetable.cells[hit.sessIdx] && tObj.timetable.cells[hit.sessIdx][hit.rowIdx] &&
+          tObj.timetable.cells[hit.sessIdx][hit.rowIdx][hit.colIdx];
+        if (Array.isArray(cellArr) && cellArr.length && cellArr[0].students && cellArr[0].students[0]) {
+          opts.className = cellArr[0].students[0];
+        }
+      }
+      window.TkbDirectEditor.openModal(opts);
+    });
+  }
+
   function renderTkbLiveOverlay() {
     const wrapper = els.canvasWrapper;
     const canvas = els.previewCanvas;
     if (!wrapper || !canvas) return;
     ensureTkbHighlightToggleBtn();
     syncTkbHighlightToggleBtnUI();
+    ensureTkbCanvasCellClickInteraction();
 
     let ov = document.getElementById('tkbLiveOverlay');
     if (!ov) {
@@ -1542,7 +1649,8 @@
 
     const meta = canvas.__tkbLayoutMeta;
     const info = getExactLiveClockInfo();
-    if (!isTkbHighlightTodayOn() || !meta || !meta.width || !meta.height || !info || info.isSunday || info.dayIdx < 0) {
+    const effSt = getActiveTkbEffectiveStatus();
+    if (effSt.isFuture || !isTkbHighlightTodayOn() || !meta || !meta.width || !meta.height || !info || info.isSunday || info.dayIdx < 0) {
       ov.innerHTML = '';
       ov.style.display = 'none';
       return;
@@ -6905,7 +7013,7 @@
           }
         } else if (action.type === 'add') {
           const pNum = Number(action.period);
-          const toT = resolveTeacherName(action.toTeacher);
+          const toT = resolveTeacherName(action.toTeacher || action.teacher);
           if (action.className && action.day && action.session && pNum > 0 && toT) {
             const existing = records.find((x) => matchCls(x, action.className) && x.day === action.day && x.session === action.session && x.period === pNum);
             if (existing) {
@@ -10503,8 +10611,15 @@
       return { mins, hm: formatMinsHm(mins) };
     };
 
+    const effSt = getActiveTkbEffectiveStatus();
+
     const getTeacherTodayInfo = (tObj) => {
       const res = { liveState: 'off', liveText: '⚪ Ngoài giờ học', nextText: '', todayText: 'Hôm nay không có tiết dạy' };
+      if (effSt.isFuture) {
+        res.liveText = `⏳ TKB áp dụng từ ${effSt.effVn}`;
+        res.todayText = `Chưa áp dụng hôm nay (đang mở TKB từ ${effSt.effVn})`;
+        return res;
+      }
       if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !tObj || !tObj.timetable) {
         if (liveInfo && liveInfo.isSunday) res.liveText = '☀️ Chủ Nhật — Nghỉ học';
         return res;
@@ -10563,6 +10678,11 @@
 
     const getClassTodayInfo = (cObj) => {
       const res = { liveState: 'off', liveText: '⚪ Ngoài giờ học', nextText: '', todayText: 'Hôm nay lớp nghỉ học' };
+      if (effSt.isFuture) {
+        res.liveText = `⏳ TKB áp dụng từ ${effSt.effVn}`;
+        res.todayText = `Chưa áp dụng hôm nay (đang mở TKB từ ${effSt.effVn})`;
+        return res;
+      }
       if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !cObj || !cObj.timetable) {
         if (liveInfo && liveInfo.isSunday) res.liveText = '☀️ Chủ Nhật — Nghỉ học';
         return res;
@@ -12136,6 +12256,8 @@
     filtered.forEach((batch) => {
       (batch && Array.isArray(batch.items) ? batch.items : []).forEach((it) => {
         const m = (it && it.meta) || {};
+        const isMakeup = m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù' || (it && it.action && it.action.type === 'add');
+        if (isMakeup) return; // Tiết dạy bù là dạy bù giờ của chính mình, không tính vào bù trừ dạy thay cho người khác
         if (m.fromTeacher) { const o = ensure(m.fromTeacher); if (o) o.absent++; }
         if (m.toTeacher) { const o = ensure(m.toTeacher); if (o) o.subbed++; }
         if (m.extraSub && m.extraSub.teacher) { const o = ensure(m.extraSub.teacher); if (o) o.subbed++; }
@@ -15238,7 +15360,12 @@
 
   function getFilteredHeroSessions(sessions) {
     const qEl = document.getElementById('inpHeroSessionSearch');
-    const q = qEl ? String(qEl.value || '').trim().toLowerCase() : '';
+    let rawVal = qEl ? String(qEl.value || '').trim() : '';
+    if (qEl && rawVal && qEl.dataset.userTyped !== '1' && /^https?:\/\//i.test(rawVal)) {
+      qEl.value = '';
+      rawVal = '';
+    }
+    const q = rawVal.toLowerCase();
     if (!q) return sessions;
     return sessions.filter((it) => {
       const hay = `${it.name || ''} ${it.effectiveDate || ''} ${it.sourceKind || ''} ${it.sourceFileName || ''}`.toLowerCase();
@@ -16697,11 +16824,39 @@
     }
     const inpHeroSessSearch = document.getElementById('inpHeroSessionSearch');
     if (inpHeroSessSearch) {
+      const unlockHeroSearch = () => {
+        if (inpHeroSessSearch.hasAttribute('readonly')) inpHeroSessSearch.removeAttribute('readonly');
+      };
+      inpHeroSessSearch.addEventListener('pointerdown', unlockHeroSearch);
+      inpHeroSessSearch.addEventListener('focus', unlockHeroSearch);
+      inpHeroSessSearch.addEventListener('keydown', () => {
+        inpHeroSessSearch.dataset.userTyped = '1';
+      });
+      inpHeroSessSearch.addEventListener('blur', () => {
+        if (!String(inpHeroSessSearch.value || '').trim()) {
+          inpHeroSessSearch.dataset.userTyped = '0';
+          inpHeroSessSearch.setAttribute('readonly', 'readonly');
+        }
+      });
+      const scrubBrowserAutofill = () => {
+        const v = String(inpHeroSessSearch.value || '').trim();
+        if (v && inpHeroSessSearch.dataset.userTyped !== '1' && /^https?:\/\//i.test(v)) {
+          inpHeroSessSearch.value = '';
+          if (els.heroSessionsList && Array.isArray(state.savedSessions)) {
+            renderSessionRowsInto(els.heroSessionsList, getFilteredHeroSessions(state.savedSessions));
+          }
+        }
+      };
       inpHeroSessSearch.addEventListener('input', () => {
+        const v = String(inpHeroSessSearch.value || '').trim();
+        if (v && inpHeroSessSearch.dataset.userTyped !== '1' && /^https?:\/\//i.test(v)) {
+          inpHeroSessSearch.value = '';
+        }
         if (els.heroSessionsList) {
           renderSessionRowsInto(els.heroSessionsList, getFilteredHeroSessions(state.savedSessions || []));
         }
       });
+      [0, 350, 1000].forEach((ms) => setTimeout(scrubBrowserAutofill, ms));
     }
     const btnGlobalSwitchTkb = document.getElementById('btnGlobalSwitchTkb');
     if (btnGlobalSwitchTkb) {

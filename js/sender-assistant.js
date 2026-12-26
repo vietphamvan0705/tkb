@@ -2747,9 +2747,10 @@ function escapeHtml(str) {
     }
     if (dom.btnToggleSmtpPass && dom.inpSmtpPassword) {
       dom.btnToggleSmtpPass.addEventListener('click', () => {
-        const isPw = dom.inpSmtpPassword.type === 'password';
-        dom.inpSmtpPassword.type = isPw ? 'text' : 'password';
-        dom.btnToggleSmtpPass.textContent = isPw ? '🙈' : '👁️';
+        const isMasked = dom.inpSmtpPassword.dataset.masked !== '0';
+        dom.inpSmtpPassword.dataset.masked = isMasked ? '0' : '1';
+        dom.inpSmtpPassword.style.webkitTextSecurity = isMasked ? 'none' : 'disc';
+        dom.btnToggleSmtpPass.textContent = isMasked ? '🙈' : '👁️';
       });
     }
     ['inpSmtpEmail', 'inpSmtpPassword', 'inpSmtpHost', 'inpSmtpPort'].forEach((id) => {
