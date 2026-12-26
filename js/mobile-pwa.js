@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v108';
+  const WEB_UI_VERSION = 'v109';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2327,6 +2327,7 @@
 
     backdrop.querySelector('#btnQuickTkbJump')?.addEventListener('click', () => {
       close();
+      closeLeaveManagerModal();
       if (global.ProcMobileView && typeof global.ProcMobileView.close === 'function') {
         global.ProcMobileView.close();
       }
@@ -2753,7 +2754,9 @@
   }
 
   // ==================== MODULE QUẢN LÝ BÁO NGHỈ GV (TUẦN TỚI & NGÀY SẮP TỚI) ====================
-  const LEAVE_CACHE_KEY = 'tkb_leave_cache_v1';
+  const LEAVE_CACHE_KEY = 'lv_cache_v1';
+  const DEFAULT_PUBLIC_LEAVE_URL = 'https://vietphamvan0705.github.io/bao-nghi/';
+  try { localStorage.removeItem('tkb_leave_cache_v1'); } catch (_) {}
   const LEAVE_DAY_NAMES = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const LEAVE_DAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const _leaveState = {
@@ -2765,6 +2768,7 @@
     lastFetchAt: 0,
     today: '',
     formKey: '',
+    publicFormUrl: DEFAULT_PUBLIC_LEAVE_URL,
     schoolName: 'Trường THPT Sáng Sơn',
     note: '',
     accepting: true,
@@ -2904,6 +2908,7 @@
       localStorage.setItem(LEAVE_CACHE_KEY, JSON.stringify({
         today: _leaveState.today,
         formKey: _leaveState.formKey,
+        publicFormUrl: _leaveState.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL,
         schoolName: _leaveState.schoolName,
         note: _leaveState.note,
         accepting: _leaveState.accepting,
@@ -2924,6 +2929,7 @@
       if (!d || typeof d !== 'object') return false;
       _leaveState.today = d.today || '';
       _leaveState.formKey = d.formKey || '';
+      _leaveState.publicFormUrl = d.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL;
       _leaveState.schoolName = d.schoolName || 'Trường THPT Sáng Sơn';
       _leaveState.note = d.note || '';
       _leaveState.accepting = d.accepting !== false;
@@ -2997,6 +3003,7 @@
       _leaveState.lastFetchAt = Date.now();
       _leaveState.today = res.today || lvToIso(new Date());
       _leaveState.formKey = res.formKey || '';
+      if (res.publicFormUrl) _leaveState.publicFormUrl = res.publicFormUrl;
       _leaveState.schoolName = res.schoolName || 'Trường THPT Sáng Sơn';
       _leaveState.note = res.note || '';
       _leaveState.accepting = res.accepting !== false;
@@ -3089,19 +3096,22 @@
     const fk = String(_leaveState.formKey || '').trim();
     if (!url || !fk) return '';
 
-    let base = 'https://vietphamvan0705.github.io/tkb/';
-    try {
-      if (/^https?:$/i.test(global.location.protocol)) {
-        const cleanPath = global.location.pathname.replace(/[^/]*$/, '');
-        base = `${global.location.origin}${cleanPath}`;
-      }
-    } catch (_) {}
+    let base = String(_leaveState.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL).trim() || DEFAULT_PUBLIC_LEAVE_URL;
+    if (!/\.html?$/i.test(base) && !base.endsWith('/')) base += '/';
+    const sep = base.includes('?') ? '&' : '?';
 
     const m = url.match(/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec/i);
     if (m && m[1]) {
-      return `${base}bao-nghi.html?s=${encodeURIComponent(m[1])}&k=${encodeURIComponent(fk)}`;
+      return `${base}${sep}s=${encodeURIComponent(m[1])}&k=${encodeURIComponent(fk)}`;
     }
-    return `${base}bao-nghi.html?api=${encodeURIComponent(url)}&k=${encodeURIComponent(fk)}`;
+    return `${base}${sep}api=${encodeURIComponent(url)}&k=${encodeURIComponent(fk)}`;
+  }
+
+  function lvGetEntriesForDate(dateIso) {
+    if (!_leaveState.loaded && !_leaveState.entries.length) lvLoadCache();
+    const d = String(dateIso || '').trim();
+    if (!d) return [];
+    return (_leaveState.entries || []).filter((e) => e && e.date === d && e.status !== 'rejected');
   }
 
   function lvFindDayColIdx(gridSpec, dow) {
@@ -3182,16 +3192,18 @@
     }).sort((a, b) => a.date.localeCompare(b.date) || String(a.teacherDisplay || a.teacherName).localeCompare(String(b.teacherDisplay || b.teacherName), 'vi'));
   }
 
-  function lvGetFilteredListEntries() {
+  function lvGetActiveBaseEntries() {
     const today = lvTodayIso();
+    return (_leaveState.entries || []).filter((e) => e && e.date >= today && e.status !== 'rejected');
+  }
+
+  function lvGetFilteredListEntries() {
     const q = stripVi(_leaveState.searchQuery);
-    return (_leaveState.entries || []).filter((e) => {
-      if (!e || !e.date) return false;
+    return lvGetActiveBaseEntries().filter((e) => {
       const bk = lvWeekBucket(e.date);
       if (_leaveState.scopeFilter === 'this' && bk !== 'this') return false;
       if (_leaveState.scopeFilter === 'next' && bk !== 'next') return false;
       if (_leaveState.scopeFilter === 'upcoming' && bk !== 'upcoming') return false;
-      if (_leaveState.scopeFilter === 'all' && e.date < today) return false;
       if (_leaveState.statusFilter !== 'all' && e.status !== _leaveState.statusFilter) return false;
       if (q && !stripVi(`${e.teacherDisplay} ${e.teacherName} ${e.dept} ${e.reason} ${lvFmtDayFull(e.date)}`).includes(q)) return false;
       return true;
@@ -3371,11 +3383,18 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     const today = lvTodayIso();
     const thisMon = lvMondayIso(today);
     const nextMon = lvAddDays(thisMon, 7);
-    const allActive = (_leaveState.entries || []).filter((e) => e && e.date >= today && e.status !== 'rejected');
+    const allActive = lvGetActiveBaseEntries();
     const cThis = allActive.filter((e) => lvWeekBucket(e.date) === 'this').length;
     const cNext = allActive.filter((e) => lvWeekBucket(e.date) === 'next').length;
     const cUp = allActive.filter((e) => lvWeekBucket(e.date) === 'upcoming').length;
     const cAll = allActive.length;
+
+    const firstTimeBannerHtml = _leaveState.teacherCount === 0 ? `
+      <div class="mp-lv-warn-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span>⚠️ Chưa đồng bộ danh sách GV lên Form riêng để lấy link gửi GV.</span>
+        <button type="button" class="mp-lv-btn is-primary" id="btnLvGoSetupTab">⚙️ Mở Link &amp; Cài đặt ›</button>
+      </div>
+    ` : '';
 
     const activeWeekMon = _leaveState.scopeFilter === 'this' ? thisMon : (_leaveState.scopeFilter === 'next' ? nextMon : '');
     const isWkLocked = activeWeekMon ? !!(_leaveState.lockedWeeks && _leaveState.lockedWeeks[activeWeekMon]) : false;
@@ -3439,6 +3458,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     }).join('') : `<div class="mp-lv-empty">Không có đơn báo nghỉ nào khớp bộ lọc hiện tại.</div>`;
 
     return `
+      ${firstTimeBannerHtml}
       <div class="mp-lv-scope-pills">
         <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'this' ? 'active is-red' : ''}" data-lv-scope="this">🔴 Tuần này (${cThis})</button>
         <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'next' ? 'active is-blue' : ''}" data-lv-scope="next">🔵 Tuần tới (${cNext})</button>
@@ -3557,8 +3577,8 @@ ${slotArr.map((s) => `    <Not_Available_Time>
 
     return `
       <div class="mp-lv-set-card">
-        <div class="mp-lv-set-title">🔗 Đường link cố định gửi Giáo viên</div>
-        <p class="mp-lv-set-desc">Chỉ cần gửi 1 link duy nhất lên nhóm Zalo trường dùng cả học kỳ (không lộ mã đồng bộ Cloud &amp; không lộ SĐT của GV).</p>
+        <div class="mp-lv-set-title">🔗 Đường link độc lập gửi Giáo viên</div>
+        <p class="mp-lv-set-desc">Trang riêng biệt 100% — GV chỉ thấy giao diện đăng ký báo nghỉ, không thấy đường dẫn hay bất kỳ chức năng quản trị nào (không lộ mã Cloud &amp; không lộ SĐT).</p>
         ${needsRoster ? '<div class="mp-lv-warn-box">⚠️ Chưa đồng bộ danh sách Giáo viên lên Form! Hãy bấm nút <strong>"🔄 Đồng bộ danh sách GV lên Form"</strong> bên dưới trước khi gửi link.</div>' : ''}
         <input type="text" class="mp-lv-link-inp" id="inpLvPublicLink" readonly value="${escapeQuickHtml(link)}" />
         <div class="mp-lv-set-acts-3">
@@ -3570,16 +3590,20 @@ ${slotArr.map((s) => `    <Not_Available_Time>
 
       <div class="mp-lv-set-card">
         <div class="mp-lv-set-title">👥 Danh sách GV &amp; Xác thực 4 số cuối SĐT</div>
-        <p class="mp-lv-set-desc">Hiện có trên Form: <strong>${rosterCount} GV</strong> (trong đó <strong>${phoneCount} GV</strong> có xác thực 4 số cuối SĐT từ Danh bạ; GV chưa có SĐT sẽ được bỏ qua tự động).</p>
+        <p class="mp-lv-set-desc">Hiện có trên Form: <strong>${rosterCount} GV</strong> (trong đó <strong>${phoneCount} GV</strong> có xác thực 4 số cuối SĐT từ Danh bạ; GV chưa có SĐT chỉ gửi đơn mới và bị ẩn lịch cũ để bảo mật).</p>
         <button type="button" class="mp-lv-btn is-primary" id="btnLvSyncRoster" style="width:100%;">🔄 Đồng bộ danh sách GV &amp; SĐT lên Form</button>
       </div>
 
       <div class="mp-lv-set-card">
-        <div class="mp-lv-set-title">⚙️ Cấu hình hiển thị &amp; Tiếp nhận</div>
+        <div class="mp-lv-set-title">⚙️ Cấu hình hiển thị &amp; Địa chỉ Form riêng</div>
         <label class="mp-lv-switch-row">
           <input type="checkbox" id="chkLvAccepting" ${_leaveState.accepting ? 'checked' : ''} />
           <span><strong>Đang mở nhận đăng ký báo nghỉ</strong> (bỏ chọn để tạm khóa toàn bộ Form)</span>
         </label>
+        <div class="mp-lv-field">
+          <label for="inpLvPublicFormUrl">Địa chỉ web Form riêng cho GV (GitHub Pages)</label>
+          <input type="url" id="inpLvPublicFormUrl" class="mp-lv-input" value="${escapeQuickHtml(_leaveState.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL)}" placeholder="https://vietphamvan0705.github.io/bao-nghi/" />
+        </div>
         <div class="mp-lv-field">
           <label for="inpLvSchoolName">Tên trường</label>
           <input type="text" id="inpLvSchoolName" class="mp-lv-input" value="${escapeQuickHtml(_leaveState.schoolName)}" />
@@ -3666,6 +3690,11 @@ ${slotArr.map((s) => `    <Not_Available_Time>
   }
 
   function wireLeaveModalBodyEvents(body) {
+    body.querySelector('#btnLvGoSetupTab')?.addEventListener('click', () => {
+      _leaveState.activeTab = 'settings';
+      renderLeaveModalBody();
+    });
+
     body.querySelectorAll('[data-lv-open-tkb]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tea = btn.dataset.lvOpenTkb;
@@ -3751,7 +3780,12 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         const ent = _leaveState.entries.find((e) => e.id === id);
         if (!ent) return;
         const ok = typeof global.showAppConfirm === 'function'
-          ? await global.showAppConfirm(`Xóa phiếu báo nghỉ của ${ent.teacherDisplay || ent.teacherName} (${lvFmtDayFull(ent.date)})?`, 'Xóa phiếu báo nghỉ')
+          ? await global.showAppConfirm({
+              title: 'Xóa phiếu báo nghỉ',
+              message: `Xóa phiếu báo nghỉ của ${ent.teacherDisplay || ent.teacherName} (${lvFmtDayFull(ent.date)})?`,
+              confirmText: 'Xóa phiếu',
+              tone: 'danger'
+            })
           : true;
         if (!ok) return;
         btn.disabled = true;
@@ -3848,12 +3882,14 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     body.querySelector('#btnLvSaveCfg')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       const accepting = !!body.querySelector('#chkLvAccepting')?.checked;
+      const publicFormUrl = (body.querySelector('#inpLvPublicFormUrl')?.value || '').trim() || DEFAULT_PUBLIC_LEAVE_URL;
       const schoolName = (body.querySelector('#inpLvSchoolName')?.value || '').trim() || 'Trường THPT Sáng Sơn';
       const note = (body.querySelector('#inpLvNote')?.value || '').trim();
       btn.disabled = true;
       try {
-        const res = await lvCallAdminApi({ action: 'leaveAdminConfig', accepting, schoolName, note });
+        const res = await lvCallAdminApi({ action: 'leaveAdminConfig', accepting, publicFormUrl, schoolName, note });
         _leaveState.accepting = res.accepting !== false;
+        _leaveState.publicFormUrl = res.publicFormUrl || publicFormUrl;
         _leaveState.schoolName = res.schoolName || schoolName;
         _leaveState.note = res.note || '';
         lvSaveCache();
@@ -3866,7 +3902,12 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     });
     body.querySelector('#btnLvRotateKey')?.addEventListener('click', async () => {
       const ok = typeof global.showAppConfirm === 'function'
-        ? await global.showAppConfirm('Đổi mã link mới sẽ làm vô hiệu hóa đường link cũ đã gửi cho GV trước đây. Tiếp tục?', 'Đổi mã link báo nghỉ')
+        ? await global.showAppConfirm({
+            title: 'Đổi mã link báo nghỉ',
+            message: 'Đổi mã link mới sẽ làm vô hiệu hóa đường link cũ đã gửi cho GV trước đây. Tiếp tục?',
+            confirmText: 'Đổi mã mới',
+            tone: 'warning'
+          })
         : true;
       if (!ok) return;
       try {
@@ -3881,7 +3922,11 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     });
     body.querySelector('#btnLvPurgeOld')?.addEventListener('click', async () => {
       const ok = typeof global.showAppConfirm === 'function'
-        ? await global.showAppConfirm('Xóa các đơn báo nghỉ đã cũ hơn 30 ngày để giữ file Drive gọn nhẹ?', 'Dọn đơn cũ')
+        ? await global.showAppConfirm({
+            title: 'Dọn đơn báo nghỉ cũ',
+            message: 'Xóa các đơn báo nghỉ đã cũ hơn 30 ngày để giữ file Drive gọn nhẹ?',
+            confirmText: 'Dọn ngay'
+          })
         : true;
       if (!ok) return;
       try {
@@ -3965,6 +4010,8 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     closeModal: closeLeaveManagerModal,
     refresh: (opts) => refreshLeaveData(opts || { force: true }),
     getSummary: getLeaveSummary,
+    getEntriesForDate: lvGetEntriesForDate,
+    describeScope: lvDescribeScope,
     buildPublicLink: lvBuildPublicLink,
     buildFetXml: lvBuildFetXml
   };

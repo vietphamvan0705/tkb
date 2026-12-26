@@ -1353,6 +1353,27 @@
           alerts.push({ cls: 'is-abs', text: `⚠️ Báo nghỉ${ab.session ? ` (${ab.session})` : ''}` });
         }
       });
+    }
+
+    // Đồng bộ đơn Báo nghỉ qua link (LeavePlanner) cho đúng ngày đang xem (⭐ Cá nhân)
+    if (targetDate instanceof Date && global.LeavePlanner && typeof global.LeavePlanner.getEntriesForDate === 'function') {
+      try {
+        const y = targetDate.getFullYear();
+        const m = String(targetDate.getMonth() + 1).padStart(2, '0');
+        const d = String(targetDate.getDate()).padStart(2, '0');
+        const lvList = global.LeavePlanner.getEntriesForDate(`${y}-${m}-${d}`);
+        lvList.forEach((lv) => {
+          if (!namesMatchTeacher(lv.teacherName, info) && !namesMatchTeacher(lv.teacherDisplay, info)) return;
+          const scTxt = typeof global.LeavePlanner.describeScope === 'function' ? global.LeavePlanner.describeScope(lv) : '';
+          const stTxt = lv.status === 'applied' ? 'Đã đưa vào TKB' : (lv.status === 'substituted' ? 'Đã xếp dạy thay' : 'Chờ xếp');
+          const msg = `📝 Đã báo nghỉ: ${scTxt || 'Dự kiến'} (${stTxt})`;
+          if (!alerts.some((a) => a.text === msg)) alerts.push({ cls: 'is-abs', text: msg });
+        });
+      } catch (_) {}
+    }
+
+    if (dayKey) {
+      const { plan } = loadActiveSubPlanAndAbsences();
       const subSeen = new Set();
       plan.forEach((p) => {
         const act = p && p.action ? p.action : null;
@@ -2977,6 +2998,29 @@
           }
         }
       });
+      // Đồng bộ thêm GV báo nghỉ qua link cho đúng ngày Bản tin (không trùng người đã có trong Dạy thay)
+      if (global.LeavePlanner && typeof global.LeavePlanner.getEntriesForDate === 'function') {
+        try {
+          const targetIso = `${yyyy}-${mm}-${dd}`;
+          const lvItems = global.LeavePlanner.getEntriesForDate(targetIso);
+          lvItems.forEach((lv) => {
+            const tName = lv.teacherDisplay || lv.teacherName;
+            const normT = stripVi(lv.teacherName);
+            const normD = stripVi(tName);
+            const alreadyInSub = dayAbsences.some((s) => {
+              const ns = stripVi(s);
+              return (normT && ns.includes(normT)) || (normD && ns.includes(normD));
+            });
+            if (alreadyInSub) return;
+            const scTxt = typeof global.LeavePlanner.describeScope === 'function' ? global.LeavePlanner.describeScope(lv) : 'Cả ngày';
+            const line = `${tName} (${scTxt} — báo qua link${lv.reason ? ': ' + lv.reason : ''})`;
+            if (!absSeen.has(line)) {
+              absSeen.add(line);
+              dayAbsences.push(line);
+            }
+          });
+        } catch (_) {}
+      }
       const cleanTxt = (t) => String(t || '').replace(/^\s*[•\-–]\s*/, '').trim();
       const inferSessOrder = (sess, txt) => {
         const s = stripVi(sess || '');

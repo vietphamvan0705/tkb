@@ -6171,7 +6171,7 @@ body.mp-kb-open #pmvPresetWrap {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* Đẩy thông báo Toast lên trên thanh Bottom Nav, không che nút */
+  /* Đẩy thông báo Toast lên trên thanh Bottom Nav và nổi trên mọi popup/modal */
   .toast,
   .toast.show {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
@@ -6181,7 +6181,7 @@ body.mp-kb-open #pmvPresetWrap {
     font-size: 12.5px !important;
     text-align: center !important;
     white-space: normal !important;
-    z-index: 9600 !important;
+    z-index: 100050 !important;
   }
 
   /* Trên điện thoại: dùng vị trí nút tròn ↻ làm nút F5 1 chạm (đã có nút ● Đồng bộ Cloud ngay bên cạnh) */
@@ -7203,147 +7203,6 @@ body.mp-kb-open #pmvPresetWrap {
     text-underline-offset: 2px !important;
     cursor: pointer !important;
   }
-  /* Popup Xem nhanh TKB tại chỗ trên Mobile (giữ nguyên tab & vị trí cuộn cũ) */
-  .mp-quick-tkb-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 10060 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: rgba(15, 23, 42, 0.62) !important;
-    padding: 10px !important;
-    box-sizing: border-box !important;
-  }
-  .mp-qtkb-card {
-    width: 100% !important;
-    max-width: 500px !important;
-    max-height: 88dvh !important;
-    background: #ffffff !important;
-    border-radius: 16px !important;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.34) !important;
-  }
-  .mp-qtkb-head {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding: 10px 14px !important;
-    background: linear-gradient(135deg, #1e3a8a, #2563eb) !important;
-    color: #ffffff !important;
-  }
-  .mp-qtkb-head-txt {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 1px !important;
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-  }
-  .mp-qtkb-head-txt strong {
-    font-size: 14.5px !important;
-    font-weight: 900 !important;
-    color: #ffffff !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-  .mp-qtkb-sub {
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.84) !important;
-  }
-  .mp-qtkb-head-acts {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    flex-shrink: 0 !important;
-  }
-  .mp-qtkb-call {
-    width: 30px !important;
-    height: 30px !important;
-    border-radius: 999px !important;
-    background: #10b981 !important;
-    color: #ffffff !important;
-    text-decoration: none !important;
-    font-size: 14px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
-  }
-  .mp-qtkb-stage {
-    position: relative !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    padding: 10px !important;
-    background: #f1f5f9 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 8px !important;
-  }
-  .mp-qtkb-img-wrap {
-    position: relative !important;
-    width: 100% !important;
-    line-height: 0 !important;
-    cursor: zoom-in !important;
-  }
-  .mp-qtkb-img-wrap img {
-    width: 100% !important;
-    height: auto !important;
-    max-height: 58dvh !important;
-    object-fit: contain !important;
-    border-radius: 10px !important;
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-    display: block !important;
-    -webkit-touch-callout: default !important;
-  }
-  .mp-qtkb-live-ov {
-    position: absolute !important;
-    inset: 0 !important;
-    pointer-events: none !important;
-    border-radius: 10px !important;
-    overflow: hidden !important;
-  }
-  .mp-qtkb-live-ov .tkb-ov-col-tag {
-    font-size: 9px !important;
-    padding: 1px 6px !important;
-  }
-  .pmv-gt-row.is-tappable .pmv-gt-name,
-  .pmv-hall-pill.is-tappable,
-  .pmv-slot-title[data-pmv-open-tea] {
-    cursor: pointer !important;
-    text-decoration: underline dotted #94a3b8 !important;
-    text-underline-offset: 2px !important;
-  }
-  .mp-qtkb-zoom-btn {
-    border: 1px solid #bfdbfe !important;
-    background: #ffffff !important;
-    color: #1d4ed8 !important;
-    border-radius: 999px !important;
-    padding: 4px 12px !important;
-    min-height: 28px !important;
-    font-size: 11.5px !important;
-    font-weight: 800 !important;
-    cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-  }
-  .mp-qtkb-foot {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    padding: 10px 14px !important;
-    background: #ffffff !important;
-    border-top: 1px solid #e2e8f0 !important;
-    box-sizing: border-box !important;
-  }
-
   /* Nút gọi điện nhanh 📞 trong popup Tra cứu nhanh trên Mobile */
   #globalQuickSearchBackdrop .mp-gqs-call-btn {
     display: inline-flex !important;
@@ -8027,5 +7886,197 @@ body.mp-kb-open #pmvPresetWrap {
   .mp-lv-export-grid,
   .mp-lv-set-acts-3 {
     grid-template-columns: 1fr !important;
+  }
+}
+
+/* Popup Xem nhanh TKB tại chỗ (hoạt động đồng bộ trên cả Web máy tính & Điện thoại) */
+.mp-quick-tkb-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10060 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(15, 23, 42, 0.62) !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+.mp-qtkb-card {
+  width: 100% !important;
+  max-width: 680px !important;
+  max-height: 90vh !important;
+  background: #ffffff !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.34) !important;
+}
+.mp-qtkb-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb) !important;
+  color: #ffffff !important;
+}
+.mp-qtkb-head-txt {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.mp-qtkb-head-txt strong {
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.mp-qtkb-sub {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+.mp-qtkb-head-acts {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.mp-qtkb-call {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: #10b981 !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  font-size: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
+}
+.mp-qtkb-head .thc-pm-close {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.mp-qtkb-stage {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 10px !important;
+  background: #f1f5f9 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.mp-qtkb-img-wrap {
+  position: relative !important;
+  width: 100% !important;
+  line-height: 0 !important;
+  cursor: zoom-in !important;
+}
+.mp-qtkb-img-wrap img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 62vh !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+  display: block !important;
+  -webkit-touch-callout: default !important;
+}
+.mp-qtkb-live-ov {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+.mp-qtkb-live-ov .tkb-ov-col-tag {
+  font-size: 9px !important;
+  padding: 1px 6px !important;
+}
+.pmv-gt-row.is-tappable .pmv-gt-name,
+.pmv-hall-pill.is-tappable,
+.pmv-slot-title[data-pmv-open-tea] {
+  cursor: pointer !important;
+  text-decoration: underline dotted #94a3b8 !important;
+  text-underline-offset: 2px !important;
+}
+.mp-qtkb-zoom-btn {
+  border: 1px solid #bfdbfe !important;
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  min-height: 28px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+.mp-qtkb-foot {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border-top: 1px solid #e2e8f0 !important;
+  box-sizing: border-box !important;
+}
+.mp-qtkb-foot .thc-pm-btn {
+  min-height: 38px !important;
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+.mp-qtkb-foot .thc-pm-btn.is-teal {
+  background: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+}
+.mp-qtkb-foot .thc-pm-btn.is-primary {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+.mp-qtkb-foot .thc-pm-btn.is-full {
+  grid-column: 1 / -1 !important;
+}
+@media (max-width: 900px) {
+  .mp-qtkb-card {
+    max-width: 500px !important;
+    max-height: 88dvh !important;
+  }
+  .mp-qtkb-img-wrap img {
+    max-height: 58dvh !important;
   }
 }
