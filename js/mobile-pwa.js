@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v99';
+  const WEB_UI_VERSION = 'v100';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -992,6 +992,193 @@
       const target = isMob ? '📊 Xuất Excel' : btnExpObs.dataset.desktopLabel;
       if (btnExpObs.textContent !== target) btnExpObs.textContent = target;
     }
+
+    // F) Nút Báo cáo Trực ban gửi Zalo 1 chạm & nút gọi điện nhanh 📞 (chỉ trên Mobile)
+    if (isMob) {
+      enhanceDutyReportButton();
+      enhanceDutyAndFreeCallButtons();
+    }
+  }
+
+  function buildDutyZaloReportText() {
+    const box = document.getElementById('dutyResultContainer');
+    if (!box) return '';
+    const titleRaw = (box.querySelector('.duty-res-title')?.textContent || '').replace(/\s+/g, ' ').trim();
+    const parts = titleRaw.split('—');
+    const slotLine = (parts[0] || titleRaw).trim();
+    const countLine = (parts[1] || '').trim();
+    const now = new Date();
+    const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
+    // Tìm GV trực ban tuần đang phân công cho thứ/buổi đang xem
+    let dutyNames = [];
+    try {
+      const rawDuty = localStorage.getItem('fet_weekly_duty_v1');
+      const dSel = document.getElementById('selDutyDay');
+      const sSel = document.getElementById('selDutySession');
+      if (rawDuty && dSel && sSel) {
+        const dMap = JSON.parse(rawDuty) || {};
+        const key = `${dSel.value}|${sSel.value}`;
+        const val = dMap[key];
+        const arr = Array.isArray(val) ? val : (val ? [val] : []);
+        dutyNames = arr.filter(Boolean);
+      }
+    } catch (_) {}
+
+    const items = Array.from(box.querySelectorAll('.duty-cell, .duty-list-row'));
+    const totalShown = items.length;
+    const checkedCls = [];
+    const uncheckedCls = [];
+    const changedItems = [];
+    items.forEach((it) => {
+      const clsName = (it.querySelector('.duty-cell-cls, .duty-row-cls')?.textContent || '').trim();
+      if (!clsName) return;
+      if (it.classList.contains('is-checked')) checkedCls.push(clsName);
+      else uncheckedCls.push(clsName);
+      if (it.classList.contains('is-changed')) {
+        const tag = (it.querySelector('.duty-cell-chg-pill')?.textContent || 'Thay đổi').trim();
+        const tea = (it.querySelector('.duty-cell-tea, .duty-row-tea')?.textContent || '').trim();
+        changedItems.push(`${clsName} (${tag}${tea ? ': ' + tea : ''})`);
+      }
+    });
+
+    const gradeSel = document.querySelector('#dutyResultContainer .duty-grade-pill.active');
+    const gradeTag = (gradeSel && gradeSel.getAttribute('data-duty-grade-pick')) ? ` • ${gradeSel.textContent.trim()}` : '';
+    const lines = [
+      `📋 BÁO CÁO TRỰC BAN (${dateStr})`,
+      `⏰ ${slotLine}${gradeTag}`
+    ];
+    if (dutyNames.length) lines.push(`🛡️ Trực ban: ${dutyNames.join(', ')}`);
+    if (countLine) lines.push(`🏫 ${countLine}`);
+    if (totalShown > 0) {
+      if (uncheckedCls.length === 0) {
+        lines.push(`✅ Đã kiểm tra đủ ${checkedCls.length}/${totalShown} lớp — Ổn định.`);
+      } else {
+        lines.push(`✓ Đã kiểm tra: ${checkedCls.length}/${totalShown} lớp`);
+        lines.push(`⚠️ Chưa kiểm tra (${uncheckedCls.length}): ${uncheckedCls.join(', ')}`);
+      }
+    }
+    if (changedItems.length) {
+      lines.push(`🔄 Lớp có biến động (${changedItems.length}): ${changedItems.join('; ')}`);
+    }
+    return lines.join('\n');
+  }
+
+  async function shareDutyZaloReport() {
+    const text = buildDutyZaloReportText();
+    if (!text) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'Báo cáo Trực ban', text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        if (global.showAppToast) global.showAppToast('✓ Đã copy Báo cáo trực ban — dán vào nhóm Zalo BGH!');
+        return;
+      }
+    } catch (_) {}
+    notifyAlert(text, 'Báo cáo Trực ban', 'info');
+  }
+
+  function enhanceDutyReportButton() {
+    const toolsRight = document.querySelector('#dutyResultContainer .duty-tools-right');
+    if (!toolsRight || toolsRight.querySelector('#btnMobileDutyReport')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnMobileDutyReport';
+    btn.className = 'mp-duty-report-btn';
+    btn.textContent = '📤 Báo cáo trực';
+    btn.title = 'Tổng hợp kết quả trực ban tiết này gửi nhanh vào nhóm Zalo BGH';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      shareDutyZaloReport();
+    });
+    toolsRight.prepend(btn);
+  }
+
+  function resolvePhoneFromNames(rawStr, phoneMap) {
+    if (!rawStr || !phoneMap || !phoneMap.size) return '';
+    const parts = String(rawStr).split(/[,;/]+/).map((x) => x.trim()).filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const hit = phoneMap.get(p.toLowerCase()) || phoneMap.get(stripVi(p));
+      if (hit) return hit;
+    }
+    return '';
+  }
+
+  function enhanceDutyAndFreeCallButtons() {
+    const phoneMap = buildTeacherPhoneMap();
+    if (!phoneMap.size) return;
+
+    // 1) Tab Trực ban: gắn 📞 nhỏ vào cụm nút góc phải trên ô lớp (.duty-cell) & cuối dòng (.duty-list-row)
+    const dutyBox = document.getElementById('dutyResultContainer');
+    if (dutyBox) {
+      dutyBox.querySelectorAll('.duty-cell').forEach((cell) => {
+        if (cell.dataset.mpCallChecked === '1') return;
+        cell.dataset.mpCallChecked = '1';
+        const teaEl = cell.querySelector('.duty-cell-tea');
+        const headRight = cell.querySelector('.duty-cell-head-right');
+        if (!teaEl || !headRight || headRight.querySelector('.mp-inline-call-btn')) return;
+        const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
+        const telNum = resolvePhoneFromNames(rawNames, phoneMap);
+        if (!telNum) return;
+        const a = document.createElement('a');
+        a.className = 'mp-inline-call-btn is-duty';
+        a.href = 'tel:' + telNum;
+        a.title = `Gọi nhanh (${telNum})`;
+        a.setAttribute('aria-label', 'Gọi điện');
+        a.textContent = '📞';
+        a.addEventListener('click', (e) => e.stopPropagation());
+        headRight.prepend(a);
+      });
+      dutyBox.querySelectorAll('.duty-list-row').forEach((row) => {
+        if (row.dataset.mpCallChecked === '1') return;
+        row.dataset.mpCallChecked = '1';
+        const teaEl = row.querySelector('.duty-row-tea');
+        const jumpBtn = row.querySelector('.duty-tkb-jump');
+        if (!teaEl || !jumpBtn || row.querySelector('.mp-inline-call-btn')) return;
+        const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
+        const telNum = resolvePhoneFromNames(rawNames, phoneMap);
+        if (!telNum) return;
+        const a = document.createElement('a');
+        a.className = 'mp-inline-call-btn is-duty';
+        a.href = 'tel:' + telNum;
+        a.title = `Gọi nhanh (${telNum})`;
+        a.setAttribute('aria-label', 'Gọi điện');
+        a.textContent = '📞';
+        a.addEventListener('click', (e) => e.stopPropagation());
+        jumpBtn.parentElement.insertBefore(a, jumpBtn);
+      });
+    }
+
+    // 2) Tab Dự giờ -> GV trống tiết & Họp Tổ: gắn 📞 nhỏ cạnh tên GV có SĐT
+    ['freeResultContainer', 'groupFreeResultContainer'].forEach((cid) => {
+      const box = document.getElementById(cid);
+      if (!box) return;
+      box.querySelectorAll('.free-teacher-link[data-t]').forEach((btn) => {
+        if (btn.dataset.mpCallChecked === '1') return;
+        btn.dataset.mpCallChecked = '1';
+        if (btn.parentElement && btn.parentElement.querySelector('.mp-inline-call-btn')) return;
+        const rawName = (btn.dataset.t || btn.textContent || '').trim();
+        const tipName = (btn.getAttribute('title') || '').split('—')[0].trim();
+        const telNum = resolvePhoneFromNames(rawName, phoneMap) || resolvePhoneFromNames(tipName, phoneMap);
+        if (!telNum) return;
+        const a = document.createElement('a');
+        a.className = 'mp-inline-call-btn is-free';
+        a.href = 'tel:' + telNum;
+        a.title = `Gọi nhanh ${rawName} (${telNum})`;
+        a.setAttribute('aria-label', 'Gọi điện');
+        a.textContent = '📞';
+        a.addEventListener('click', (e) => e.stopPropagation());
+        btn.insertAdjacentElement('afterend', a);
+      });
+    });
   }
 
   function enhanceQuickSearchCallButtons() {

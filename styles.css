@@ -3876,6 +3876,7 @@ details.acc-card[open] summary {
 #freeTeachersSection #obsLogContainer div[style*="overflow-x:auto"],
 #freeTeachersSection #groupFreeResultContainer div[style*="overflow-x:auto"],
 #auditDutySection .free-card div[style*="overflow-x:auto"] {
+  max-height: none !important;
   overflow-x: clip !important;
   overflow-y: visible !important;
 }

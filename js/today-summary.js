@@ -877,9 +877,10 @@
     return 'future';
   }
 
-  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot, dayRel) {
+  function buildTeacherDaySchedule(ctx, pinKey, dow, currentSlot, dayRel, opts) {
     // dayRel: 'past' | 'today' | 'future' (hỗ trợ cả boolean true='today', false='future')
     const rel = dayRel === true ? 'today' : (dayRel === false ? 'future' : (dayRel || 'future'));
+    const ignoreSub = Boolean(opts && opts.ignoreSub);
     const info = resolveTeacherEntry(ctx, pinKey);
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) {
@@ -893,7 +894,7 @@
       ctx.resolver,
       { hideVirtualPeriods: ctx.hideVirtual }
     );
-    const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+    const adjInfo = (!ignoreSub && typeof global.getSubstituteAdjustedTeacherCells === 'function')
       ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
       : null;
     const adjTeacherCells = (adjInfo && adjInfo.teacherCellsMap && adjInfo.teacherCellsMap.has(info.code))
@@ -1846,6 +1847,7 @@
             <div class="thc-my-item-head">
               ${headBtn}
               <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
+              <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
             ${bodyHtml}
@@ -1906,6 +1908,7 @@
           <div class="thc-my-item-head">
             ${headBtn}
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
+            <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
           ${alertsHtml}
@@ -2563,6 +2566,13 @@
         renderHomeCard();
       });
     }
+    card.querySelectorAll('.thc-my-share[data-share-pin]').forEach((shBtn) => {
+      shBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pk = shBtn.dataset.sharePin;
+        if (pk) sharePersonalScheduleText(pk);
+      });
+    });
     card.querySelectorAll('.thc-cls-note-pill[data-edit-cls-note]').forEach((np) => {
       np.addEventListener('click', () => openClassNotesModal(np.dataset.editClsNote || ''));
     });
@@ -3450,6 +3460,113 @@
     return out;
   }
 
+  // ---- 0) GỬI NHANH LỊCH CÁ NHÂN DẠNG TIN NHẮN ZALO (1 CHẠM) ----
+  function formatSessionPeriodsForShare(arr, isCls) {
+    if (!arr || !arr.length) return '';
+    const sorted = arr.slice().sort((a, b) => a.pNum - b.pNum);
+    const groups = [];
+    sorted.forEach((it) => {
+      const label = isCls
+        ? `${it.clsText}${it.subjText && it.subjText !== '—' ? ` (${it.subjText})` : ''}`
+        : `${it.clsText}${it.subjText ? ` (${formatCompactSubj(it.subjText)})` : ''}`;
+      const prev = groups[groups.length - 1];
+      if (prev && it.pNum === prev.endP + 1 && prev.label === label) {
+        prev.endP = it.pNum;
+      } else {
+        groups.push({ startP: it.pNum, endP: it.pNum, label });
+      }
+    });
+    return groups.map((g) => `${g.startP === g.endP ? `T${g.startP}` : `T${g.startP}–T${g.endP}`} ${g.label}`).join(', ');
+  }
+
+  function buildPersonalScheduleShareText(ctx, pinKey, viewMode) {
+    if (!ctx) return '';
+    const parsed = parsePinKey(pinKey);
+    const isCls = parsed.kind === 'class';
+    const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
+    const entityTitle = isCls ? `Lớp ${info.displayName}` : info.displayName;
+    const now = new Date();
+    const classNotes = loadClassLessonNotes();
+
+    if (viewMode === 'week') {
+      let total = 0;
+      const lines = [];
+      for (let d = 1; d <= 6; d++) {
+        const sch = isCls
+          ? buildClassDaySchedule(ctx, parsed.code, d, null, 'future')
+          : buildTeacherDaySchedule(ctx, parsed.code, d, null, 'future');
+        total += sch.total;
+        if (!sch.total) continue;
+        const parts = [];
+        if (sch.sang.length) parts.push(`Sáng: ${formatSessionPeriodsForShare(sch.sang, isCls)}`);
+        if (sch.chieu.length) parts.push(`Chiều: ${formatSessionPeriodsForShare(sch.chieu, isCls)}`);
+        lines.push(`• T${d + 1}: ${parts.join(' | ')}`);
+      }
+      if (!lines.length) return `📅 Lịch tuần — ${entityTitle}: Không có tiết.`;
+      return [`📅 Lịch ${isCls ? 'học' : 'dạy'} cả tuần — ${entityTitle} (${total} tiết)`, ...lines].join('\n');
+    }
+
+    const offset = viewMode === 'tomorrow' ? 1 : 0;
+    const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const dow = targetDate.getDay();
+    const dm = `${String(targetDate.getDate()).padStart(2, '0')}/${String(targetDate.getMonth() + 1).padStart(2, '0')}`;
+    const dayTag = `${DAY_NAMES[dow]} (${dm})`;
+    if (dow === 0) return `📅 ${dayTag} — ${entityTitle}: Chủ Nhật, không có tiết.`;
+
+    const sch = isCls
+      ? buildClassDaySchedule(ctx, parsed.code, dow, null, 'future')
+      : buildTeacherDaySchedule(ctx, parsed.code, dow, null, 'future');
+    const alerts = isCls
+      ? getClassDayAlerts({ code: sch.code, displayName: sch.displayName }, dow)
+      : getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow);
+
+    const lines = [`📅 Lịch ${isCls ? 'học' : 'dạy'} ${dayTag} — ${entityTitle}${sch.total ? ` (${sch.total} tiết)` : ''}`];
+    if (sch.total === 0) {
+      lines.push('• Trống tiết.');
+    } else {
+      if (sch.sang.length) lines.push(`☀️ Sáng: ${formatSessionPeriodsForShare(sch.sang, isCls)}`);
+      if (sch.chieu.length) lines.push(`🌤️ Chiều: ${formatSessionPeriodsForShare(sch.chieu, isCls)}`);
+    }
+    if (alerts.length) {
+      lines.push(...alerts.map((a) => `• ${a.text}`));
+    }
+    const seenNote = new Set();
+    [...(sch.sang || []), ...(sch.chieu || [])].forEach((it) => {
+      const cName = String((isCls ? sch.displayName : (it.primaryClass || it.clsText)) || '').trim();
+      const k = normalizeClassNoteKey(cName);
+      if (!k || seenNote.has(k)) return;
+      const rec = getClassLessonNote(cName, classNotes);
+      if (rec) {
+        seenNote.add(k);
+        lines.push(`📝 Nhắc ${rec.className || cName}: ${rec.text}`);
+      }
+    });
+    return lines.join('\n');
+  }
+
+  async function sharePersonalScheduleText(pinKey) {
+    const ctx = getActiveTimetableContext();
+    const text = buildPersonalScheduleShareText(ctx, pinKey, _schedViewMode);
+    if (!text) return;
+    const isMob = global.innerWidth <= 900;
+    if (isMob && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'Lịch cá nhân TKB', text });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        if (global.showAppToast) global.showAppToast('✓ Đã copy tin nhắn lịch — dán vào Zalo để gửi!');
+        return;
+      }
+    } catch (_) {}
+    notifyUser(text, 'Nội dung lịch cá nhân', 'info');
+  }
+
   // ---- 1) MODAL GHI CHÚ BÀI GIẢNG THEO LỚP (NHẮC LỚP) ----
   function openClassNotesModal(preselectClass) {
     const ctx = getActiveTimetableContext();
@@ -3651,7 +3768,13 @@
   }
 
   function buildTeacherIcsData(ctx, teacherCode, opts) {
-    const options = Object.assign({ weekOffset: 0, alarmMins: 10, mergeConsecutive: true, includeExtras: true }, opts || {});
+    const options = Object.assign({
+      weekOffset: 0,
+      alarmMins: 10,
+      mergeConsecutive: true,
+      includeExtras: true,
+      ignoreSub: false
+    }, opts || {});
     const info = resolveTeacherEntry(ctx, teacherCode);
     const monday = getMondayForWeekOffset(options.weekOffset);
     const saturday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5);
@@ -3687,7 +3810,7 @@
 
     for (let d = 1; d <= 6; d++) {
       const evDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + (d - 1));
-      const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future');
+      const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future', { ignoreSub: options.ignoreSub });
       const addSessionBlocks = (arr, isAfternoon) => {
         if (!arr || !arr.length) return;
         const sorted = arr.slice().sort((a, b) => a.pNum - b.pNum);
@@ -3848,6 +3971,7 @@
           <div class="thc-pm-checks">
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsMerge" checked /> <span>Gộp tiết liền nhau cùng lớp (1 chuông báo/ca)</span></label>
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsExtras" checked /> <span>Kèm Trực ban, Coi thi &amp; Dự giờ (nếu có)</span></label>
+            <label class="thc-pm-chk"><input type="checkbox" id="chkIcsOrigTkb" /> <span>Dùng TKB gốc (bỏ dạy thay tạm của tuần này)</span></label>
           </div>
           <div class="thc-pm-summary" id="thcIcsSummary"></div>
         </div>
@@ -3863,6 +3987,7 @@
     const selTea = backdrop.querySelector('#selThcIcsTeacher');
     const chkMerge = backdrop.querySelector('#chkIcsMerge');
     const chkExtras = backdrop.querySelector('#chkIcsExtras');
+    const chkOrigTkb = backdrop.querySelector('#chkIcsOrigTkb');
     const sumEl = backdrop.querySelector('#thcIcsSummary');
     if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
 
@@ -3872,14 +3997,16 @@
         weekOffset,
         alarmMins,
         mergeConsecutive: chkMerge.checked,
-        includeExtras: chkExtras.checked
+        includeExtras: chkExtras.checked,
+        ignoreSub: chkOrigTkb.checked
       });
       if (!curBuilt.totalEvents) {
         sumEl.innerHTML = `<strong>${escapeHtml(curBuilt.displayName)}</strong> không có tiết dạy nào trong tuần ${escapeHtml(curBuilt.rangeLabel)}.`;
       } else {
         const extraTxt = curBuilt.extraCount ? ` + <strong>${curBuilt.extraCount}</strong> sự kiện trực/thi/dự giờ` : '';
+        const origTxt = chkOrigTkb.checked ? ' (theo TKB gốc)' : '';
         const alTxt = alarmMins > 0 ? `Báo chuông trước <strong>${alarmMins} phút</strong>.` : 'Không đặt chuông nhắc.';
-        sumEl.innerHTML = `Sẵn sàng <strong>${curBuilt.totalEvents} sự kiện</strong> (${curBuilt.teachBlocks} ca dạy${extraTxt}) cho tuần <strong>${escapeHtml(curBuilt.rangeLabel)}</strong>.<br><span>${alTxt} Mở file .ics trên iPhone rồi bấm "Thêm tất cả".</span>`;
+        sumEl.innerHTML = `Sẵn sàng <strong>${curBuilt.totalEvents} sự kiện</strong> (${curBuilt.teachBlocks} ca dạy${extraTxt})${origTxt} cho tuần <strong>${escapeHtml(curBuilt.rangeLabel)}</strong>.<br><span>${alTxt} Mở file .ics trên iPhone rồi bấm "Thêm tất cả".</span>`;
       }
     };
 
@@ -3890,9 +4017,11 @@
     selTea.addEventListener('change', refreshSummary);
     chkMerge.addEventListener('change', refreshSummary);
     chkExtras.addEventListener('change', refreshSummary);
+    chkOrigTkb.addEventListener('change', refreshSummary);
     backdrop.querySelectorAll('#thcIcsWeekSeg .thc-pm-seg-btn').forEach((b) => {
       b.addEventListener('click', () => {
         weekOffset = Number(b.dataset.wk) || 0;
+        chkOrigTkb.checked = weekOffset > 0;
         backdrop.querySelectorAll('#thcIcsWeekSeg .thc-pm-seg-btn').forEach((x) => x.classList.toggle('active', x === b));
         refreshSummary();
       });
