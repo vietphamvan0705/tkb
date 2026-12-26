@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v100';
+  const WEB_UI_VERSION = 'v101';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -1114,48 +1114,65 @@
 
   function enhanceDutyAndFreeCallButtons() {
     const phoneMap = buildTeacherPhoneMap();
-    if (!phoneMap.size) return;
-
-    // 1) Tab Trực ban: gắn 📞 nhỏ vào cụm nút góc phải trên ô lớp (.duty-cell) & cuối dòng (.duty-list-row)
+    // 1) Tab Trực ban: gắn 📞 nhỏ & chạm tên GV xem nhanh Popup TKB GV tại chỗ (không tích nhầm lớp)
     const dutyBox = document.getElementById('dutyResultContainer');
     if (dutyBox) {
-      dutyBox.querySelectorAll('.duty-cell').forEach((cell) => {
-        if (cell.dataset.mpCallChecked === '1') return;
-        cell.dataset.mpCallChecked = '1';
-        const teaEl = cell.querySelector('.duty-cell-tea');
-        const headRight = cell.querySelector('.duty-cell-head-right');
-        if (!teaEl || !headRight || headRight.querySelector('.mp-inline-call-btn')) return;
+      dutyBox.querySelectorAll('.duty-cell-tea, .duty-row-tea').forEach((teaEl) => {
+        if (teaEl.dataset.mpTeaTapWired === '1') return;
         const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
-        const telNum = resolvePhoneFromNames(rawNames, phoneMap);
-        if (!telNum) return;
-        const a = document.createElement('a');
-        a.className = 'mp-inline-call-btn is-duty';
-        a.href = 'tel:' + telNum;
-        a.title = `Gọi nhanh (${telNum})`;
-        a.setAttribute('aria-label', 'Gọi điện');
-        a.textContent = '📞';
-        a.addEventListener('click', (e) => e.stopPropagation());
-        headRight.prepend(a);
+        if (!rawNames || rawNames === '—') return;
+        teaEl.dataset.mpTeaTapWired = '1';
+        teaEl.classList.add('mp-tea-tap-link');
+        teaEl.addEventListener('click', (e) => {
+          if (global.innerWidth > 900 || isDesktopExe()) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const fullRaw = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
+          const firstTea = fullRaw.split(/[,;/]+/).map((s) => s.trim()).filter(Boolean)[0] || '';
+          if (firstTea) openQuickTkbModal('teacher', firstTea);
+        });
       });
-      dutyBox.querySelectorAll('.duty-list-row').forEach((row) => {
-        if (row.dataset.mpCallChecked === '1') return;
-        row.dataset.mpCallChecked = '1';
-        const teaEl = row.querySelector('.duty-row-tea');
-        const jumpBtn = row.querySelector('.duty-tkb-jump');
-        if (!teaEl || !jumpBtn || row.querySelector('.mp-inline-call-btn')) return;
-        const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
-        const telNum = resolvePhoneFromNames(rawNames, phoneMap);
-        if (!telNum) return;
-        const a = document.createElement('a');
-        a.className = 'mp-inline-call-btn is-duty';
-        a.href = 'tel:' + telNum;
-        a.title = `Gọi nhanh (${telNum})`;
-        a.setAttribute('aria-label', 'Gọi điện');
-        a.textContent = '📞';
-        a.addEventListener('click', (e) => e.stopPropagation());
-        jumpBtn.parentElement.insertBefore(a, jumpBtn);
-      });
+      if (phoneMap.size) {
+        dutyBox.querySelectorAll('.duty-cell').forEach((cell) => {
+          if (cell.dataset.mpCallChecked === '1') return;
+          cell.dataset.mpCallChecked = '1';
+          const teaEl = cell.querySelector('.duty-cell-tea');
+          const headRight = cell.querySelector('.duty-cell-head-right');
+          if (!teaEl || !headRight || headRight.querySelector('.mp-inline-call-btn')) return;
+          const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
+          const telNum = resolvePhoneFromNames(rawNames, phoneMap);
+          if (!telNum) return;
+          const a = document.createElement('a');
+          a.className = 'mp-inline-call-btn is-duty';
+          a.href = 'tel:' + telNum;
+          a.title = `Gọi nhanh (${telNum})`;
+          a.setAttribute('aria-label', 'Gọi điện');
+          a.textContent = '📞';
+          a.addEventListener('click', (e) => e.stopPropagation());
+          headRight.prepend(a);
+        });
+        dutyBox.querySelectorAll('.duty-list-row').forEach((row) => {
+          if (row.dataset.mpCallChecked === '1') return;
+          row.dataset.mpCallChecked = '1';
+          const teaEl = row.querySelector('.duty-row-tea');
+          const jumpBtn = row.querySelector('.duty-tkb-jump');
+          if (!teaEl || !jumpBtn || row.querySelector('.mp-inline-call-btn')) return;
+          const rawNames = (teaEl.getAttribute('title') || teaEl.textContent || '').trim();
+          const telNum = resolvePhoneFromNames(rawNames, phoneMap);
+          if (!telNum) return;
+          const a = document.createElement('a');
+          a.className = 'mp-inline-call-btn is-duty';
+          a.href = 'tel:' + telNum;
+          a.title = `Gọi nhanh (${telNum})`;
+          a.setAttribute('aria-label', 'Gọi điện');
+          a.textContent = '📞';
+          a.addEventListener('click', (e) => e.stopPropagation());
+          jumpBtn.parentElement.insertBefore(a, jumpBtn);
+        });
+      }
     }
+
+    if (!phoneMap.size) return;
 
     // 2) Tab Dự giờ -> GV trống tiết & Họp Tổ: gắn 📞 nhỏ cạnh tên GV có SĐT
     ['freeResultContainer', 'groupFreeResultContainer'].forEach((cid) => {
@@ -1839,6 +1856,7 @@
   let _tkbZoomBackdrop = null;
   let _tkbZoomPct = 100;
   let _tkbZoomRotated = false;
+  let _tkbZoomCustom = null; // { canvas, title, file, filename, dataUrl } khi mở từ Popup Xem nhanh TKB
 
   function buildZoomImageDataUrl(canvas, rotated) {
     if (!canvas || !canvas.width || !canvas.height) return '';
@@ -1932,11 +1950,19 @@
 
   function refreshTkbZoomImage(resetScale) {
     if (!_tkbZoomBackdrop) return;
-    const canvas = document.getElementById('previewCanvas');
+    const isCustom = !!(_tkbZoomCustom && _tkbZoomCustom.canvas);
+    _tkbZoomBackdrop.classList.toggle('is-custom-view', isCustom);
+    const canvas = isCustom ? _tkbZoomCustom.canvas : document.getElementById('previewCanvas');
     if (!canvas || !canvas.width || !canvas.height) return;
     const img = _tkbZoomBackdrop.querySelector('#tkbZoomImg');
     const titleEl = _tkbZoomBackdrop.querySelector('#tkbZoomTitle');
-    const entityLbl = (document.getElementById('currentEntityLabel')?.textContent || 'Thời khóa biểu').trim();
+    const prevBtn = _tkbZoomBackdrop.querySelector('#btnTzPrev');
+    const nextBtn = _tkbZoomBackdrop.querySelector('#btnTzNext');
+    if (prevBtn) prevBtn.style.display = isCustom ? 'none' : '';
+    if (nextBtn) nextBtn.style.display = isCustom ? 'none' : '';
+    const entityLbl = isCustom
+      ? (_tkbZoomCustom.title || 'Thời khóa biểu')
+      : (document.getElementById('currentEntityLabel')?.textContent || 'Thời khóa biểu').trim();
     if (titleEl) titleEl.textContent = entityLbl;
     syncTkbRotateButtonUI();
     try {
@@ -1950,6 +1976,7 @@
   }
 
   function closeTkbZoomLightbox() {
+    _tkbZoomCustom = null;
     if (_tkbZoomBackdrop) _tkbZoomBackdrop.classList.remove('open');
   }
 
@@ -1983,7 +2010,19 @@
     document.body.appendChild(wrap);
 
     wrap.querySelector('#btnTzClose').addEventListener('click', closeTkbZoomLightbox);
-    wrap.querySelector('#btnTzShare').addEventListener('click', shareCurrentCanvasPng);
+    wrap.querySelector('#btnTzShare').addEventListener('click', async () => {
+      if (_tkbZoomCustom && _tkbZoomCustom.file) {
+        const st = await shareFileSync(_tkbZoomCustom.file, _tkbZoomCustom.title || _tkbZoomCustom.filename);
+        if (st === 'shared' || st === 'aborted') return;
+        if (isIOSDevice()) {
+          showIosLongPressImageSheet(_tkbZoomCustom.dataUrl, _tkbZoomCustom.filename, _tkbZoomCustom.title || 'Lưu ảnh TKB', _tkbZoomCustom.file);
+          return;
+        }
+        triggerNativeAnchorDownload(_tkbZoomCustom.file, _tkbZoomCustom.filename);
+        return;
+      }
+      shareCurrentCanvasPng();
+    });
     wrap.querySelector('#btnTzPrev').addEventListener('click', () => {
       document.getElementById('btnPrevEntity')?.click();
       setTimeout(() => refreshTkbZoomImage(false), 70);
@@ -2036,7 +2075,7 @@
     });
 
     attachHorizontalSwipe(stage, {
-      canSwipe: () => _tkbZoomPct <= 102,
+      canSwipe: () => !_tkbZoomCustom && _tkbZoomPct <= 102,
       onNext: () => {
         document.getElementById('btnNextEntity')?.click();
         setTimeout(() => refreshTkbZoomImage(false), 70);
@@ -2057,13 +2096,183 @@
     return wrap;
   }
 
-  function openTkbZoomLightbox() {
-    const canvas = document.getElementById('previewCanvas');
+  function openTkbZoomLightbox(customSource) {
+    const isCustom = !!(customSource && customSource.canvas && customSource.canvas.width && customSource.canvas.height);
+    const canvas = isCustom ? customSource.canvas : document.getElementById('previewCanvas');
     if (!canvas || !canvas.width || !canvas.height) return;
+    _tkbZoomCustom = isCustom ? customSource : null;
     _tkbZoomRotated = false;
     ensureTkbZoomLightbox();
     refreshTkbZoomImage(true);
     _tkbZoomBackdrop.classList.add('open');
+  }
+
+  // ==================== POPUP XEM NHANH TKB TẠI CHỖ TRÊN MOBILE (GIỮ NGUYÊN TAB HIỆN TẠI) ====================
+  function findEntityForQuickTkb(state, entityType, rawName) {
+    const type = entityType === 'teacher' ? 'teacher' : 'class';
+    const pool = type === 'teacher' ? ((state && state.teachersList) || []) : ((state && state.classesList) || []);
+    if (!pool.length) return null;
+    const raw = String(rawName || '').trim();
+    const q = stripVi(raw);
+    let hit = pool.find((x) => x && (x.name === raw || x.displayName === raw));
+    if (!hit && q) hit = pool.find((x) => x && (stripVi(x.name) === q || stripVi(x.displayName) === q));
+    if (!hit && q && q.length >= 2) {
+      const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wb = new RegExp(`(?:^|[\\s.])${esc}(?:$|[\\s.])`);
+      const wbHits = pool.filter((x) => x && (wb.test(stripVi(x.displayName)) || wb.test(stripVi(x.name))));
+      if (wbHits.length === 1) hit = wbHits[0];
+    }
+    if (!hit && q && q.length >= 2) {
+      hit = pool.find((x) => x && (stripVi(x.displayName).includes(q) || stripVi(x.name).includes(q)));
+    }
+    return hit || null;
+  }
+
+  function escapeQuickHtml(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function openQuickTkbModal(entityType, rawName) {
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const state = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    if (!state || !state.gridSpec || !global.CanvasRenderer || typeof global.CanvasRenderer.renderTimetableToCanvas !== 'function') {
+      return false;
+    }
+    const type = entityType === 'teacher' ? 'teacher' : 'class';
+    const entity = findEntityForQuickTkb(state, type, rawName);
+    if (!entity || !entity.timetable) return false;
+
+    const dispName = entity.displayName || entity.name;
+    const titleLabel = type === 'class' ? `Lớp ${dispName}` : dispName;
+    const periodCnt = Number(entity.totalPeriods) || 0;
+    const subLabel = periodCnt > 0
+      ? `${type === 'class' ? 'Tổng số tiết học' : 'Tổng số tiết dạy'}: ${periodCnt} tiết/tuần`
+      : 'Thời khóa biểu tuần hiện tại';
+
+    const tmpCanvas = document.createElement('canvas');
+    let built = null;
+    const fname = sanitizeMobileFilename(`TKB ${stripVi(titleLabel).replace(/[^a-z0-9]+/gi, ' ').trim() || 'nhanh'}.png`);
+    try {
+      const renderOpts = Object.assign({}, state.settings || {}, { dpiScale: 2 });
+      global.CanvasRenderer.renderTimetableToCanvas(tmpCanvas, state.gridSpec, entity.timetable, renderOpts);
+      built = canvasToFileSync(tmpCanvas, fname, 'image/png');
+    } catch (_) {
+      return false;
+    }
+
+    let telNum = '';
+    if (type === 'teacher') {
+      const phoneMap = buildTeacherPhoneMap();
+      telNum = resolvePhoneFromNames(entity.name, phoneMap) || resolvePhoneFromNames(dispName, phoneMap);
+    }
+
+    document.getElementById('mpQuickTkbModal')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'mpQuickTkbModal';
+    backdrop.className = 'mp-quick-tkb-backdrop thc-personal-modal';
+    backdrop.innerHTML = `
+      <div class="mp-qtkb-card" role="dialog" aria-modal="true" aria-label="Xem nhanh TKB ${escapeQuickHtml(titleLabel)}">
+        <div class="mp-qtkb-head">
+          <div class="mp-qtkb-head-txt">
+            <strong>📅 ${escapeQuickHtml(titleLabel)}</strong>
+            <span class="mp-qtkb-sub">${escapeQuickHtml(subLabel)}</span>
+          </div>
+          <div class="mp-qtkb-head-acts">
+            ${telNum ? `<a class="mp-qtkb-call" href="tel:${escapeQuickHtml(telNum)}" title="Gọi nhanh (${escapeQuickHtml(telNum)})" aria-label="Gọi điện">📞</a>` : ''}
+            <button type="button" class="thc-pm-close" id="btnCloseQuickTkb" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+        <div class="mp-qtkb-stage">
+          <img id="imgQuickTkbPreview" src="${built.dataUrl}" alt="TKB ${escapeQuickHtml(titleLabel)}" />
+          <button type="button" class="mp-qtkb-zoom-btn" id="btnQuickTkbZoom">🔍 Phóng to / Xoay</button>
+        </div>
+        <div class="mp-qtkb-foot">
+          <button type="button" class="thc-pm-btn is-teal" id="btnQuickTkbShare">📤 Chia sẻ / Lưu ảnh</button>
+          <button type="button" class="thc-pm-btn is-primary" id="btnQuickTkbJump">↗ Mở Tab TKB</button>
+          <button type="button" class="thc-pm-btn is-full" id="btnQuickTkbDone">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const close = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    backdrop.querySelector('#btnCloseQuickTkb')?.addEventListener('click', close);
+    backdrop.querySelector('#btnQuickTkbDone')?.addEventListener('click', close);
+
+    const openZoom = () => {
+      openTkbZoomLightbox({
+        canvas: tmpCanvas,
+        title: titleLabel,
+        file: built.file,
+        filename: fname,
+        dataUrl: built.dataUrl
+      });
+    };
+    backdrop.querySelector('#imgQuickTkbPreview')?.addEventListener('click', openZoom);
+    backdrop.querySelector('#btnQuickTkbZoom')?.addEventListener('click', openZoom);
+
+    backdrop.querySelector('#btnQuickTkbShare')?.addEventListener('click', async () => {
+      const st = await shareFileSync(built.file, `TKB ${titleLabel}`);
+      if (st === 'shared' || st === 'aborted') return;
+      if (isIOSDevice()) {
+        showIosLongPressImageSheet(built.dataUrl, fname, `TKB ${titleLabel}`, built.file);
+        return;
+      }
+      triggerNativeAnchorDownload(built.file, fname);
+    });
+
+    backdrop.querySelector('#btnQuickTkbJump')?.addEventListener('click', () => {
+      close();
+      if (bridge && typeof bridge.__mpOrigOpenEntityInTkb === 'function') {
+        bridge.__mpOrigOpenEntityInTkb(type, entity.name);
+      } else if (bridge && typeof bridge.openEntityInTkb === 'function') {
+        bridge.openEntityInTkb(type, entity.name, { forceTab: true });
+      }
+    });
+
+    return true;
+  }
+
+  function installMobileQuickTkbInterceptor() {
+    if (isDesktopExe()) return;
+    const hookBridge = () => {
+      const bridge = global.__TKB_APP_BRIDGE__;
+      if (!bridge || typeof bridge.openEntityInTkb !== 'function' || bridge.__mpQuickTkbPatched) return;
+      const origOpen = bridge.openEntityInTkb.bind(bridge);
+      bridge.__mpQuickTkbPatched = true;
+      bridge.__mpOrigOpenEntityInTkb = origOpen;
+      bridge.openEntityInTkb = (entityType, rawName, opts) => {
+        if (global.innerWidth <= 900 && !isDesktopExe() && !(opts && opts.forceTab)) {
+          if (openQuickTkbModal(entityType, rawName)) return true;
+        }
+        return origOpen(entityType, rawName);
+      };
+    };
+    hookBridge();
+    setTimeout(hookBridge, 180);
+    setTimeout(hookBridge, 800);
+    global.addEventListener('load', hookBridge);
+
+    // Chặn nút "TKB ↗" trong popup Tra cứu nhanh (#globalQuickSearchBackdrop) để mở Popup tại chỗ thay vì nhảy tab
+    if (!document.body.dataset.mpGqsOpenPatched) {
+      document.body.dataset.mpGqsOpenPatched = '1';
+      document.addEventListener('click', (e) => {
+        if (global.innerWidth > 900 || isDesktopExe()) return;
+        const btn = e.target && e.target.closest ? e.target.closest('#globalQuickSearchBackdrop .js-gsearch-open') : null;
+        if (!btn) return;
+        const kind = btn.dataset.kind || 'class';
+        const name = btn.dataset.name || '';
+        if (!name) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const qsBack = document.getElementById('globalQuickSearchBackdrop');
+        if (qsBack) qsBack.remove();
+        openQuickTkbModal(kind, name);
+      }, true);
+    }
   }
 
   function wireTkbImageZoomLightbox() {
@@ -2407,6 +2616,7 @@
   function init() {
     cleanupReloadParam();
     installMobileDownloadPatch();
+    installMobileQuickTkbInterceptor();
     registerServiceWorker();
     captureInstallPrompt();
     updateMobileClass();
@@ -2472,6 +2682,7 @@
     showUpdateBanner,
     forceHardReload,
     openSelectPicker: openMobilePickerForSelect,
-    openTkbZoomLightbox
+    openTkbZoomLightbox,
+    openQuickTkbModal
   };
 })(window);

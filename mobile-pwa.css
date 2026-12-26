@@ -3818,6 +3818,9 @@ body.mp-kb-open #pmvPresetWrap {
   .tz-backdrop.open {
     display: flex !important;
   }
+  .tz-backdrop.is-custom-view .tz-ico-btn {
+    display: none !important;
+  }
   .tz-topbar {
     display: flex !important;
     align-items: center !important;
@@ -7168,6 +7171,128 @@ body.mp-kb-open #pmvPresetWrap {
     margin-left: 5px !important;
     font-size: 11.5px !important;
     vertical-align: middle !important;
+  }
+  /* Gợi ý nhẹ tên GV bên Trực ban có thể chạm xem nhanh TKB tại chỗ */
+  .mp-tea-tap-link {
+    text-decoration: underline dotted #94a3b8 !important;
+    text-underline-offset: 2px !important;
+    cursor: pointer !important;
+  }
+  /* Popup Xem nhanh TKB tại chỗ trên Mobile (giữ nguyên tab & vị trí cuộn cũ) */
+  .mp-quick-tkb-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10060 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(15, 23, 42, 0.62) !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .mp-qtkb-card {
+    width: 100% !important;
+    max-width: 500px !important;
+    max-height: 88dvh !important;
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.34) !important;
+  }
+  .mp-qtkb-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 14px !important;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb) !important;
+    color: #ffffff !important;
+  }
+  .mp-qtkb-head-txt {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .mp-qtkb-head-txt strong {
+    font-size: 14.5px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mp-qtkb-sub {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.84) !important;
+  }
+  .mp-qtkb-head-acts {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .mp-qtkb-call {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 999px !important;
+    background: #10b981 !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
+  }
+  .mp-qtkb-stage {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    background: #f1f5f9 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .mp-qtkb-stage img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 58dvh !important;
+    object-fit: contain !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    cursor: zoom-in !important;
+    -webkit-touch-callout: default !important;
+  }
+  .mp-qtkb-zoom-btn {
+    border: 1px solid #bfdbfe !important;
+    background: #ffffff !important;
+    color: #1d4ed8 !important;
+    border-radius: 999px !important;
+    padding: 4px 12px !important;
+    min-height: 28px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  }
+  .mp-qtkb-foot {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 14px !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
   }
 
   /* Nút gọi điện nhanh 📞 trong popup Tra cứu nhanh trên Mobile */
