@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Đăng ký Báo nghỉ GV — Trường THPT Sáng Sơn</title>
+  <style>
+    :root {
+      --bg: #e2e8f0;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
+      --blue-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100%;
+      overflow-x: clip;
+    }
+    .bn-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+    .bn-header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .bn-org {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      opacity: 0.9;
+      text-transform: uppercase;
+    }
+    .bn-title {
+      margin: 4px 0 2px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+    .bn-sub {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+    .bn-main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bn-card {
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+    .bn-card-head {
+      padding: 11px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bn-card-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bn-card-body {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bn-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .bn-banner.is-info { background: var(--blue-soft); border-color: #bfdbfe; color: #1e40af; }
+    .bn-banner.is-warn { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .bn-banner.is-danger { background: var(--red-soft); border-color: #fecaca; color: #991b1b; }
+    .bn-banner.is-ok { background: var(--green-soft); border-color: #bbf7d0; color: #166534; }
+
+    .bn-field { display: flex; flex-direction: column; gap: 5px; }
+    .bn-label { font-size: 12.5px; font-weight: 800; color: #334155; }
+    .bn-input, .bn-select, .bn-textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .bn-input:focus, .bn-select:focus, .bn-textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .bn-textarea { min-height: 68px; resize: vertical; }
+    .bn-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .bn-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    }
+    .bn-btn:active { transform: scale(0.98); }
+    .bn-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .bn-btn-primary {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      border-color: #1e40af;
+      color: #ffffff;
+    }
+    .bn-btn-teal {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    .bn-btn-danger-soft {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .bn-btn-sm {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .bn-pin-box {
+      background: #f8fafc;
+      border: 1.5px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bn-pin-input {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-align: center;
+      max-width: 190px;
+    }
+    .bn-pin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bn-identity-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    }
+    .bn-identity-name { font-size: 15px; font-weight: 900; color: #1e3a8a; }
+    .bn-identity-dept { font-size: 12px; color: #475569; font-weight: 600; }
+
+    /* Week Navigator */
+    .bn-quick-weeks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bn-qwk-btn {
+      min-height: 36px;
+      padding: 6px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bn-qwk-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .bn-wk-nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+    .bn-wk-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .bn-jump-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .bn-jump-row label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .bn-jump-row input[type="date"] {
+      flex: 1;
+      min-height: 34px;
+      padding: 4px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    /* Day Cards */
+    .bn-days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bn-day-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bn-day-card.is-selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+    }
+    .bn-day-card.is-past {
+      opacity: 0.52;
+      background: #f8fafc;
+    }
+    .bn-day-card.is-locked-day {
+      opacity: 0.72;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .bn-day-card.is-flash {
+      outline: 3px solid #f59e0b;
+    }
+    .bn-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bn-day-lbl {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bn-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .bn-tag.is-today { background: #dbeafe; color: #1d4ed8; }
+    .bn-tag.is-saved { background: #dcfce7; color: #166534; }
+    .bn-tag.is-pending { background: #fef3c7; color: #92400e; }
+    .bn-tag.is-locked { background: #fee2e2; color: #991b1b; }
+    .bn-tag.is-past { background: #e2e8f0; color: #475569; }
+    .bn-day-scopes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bn-sc-btn {
+      min-height: 36px;
+      padding: 5px 4px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bn-sc-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .bn-sc-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+    .bn-periods-panel {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .bn-p-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bn-p-lbl {
+      width: 44px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .bn-p-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .bn-p-btn {
+      min-height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bn-p-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    /* Basket + Priority + Chips */
+    .bn-basket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bn-basket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+    }
+    .bn-basket-item strong { color: #1e3a8a; }
+    .bn-basket-rm {
+      border: none;
+      background: #dbeafe;
+      color: #1e3a8a;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bn-prio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .bn-prio-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bn-prio-btn.active.is-must {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .bn-prio-btn.active.is-prefer {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .bn-reason-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bn-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bn-chip:active { background: #e2e8f0; }
+
+    /* Existing Entries */
+    .bn-entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bn-entry-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bn-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bn-entry-date { font-size: 13.5px; font-weight: 900; color: #0f172a; }
+    .bn-entry-detail { font-size: 12.5px; color: #334155; font-weight: 600; }
+    .bn-entry-reason { font-size: 12.5px; color: #475569; font-style: italic; }
+    .bn-entry-acts {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Inline Confirm Modal */
+    .bn-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .bn-modal-bg.open { display: flex; }
+    .bn-modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bn-modal-box h3 { margin: 0; font-size: 15.5px; font-weight: 900; color: #0f172a; }
+    .bn-modal-box p { margin: 0; font-size: 13.5px; color: #475569; }
+    .bn-hidden { display: none !important; }
+    .bn-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid #bfdbfe;
+      border-top-color: #1d4ed8;
+      border-radius: 50%;
+      animation: bnSpin 0.7s linear infinite;
+    }
+    @keyframes bnSpin { to { transform: rotate(360deg); } }
+    .bn-foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748b;
+      padding: 6px 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="bn-header">
+    <div class="bn-header-inner">
+      <div class="bn-org" id="bnOrgLabel">SỞ GD&amp;ĐT PHÚ THỌ • TRƯỜNG THPT SÁNG SƠN</div>
+      <h1 class="bn-title">📝 Đăng ký Báo nghỉ dự kiến</h1>
+      <p class="bn-sub" id="bnSubLabel">Chọn ngày tuần tới hoặc các ngày sắp tới bất kỳ để nhà trường chủ động xếp TKB</p>
+    </div>
+  </header>
+
+  <main class="bn-main">
+    <div id="bnLoadingCard" class="bn-card">
+      <div class="bn-card-body" style="flex-direction:row;align-items:center;gap:10px;justify-content:center;padding:22px;">
+        <span class="bn-spinner"></span>
+        <strong style="color:#1e3a8a;">Đang tải danh sách giáo viên...</strong>
+      </div>
+    </div>
+
+    <div id="bnFatalCard" class="bn-card bn-hidden">
+      <div class="bn-card-body">
+        <div class="bn-banner is-danger" id="bnFatalMsg">Link không hợp lệ.</div>
+      </div>
+    </div>
+
+    <div id="bnNoticeBox" class="bn-banner is-info bn-hidden"></div>
+    <div id="bnClosedBox" class="bn-banner is-danger bn-hidden">🔒 Nhà trường đang tạm khóa tiếp nhận đăng ký báo nghỉ. Thầy/Cô vẫn có thể tra cứu lịch đã gửi trước đó.</div>
+
+    <!-- Bước 1: Chọn GV & xác thực 4 số cuối SĐT -->
+    <section id="bnStepAuth" class="bn-card bn-hidden">
+      <div class="bn-card-head">
+        <h2>👤 Bước 1: Chọn Giáo viên</h2>
+      </div>
+      <div class="bn-card-body">
+        <div class="bn-row-2">
+          <div class="bn-field">
+            <label class="bn-label" for="selDept">Lọc theo Tổ CM</label>
+            <select id="selDept" class="bn-select"><option value="">Tất cả Tổ CM</option></select>
+          </div>
+          <div class="bn-field">
+            <label class="bn-label" for="inpTeaSearch">Tìm nhanh tên</label>
+            <input id="inpTeaSearch" type="search" class="bn-input" placeholder="Gõ tên không dấu..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="bn-field">
+          <label class="bn-label" for="selTeacher">Họ và tên Giáo viên</label>
+          <select id="selTeacher" class="bn-select"><option value="">-- Chọn tên của Thầy/Cô --</option></select>
+        </div>
+
+        <div id="bnPinWrap" class="bn-pin-box bn-hidden">
+          <div class="bn-label" id="bnPinPrompt">🔐 Nhập 4 số cuối SĐT của Thầy/Cô để xác nhận chính chủ:</div>
+          <div class="bn-pin-row">
+            <input id="inpPin4" type="tel" inputmode="numeric" maxlength="4" class="bn-input bn-pin-input" placeholder="••••" autocomplete="off" />
+            <button type="button" id="btnVerifyTeacher" class="bn-btn bn-btn-primary" style="flex:1;">Mở lịch đăng ký ›</button>
+          </div>
+        </div>
+
+        <div id="bnNoPinWrap" class="bn-pin-box bn-hidden" style="border-color:#86efac;background:#f0fdf4;">
+          <div style="font-size:12.5px;color:#166534;font-weight:700;">✅ Chưa có SĐT trong danh bạ trường — không cần nhập mã xác nhận.</div>
+          <button type="button" id="btnVerifyNoPin" class="bn-btn bn-btn-primary">Mở lịch đăng ký ›</button>
+        </div>
+
+        <div id="bnAuthErr" class="bn-banner is-danger bn-hidden"></div>
+      </div>
+    </section>
+
+    <!-- Thanh GV đã xác nhận -->
+    <section id="bnIdentityCard" class="bn-card bn-hidden">
+      <div class="bn-identity-bar">
+        <div>
+          <div class="bn-identity-name" id="bnIdName">—</div>
+          <div class="bn-identity-dept" id="bnIdDept">—</div>
+        </div>
+        <button type="button" id="btnChangeTeacher" class="bn-btn bn-btn-sm">Đổi GV</button>
+      </div>
+    </section>
+
+    <!-- Thông báo kết quả gửi -->
+    <div id="bnSubmitResult" class="bn-banner is-ok bn-hidden"></div>
+
+    <!-- Danh sách đã đăng ký của GV -->
+    <section id="bnMyEntriesCard" class="bn-card bn-hidden">
+      <div class="bn-card-head">
+        <h2>📋 Lịch nghỉ sắp tới đã gửi (<span id="bnMyEntriesCount">0</span>)</h2>
+        <button type="button" id="btnRefreshMine" class="bn-btn bn-btn-sm">↻ Tải lại</button>
+      </div>
+      <div class="bn-card-body">
+        <div id="bnMyEntriesList" class="bn-entry-list"></div>
+      </div>
+    </section>
+
+    <!-- Bước 2: Chọn ngày nghỉ -->
+    <section id="bnStepPick" class="bn-card bn-hidden">
+      <div class="bn-card-head">
+        <h2>📅 Bước 2: Chọn ngày &amp; buổi nghỉ</h2>
+      </div>
+      <div class="bn-card-body">
+        <div class="bn-quick-weeks">
+          <button type="button" class="bn-qwk-btn" data-wk-offset="0">Tuần này</button>
+          <button type="button" class="bn-qwk-btn active" data-wk-offset="1">Tuần tới</button>
+          <button type="button" class="bn-qwk-btn" data-wk-offset="2">Tuần sau nữa</button>
+        </div>
+
+        <div class="bn-wk-nav">
+          <button type="button" id="btnPrevWeek" class="bn-btn bn-btn-sm">‹ Trước</button>
+          <div class="bn-wk-title" id="bnWeekTitle">—</div>
+          <button type="button" id="btnNextWeek" class="bn-btn bn-btn-sm">Sau ›</button>
+        </div>
+
+        <div class="bn-jump-row">
+          <label for="inpJumpDate">📅 Chọn ngày bất kỳ:</label>
+          <input id="inpJumpDate" type="date" />
+        </div>
+
+        <div id="bnWeekBanner" class="bn-banner is-warn bn-hidden"></div>
+        <div id="bnDaysList" class="bn-days-list"></div>
+      </div>
+    </section>
+
+    <!-- Bước 3: Xác nhận giỏ ngày chọn + Mức độ + Lý do + Gửi -->
+    <section id="bnStepSubmit" class="bn-card bn-hidden">
+      <div class="bn-card-head">
+        <h2>📨 Bước 3: Lý do &amp; Gửi đăng ký (<span id="bnDraftCount">0</span> ngày)</h2>
+        <button type="button" id="btnClearDraft" class="bn-btn bn-btn-sm bn-hidden">Bỏ chọn hết</button>
+      </div>
+      <div class="bn-card-body">
+        <div id="bnBasketEmpty" style="font-size:13px;color:#64748b;text-align:center;padding:6px 0;">
+          Chạm vào <strong>Cả ngày / Sáng / Chiều / Tiết lẻ</strong> ở Bước 2 để chọn 1 hoặc nhiều ngày (có thể chọn xuyên nhiều tuần).
+        </div>
+        <div id="bnBasketList" class="bn-basket-list"></div>
+
+        <div class="bn-field">
+          <span class="bn-label">Mức độ ưu tiên xếp TKB</span>
+          <div class="bn-prio-grid">
+            <button type="button" class="bn-prio-btn is-must active" data-prio="must">🔴 Bắt buộc nghỉ</button>
+            <button type="button" class="bn-prio-btn is-prefer" data-prio="prefer">🟡 Xin hạn chế xếp</button>
+          </div>
+        </div>
+
+        <div class="bn-field">
+          <label class="bn-label" for="inpReason">Lý do ngắn gọn</label>
+          <div class="bn-reason-chips" id="bnReasonChips">
+            <button type="button" class="bn-chip" data-r="Công tác / Tập huấn">Công tác / Tập huấn</button>
+            <button type="button" class="bn-chip" data-r="Khám bệnh">Khám bệnh</button>
+            <button type="button" class="bn-chip" data-r="Việc gia đình">Việc gia đình</button>
+            <button type="button" class="bn-chip" data-r="Coi / Chấm thi">Coi / Chấm thi</button>
+            <button type="button" class="bn-chip" data-r="Họp chuyên môn">Họp chuyên môn</button>
+          </div>
+          <textarea id="inpReason" class="bn-textarea" maxlength="240" placeholder="VD: Đi tập huấn Sở GD&ĐT, khám sức khỏe định kỳ..."></textarea>
+        </div>
+
+        <div id="bnSubmitErr" class="bn-banner is-danger bn-hidden"></div>
+        <button type="button" id="btnSubmitLeave" class="bn-btn bn-btn-teal" disabled>📨 Gửi đăng ký nghỉ</button>
+      </div>
+    </section>
+
+    <div class="bn-foot">Hệ thống TKB All-in-One • Trường THPT Sáng Sơn</div>
+  </main>
+
+  <div id="bnConfirmBg" class="bn-modal-bg" role="dialog" aria-modal="true">
+    <div class="bn-modal-box">
+      <h3 id="bnConfirmTitle">Xác nhận</h3>
+      <p id="bnConfirmText"></p>
+      <div class="bn-row-2">
+        <button type="button" id="bnConfirmCancel" class="bn-btn">Quay lại</button>
+        <button type="button" id="bnConfirmOk" class="bn-btn bn-btn-danger-soft">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PREF_KEY = 'tkb_leave_teacher_pref_v1';
+      const DAY_NAMES = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const DAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+      const state = {
+        apiUrl: '',
+        formKey: '',
+        todayIso: '',
+        accepting: true,
+        lockedWeeks: {},
+        teachers: [],
+        verifiedTeacher: null,
+        verifiedPin: '',
+        myEntries: [],
+        currentWeekMon: '',
+        drafts: {}, // dateIso -> { date, scope, morningPeriods, afternoonPeriods }
+        expandedPeriodDate: '',
+        priority: 'must'
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(s) {
+        return String(s === undefined || s === null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function stripVi(s) {
+        return String(s || '')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+          .toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+
+      function parseIso(iso) {
+        const p = String(iso || '').split('-');
+        if (p.length !== 3) return null;
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0);
+      }
+
+      function toIso(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysIso(iso, delta) {
+        const d = parseIso(iso);
+        if (!d) return iso;
+        d.setDate(d.getDate() + delta);
+        return toIso(d);
+      }
+
+      function getMondayIso(iso) {
+        const d = parseIso(iso);
+        if (!d) return iso;
+        const dow = d.getDay();
+        const diff = dow === 0 ? -6 : 1 - dow;
+        d.setDate(d.getDate() + diff);
+        return toIso(d);
+      }
+
+      function fmtDdMm(iso) {
+        const p = String(iso || '').split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
+      }
+
+      function fmtDayFull(iso) {
+        const d = parseIso(iso);
+        if (!d) return iso;
+        return `${DAY_NAMES[d.getDay()]}, ${fmtDdMm(iso)}`;
+      }
+
+      function fmtDayShort(iso) {
+        const d = parseIso(iso);
+        if (!d) return iso;
+        return `${DAY_SHORT[d.getDay()]} ${fmtDdMm(iso)}`;
+      }
+
+      function describeScope(item) {
+        if (!item) return '';
+        if (item.scope === 'full') return 'Cả ngày (Sáng + Chiều)';
+        if (item.scope === 'morning') return 'Buổi Sáng (T1–T5)';
+        if (item.scope === 'afternoon') return 'Buổi Chiều (T1–T5)';
+        const parts = [];
+        const m = Array.isArray(item.morningPeriods) ? item.morningPeriods : [];
+        const a = Array.isArray(item.afternoonPeriods) ? item.afternoonPeriods : [];
+        if (m.length === 5) parts.push('Sáng cả buổi');
+        else if (m.length) parts.push('Sáng T' + m.join(','));
+        if (a.length === 5) parts.push('Chiều cả buổi');
+        else if (a.length) parts.push('Chiều T' + a.join(','));
+        return parts.join(' + ') || 'Chưa chọn tiết';
+      }
+
+      function resolveApiConfig() {
+        const sp = new URLSearchParams(window.location.search);
+        const sId = (sp.get('s') || '').trim();
+        const rawApi = (sp.get('api') || '').trim();
+        const k = (sp.get('k') || '').trim();
+        let apiUrl = '';
+        if (sId && /^[A-Za-z0-9_-]{20,}$/.test(sId)) {
+          apiUrl = `https://script.google.com/macros/s/${sId}/exec`;
+        } else if (rawApi) {
+          const isGas = /^https:\/\/script\.google\.com\/macros\/s\//i.test(rawApi);
+          const isLocalTest = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+            && (rawApi.startsWith('/') || /^http:\/\/(127\.0\.0\.1|localhost):\d+\//i.test(rawApi));
+          if (isGas || isLocalTest) apiUrl = rawApi;
+        }
+        return { apiUrl, formKey: k };
+      }
+
+      async function callApi(bodyObj) {
+        const resp = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ formKey: state.formKey }, bodyObj)),
+          redirect: 'follow'
+        });
+        const txt = await resp.text();
+        let json = null;
+        try { json = JSON.parse(txt); } catch (_) {
+          throw new Error('Không đọc được phản hồi máy chủ. Vui lòng thử lại sau vài giây.');
+        }
+        return json;
+      }
+
+      function showConfirm(title, text) {
+        return new Promise((resolve) => {
+          $('bnConfirmTitle').textContent = title;
+          $('bnConfirmText').textContent = text;
+          const bg = $('bnConfirmBg');
+          bg.classList.add('open');
+          const cleanup = (ans) => {
+            bg.classList.remove('open');
+            $('bnConfirmOk').onclick = null;
+            $('bnConfirmCancel').onclick = null;
+            bg.onclick = null;
+            resolve(ans);
+          };
+          $('bnConfirmOk').onclick = () => cleanup(true);
+          $('bnConfirmCancel').onclick = () => cleanup(false);
+          bg.onclick = (e) => { if (e.target === bg) cleanup(false); };
+        });
+      }
+
+      function showFatal(msg) {
+        $('bnLoadingCard').classList.add('bn-hidden');
+        $('bnFatalMsg').textContent = msg;
+        $('bnFatalCard').classList.remove('bn-hidden');
+      }
+
+      function populateTeacherFilters() {
+        const depts = Array.from(new Set(state.teachers.map((t) => t.dept).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+        const selDept = $('selDept');
+        selDept.innerHTML = '<option value="">Tất cả Tổ CM (' + state.teachers.length + ' GV)</option>' +
+          depts.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        renderTeacherSelect();
+      }
+
+      function renderTeacherSelect(preserveVal) {
+        const dept = $('selDept').value;
+        const q = stripVi($('inpTeaSearch').value);
+        const sel = $('selTeacher');
+        const cur = preserveVal !== undefined ? preserveVal : sel.value;
+        const list = state.teachers.filter((t) => {
+          if (dept && t.dept !== dept) return false;
+          if (q && !stripVi(`${t.displayName} ${t.name} ${t.dept}`).includes(q)) return false;
+          return true;
+        });
+        sel.innerHTML = '<option value="">-- Chọn tên của Thầy/Cô (' + list.length + ') --</option>' +
+          list.map((t) => {
+            const label = t.displayName && t.displayName !== t.name
+              ? `${t.displayName} (${t.name})${t.dept ? ' — ' + t.dept : ''}`
+              : `${t.name}${t.dept ? ' — ' + t.dept : ''}`;
+            return `<option value="${escapeHtml(t.name)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        if (cur && list.some((t) => t.name === cur)) sel.value = cur;
+        updateAuthStepForSelection();
+      }
+
+      function updateAuthStepForSelection() {
+        const name = $('selTeacher').value;
+        const t = state.teachers.find((x) => x.name === name) || null;
+        $('bnAuthErr').classList.add('bn-hidden');
+        if (!t) {
+          $('bnPinWrap').classList.add('bn-hidden');
+          $('bnNoPinWrap').classList.add('bn-hidden');
+          return;
+        }
+        if (t.hasPhone) {
+          $('bnPinPrompt').textContent = `🔐 Nhập 4 số cuối SĐT của ${t.displayName || t.name} để xác nhận:`;
+          $('bnPinWrap').classList.remove('bn-hidden');
+          $('bnNoPinWrap').classList.add('bn-hidden');
+          $('inpPin4').value = '';
+          $('inpPin4').focus();
+        } else {
+          $('bnPinWrap').classList.add('bn-hidden');
+          $('bnNoPinWrap').classList.remove('bn-hidden');
+        }
+      }
+
+      async function doVerifyTeacher() {
+        const name = $('selTeacher').value;
+        const t = state.teachers.find((x) => x.name === name);
+        if (!t) return;
+        const pin = t.hasPhone ? $('inpPin4').value.replace(/\D+/g, '').slice(-4) : '';
+        if (t.hasPhone && pin.length !== 4) {
+          $('bnAuthErr').textContent = 'Vui lòng nhập đủ 4 số cuối SĐT của Thầy/Cô.';
+          $('bnAuthErr').classList.remove('bn-hidden');
+          return;
+        }
+        const btn = t.hasPhone ? $('btnVerifyTeacher') : $('btnVerifyNoPin');
+        btn.disabled = true;
+        const oldTxt = btn.textContent;
+        btn.textContent = 'Đang xác nhận...';
+        $('bnAuthErr').classList.add('bn-hidden');
+        try {
+          const res = await callApi({
+            action: 'leavePublicLookup',
+            teacherName: t.name,
+            phoneLast4: pin
+          });
+          if (!res || !res.ok) {
+            $('bnAuthErr').textContent = (res && res.error) || 'Không thể xác nhận thông tin.';
+            $('bnAuthErr').classList.remove('bn-hidden');
+            return;
+          }
+          state.verifiedTeacher = t;
+          state.verifiedPin = pin;
+          state.myEntries = Array.isArray(res.entries) ? res.entries : [];
+          if (res.lockedWeeks) state.lockedWeeks = res.lockedWeeks;
+          if (res.today) state.todayIso = res.today;
+          try { localStorage.setItem(PREF_KEY, JSON.stringify({ name: t.name, dept: t.dept })); } catch (_) {}
+          enterWorkspace();
+        } catch (err) {
+          $('bnAuthErr').textContent = err.message || String(err);
+          $('bnAuthErr').classList.remove('bn-hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldTxt;
+        }
+      }
+
+      function enterWorkspace() {
+        const t = state.verifiedTeacher;
+        $('bnStepAuth').classList.add('bn-hidden');
+        $('bnIdentityCard').classList.remove('bn-hidden');
+        $('bnIdName').textContent = `👤 ${t.displayName || t.name}${t.displayName && t.displayName !== t.name ? ' (' + t.name + ')' : ''}`;
+        $('bnIdDept').textContent = t.dept ? `Tổ ${t.dept}` : 'Giáo viên nhà trường';
+
+        if (!state.currentWeekMon) {
+          const thisMon = getMondayIso(state.todayIso);
+          state.currentWeekMon = addDaysIso(thisMon, 7); // Mặc định mở Tuần tới
+        }
+        $('inpJumpDate').min = state.todayIso;
+        renderMyEntries();
+        if (state.accepting) {
+          $('bnStepPick').classList.remove('bn-hidden');
+          $('bnStepSubmit').classList.remove('bn-hidden');
+          renderWeekView();
+          renderBasket();
+        } else {
+          $('bnStepPick').classList.add('bn-hidden');
+          $('bnStepSubmit').classList.add('bn-hidden');
+        }
+      }
+
+      function renderMyEntries() {
+        const list = state.myEntries || [];
+        $('bnMyEntriesCount').textContent = String(list.length);
+        if (!list.length) {
+          $('bnMyEntriesCard').classList.add('bn-hidden');
+          return;
+        }
+        $('bnMyEntriesCard').classList.remove('bn-hidden');
+        const box = $('bnMyEntriesList');
+        box.innerHTML = list.map((e) => {
+          const wkLocked = !!(state.lockedWeeks && state.lockedWeeks[e.weekStart]);
+          const isFinal = wkLocked || e.status === 'applied' || e.status === 'substituted';
+          let badge = '<span class="bn-tag is-pending">⏳ Chờ xếp TKB</span>';
+          if (e.status === 'applied') badge = '<span class="bn-tag is-saved">✅ Đã đưa vào TKB</span>';
+          else if (e.status === 'substituted') badge = '<span class="bn-tag is-saved">🔄 Đã xếp dạy thay</span>';
+          else if (e.status === 'rejected') badge = '<span class="bn-tag is-locked">✕ Không duyệt</span>';
+          else if (wkLocked) badge = '<span class="bn-tag is-locked">🔒 Tuần đã khóa</span>';
+
+          const prioTxt = e.priority === 'prefer' ? '🟡 Xin hạn chế xếp' : '🔴 Bắt buộc nghỉ';
+          return `
+            <div class="bn-entry-item">
+              <div class="bn-entry-top">
+                <span class="bn-entry-date">${escapeHtml(fmtDayFull(e.date))}</span>
+                ${badge}
+              </div>
+              <div class="bn-entry-detail">${escapeHtml(describeScope(e))} • ${prioTxt}</div>
+              ${e.reason ? `<div class="bn-entry-reason">Lý do: ${escapeHtml(e.reason)}</div>` : ''}
+              ${e.adminNote ? `<div class="bn-entry-detail" style="color:#1e40af;">Ghi chú BGH: ${escapeHtml(e.adminNote)}</div>` : ''}
+              ${!isFinal && state.accepting ? `
+                <div class="bn-entry-acts">
+                  <button type="button" class="bn-btn bn-btn-sm" data-edit-id="${escapeHtml(e.id)}">✏️ Sửa</button>
+                  <button type="button" class="bn-btn bn-btn-sm bn-btn-danger-soft" data-del-id="${escapeHtml(e.id)}">🗑️ Hủy ngày này</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        box.querySelectorAll('[data-edit-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ent = state.myEntries.find((x) => x.id === btn.dataset.editId);
+            if (!ent) return;
+            state.currentWeekMon = getMondayIso(ent.date);
+            state.drafts[ent.date] = {
+              date: ent.date,
+              scope: ent.scope || 'full',
+              morningPeriods: Array.isArray(ent.morningPeriods) ? ent.morningPeriods.slice() : [],
+              afternoonPeriods: Array.isArray(ent.afternoonPeriods) ? ent.afternoonPeriods.slice() : []
+            };
+            if (ent.scope === 'periods') state.expandedPeriodDate = ent.date;
+            if (ent.priority) setPriority(ent.priority);
+            if (ent.reason) $('inpReason').value = ent.reason;
+            renderWeekView(ent.date);
+            renderBasket();
+            $('bnStepPick').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        box.querySelectorAll('[data-del-id]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const ent = state.myEntries.find((x) => x.id === btn.dataset.delId);
+            if (!ent) return;
+            const ok = await showConfirm('Hủy đăng ký nghỉ?', `Xóa ngày nghỉ ${fmtDayFull(ent.date)} (${describeScope(ent)}) khỏi danh sách?`);
+            if (!ok) return;
+            btn.disabled = true;
+            try {
+              const res = await callApi({
+                action: 'leavePublicDelete',
+                teacherName: state.verifiedTeacher.name,
+                phoneLast4: state.verifiedPin,
+                entryId: ent.id
+              });
+              if (!res || !res.ok) {
+                $('bnSubmitErr').textContent = (res && res.error) || 'Không thể hủy mục này.';
+                $('bnSubmitErr').classList.remove('bn-hidden');
+                return;
+              }
+              state.myEntries = Array.isArray(res.entries) ? res.entries : [];
+              renderMyEntries();
+              renderWeekView();
+            } catch (err) {
+              $('bnSubmitErr').textContent = err.message || String(err);
+              $('bnSubmitErr').classList.remove('bn-hidden');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      function renderWeekView(highlightDate) {
+        const thisMon = getMondayIso(state.todayIso);
+        const curMon = state.currentWeekMon;
+        const satIso = addDaysIso(curMon, 5);
+        const diffWeeks = Math.round((parseIso(curMon) - parseIso(thisMon)) / (7 * 86400000));
+
+        let wkPrefix = 'Tuần ';
+        if (diffWeeks === 0) wkPrefix = 'Tuần này • ';
+        else if (diffWeeks === 1) wkPrefix = 'Tuần tới • ';
+        else if (diffWeeks === 2) wkPrefix = 'Tuần sau nữa • ';
+        $('bnWeekTitle').textContent = `${wkPrefix}${fmtDdMm(curMon)} – ${fmtDdMm(satIso)}`;
+
+        document.querySelectorAll('.bn-qwk-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.wkOffset) === diffWeeks);
+        });
+        $('btnPrevWeek').disabled = diffWeeks <= 0;
+
+        const wkLocked = !!(state.lockedWeeks && state.lockedWeeks[curMon]);
+        const banner = $('bnWeekBanner');
+        if (wkLocked) {
+          const lNote = state.lockedWeeks[curMon].note || 'Tuần này đã chốt TKB.';
+          banner.className = 'bn-banner is-danger';
+          banner.textContent = `🔒 ${lNote} Vui lòng liên hệ trực tiếp BGH/Giáo vụ nếu có thay đổi.`;
+        } else if (diffWeeks === 0) {
+          banner.className = 'bn-banner is-warn';
+          banner.textContent = '⚠️ Ngày trong tuần đang học — sau khi gửi, Thầy/Cô nhớ báo thêm cho BGH để kịp bố trí dạy thay.';
+        } else {
+          banner.className = 'bn-banner bn-hidden';
+        }
+
+        const existingByDate = {};
+        (state.myEntries || []).forEach((e) => { existingByDate[e.date] = e; });
+
+        const cardsHtml = [];
+        for (let i = 0; i < 6; i++) {
+          const dIso = addDaysIso(curMon, i);
+          const isPast = dIso < state.todayIso;
+          const isToday = dIso === state.todayIso;
+          const existing = existingByDate[dIso] || null;
+          const entryLocked = !!(existing && (existing.status === 'applied' || existing.status === 'substituted'));
+          const disabled = isPast || wkLocked || entryLocked;
+          const draft = state.drafts[dIso] || null;
+          const isExpanded = state.expandedPeriodDate === dIso;
+
+          let tags = '';
+          if (isToday) tags += '<span class="bn-tag is-today">Hôm nay</span>';
+          if (isPast) tags += '<span class="bn-tag is-past">Đã qua</span>';
+          if (existing) {
+            if (entryLocked) tags += '<span class="bn-tag is-saved">✅ Đã chốt TKB</span>';
+            else tags += '<span class="bn-tag is-pending">⏳ Đã gửi</span>';
+          }
+          if (wkLocked && !isPast) tags += '<span class="bn-tag is-locked">🔒 Đã khóa</span>';
+
+          const sc = draft ? draft.scope : '';
+          const mSet = new Set(draft && Array.isArray(draft.morningPeriods) ? draft.morningPeriods : []);
+          const aSet = new Set(draft && Array.isArray(draft.afternoonPeriods) ? draft.afternoonPeriods : []);
+
+          const periodsHtml = (!disabled && isExpanded) ? `
+            <div class="bn-periods-panel">
+              <div class="bn-p-row">
+                <span class="bn-p-lbl">Sáng:</span>
+                <div class="bn-p-grid">
+                  ${[1,2,3,4,5].map((p) => `<button type="button" class="bn-p-btn ${mSet.has(p) ? 'active' : ''}" data-d="${dIso}" data-sess="m" data-p="${p}">T${p}</button>`).join('')}
+                </div>
+              </div>
+              <div class="bn-p-row">
+                <span class="bn-p-lbl">Chiều:</span>
+                <div class="bn-p-grid">
+                  ${[1,2,3,4,5].map((p) => `<button type="button" class="bn-p-btn ${aSet.has(p) ? 'active' : ''}" data-d="${dIso}" data-sess="a" data-p="${p}">T${p}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          ` : '';
+
+          cardsHtml.push(`
+            <div class="bn-day-card ${draft ? 'is-selected' : ''} ${isPast ? 'is-past' : ''} ${(wkLocked || entryLocked) && !isPast ? 'is-locked-day' : ''} ${highlightDate === dIso ? 'is-flash' : ''}" data-day-card="${dIso}">
+              <div class="bn-day-head">
+                <div class="bn-day-lbl">${escapeHtml(fmtDayFull(dIso))} ${tags}</div>
+              </div>
+              <div class="bn-day-scopes">
+                <button type="button" class="bn-sc-btn ${sc === 'full' ? 'active' : ''}" data-pick-date="${dIso}" data-scope="full" ${disabled ? 'disabled' : ''}>Cả ngày</button>
+                <button type="button" class="bn-sc-btn ${sc === 'morning' ? 'active' : ''}" data-pick-date="${dIso}" data-scope="morning" ${disabled ? 'disabled' : ''}>Sáng</button>
+                <button type="button" class="bn-sc-btn ${sc === 'afternoon' ? 'active' : ''}" data-pick-date="${dIso}" data-scope="afternoon" ${disabled ? 'disabled' : ''}>Chiều</button>
+                <button type="button" class="bn-sc-btn ${sc === 'periods' || isExpanded ? 'active' : ''}" data-pick-date="${dIso}" data-scope="periods" ${disabled ? 'disabled' : ''}>Tiết lẻ ${isExpanded ? '▴' : '▾'}</button>
+              </div>
+              ${periodsHtml}
+            </div>
+          `);
+        }
+
+        const listEl = $('bnDaysList');
+        listEl.innerHTML = cardsHtml.join('');
+
+        listEl.querySelectorAll('[data-pick-date]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dIso = btn.dataset.pickDate;
+            const sc = btn.dataset.scope;
+            if (sc === 'periods') {
+              state.expandedPeriodDate = (state.expandedPeriodDate === dIso) ? '' : dIso;
+              if (!state.drafts[dIso] && state.expandedPeriodDate === dIso) {
+                state.drafts[dIso] = { date: dIso, scope: 'periods', morningPeriods: [], afternoonPeriods: [] };
+              }
+              renderWeekView();
+              renderBasket();
+              return;
+            }
+            const cur = state.drafts[dIso];
+            if (cur && cur.scope === sc) {
+              delete state.drafts[dIso];
+            } else {
+              state.drafts[dIso] = {
+                date: dIso,
+                scope: sc,
+                morningPeriods: (sc === 'full' || sc === 'morning') ? [1, 2, 3, 4, 5] : [],
+                afternoonPeriods: (sc === 'full' || sc === 'afternoon') ? [1, 2, 3, 4, 5] : []
+              };
+            }
+            if (state.expandedPeriodDate === dIso) state.expandedPeriodDate = '';
+            renderWeekView();
+            renderBasket();
+          });
+        });
+
+        listEl.querySelectorAll('.bn-p-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dIso = btn.dataset.d;
+            const sess = btn.dataset.sess;
+            const p = Number(btn.dataset.p);
+            const cur = state.drafts[dIso] || { date: dIso, scope: 'periods', morningPeriods: [], afternoonPeriods: [] };
+            const arrKey = sess === 'm' ? 'morningPeriods' : 'afternoonPeriods';
+            const set = new Set(cur[arrKey] || []);
+            if (set.has(p)) set.delete(p); else set.add(p);
+            cur[arrKey] = Array.from(set).sort((a, b) => a - b);
+            cur.scope = 'periods';
+            if (cur.morningPeriods.length === 5 && cur.afternoonPeriods.length === 5) cur.scope = 'full';
+            else if (cur.morningPeriods.length === 5 && cur.afternoonPeriods.length === 0) cur.scope = 'morning';
+            else if (cur.afternoonPeriods.length === 5 && cur.morningPeriods.length === 0) cur.scope = 'afternoon';
+            if (!cur.morningPeriods.length && !cur.afternoonPeriods.length) delete state.drafts[dIso];
+            else state.drafts[dIso] = cur;
+            renderWeekView();
+            renderBasket();
+          });
+        });
+      }
+
+      function getValidDraftList() {
+        return Object.values(state.drafts)
+          .filter((it) => it && ((it.morningPeriods && it.morningPeriods.length) || (it.afternoonPeriods && it.afternoonPeriods.length)))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function renderBasket() {
+        const items = getValidDraftList();
+        $('bnDraftCount').textContent = String(items.length);
+        $('btnClearDraft').classList.toggle('bn-hidden', items.length === 0);
+        $('bnBasketEmpty').classList.toggle('bn-hidden', items.length > 0);
+        $('btnSubmitLeave').disabled = items.length === 0;
+        $('btnSubmitLeave').textContent = items.length > 0
+          ? `📨 Gửi đăng ký nghỉ (${items.length} ngày)`
+          : '📨 Gửi đăng ký nghỉ';
+
+        const box = $('bnBasketList');
+        box.innerHTML = items.map((it) => `
+          <div class="bn-basket-item">
+            <div>
+              <strong>${escapeHtml(fmtDayShort(it.date))}</strong> — ${escapeHtml(describeScope(it))}
+            </div>
+            <button type="button" class="bn-basket-rm" data-rm-date="${escapeHtml(it.date)}" aria-label="Bỏ ngày này">✕</button>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-rm-date]').forEach((b) => {
+          b.addEventListener('click', () => {
+            delete state.drafts[b.dataset.rmDate];
+            renderWeekView();
+            renderBasket();
+          });
+        });
+      }
+
+      function setPriority(prio) {
+        state.priority = prio === 'prefer' ? 'prefer' : 'must';
+        document.querySelectorAll('.bn-prio-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.prio === state.priority);
+        });
+      }
+
+      async function doSubmitLeave() {
+        const items = getValidDraftList();
+        if (!items.length || !state.verifiedTeacher) return;
+        const reason = ($('inpReason').value || '').trim();
+        const btn = $('btnSubmitLeave');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi lên hệ thống...';
+        $('bnSubmitErr').classList.add('bn-hidden');
+        $('bnSubmitResult').classList.add('bn-hidden');
+
+        try {
+          const payloadItems = items.map((it) => ({
+            date: it.date,
+            scope: it.scope,
+            morningPeriods: it.morningPeriods,
+            afternoonPeriods: it.afternoonPeriods,
+            priority: state.priority,
+            reason
+          }));
+          const res = await callApi({
+            action: 'leavePublicSubmit',
+            teacherName: state.verifiedTeacher.name,
+            phoneLast4: state.verifiedPin,
+            reason,
+            items: payloadItems
+          });
+          if (!res || !res.ok) {
+            $('bnSubmitErr').textContent = (res && res.error) || 'Gửi đăng ký thất bại. Vui lòng thử lại.';
+            $('bnSubmitErr').classList.remove('bn-hidden');
+            return;
+          }
+          state.myEntries = Array.isArray(res.entries) ? res.entries : state.myEntries;
+          state.drafts = {};
+          state.expandedPeriodDate = '';
+          $('inpReason').value = '';
+          const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+          let msg = `✅ Đã ghi nhận thành công ${res.savedCount} ngày báo nghỉ lúc ${nowStr}!`;
+          if (Array.isArray(res.rejected) && res.rejected.length) {
+            msg += ' (Bỏ qua ' + res.rejected.length + ' ngày bị khóa: ' + res.rejected.map((r) => fmtDdMm(r.date)).join(', ') + ')';
+          }
+          $('bnSubmitResult').textContent = msg;
+          $('bnSubmitResult').classList.remove('bn-hidden');
+          renderMyEntries();
+          renderWeekView();
+          renderBasket();
+          $('bnSubmitResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (err) {
+          $('bnSubmitErr').textContent = err.message || String(err);
+          $('bnSubmitErr').classList.remove('bn-hidden');
+        } finally {
+          renderBasket();
+        }
+      }
+
+      function wireEvents() {
+        $('selDept').addEventListener('change', () => renderTeacherSelect());
+        $('inpTeaSearch').addEventListener('input', () => renderTeacherSelect());
+        $('selTeacher').addEventListener('change', updateAuthStepForSelection);
+        $('btnVerifyTeacher').addEventListener('click', doVerifyTeacher);
+        $('btnVerifyNoPin').addEventListener('click', doVerifyTeacher);
+        $('inpPin4').addEventListener('keydown', (e) => { if (e.key === 'Enter') doVerifyTeacher(); });
+
+        $('btnChangeTeacher').addEventListener('click', () => {
+          state.verifiedTeacher = null;
+          state.verifiedPin = '';
+          state.myEntries = [];
+          state.drafts = {};
+          $('bnIdentityCard').classList.add('bn-hidden');
+          $('bnMyEntriesCard').classList.add('bn-hidden');
+          $('bnStepPick').classList.add('bn-hidden');
+          $('bnStepSubmit').classList.add('bn-hidden');
+          $('bnSubmitResult').classList.add('bn-hidden');
+          $('bnStepAuth').classList.remove('bn-hidden');
+          updateAuthStepForSelection();
+        });
+
+        $('btnRefreshMine').addEventListener('click', async () => {
+          if (!state.verifiedTeacher) return;
+          $('btnRefreshMine').disabled = true;
+          try {
+            const res = await callApi({
+              action: 'leavePublicLookup',
+              teacherName: state.verifiedTeacher.name,
+              phoneLast4: state.verifiedPin
+            });
+            if (res && res.ok) {
+              state.myEntries = Array.isArray(res.entries) ? res.entries : [];
+              if (res.lockedWeeks) state.lockedWeeks = res.lockedWeeks;
+              renderMyEntries();
+              renderWeekView();
+            }
+          } catch (_) {}
+          $('btnRefreshMine').disabled = false;
+        });
+
+        document.querySelectorAll('.bn-qwk-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const thisMon = getMondayIso(state.todayIso);
+            state.currentWeekMon = addDaysIso(thisMon, Number(btn.dataset.wkOffset) * 7);
+            renderWeekView();
+          });
+        });
+
+        $('btnPrevWeek').addEventListener('click', () => {
+          const thisMon = getMondayIso(state.todayIso);
+          const prev = addDaysIso(state.currentWeekMon, -7);
+          if (prev >= thisMon) {
+            state.currentWeekMon = prev;
+            renderWeekView();
+          }
+        });
+        $('btnNextWeek').addEventListener('click', () => {
+          state.currentWeekMon = addDaysIso(state.currentWeekMon, 7);
+          renderWeekView();
+        });
+
+        $('inpJumpDate').addEventListener('change', (e) => {
+          const val = String(e.target.value || '').trim();
+          if (!val) return;
+          if (val < state.todayIso) {
+            $('bnWeekBanner').className = 'bn-banner is-warn';
+            $('bnWeekBanner').textContent = '⚠️ Vui lòng chọn từ hôm nay trở đi.';
+            return;
+          }
+          const d = parseIso(val);
+          if (d && d.getDay() === 0) {
+            $('bnWeekBanner').className = 'bn-banner is-warn';
+            $('bnWeekBanner').textContent = '⚠️ Chủ Nhật trường nghỉ học — vui lòng chọn từ Thứ 2 đến Thứ 7.';
+            return;
+          }
+          state.currentWeekMon = getMondayIso(val);
+          renderWeekView(val);
+          const card = document.querySelector(`[data-day-card="${val}"]`);
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        $('btnClearDraft').addEventListener('click', () => {
+          state.drafts = {};
+          state.expandedPeriodDate = '';
+          renderWeekView();
+          renderBasket();
+        });
+
+        document.querySelectorAll('.bn-prio-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setPriority(btn.dataset.prio));
+        });
+
+        $('bnReasonChips').querySelectorAll('.bn-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const inp = $('inpReason');
+            const cur = inp.value.trim();
+            const txt = chip.dataset.r || '';
+            inp.value = cur && !cur.includes(txt) ? `${cur}; ${txt}` : txt;
+          });
+        });
+
+        $('btnSubmitLeave').addEventListener('click', doSubmitLeave);
+      }
+
+      async function boot() {
+        wireEvents();
+        const cfg = resolveApiConfig();
+        if (!cfg.apiUrl || !cfg.formKey) {
+          showFatal('Link đăng ký báo nghỉ bị thiếu tham số. Vui lòng mở đúng đường link nhà trường gửi qua Zalo.');
+          return;
+        }
+        state.apiUrl = cfg.apiUrl;
+        state.formKey = cfg.formKey;
+        try {
+          const meta = await callApi({ action: 'leavePublicMeta' });
+          if (!meta || !meta.ok) {
+            showFatal((meta && meta.error) || 'Không tải được dữ liệu biểu mẫu báo nghỉ.');
+            return;
+          }
+          state.todayIso = meta.today || toIso(new Date());
+          state.accepting = meta.accepting !== false;
+          state.lockedWeeks = meta.lockedWeeks || {};
+          state.teachers = Array.isArray(meta.teachers) ? meta.teachers : [];
+
+          if (meta.schoolName) {
+            $('bnOrgLabel').textContent = `SỞ GD&ĐT PHÚ THỌ • ${meta.schoolName.toUpperCase()}`;
+            document.title = `Đăng ký Báo nghỉ GV — ${meta.schoolName}`;
+          }
+          if (meta.note) {
+            $('bnNoticeBox').textContent = '📌 ' + meta.note;
+            $('bnNoticeBox').classList.remove('bn-hidden');
+          }
+          if (!state.accepting) {
+            $('bnClosedBox').classList.remove('bn-hidden');
+          }
+
+          $('bnLoadingCard').classList.add('bn-hidden');
+          if (!state.teachers.length) {
+            showFatal('Nhà trường chưa đồng bộ danh sách Giáo viên lên biểu mẫu. Vui lòng liên hệ Giáo vụ.');
+            return;
+          }
+
+          populateTeacherFilters();
+          $('bnStepAuth').classList.remove('bn-hidden');
+
+          try {
+            const saved = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+            if (saved && saved.name && state.teachers.some((t) => t.name === saved.name)) {
+              if (saved.dept) $('selDept').value = saved.dept;
+              renderTeacherSelect(saved.name);
+            }
+          } catch (_) {}
+        } catch (err) {
+          showFatal('Lỗi kết nối máy chủ: ' + (err.message || err));
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

@@ -2397,8 +2397,32 @@
       ? `<div class="thc-ops-row thc-ops-alerts">${actionAlertsHtml}</div>`
       : '';
 
+    // Dòng tổng hợp Báo nghỉ GV tuần tới & sắp tới (từ LeavePlanner trên Web)
+    const lvSum = (global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function')
+      ? global.LeavePlanner.getSummary()
+      : null;
+    const lvPending = lvSum ? (lvSum.pendingCount || 0) : 0;
+    let lvSubText = 'Lấy link gửi GV & xem lịch nghỉ sắp tới';
+    if (lvSum && lvSum.totalUpcoming > 0) {
+      const parts = [];
+      if (lvPending > 0) parts.push(`${lvPending} đơn mới chờ xử lý`);
+      if (lvSum.nextWeekTeachers > 0) parts.push(`Tuần tới: ${lvSum.nextWeekTeachers} GV`);
+      if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
+      if (lvSum.futureCount > 0) parts.push(`Sắp tới: ${lvSum.futureCount} lượt`);
+      lvSubText = parts.join(' • ') || `${lvSum.totalUpcoming} lượt báo nghỉ sắp tới`;
+    }
+    const leaveRowHtml = lvSum
+      ? `<div class="thc-ops-row thc-ops-inline ${lvPending > 0 ? 'is-leave-pending' : ''}">
+          <div class="thc-duty-main">
+            <span class="${lvPending > 0 ? 'thc-ops-lbl is-sub' : 'thc-ops-lbl-muted'}">📝 Báo nghỉ GV sắp tới${lvPending > 0 ? ` <strong>(${lvPending} mới)</strong>` : ''}</span>
+            <span class="thc-duty-line3">${escapeHtml(lvSubText)}</span>
+          </div>
+          <button type="button" class="thc-link-pill ${lvPending > 0 ? 'is-sub' : ''}" id="btnThcOpenLeave">Mở ›</button>
+        </div>`
+      : '';
+
     const alertCnt = actionAlertsHtml ? (actionAlertsHtml.match(/class="thc-alert-row/g) || []).length : 0;
-    const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0);
+    const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0) + (lvPending > 0 ? 1 : 0);
 
     const personalBadgeHtml = personalTodayTotal > 0
       ? `<span class="thc-scope-badge is-personal">${personalTodayTotal} tiết</span>`
@@ -2446,6 +2470,7 @@
           ${examRowHtml}
           ${dutyRowHtml}
           ${subRowHtml}
+          ${leaveRowHtml}
         </div>
       </div>
     `;
@@ -2493,6 +2518,14 @@
         setTimeout(() => {
           document.querySelector('#todayHomeCard .thc-my-box')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 50);
+      });
+    }
+    const openLeaveBtn = card.querySelector('#btnThcOpenLeave');
+    if (openLeaveBtn) {
+      openLeaveBtn.addEventListener('click', () => {
+        if (global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+          global.LeavePlanner.openModal();
+        }
       });
     }
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');

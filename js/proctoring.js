@@ -146,6 +146,58 @@
       .map((x) => x.s);
   }
 
+  function getSlotGradeLabel(slot) {
+    if (!slot) return '';
+    const found = new Set();
+    const extractFromText = (txt) => {
+      const s = String(txt || '');
+      if (/(?:khối|khoi|k)\s*12\b/i.test(s)) found.add('12');
+      if (/(?:khối|khoi|k)\s*11\b/i.test(s)) found.add('11');
+      if (/(?:khối|khoi|k)\s*10\b/i.test(s)) found.add('10');
+    };
+    extractFromText(slot.subject);
+    extractFromText(slot.waveName);
+    if (!found.size && Array.isArray(pState.examWaves) && pState.examWaves.length) {
+      const w = pState.examWaves.find((ew) =>
+        (slot.waveId && ew.id === slot.waveId) ||
+        (slot.waveName && ew.name && String(ew.name).trim() === String(slot.waveName).trim())
+      );
+      if (w) {
+        if (Array.isArray(w.targetGrades)) {
+          w.targetGrades.forEach((g) => {
+            const m = String(g || '').match(/\b(10|11|12)\b/);
+            if (m) found.add(m[1]);
+          });
+        } else if (w.targetGrades) {
+          extractFromText(w.targetGrades);
+        }
+        extractFromText(w.name);
+        if (!found.size && w.roomPrefix) {
+          const pm = String(w.roomPrefix).trim().match(/^(10|11|12)(?:\.|\s|$)/);
+          if (pm) found.add(pm[1]);
+        }
+      }
+    }
+    if (!found.size && slot.roomPrefix) {
+      const pm = String(slot.roomPrefix).trim().match(/^(10|11|12)(?:\.|\s|$)/);
+      if (pm) found.add(pm[1]);
+    }
+    if (!found.size) {
+      const rooms = typeof getRoomsForSlot === 'function' ? getRoomsForSlot(slot) : [];
+      if (Array.isArray(rooms) && rooms.length) {
+        rooms.slice(0, 5).forEach((rm) => {
+          const rmMatch = String(rm || '').trim().match(/^(?:P\.?\s*)?(10|11|12)(?:\.|A|B|C|D|\s|$)/i);
+          if (rmMatch) found.add(rmMatch[1]);
+        });
+      }
+    }
+    if (found.size) {
+      const ordered = ['10', '11', '12'].filter((g) => found.has(g));
+      return `Khối ${ordered.join(', ')}`;
+    }
+    return slot.waveName ? String(slot.waveName).trim() : 'Chung';
+  }
+
   function getAppBridgeState() {
     return global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
       ? global.__TKB_APP_BRIDGE__.getState()
@@ -1672,6 +1724,18 @@
     updateActiveExamBadge();
   }
 
+  function findTeacherByRawName(raw, catalogInput) {
+    const q = stripAccents(String(raw || '').trim());
+    if (!q) return null;
+    const cat = Array.isArray(catalogInput) ? catalogInput : getTeachersCatalog();
+    return cat.find((t) => stripAccents(t.displayName) === q || stripAccents(t.name) === q)
+      || cat.find((t) => {
+        const d = stripAccents(t.displayName);
+        return d && (d.includes(q) || q.includes(d));
+      })
+      || null;
+  }
+
   function getCouncilMatchedTeacherNames(cfg) {
     const c = cfg || getSettings();
     const councilText = stripAccents([c.boardLeader, c.boardViceLeader, c.boardSecretary, c.boardInspector, c.boardSupport].filter(Boolean).join(' , '));
@@ -1796,7 +1860,7 @@
 
   function getExportFileWaveSlug() {
     if (!pState._activeExportScopeLabel) return '';
-    const slug = stripAccents(pState._activeExportScopeLabel).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '');
+    const slug = stripAccents(pState._activeExportScopeLabel).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '');
     return slug ? `-${slug}` : '';
   }
 
@@ -4009,25 +4073,33 @@
             }
           }
           saveState();
-          syncSlotsBackToExamWaves(true);
-          saveState();
-          renderSlotsList();
-          renderExamWavesPlanner();
-          renderTeachersChecklist();
-          renderScheduleAndFairness();
+          syncSlotsBackToExamWaves(false);
+          syncAfterWaveOrSlotChange({ syncWaves: false });
         }
       });
     });
     box.querySelectorAll('.proc-del-slot').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        pState.slots = pState.slots.filter((x) => x.id !== btn.dataset.id);
-        delete pState.assignments[btn.dataset.id];
+      btn.addEventListener('click', async () => {
+        const sid = btn.dataset.id;
+        const target = (pState.slots || []).find((x) => x && x.id === sid);
+        const st = countSlotAssignedAndLocked(sid);
+        if (st.isProtected) {
+          const msg = `CẢNH BÁO: Buổi thi "${target ? `${target.date} (${target.session}) — ${target.subject}` : sid}" đang có ${st.assignedCount} vị trí đã xếp (${st.lockedCount} ô đã khóa)!\n\nXóa buổi này sẽ mất toàn bộ phân công của buổi đó. Bạn có chắc chắn muốn xóa không?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận xóa buổi đã phân công', message: msg, okText: '⚠️ Vẫn xóa buổi', cancelText: 'Hủy (Giữ nguyên)', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
+        pushUndoSnapshot();
+        pState.slots = pState.slots.filter((x) => x.id !== sid);
+        delete pState.assignments[sid];
         Object.keys(pState.lockedCells).forEach((k) => {
-          if (k.startsWith(`${btn.dataset.id}|`)) delete pState.lockedCells[k];
+          if (k.startsWith(`${sid}|`)) delete pState.lockedCells[k];
         });
-        saveState();
-        renderSlotsList();
-        renderScheduleAndFairness();
+        ['slotBusyMap', 'userSlotExemptMap', 'slotPoolPinnedMap', 'slotAutoFilledMap', 'fixedHallMap'].forEach((mk) => {
+          if (pState[mk] && pState[mk][sid] !== undefined) delete pState[mk][sid];
+        });
+        syncAfterWaveOrSlotChange({ syncWaves: true });
       });
     });
     updateCapacityBanner();
@@ -4399,7 +4471,13 @@
     if (!Array.isArray(pState.undoStack)) pState.undoStack = [];
     pState.undoStack.push({
       assignments: JSON.parse(JSON.stringify(pState.assignments || {})),
-      slotBusyMap: JSON.parse(JSON.stringify(pState.slotBusyMap || {}))
+      lockedCells: JSON.parse(JSON.stringify(pState.lockedCells || {})),
+      slots: JSON.parse(JSON.stringify(pState.slots || [])),
+      examWaves: JSON.parse(JSON.stringify(pState.examWaves || [])),
+      slotBusyMap: JSON.parse(JSON.stringify(pState.slotBusyMap || {})),
+      userSlotExemptMap: JSON.parse(JSON.stringify(pState.userSlotExemptMap || {})),
+      slotPoolPinnedMap: JSON.parse(JSON.stringify(pState.slotPoolPinnedMap || {})),
+      slotAutoFilledMap: JSON.parse(JSON.stringify(pState.slotAutoFilledMap || {}))
     });
     if (pState.undoStack.length > 10) pState.undoStack.shift();
     updateUndoBtn();
@@ -4409,11 +4487,17 @@
     if (!pState.undoStack || !pState.undoStack.length) return;
     const snap = pState.undoStack.pop();
     pState.assignments = snap.assignments || {};
+    if (snap.lockedCells !== undefined) pState.lockedCells = snap.lockedCells || {};
+    if (Array.isArray(snap.slots)) pState.slots = snap.slots;
+    if (Array.isArray(snap.examWaves)) pState.examWaves = snap.examWaves;
     pState.slotBusyMap = snap.slotBusyMap || {};
+    if (snap.userSlotExemptMap !== undefined) pState.userSlotExemptMap = snap.userSlotExemptMap || {};
+    if (snap.slotPoolPinnedMap !== undefined) pState.slotPoolPinnedMap = snap.slotPoolPinnedMap || {};
+    if (snap.slotAutoFilledMap !== undefined) pState.slotAutoFilledMap = snap.slotAutoFilledMap || {};
     saveState();
     refresh();
     updateUndoBtn();
-    if (global.showAppToast) global.showAppToast('↩️ Đã khôi phục bảng phân công trước đó!');
+    if (global.showAppToast) global.showAppToast('↩️ Đã khôi phục đầy đủ trạng thái (lịch, đợt, phân công & ô khóa) trước đó!');
   }
 
   function getSlotIntervalMins(slot, cfgInput) {
@@ -6788,6 +6872,8 @@
       const data = pState.assignments[slot.id];
       const di = parseExamDateInfo(slot.date);
       const dateTxt = di.valid ? `${di.weekdayLabel} ${slot.date}` : slot.date;
+      const gradeTag = getSlotGradeLabel(slot);
+      const gradePrefix = gradeTag && gradeTag !== 'Chung' ? `[${gradeTag}] ` : '';
       if (!data) {
         const isPendingTkb = pState.workMode === 'tkb' && slot && slot.tkbSessionId === '__pending_tkb__';
         if (!isPendingTkb && pState.slotBusyMap && pState.slotBusyMap[slot.id]) {
@@ -6798,9 +6884,9 @@
               st.total++;
               if (fixedHallSet.has(st.teacher.name)) {
                 st.hall++;
-                st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang (cố định)`);
+                st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang (cố định)`);
               } else {
-                st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Coi buổi này (chưa xếp phòng)`);
+                st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Coi buổi này (chưa xếp phòng)`);
               }
             }
           });
@@ -6845,7 +6931,7 @@
           if (e.gt1) st.gt1++;
           else if (e.gt2) st.gt2++;
           else if (e.hall) st.hall++;
-          st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session}): ${e.labels.join(' • ')}`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session}): ${e.labels.join(' • ')}`);
         });
         return;
       }
@@ -6854,19 +6940,19 @@
         if (pair[0] && statsMap.has(pair[0])) {
           const st = statsMap.get(pair[0]);
           st.total++; st.gt1++;
-          st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [${slotGtPer >= 2 ? 'GT1' : 'GT'}]`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [${slotGtPer >= 2 ? 'GT1' : 'GT'}]`);
         }
         if (slotGtPer >= 2 && pair[1] && statsMap.has(pair[1])) {
           const st = statsMap.get(pair[1]);
           st.total++; st.gt2++;
-          st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [GT2]`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [GT2]`);
         }
       });
       (data.hall || []).slice(0, getHallCountForSlot(slot, cfg)).forEach((hn) => {
         if (hn && statsMap.has(hn)) {
           const st = statsMap.get(hn);
           st.total++; st.hall++;
-          st.details.push(`Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang`);
         }
       });
     });
@@ -7353,16 +7439,18 @@
     const s0 = [
       [`LỊCH THI CHÍNH THỨC — ${cfg.examTitle.toUpperCase()}`],
       [`Tổng số buổi thi: ${pState.slots.length} buổi`],
-      ['Buổi thi', 'Ngày thi', 'Thứ', 'Buổi', cfg.lblIssueTime, cfg.lblStartTime, cfg.lblDuration, cfg.lblCollectTime, 'Môn thi', 'Số phòng']
+      ['Buổi thi', 'Khối', 'Ngày thi', 'Thứ', 'Buổi', cfg.lblIssueTime, cfg.lblStartTime, cfg.lblDuration, cfg.lblCollectTime, 'Môn thi', 'Số phòng']
     ];
     pState.slots.forEach((slot, sIdx) => {
       const di = parseExamDateInfo(slot.date);
       const et = getSlotExamTimes(slot, cfg);
       const roomCnt = getRoomsForSlot(slot).length;
+      const gradeTxt = getSlotGradeLabel(slot);
       if (et.hasSubExams) {
         et.subExams.forEach((se, k) => {
           s0.push([
             `Buổi ${sIdx + 1}.${k + 1}`,
+            gradeTxt,
             slot.date,
             di.weekdayLabel || '',
             slot.session,
@@ -7377,6 +7465,7 @@
       } else {
         s0.push([
           `Buổi ${sIdx + 1}`,
+          gradeTxt,
           slot.date,
           di.weekdayLabel || '',
           slot.session,
@@ -7391,7 +7480,7 @@
     });
 
     return global.ExcelTkbImporter.createWorkbook([
-      { name: 'Lich_Thi', rows: s0, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [8, 12, 10, 9, 14, 18, 15, 14, 24, 10] } },
+      { name: 'Lich_Thi', rows: s0, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [10, 12, 12, 10, 9, 14, 18, 15, 14, 24, 10] } },
       { name: 'Lich_Coi_Thi', rows: s1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [8, 11, 10, 9, 9, 18, 14, 24, ...(anyTwoGt ? [24] : []), 14] } },
       ...perSlotSheets,
       { name: 'Lich_Theo_GV', rows: s3, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 23, 18, 9, ...pState.slots.map(() => 20)] } },
@@ -7742,14 +7831,15 @@
       const et = getSlotExamTimes(slot, cfg);
       const dateTxt = di.valid ? `${di.weekdayLabel} (${slot.date})` : slot.date;
       const roomCnt = getRoomsForSlot(slot).length;
+      const gradeTxt = getSlotGradeLabel(slot);
       if (et.hasSubExams) {
-        return et.subExams.map((se, k) => `<tr><td style="text-align:center;">${sIdx + 1}.${k + 1}</td><td>${esc(dateTxt)}</td><td style="text-align:center;">${esc(slot.session)}</td><td style="text-align:center;">${esc(se.issueTime)}</td><td style="text-align:center;"><strong>${esc(se.startTime)}</strong></td><td style="text-align:center;">${se.durationMins} phút</td><td style="text-align:center;"><strong>${esc(se.collectTime)}</strong></td><td><strong>${esc(se.subject)}</strong></td><td style="text-align:center;">${roomCnt}</td></tr>`).join('');
+        return et.subExams.map((se, k) => `<tr><td style="text-align:center;">${sIdx + 1}.${k + 1}</td><td style="text-align:center;font-weight:bold;">${esc(gradeTxt)}</td><td>${esc(dateTxt)}</td><td style="text-align:center;">${esc(slot.session)}</td><td style="text-align:center;">${esc(se.issueTime)}</td><td style="text-align:center;"><strong>${esc(se.startTime)}</strong></td><td style="text-align:center;">${se.durationMins} phút</td><td style="text-align:center;"><strong>${esc(se.collectTime)}</strong></td><td><strong>${esc(se.subject)}</strong></td><td style="text-align:center;">${roomCnt}</td></tr>`).join('');
       }
-      return `<tr><td style="text-align:center;">${sIdx + 1}</td><td>${esc(dateTxt)}</td><td style="text-align:center;">${esc(slot.session)}</td><td style="text-align:center;">${esc(et.issueTime)}</td><td style="text-align:center;"><strong>${esc(et.startTime)}</strong></td><td style="text-align:center;">${et.durationMins} phút</td><td style="text-align:center;"><strong>${esc(et.collectTime)}</strong></td><td><strong>${esc(slot.subject)}</strong></td><td style="text-align:center;">${roomCnt}</td></tr>`;
+      return `<tr><td style="text-align:center;">${sIdx + 1}</td><td style="text-align:center;font-weight:bold;">${esc(gradeTxt)}</td><td>${esc(dateTxt)}</td><td style="text-align:center;">${esc(slot.session)}</td><td style="text-align:center;">${esc(et.issueTime)}</td><td style="text-align:center;"><strong>${esc(et.startTime)}</strong></td><td style="text-align:center;">${et.durationMins} phút</td><td style="text-align:center;"><strong>${esc(et.collectTime)}</strong></td><td><strong>${esc(slot.subject)}</strong></td><td style="text-align:center;">${roomCnt}</td></tr>`;
     }).join('');
     const scheduleTableHtml = `
       <h3>LỊCH THI CHÍNH THỨC</h3>
-      <table width="100%" class="tbl"><thead><tr><th style="width:6%;">STT</th><th style="width:17%;">Ngày thi</th><th style="width:7%;">Buổi</th><th style="width:10%;">${esc(cfg.lblIssueTime)}</th><th style="width:10%;">${esc(cfg.lblStartTime)}</th><th style="width:9%;">${esc(cfg.lblDuration)}</th><th style="width:10%;">${esc(cfg.lblCollectTime)}</th><th style="width:24%;">Môn thi</th><th style="width:7%;">Số phòng</th></tr></thead><tbody>${scheduleRows}</tbody></table>
+      <table width="100%" class="tbl"><thead><tr><th style="width:5%;">STT</th><th style="width:9%;">Khối</th><th style="width:15%;">Ngày thi</th><th style="width:7%;">Buổi</th><th style="width:9%;">${esc(cfg.lblIssueTime)}</th><th style="width:9%;">${esc(cfg.lblStartTime)}</th><th style="width:8%;">${esc(cfg.lblDuration)}</th><th style="width:9%;">${esc(cfg.lblCollectTime)}</th><th style="width:22%;">Môn thi</th><th style="width:7%;">Số phòng</th></tr></thead><tbody>${scheduleRows}</tbody></table>
     `;
 
     const blocks = pState.slots.map((slot, sIdx) => {
@@ -9282,18 +9372,34 @@
       if ($(id)) $(id).addEventListener('change', autoCalcAllWorkTimes);
     });
     if ($('btnProcClearSlots')) {
-      $('btnProcClearSlots').addEventListener('click', () => {
-        pState.slots = [];
+      $('btnProcClearSlots').addEventListener('click', async () => {
+        if (!Array.isArray(pState.slots) || !pState.slots.length) return;
+        let protSlots = 0;
+        let protLocked = 0;
+        pState.slots.forEach((s) => {
+          const st = countSlotAssignedAndLocked(s && s.id);
+          if (st.isProtected) protSlots++;
+          protLocked += st.lockedCount;
+        });
+        const msg = protSlots > 0
+          ? `CẢNH BÁO: Lịch hiện tại có ${pState.slots.length} buổi, trong đó ${protSlots} buổi đã phân công/khóa (${protLocked} ô đã khóa)!\n\nXóa hết sẽ xóa sạch toàn bộ lịch thi, phân công, ô khóa và danh sách bận. Bạn có chắc chắn muốn xóa hết không?`
+          : `Bạn có chắc chắn muốn xóa toàn bộ ${pState.slots.length} buổi thi hiện có không?`;
+        const ok = global.showAppConfirm
+          ? await global.showAppConfirm({ title: 'Xác nhận xóa hết danh sách buổi thi', message: msg, okText: '⚠️ Xóa hết', cancelText: 'Hủy (Giữ nguyên)', tone: 'danger' })
+          : confirm(msg);
+        if (!ok) return;
         pushUndoSnapshot();
+        pState.slots = [];
         pState.assignments = {};
         pState.lockedCells = {};
-      pState.changeLog = [];
+        pState.changeLog = [];
         pState.slotBusyMap = {};
-      pState.slotPoolPinnedMap = {};
-      pState.userSlotExemptMap = {};
-      pState.fixedHallMap = {};
-      pState.teachingBalanceMap = {};
-      pState.teacherHistoryMap = {};
+        pState.slotPoolPinnedMap = {};
+        pState.slotAutoFilledMap = {};
+        pState.userSlotExemptMap = {};
+        pState.fixedHallMap = {};
+        pState.teachingBalanceMap = {};
+        pState.teacherHistoryMap = {};
         saveState();
         refresh();
         if (global.showAppToast) global.showAppToast('Đã xóa hết danh sách buổi thi.');
@@ -9328,15 +9434,14 @@
         openCalcQuotaModal(totals.totalTurns > 0 ? totals.totalTurns : undefined);
       });
     }
-    if ($('btnProcWaveSplit3Grades')) {
-      $('btnProcWaveSplit3Grades').addEventListener('click', () => {
-        pState.examWaves = buildDefaultThreeGradeWaves();
-        pState.slots = [];
-        applyAllWavesToSlots(pState.examWaves, false);
-        if (global.showAppToast) {
-          global.showAppToast(`✓ Đã nạp lịch 3 đợt (${pState.slots.length} buổi): K12 (24–25/12 • 12.01–12.14), K10 (29–31/12 • 10.01–10.19), K11 (29–31/12 • 11.20–11.33)!`);
-        }
-      });
+    if ($('btnProcImportExcelSchedule')) {
+      $('btnProcImportExcelSchedule').addEventListener('click', () => openImportExcelScheduleModal());
+    }
+    if ($('btnProcWaveImportExcel')) {
+      $('btnProcWaveImportExcel').addEventListener('click', () => openImportExcelScheduleModal());
+    }
+    if ($('btnProcWaveQuickSplit')) {
+      $('btnProcWaveQuickSplit').addEventListener('click', () => openQuickMultiWavesModal());
     }
     if ($('btnProcWavePushAll')) {
       $('btnProcWavePushAll').addEventListener('click', () => {
@@ -9366,6 +9471,9 @@
         });
         saveState();
         renderExamWavesPlanner();
+        if (typeof syncAddSlotWaveDropdown === 'function') syncAddSlotWaveDropdown();
+        if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
+        if (typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
       });
     }
     if ($('btnProcWaveSyncCurrent')) {
@@ -9403,6 +9511,8 @@
         });
         saveState();
         renderExamWavesPlanner();
+        if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
+        if (typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
         if (global.showAppToast) {
           global.showAppToast(syncedWaves > 0
             ? `✓ Đã đồng bộ lại dữ liệu từ Lịch thi vào ${syncedWaves} đợt tương ứng!`
@@ -9434,7 +9544,7 @@
       });
     }
     if ($('btnProcAddSlot')) {
-      $('btnProcAddSlot').addEventListener('click', () => {
+      $('btnProcAddSlot').addEventListener('click', async () => {
         const cfg = getSettings();
         const pre = cfg.workPreMins != null ? cfg.workPreMins : 20;
         const post = cfg.workPostMins != null ? cfg.workPostMins : 20;
@@ -9468,6 +9578,14 @@
           ? pState.slots.find((sl) => (sl.waveId || '') === selWaveId && String(sl.date || '').trim() === date && String(sl.session || '').trim() === session)
           : null;
         if (matchExisting) {
+          const stProt = countSlotAssignedAndLocked(matchExisting.id);
+          if (stProt.isProtected) {
+            const msg = `Buổi ${date} (${session}) của ${waveName || 'đợt này'} đã được phân công/khóa (${stProt.lockedCount} ô khóa). Bạn có chắc chắn muốn nối thêm ca "${subject}" vào buổi đã khóa này không?`;
+            const ok = global.showAppConfirm
+              ? await global.showAppConfirm({ title: 'Xác nhận nối ca vào buổi đã khóa', message: msg, okText: '⚠️ Vẫn nối ca', cancelText: 'Hủy', tone: 'warn' })
+              : confirm(msg);
+            if (!ok) return;
+          }
           const offset = Math.max(0, Math.min(30, parseInt(cfg.issueOffsetMins != null ? cfg.issueOffsetMins : 5, 10) || 0));
           const curSubs = getSlotSubExams(matchExisting, cfg);
           if (!curSubs.length) {
@@ -9495,6 +9613,8 @@
             session,
             time,
             durationMins,
+            workStart,
+            workEnd,
             subject,
             roomPrefix: waveObj && waveObj.roomPrefix ? String(waveObj.roomPrefix).trim() : '',
             customRooms: waveObj && waveObj.customRooms ? String(waveObj.customRooms).trim() : '',
@@ -9511,36 +9631,56 @@
           $('procNewSubject').value = '';
           $('procNewSubject').focus();
         }
-        saveState();
-        renderSlotsList();
-        renderExamWavesPlanner();
+        syncAfterWaveOrSlotChange({ syncWaves: true });
       });
     }
     if ($('btnProcLoadSample')) {
-      $('btnProcLoadSample').addEventListener('click', () => {
-        pState.slots = DEFAULT_SLOTS.map((x) => ({ ...x }));
+      $('btnProcLoadSample').addEventListener('click', async () => {
+        if (Array.isArray(pState.slots) && pState.slots.length > 0) {
+          let protLocked = 0;
+          pState.slots.forEach((s) => { protLocked += countSlotAssignedAndLocked(s && s.id).lockedCount; });
+          const msg = `Nạp lịch mẫu sẽ thay thế toàn bộ ${pState.slots.length} buổi thi hiện tại${protLocked > 0 ? ` (gồm ${protLocked} ô đã khóa)` : ''}. Tiếp tục?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận nạp lịch mẫu', message: msg, okText: '⚠️ Nạp mẫu', cancelText: 'Hủy', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
         pushUndoSnapshot();
+        pState.slots = DEFAULT_SLOTS.map((x) => ({ ...x }));
+        pState.examWaves = [];
+        pState.activeWaveId = '';
         pState.assignments = {};
         pState.lockedCells = {};
-      pState.changeLog = [];
+        pState.changeLog = [];
         saveState();
-        renderSlotsList();
-        renderScheduleAndFairness();
+        refresh();
       });
     }
     if ($('btnProcLoadMoet2026')) {
-      $('btnProcLoadMoet2026').addEventListener('click', () => {
-        pState.slots = MOET_2026_SLOTS.map((x) => ({ ...x }));
+      $('btnProcLoadMoet2026').addEventListener('click', async () => {
+        if (Array.isArray(pState.slots) && pState.slots.length > 0) {
+          let protLocked = 0;
+          pState.slots.forEach((s) => { protLocked += countSlotAssignedAndLocked(s && s.id).lockedCount; });
+          const msg = `Nạp lịch & Quy chế Tốt nghiệp THPT 2026 sẽ thay thế toàn bộ ${pState.slots.length} buổi thi hiện tại${protLocked > 0 ? ` (gồm ${protLocked} ô đã khóa)` : ''}. Tiếp tục?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận nạp lịch TN THPT 2026', message: msg, okText: '⚠️ Nạp lịch 2026', cancelText: 'Hủy', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
         pushUndoSnapshot();
+        pState.slots = MOET_2026_SLOTS.map((x) => ({ ...x }));
+        pState.examWaves = [];
+        pState.activeWaveId = '';
         pState.assignments = {};
         pState.lockedCells = {};
-      pState.changeLog = [];
+        pState.changeLog = [];
         pState.slotBusyMap = {};
-      pState.slotPoolPinnedMap = {};
-      pState.userSlotExemptMap = {};
-      pState.fixedHallMap = {};
-      pState.teachingBalanceMap = {};
-      pState.teacherHistoryMap = {};
+        pState.slotPoolPinnedMap = {};
+        pState.slotAutoFilledMap = {};
+        pState.userSlotExemptMap = {};
+        pState.fixedHallMap = {};
+        pState.teachingBalanceMap = {};
+        pState.teacherHistoryMap = {};
         if ($('procExamTitle')) $('procExamTitle').value = 'Kỳ thi Tốt nghiệp THPT năm 2026';
         if ($('procProctorsPerRoom')) $('procProctorsPerRoom').value = '2';
         if ($('procMaxSessions')) $('procMaxSessions').value = '3';
@@ -9669,15 +9809,18 @@
         }
         if ($('procExamTitle')) $('procExamTitle').value = nextTitle;
         pState.slots = [];
+        pState.examWaves = [];
+        pState.activeWaveId = '';
         pState.assignments = {};
         pState.lockedCells = {};
-      pState.changeLog = [];
+        pState.changeLog = [];
         pState.slotBusyMap = {};
-      pState.slotPoolPinnedMap = {};
-      pState.userSlotExemptMap = {};
-      pState.fixedHallMap = {};
-      pState.teachingBalanceMap = {};
-      pState.teacherHistoryMap = {};
+        pState.slotPoolPinnedMap = {};
+        pState.slotAutoFilledMap = {};
+        pState.userSlotExemptMap = {};
+        pState.fixedHallMap = {};
+        pState.teachingBalanceMap = {};
+        pState.teacherHistoryMap = {};
         pState.undoStack = [];
         saveState();
         refresh();
@@ -9720,6 +9863,7 @@
           pState.calcQuotaConfig = data.calcQuotaConfig || null;
           pState.assignments = data.assignments || {};
           pState.lockedCells = data.lockedCells || {};
+          pState.changeLog = Array.isArray(data.changeLog) ? data.changeLog.slice(0, 300) : [];
           pState.activePresetName = name;
         } finally {
           _isLoadingProcState = false;
@@ -9768,13 +9912,23 @@
     if ($('btnProcRenameRooms')) $('btnProcRenameRooms').addEventListener('click', openRenameRoomsModal);
     if ($('btnProcPickFromDir')) $('btnProcPickFromDir').addEventListener('click', openPickFromDirectoryModal);
     if ($('btnProcClearSchedule')) {
-      $('btnProcClearSchedule').addEventListener('click', () => {
+      $('btnProcClearSchedule').addEventListener('click', async () => {
+        const lockedCnt = Object.keys(pState.lockedCells || {}).filter((k) => pState.lockedCells[k]).length;
+        const assignedCnt = Object.keys(pState.assignments || {}).length;
+        if (lockedCnt > 0 || assignedCnt > 0) {
+          const msg = `CẢNH BÁO: Bảng phân công hiện có ${assignedCnt} buổi đã xếp${lockedCnt > 0 ? ` và ${lockedCnt} ô đã khóa` : ''}!\n\nXóa bảng phân công sẽ xóa sạch toàn bộ phân công và ô khóa (có thể bấm Hoàn tác ngay sau đó). Bạn có chắc chắn muốn xóa không?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận xóa bảng phân công', message: msg, okText: '⚠️ Xóa bảng phân công', cancelText: 'Hủy (Giữ nguyên)', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
         pushUndoSnapshot();
         pState.assignments = {};
         pState.lockedCells = {};
-      pState.changeLog = [];
+        pState.changeLog = [];
         saveState();
         renderScheduleAndFairness();
+        renderExportWaveSelector();
         if (global.showAppToast) global.showAppToast('Đã xóa bảng phân công đã xếp.');
       });
     }
@@ -9794,8 +9948,8 @@
     if ($('btnExportProcBadges')) $('btnExportProcBadges').addEventListener('click', () => runWithExportSlotScope(() => exportProcBadgesWord()));
     if ($('btnExportProcDecision')) $('btnExportProcDecision').addEventListener('click', () => runWithExportSlotScope(() => exportCouncilDecisionWord()));
     if ($('btnExportProcStudentSchedule')) $('btnExportProcStudentSchedule').addEventListener('click', () => runWithExportSlotScope(() => exportStudentExamScheduleWord()));
-    if ($('btnExportProcReviewExcel')) $('btnExportProcReviewExcel').addEventListener('click', () => exportProcFullReviewExcel());
-    if ($('btnExportProcFullBundleZip')) $('btnExportProcFullBundleZip').addEventListener('click', () => exportProcFullBundleZip());
+    if ($('btnExportProcReviewExcel')) $('btnExportProcReviewExcel').addEventListener('click', () => runWithExportSlotScope(() => exportProcFullReviewExcel()));
+    if ($('btnExportProcFullBundleZip')) $('btnExportProcFullBundleZip').addEventListener('click', () => runWithExportSlotScope(() => exportProcFullBundleZip()));
     if ($('btnProcLiveExamTimer')) $('btnProcLiveExamTimer').addEventListener('click', openLiveExamTimerModal);
     if ($('btnExportProcExcludeFromStats')) $('btnExportProcExcludeFromStats').addEventListener('click', () => exportExcludeTeachersExcel());
     if ($('btnExportProcReviewFromStats')) $('btnExportProcReviewFromStats').addEventListener('click', () => exportProcFullReviewExcel());
@@ -9829,13 +9983,15 @@
           lockedCells: pState.lockedCells,
         changeLog: Array.isArray(pState.changeLog) ? pState.changeLog.slice(0, 300) : [],
           examWaves: pState.examWaves || [],
+          activeWaveId: pState.activeWaveId || '',
+          activePresetName: pState.activePresetName || '',
           calcQuotaConfig: pState.calcQuotaConfig || null
         };
         const fname = `Ky thi Coi thi ${new Date().toISOString().slice(0, 10)}.json`;
         const res = typeof global.saveJsonToAppDir === 'function'
           ? await global.saveJsonToAppDir(fname, JSON.stringify(payload, null, 2))
           : await global.ZipExporter.triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), fname);
-        if (res && res.path) showToast(`✓ Đã tự lưu JSON kỳ thi tại: ${res.path}`);
+        if (res && res.path && global.showAppToast) global.showAppToast(`✓ Đã tự lưu JSON kỳ thi tại: ${res.path}`);
       });
     }
     if ($('btnProcExportTiendoJson')) {
@@ -9909,7 +10065,7 @@
         });
         const list = Array.from(byTeacher.values()).sort((a, b) => b.totalSessions - a.totalSessions || a.displayName.localeCompare(b.displayName, 'vi'));
         if (!list.length) {
-          showToast('Chưa có phân công coi thi nào để xuất sang Tiến độ – Giờ dạy.');
+          if (global.showAppToast) global.showAppToast('Chưa có phân công coi thi nào để xuất sang Tiến độ – Giờ dạy.');
           return;
         }
         const payload = {
@@ -9926,9 +10082,9 @@
           ? await global.saveJsonToAppDir(fname, JSON.stringify(payload, null, 2))
           : await global.ZipExporter.triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), fname);
         if (res && res.path) {
-          showToast(`✓ Đã xuất tổng hợp Coi thi (${list.length} GV) ngay cạnh app: ${res.path}`);
+          if (global.showAppToast) global.showAppToast(`✓ Đã xuất tổng hợp Coi thi (${list.length} GV) ngay cạnh app: ${res.path}`);
         } else {
-          showToast(`✓ Đã xuất file ${fname} (${list.length} GV)`);
+          if (global.showAppToast) global.showAppToast(`✓ Đã xuất file ${fname} (${list.length} GV)`);
         }
       });
     }
@@ -9941,9 +10097,14 @@
         pState.bghDefaultApplied = pState.excludedTeachers.length > 0;
         ensureDefaultBghAndCouncilExcluded(true);
         pState.teacherMaxMap = parsed.teacherMaxMap || {};
+        if (parsed.teacherConstraintMap && typeof parsed.teacherConstraintMap === 'object') pState.teacherConstraintMap = parsed.teacherConstraintMap;
         pState.slotBusyMap = parsed.slotBusyMap || {};
+        if (parsed.slotPoolPinnedMap && typeof parsed.slotPoolPinnedMap === 'object') pState.slotPoolPinnedMap = parsed.slotPoolPinnedMap;
+        if (parsed.slotAutoFilledMap && typeof parsed.slotAutoFilledMap === 'object') pState.slotAutoFilledMap = parsed.slotAutoFilledMap;
         pState.userSlotExemptMap = parsed.userSlotExemptMap || {};
         pState.fixedHallMap = parsed.fixedHallMap || {};
+        if (parsed.teachingBalanceMap && typeof parsed.teachingBalanceMap === 'object') pState.teachingBalanceMap = parsed.teachingBalanceMap;
+        if (parsed.teacherHistoryMap && typeof parsed.teacherHistoryMap === 'object') pState.teacherHistoryMap = parsed.teacherHistoryMap;
         pState.roomRenames = parsed.roomRenames || {};
         if (Array.isArray(parsed.customProctors)) pState.customProctors = parsed.customProctors;
         if (Array.isArray(parsed.examWaves)) pState.examWaves = parsed.examWaves;
@@ -9951,6 +10112,7 @@
         if (parsed.calcQuotaConfig !== undefined) pState.calcQuotaConfig = parsed.calcQuotaConfig;
         pState.assignments = parsed.assignments || {};
         pState.lockedCells = parsed.lockedCells || {};
+        if (Array.isArray(parsed.changeLog)) pState.changeLog = parsed.changeLog.slice(0, 300);
         pState.activePresetName = (parsed.settings && parsed.settings.examTitle) || String(fileName || 'Ky thi').replace(/\.json$/i, '');
         try {
           const pMap = loadPresetsMap();
@@ -9960,8 +10122,10 @@
             slots: pState.slots,
             excludedTeachers: pState.excludedTeachers,
             teacherMaxMap: pState.teacherMaxMap,
+            teacherConstraintMap: pState.teacherConstraintMap || {},
             slotBusyMap: pState.slotBusyMap,
             slotPoolPinnedMap: pState.slotPoolPinnedMap || {},
+            slotAutoFilledMap: pState.slotAutoFilledMap || {},
             userSlotExemptMap: pState.userSlotExemptMap || {},
             fixedHallMap: pState.fixedHallMap || {},
             teachingBalanceMap: pState.teachingBalanceMap || {},
@@ -10816,6 +10980,1332 @@
     });
   }
 
+  // ==================== NHẬP / CẬP NHẬT LỊCH THI TỪ EXCEL (BẢO TOÀN 100% BUỔI ĐÃ THI) ====================
+
+  function normalizeExcelDateCell(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // Excel serial date (e.g. 46386 -> 30/12/2026)
+    if (/^\d{5}(?:\.\d+)?$/.test(s)) {
+      const serial = Number(s);
+      if (serial >= 30000 && serial <= 80000) {
+        const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 86400000);
+        const dd = String(dt.getUTCDate()).padStart(2, '0');
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const yyyy = dt.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+    }
+    // ISO YYYY-MM-DD
+    const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (iso) {
+      return `${iso[3].padStart(2, '0')}/${iso[2].padStart(2, '0')}/${iso[1]}`;
+    }
+    // DD/MM/YYYY or M/D/YYYY
+    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmy) {
+      let a = parseInt(dmy[1], 10);
+      let b = parseInt(dmy[2], 10);
+      const y = dmy[3];
+      // If second part > 12 and first <= 12, it's US M/D/YYYY (e.g. 12/30/2026 -> 30/12/2026)
+      if (b > 12 && a <= 12) {
+        const tmp = a; a = b; b = tmp;
+      }
+      return `${String(a).padStart(2, '0')}/${String(b).padStart(2, '0')}/${y}`;
+    }
+    return s;
+  }
+
+  function normalizeExcelTimeCell(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // Excel serial time (0 <= n < 1, e.g. 0.3125 -> 07:30)
+    if (/^0?\.\d+$/.test(s) || s === '0') {
+      const frac = Number(s);
+      if (Number.isFinite(frac) && frac >= 0 && frac < 1) {
+        return minsToHm(Math.round(frac * 1440));
+      }
+    }
+    const hm = s.match(/^(\d{1,2})\s*[:hH]\s*(\d{2})(?::\d{2})?$/);
+    if (hm) {
+      return `${hm[1].padStart(2, '0')}:${hm[2]}`;
+    }
+    return s;
+  }
+
+  function countSlotAssignedAndLocked(slotId) {
+    let lockedCount = 0;
+    const prefix = `${slotId}|`;
+    if (slotId && pState.lockedCells) {
+      Object.keys(pState.lockedCells).forEach((k) => {
+        if (k.startsWith(prefix) && pState.lockedCells[k]) lockedCount++;
+      });
+    }
+    let assignedCount = 0;
+    const asg = slotId && pState.assignments ? pState.assignments[slotId] : null;
+    if (asg && typeof asg === 'object') {
+      if (asg.rooms && typeof asg.rooms === 'object') {
+        Object.values(asg.rooms).forEach((pair) => {
+          if (Array.isArray(pair)) pair.forEach((n) => { if (n) assignedCount++; });
+        });
+      }
+      if (Array.isArray(asg.hall)) {
+        asg.hall.forEach((n) => { if (n) assignedCount++; });
+      }
+      if (Array.isArray(asg.subExams)) {
+        asg.subExams.forEach((sub) => {
+          if (sub && sub.rooms && typeof sub.rooms === 'object') {
+            Object.values(sub.rooms).forEach((pair) => {
+              if (Array.isArray(pair)) pair.forEach((n) => { if (n) assignedCount++; });
+            });
+          }
+          if (sub && Array.isArray(sub.hall)) {
+            sub.hall.forEach((n) => { if (n) assignedCount++; });
+          }
+        });
+      }
+      if (asg.subExamAssignments && typeof asg.subExamAssignments === 'object') {
+        Object.values(asg.subExamAssignments).forEach((sub) => {
+          if (sub && sub.rooms && typeof sub.rooms === 'object') {
+            Object.values(sub.rooms).forEach((pair) => {
+              if (Array.isArray(pair)) pair.forEach((n) => { if (n) assignedCount++; });
+            });
+          }
+          if (sub && Array.isArray(sub.hall)) {
+            sub.hall.forEach((n) => { if (n) assignedCount++; });
+          }
+        });
+      }
+    }
+    return { lockedCount, assignedCount, isProtected: lockedCount > 0 || assignedCount > 0 };
+  }
+
+  function detectExtraWaveTag(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    const norm = stripAccents(raw);
+    if (/(?:ks\s*cum|khao\s*sat|ks\s*lan|thi\s*thu|de\s*chung\s*so|thi\s*lai|bo\s*sung|thi\s*bu)/i.test(norm)) {
+      const par = raw.match(/\(([^)]*(?:ks|khảo\s*sát|thi\s*thử|đề\s*chung|thi\s*lại|thi\s*bù|bổ\s*sung)[^)]*)\)/i);
+      if (par && par[1]) return par[1].trim();
+      const roundMatch = raw.match(/((?:ks|khảo\s*sát|thi\s*thử|đề\s*chung|thi\s*lại|thi\s*bù)[^,;/|]*)/i);
+      if (roundMatch && roundMatch[1]) return roundMatch[1].replace(/[()]+/g, '').trim();
+      if (/ks\s*cum/i.test(norm)) return 'KS cụm';
+      if (/khao\s*sat/i.test(norm)) return 'Khảo sát';
+      if (/thi\s*thu/i.test(norm)) return 'Thi thử';
+      return 'Đợt riêng';
+    }
+    return '';
+  }
+
+  function extractRoundNumbers(text) {
+    const norm = stripAccents(String(text || ''));
+    const nums = [];
+    const re = /(?:lan|dot|thu)\s*(\d+)/gi;
+    let m;
+    while ((m = re.exec(norm)) !== null) {
+      nums.push(m[1]);
+    }
+    return nums;
+  }
+
+  function tagsMatchForExistingWave(parsedTag, existingTag) {
+    const pNorm = stripAccents(String(parsedTag || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+    const eNorm = stripAccents(String(existingTag || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!pNorm && !eNorm) return true;
+    if (!pNorm || !eNorm) return false;
+    const pNums = extractRoundNumbers(pNorm);
+    const eNums = extractRoundNumbers(eNorm);
+    if (pNums.length && eNums.length) {
+      if (pNums.join(',') !== eNums.join(',')) return false;
+    } else if (pNums.length !== eNums.length) {
+      return false;
+    }
+    if (pNorm === eNorm || pNorm.includes(eNorm) || eNorm.includes(pNorm)) return true;
+    const pWords = new Set(pNorm.split(' ').filter((x) => x.length >= 2));
+    const eWords = eNorm.split(' ').filter((x) => x.length >= 2);
+    const shared = eWords.filter((w) => pWords.has(w)).length;
+    return shared >= Math.min(2, pWords.size, eWords.length) && shared > 0;
+  }
+
+  function extractGradeCodeFromText(text) {
+    const s = String(text || '');
+    const m = s.match(/(?:khối|khoi|k)\s*(10|11|12)\b/i) || s.match(/^\s*(10|11|12)\s*$/);
+    return m ? m[1] : '';
+  }
+
+  function parseExamScheduleExcelRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) {
+      throw new Error('File Excel không có dữ liệu.');
+    }
+    let headerIdx = -1;
+    let colMap = {};
+    for (let r = 0; r < Math.min(rows.length, 15); r++) {
+      const cells = (rows[r] || []).map((c) => stripAccents(String(c || '').trim()));
+      const idxDate = cells.findIndex((c) => c.includes('ngay thi') || c === 'ngay');
+      const idxSubj = cells.findIndex((c) => c.includes('mon thi') || c === 'mon');
+      const idxSess = cells.findIndex((c) => c === 'buoi' || c.includes('buoi (sang'));
+      if (idxDate >= 0 && idxSubj >= 0) {
+        headerIdx = r;
+        colMap = {
+          wave: cells.findIndex((c) => c === 'dot' || c === 'dot thi' || c.includes('ten dot') || c.includes('dot kiem tra')),
+          slotLabel: cells.findIndex((c) => c.includes('buoi thi') || c === 'ca thi'),
+          grade: cells.findIndex((c) => c === 'khoi' || c.includes('khoi lop')),
+          date: idxDate,
+          weekday: cells.findIndex((c) => c === 'thu'),
+          session: idxSess >= 0 ? idxSess : cells.findIndex((c, i) => i !== cells.findIndex((x) => x.includes('buoi thi')) && c.includes('buoi')),
+          issueTime: cells.findIndex((c) => c.includes('phat de')),
+          startTime: cells.findIndex((c) => c.includes('bat dau') || c.includes('tinh gio') || c.includes('gio lam')),
+          duration: cells.findIndex((c) => c.includes('thoi gian') && !c.includes('phat') && !c.includes('thu')),
+          collectTime: cells.findIndex((c) => c.includes('thu bai')),
+          subject: idxSubj,
+          rooms: cells.findIndex((c) => c.includes('so phong') || c === 'phong')
+        };
+        break;
+      }
+    }
+    if (headerIdx < 0) {
+      throw new Error('Không tìm thấy dòng tiêu đề chuẩn (cần có cột "Ngày thi" và "Môn thi").');
+    }
+
+    const sessionsMap = new Map();
+    const sessionsOrder = [];
+    for (let r = headerIdx + 1; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const getVal = (idx) => (idx >= 0 && row[idx] != null ? String(row[idx]).trim() : '');
+      const dateStr = normalizeExcelDateCell(getVal(colMap.date));
+      const subjectStr = getVal(colMap.subject);
+      if (!dateStr || !subjectStr || !/\d{1,2}\/\d{1,2}\/\d{4}/.test(dateStr)) continue;
+
+      const explicitWaveName = getVal(colMap.wave);
+      const slotLabel = getVal(colMap.slotLabel);
+      const gradeRaw = getVal(colMap.grade);
+      const gradeCode = extractGradeCodeFromText(gradeRaw) || extractGradeCodeFromText(explicitWaveName) || extractGradeCodeFromText(subjectStr) || '';
+      const sessRaw = getVal(colMap.session);
+      const sessNorm = stripAccents(sessRaw);
+      const session = sessNorm.includes('chieu') ? 'Chiều' : (sessNorm.includes('toi') ? 'Tối' : 'Sáng');
+      const issueTime = normalizeExcelTimeCell(getVal(colMap.issueTime));
+      const startTime = normalizeExcelTimeCell(getVal(colMap.startTime)) || issueTime || (session === 'Chiều' ? '14:05' : '07:30');
+      const collectTime = normalizeExcelTimeCell(getVal(colMap.collectTime));
+      const durMatch = getVal(colMap.duration).match(/(\d+)/);
+      const durationMins = durMatch ? Math.max(15, Math.min(300, parseInt(durMatch[1], 10))) : 60;
+      const roomsNum = parseInt(getVal(colMap.rooms), 10);
+      const roomCount = Number.isFinite(roomsNum) && roomsNum > 0 ? roomsNum : 0;
+
+      // Group sub-exams belonging to the same session (e.g. Buổi 4.1, 4.2, 4.3 -> Buổi 4)
+      const mainBuoiMatch = slotLabel.match(/(?:bu[oổ]i|ca)\s*(\d+)/i);
+      const mainBuoiKey = mainBuoiMatch ? `B${mainBuoiMatch[1]}` : `${dateStr}|${session}|${gradeCode}`;
+      const groupKey = `${explicitWaveName ? stripAccents(explicitWaveName) + '||' : ''}${mainBuoiKey}||${dateStr}||${session}||${gradeCode}`;
+
+      if (!sessionsMap.has(groupKey)) {
+        const entry = {
+          groupKey,
+          explicitWaveName,
+          buoiNum: mainBuoiMatch ? parseInt(mainBuoiMatch[1], 10) : (sessionsOrder.length + 1),
+          buoiLabel: mainBuoiMatch ? `Buổi ${mainBuoiMatch[1]}` : (slotLabel || `Buổi ${sessionsOrder.length + 1}`),
+          gradeCode,
+          date: dateStr,
+          session,
+          roomCount,
+          extraTag: detectExtraWaveTag(explicitWaveName) || detectExtraWaveTag(subjectStr),
+          subItems: []
+        };
+        sessionsMap.set(groupKey, entry);
+        sessionsOrder.push(entry);
+      }
+      const grp = sessionsMap.get(groupKey);
+      if (roomCount > 0 && !grp.roomCount) grp.roomCount = roomCount;
+      const itemTag = detectExtraWaveTag(explicitWaveName) || detectExtraWaveTag(subjectStr);
+      if (itemTag && !grp.extraTag) grp.extraTag = itemTag;
+      grp.subItems.push({
+        subject: subjectStr,
+        issueTime: issueTime || startTime,
+        startTime,
+        durationMins,
+        collectTime: collectTime || minsToHm((parseHmToMins(startTime) || 450) + durationMins)
+      });
+    }
+
+    if (!sessionsOrder.length) {
+      throw new Error('Không đọc được dòng buổi thi hợp lệ nào trong file Excel.');
+    }
+
+    const cfg = getSettings();
+    const preMins = cfg.workPreMins != null ? cfg.workPreMins : 20;
+    const postMins = cfg.workPostMins != null ? cfg.workPostMins : 20;
+
+    // Group sessions into waves by explicit wave column OR (gradeCode + normalized extraTag)
+    const wavesMap = new Map();
+    const wavesList = [];
+    sessionsOrder.forEach((sess) => {
+      const first = sess.subItems[0];
+      const last = sess.subItems[sess.subItems.length - 1];
+      const firstStartM = parseHmToMins(first.issueTime) ?? parseHmToMins(first.startTime);
+      const lastEndM = parseHmToMins(last.collectTime) ?? ((parseHmToMins(last.startTime) || 450) + last.durationMins);
+      const workStart = firstStartM != null ? minsToHm(Math.max(0, firstStartM - preMins)) : '';
+      const workEnd = lastEndM != null ? minsToHm(lastEndM + postMins) : '';
+
+      const combinedSubject = sess.subItems.length === 1
+        ? first.subject
+        : sess.subItems.map((x) => x.subject).join(' / ');
+
+      const slotObj = {
+        buoiNum: sess.buoiNum,
+        buoiLabel: sess.buoiLabel,
+        date: sess.date,
+        session: sess.session,
+        issueTime: first.issueTime,
+        time: first.startTime,
+        durationMins: first.durationMins,
+        collectTime: last.collectTime,
+        workStart,
+        workEnd,
+        subject: combinedSubject,
+        roomCount: sess.roomCount || 14,
+        gradeCode: sess.gradeCode,
+        extraTag: sess.extraTag,
+        subExams: sess.subItems.length > 1
+          ? sess.subItems.map((x) => ({
+              subject: x.subject,
+              issueTime: x.issueTime,
+              startTime: x.startTime,
+              durationMins: x.durationMins,
+              collectTime: x.collectTime
+            }))
+          : undefined
+      };
+
+      const isExtra = Boolean(sess.extraTag);
+      const normTag = isExtra ? stripAccents(sess.extraTag).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : 'main';
+      const waveKey = sess.explicitWaveName
+        ? `explicit::${stripAccents(sess.explicitWaveName).replace(/[^a-z0-9]+/g, '_')}`
+        : `${sess.gradeCode || 'all'}::${isExtra ? 'extra:' + normTag : 'main'}`;
+      if (!wavesMap.has(waveKey)) {
+        const wIdx = wavesList.length + 1;
+        const gradePart = sess.gradeCode ? `Khối ${sess.gradeCode}` : 'Chung';
+        const defaultName = sess.explicitWaveName
+          ? sess.explicitWaveName
+          : (isExtra ? `Đợt ${wIdx} (${gradePart} – ${sess.extraTag})` : `Đợt ${wIdx} (${gradePart})`);
+        const waveObj = {
+          waveKey,
+          explicitWaveName: sess.explicitWaveName || '',
+          gradeCode: sess.gradeCode,
+          isExtra,
+          extraTag: sess.extraTag,
+          defaultName,
+          roomCount: slotObj.roomCount,
+          slots: []
+        };
+        wavesMap.set(waveKey, waveObj);
+        wavesList.push(waveObj);
+      }
+      const wRef = wavesMap.get(waveKey);
+      if (slotObj.roomCount > 0) wRef.roomCount = slotObj.roomCount;
+      wRef.slots.push(slotObj);
+    });
+
+    return { waves: wavesList, totalSessions: sessionsOrder.length };
+  }
+
+  function findMatchingExistingWave(parsedWave, usedWaveIds) {
+    const waves = Array.isArray(pState.examWaves) ? pState.examWaves : [];
+    const curSlots = Array.isArray(pState.slots) ? pState.slots : [];
+
+    // Pass 1: Explicit wave column name match (supports 4, 5, 6, N waves unambiguously)
+    if (parsedWave.explicitWaveName) {
+      const targetNorm = stripAccents(parsedWave.explicitWaveName).replace(/[^a-z0-9]+/g, ' ').trim();
+      for (let i = 0; i < waves.length; i++) {
+        const w = waves[i];
+        const wKey = w.id || String(i);
+        if (usedWaveIds.has(wKey)) continue;
+        const wNorm = stripAccents(w.name || '').replace(/[^a-z0-9]+/g, ' ').trim();
+        if (wNorm && targetNorm && (wNorm === targetNorm || tagsMatchForExistingWave(parsedWave.explicitWaveName, w.name))) {
+          const pNums = extractRoundNumbers(targetNorm);
+          const wNums = extractRoundNumbers(wNorm);
+          if (!pNums.length || !wNums.length || pNums.join(',') === wNums.join(',')) {
+            const ownSlots = curSlots.filter((s) => (s.waveId || '') === wKey);
+            return { wave: w, waveIndex: i, waveKey: wKey, ownSlots };
+          }
+        }
+      }
+    }
+
+    // Pass 2: Match by grade + exact extraTag (distinguishes KS lần 3 vs KS lần 4 vs Thi thử 1 vs Thi thử 2)
+    for (let i = 0; i < waves.length; i++) {
+      const w = waves[i];
+      const wKey = w.id || String(i);
+      if (usedWaveIds.has(wKey)) continue;
+      const ownSlots = curSlots.filter((s) => (s.waveId || '') === wKey);
+      const ownSubjectsText = ownSlots.map((s) => `${s.subject || ''} ${(s.subExams || []).map((se) => se.subject || '').join(' ')}`).join(' ');
+      const existingExtraTag = detectExtraWaveTag(w.name) || detectExtraWaveTag(ownSubjectsText);
+      const existingIsExtra = Boolean(existingExtraTag);
+      if (existingIsExtra !== parsedWave.isExtra) continue;
+
+      let existingGrade = extractGradeCodeFromText(w.name);
+      if (!existingGrade && w.roomPrefix) {
+        const pm = String(w.roomPrefix).trim().match(/^(10|11|12)(?:\.|\s|$)/);
+        if (pm) existingGrade = pm[1];
+      }
+      if (!existingGrade && ownSlots.length) {
+        existingGrade = extractGradeCodeFromText(getSlotGradeLabel(ownSlots[0]));
+      }
+      if (parsedWave.gradeCode && existingGrade && parsedWave.gradeCode === existingGrade) {
+        if (!parsedWave.isExtra) {
+          // If explicit wave name specifies a distinct wave number (e.g. "Đợt 5"), avoid matching an unrelated wave number (e.g. "Đợt 1")
+          if (parsedWave.explicitWaveName) {
+            const pDot = stripAccents(parsedWave.explicitWaveName).match(/\bdot\s*(\d+)/);
+            const wDot = stripAccents(w.name || '').match(/\bdot\s*(\d+)/);
+            if (pDot && wDot && pDot[1] !== wDot[1]) continue;
+          }
+          return { wave: w, waveIndex: i, waveKey: wKey, ownSlots };
+        }
+        if (tagsMatchForExistingWave(parsedWave.extraTag, existingExtraTag)) {
+          return { wave: w, waveIndex: i, waveKey: wKey, ownSlots };
+        }
+      }
+    }
+    return null;
+  }
+
+  function matchExcelSlotsToExistingWaveSlots(excelSlots, existingSlots) {
+    const usedExisting = new Set();
+    const pairs = [];
+    const getSubjTokens = (slot) => {
+      const txt = `${slot.subject || ''} ${(slot.subExams || []).map((x) => x.subject || '').join(' ')}`;
+      return new Set(extractCanonicalSubjects(txt));
+    };
+
+    excelSlots.forEach((exSlot, idx) => {
+      const exToks = getSubjTokens(exSlot);
+      let bestIdx = -1;
+      let bestScore = -1;
+      existingSlots.forEach((cur, j) => {
+        if (usedExisting.has(j)) return;
+        const curToks = getSubjTokens(cur);
+        let overlap = 0;
+        exToks.forEach((t) => { if (curToks.has(t)) overlap++; });
+        const sessBonus = stripAccents(cur.session || '') === stripAccents(exSlot.session || '') ? 2 : 0;
+        const idxBonus = j === idx ? 1 : 0;
+        const score = overlap * 10 + sessBonus + idxBonus;
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = j;
+        }
+      });
+      if (bestIdx >= 0) {
+        usedExisting.add(bestIdx);
+        pairs.push({ excelSlot: exSlot, existingSlot: existingSlots[bestIdx] });
+      } else {
+        pairs.push({ excelSlot: exSlot, existingSlot: null });
+      }
+    });
+    return pairs;
+  }
+
+  function buildSafeExcelImportPlan(parsedWaves) {
+    const usedWaveIds = new Set();
+    const existingWaves = Array.isArray(pState.examWaves) ? pState.examWaves : [];
+    const latestTkbId = (() => {
+      for (let i = existingWaves.length - 1; i >= 0; i--) {
+        if (existingWaves[i] && existingWaves[i].tkbSessionId && existingWaves[i].tkbSessionId !== '__pending_tkb__') {
+          return existingWaves[i].tkbSessionId;
+        }
+      }
+      if (tkbSessionsListCache.length) return tkbSessionsListCache[tkbSessionsListCache.length - 1].id || '';
+      return '';
+    })();
+
+    let nextWaveSeq = existingWaves.length + 1;
+    return parsedWaves.map((pw, idx) => {
+      const matched = findMatchingExistingWave(pw, usedWaveIds);
+      if (matched) {
+        usedWaveIds.add(matched.waveKey);
+        let totalLocked = 0;
+        let totalAssigned = 0;
+        let protectedSlotsCount = 0;
+        matched.ownSlots.forEach((s) => {
+          const st = countSlotAssignedAndLocked(s.id);
+          totalLocked += st.lockedCount;
+          totalAssigned += st.assignedCount;
+          if (st.isProtected) protectedSlotsCount++;
+        });
+        if (protectedSlotsCount > 0) {
+          return {
+            index: idx,
+            mode: 'protected',
+            parsedWave: pw,
+            existingWave: matched.wave,
+            existingWaveKey: matched.waveKey,
+            ownSlots: matched.ownSlots,
+            totalLocked,
+            totalAssigned,
+            protectedSlotsCount,
+            slotPairs: []
+          };
+        }
+        const slotPairs = matchExcelSlotsToExistingWaveSlots(pw.slots, matched.ownSlots);
+        const dateChanges = slotPairs.filter((p) => p.existingSlot && (p.existingSlot.date !== p.excelSlot.date || p.existingSlot.session !== p.excelSlot.session)).length;
+        return {
+          index: idx,
+          mode: 'update_dates',
+          parsedWave: pw,
+          existingWave: matched.wave,
+          existingWaveKey: matched.waveKey,
+          ownSlots: matched.ownSlots,
+          slotPairs,
+          dateChanges
+        };
+      }
+
+      // New wave (supports Đợt 4, Đợt 5, Đợt 6, ... with auto-incrementing numbering)
+      const assignedNum = nextWaveSeq++;
+      const defPrefix = pw.gradeCode ? `${pw.gradeCode}.` : '';
+      const defStartRoom = pw.gradeCode === '11' ? 20 : 1;
+      const defGt = pw.isExtra ? 1 : (getSettings().proctorsPerRoom || 1);
+      const defHall = 5;
+      const autoName = pw.explicitWaveName
+        ? (/^đợt\s*\d+/i.test(pw.explicitWaveName) ? pw.explicitWaveName : `Đợt ${assignedNum} (${pw.explicitWaveName})`)
+        : `Đợt ${assignedNum} (${pw.gradeCode ? `Khối ${pw.gradeCode}` : 'Chung'}${pw.extraTag ? ` – ${pw.extraTag}` : ''})`;
+      return {
+        index: idx,
+        mode: 'new_wave',
+        parsedWave: pw,
+        defaultName: autoName,
+        defaultPrefix: defPrefix,
+        defaultStartRoom: defStartRoom,
+        defaultRooms: pw.roomCount || 14,
+        defaultGt: defGt,
+        defaultHall: defHall,
+        defaultTkbId: latestTkbId
+      };
+    });
+  }
+
+  function applySafeExcelImportPlan(planItems, uiOpts) {
+    ensureDefaultExamWaves();
+    const cfg = getSettings();
+    let keptProtectedWaves = 0;
+    let updatedSlotDates = 0;
+    let addedWaves = 0;
+    let addedSlots = 0;
+    const stamp = Date.now();
+
+    planItems.forEach((item) => {
+      if (item.mode === 'protected') {
+        keptProtectedWaves++;
+        return; // HARD LOCK: NEVER TOUCH ANYTHING ON PROTECTED/ASSIGNED/LOCKED WAVES!
+      }
+
+      const opt = uiOpts[item.index] || {};
+      if (opt.enabled === false) return;
+
+      if (item.mode === 'update_dates') {
+        const updateTimesAndSubj = Boolean(opt.updateTimesAndSubj);
+        item.slotPairs.forEach((pair) => {
+          const cur = pair.existingSlot;
+          const ex = pair.excelSlot;
+          if (!cur) return;
+          // Double guard: NEVER touch a slot if it has ANY assignment or locked cell
+          if (countSlotAssignedAndLocked(cur.id).isProtected) return;
+          if (cur.date !== ex.date || cur.session !== ex.session) {
+            cur.date = ex.date;
+            cur.session = ex.session;
+            updatedSlotDates++;
+          }
+          if (updateTimesAndSubj) {
+            cur.issueTime = ex.issueTime;
+            cur.time = ex.time;
+            cur.durationMins = ex.durationMins;
+            cur.collectTime = ex.collectTime;
+            cur.workStart = ex.workStart;
+            cur.workEnd = ex.workEnd;
+            cur.subject = ex.subject;
+            cur.subExams = ex.subExams ? JSON.parse(JSON.stringify(ex.subExams)) : undefined;
+          }
+        });
+        // Sync updated dates back to examWaves metadata ONLY (preserve rooms/gt/hall/prefix/tkb/busy/exempt)
+        const w = item.existingWave;
+        if (w) {
+          const own = pState.slots.filter((s) => (s.waveId || '') === item.existingWaveKey);
+          if (own.length) {
+            w.templateSlots = JSON.parse(JSON.stringify(own));
+            const sortedOwn = sortExamSlotsChronologically(own);
+            if (sortedOwn[0] && sortedOwn[0].date && parseExamDateInfo(sortedOwn[0].date).valid) {
+              w.startDate = String(sortedOwn[0].date).trim();
+            }
+          }
+        }
+        return;
+      }
+
+      if (item.mode === 'new_wave') {
+        const waveName = String(opt.name || item.defaultName || 'Đợt mới').trim();
+        const roomPrefix = String(opt.roomPrefix != null ? opt.roomPrefix : item.defaultPrefix).trim();
+        const startRoom = Math.max(1, parseInt(opt.startRoom != null ? opt.startRoom : item.defaultStartRoom, 10) || 1);
+        const roomCount = Math.max(1, parseInt(opt.rooms != null ? opt.rooms : item.defaultRooms, 10) || 14);
+        const gtPerRoom = Math.max(1, Math.min(2, parseInt(opt.gtPerRoom != null ? opt.gtPerRoom : item.defaultGt, 10) || 1));
+        const hallCount = Math.max(0, Math.min(20, parseInt(opt.hall != null ? opt.hall : item.defaultHall, 10)));
+        const safeHall = Number.isFinite(hallCount) ? hallCount : 5;
+        const tkbSessionId = opt.tkbSessionId != null ? String(opt.tkbSessionId) : (item.defaultTkbId || '');
+
+        const newWaveId = `w_${stamp}_${item.index + 1}`;
+        const newSlotsForWave = item.parsedWave.slots.map((ex, k) => {
+          const sRooms = ex.roomCount > 0 && opt.rooms == null ? ex.roomCount : roomCount;
+          return {
+            id: `s_${stamp}_ex_${item.index}_${k}`,
+            date: ex.date,
+            session: ex.session,
+            time: ex.time,
+            issueTime: ex.issueTime,
+            collectTime: ex.collectTime,
+            durationMins: ex.durationMins,
+            workStart: ex.workStart,
+            workEnd: ex.workEnd,
+            subject: ex.subject,
+            subExams: ex.subExams ? JSON.parse(JSON.stringify(ex.subExams)) : undefined,
+            roomPrefix,
+            customRooms: '',
+            startRoom,
+            roomCount: sRooms,
+            proctorsPerRoom: gtPerRoom,
+            hallCount: safeHall,
+            tkbSessionId,
+            waveId: newWaveId,
+            waveName,
+            targetGrades: ex.gradeCode ? [ex.gradeCode] : undefined,
+            avoidRule: { mode: 'inherit', level: 'inherit', subjects: null }
+          };
+        });
+
+        const sortedNew = sortExamSlotsChronologically(newSlotsForWave);
+        pState.examWaves.push({
+          id: newWaveId,
+          name: waveName,
+          slots: newSlotsForWave.length,
+          startDate: (sortedNew[0] && sortedNew[0].date) || '',
+          roomPrefix,
+          startRoom,
+          rooms: roomCount,
+          gtPerRoom,
+          hall: safeHall,
+          tkbSessionId,
+          templateSlots: JSON.parse(JSON.stringify(newSlotsForWave))
+        });
+
+        newSlotsForWave.forEach((ns) => pState.slots.push(ns));
+        addedWaves++;
+        addedSlots += newSlotsForWave.length;
+      }
+    });
+
+    if (pState.examWaves.length > 1) {
+      pState.activeWaveId = '__multi__';
+    }
+    saveState();
+    ensureSlotTkbSessionsLoaded().then(() => refresh());
+    refresh();
+
+    const parts = [];
+    if (keptProtectedWaves > 0) parts.push(`giữ nguyên ${keptProtectedWaves} đợt đã thi/khóa`);
+    if (updatedSlotDates > 0) parts.push(`đổi ngày ${updatedSlotDates} buổi`);
+    if (addedWaves > 0) parts.push(`thêm ${addedWaves} đợt mới (${addedSlots} buổi)`);
+    const summary = parts.length ? parts.join(' • ') : 'không có thay đổi nào cần áp dụng';
+    if (global.showAppToast) {
+      global.showAppToast(`✓ Cập nhật lịch thi an toàn thành công: ${summary} (bảo toàn 100% cấu hình & danh sách bận)!`);
+    }
+  }
+
+  async function openImportExcelScheduleModal() {
+    const old = $('procImportExcelSchedBackdrop');
+    if (old) old.remove();
+
+    if (global.SessionStore && typeof global.SessionStore.listSessions === 'function') {
+      try { tkbSessionsListCache = await global.SessionStore.listSessions(); } catch (_) {}
+    }
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'procImportExcelSchedBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(820px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 55px rgba(15,23,42,0.34);">
+        <div style="padding:12px 16px;background:linear-gradient(90deg,#047857,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong style="font-size:15px;display:block;">📊 Nhập / Cập nhật Lịch thi từ Excel (Lich_Thi)</strong>
+            <span style="font-size:11.5px;opacity:0.92;">Tự tách các đợt thi • Khóa cứng 100% buổi đã thi/đã xếp • Không đụng cấu hình &amp; danh sách bận cũ</span>
+          </div>
+          <button type="button" id="btnCloseProcExSched" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+        </div>
+        <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#ecfdf5;padding:10px 12px;border-radius:10px;border:1.5px solid #6ee7b7;">
+            <input type="file" id="inpProcExSchedFile" accept=".xlsx,.csv" style="display:none;" />
+            <button type="button" class="btn btn-sm btn-primary" id="btnProcExSchedPick" style="background:#059669;border-color:#059669;font-weight:800;padding:6px 13px;">📂 Chọn file Excel Lịch thi (.xlsx)</button>
+            <span id="procExSchedFileStatus" style="font-size:12px;color:#065f46;font-weight:700;">Chưa chọn file — chọn file Excel có sheet Lich_Thi để xem trước đối chiếu.</span>
+          </div>
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:8px 12px;font-size:12px;color:#1e3a8a;line-height:1.45;">
+            🛡️ <strong>Cam kết an toàn:</strong> Mọi buổi đã có phân công / đã khóa ô (ví dụ Đợt 1 đã thi), toàn bộ <em>danh sách bận (slotBusyMap), GV miễn coi, định mức, ràng buộc GV, lịch sử, Hội đồng thi</em> đều được <strong>giữ nguyên 100%</strong>. Với các đợt chưa xếp (như Đợt 2, Đợt 3), mặc định <strong>chỉ đổi ngày thi</strong> và giữ nguyên ID buổi cùng toàn bộ cấu hình đã đặt.
+          </div>
+          <div id="procExSchedPreviewWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
+          <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcExSched">Đóng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcExSched" disabled style="font-weight:800;background:#0284c7;border-color:#0284c7;">✓ Áp dụng cập nhật an toàn</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    let currentPlan = null;
+    const close = () => backdrop.remove();
+    $('btnCloseProcExSched').addEventListener('click', close);
+    $('btnCancelProcExSched').addEventListener('click', close);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+
+    const renderPlanPreview = (plan, fileName, totalSessions) => {
+      const wrap = $('procExSchedPreviewWrap');
+      $('procExSchedFileStatus').textContent = `✓ ${fileName} — Đọc được ${totalSessions} buổi thi, tự tách thành ${plan.length} đợt`;
+      $('btnApplyProcExSched').disabled = false;
+
+      const tkbOptionsHtml = (selectedId) => {
+        let html = `<option value=""${!selectedId ? ' selected' : ''}>(Theo TKB đang mở)</option>`;
+        html += `<option value="__pending_tkb__"${selectedId === '__pending_tkb__' ? ' selected' : ''}>⏳ Chờ TKB tuần sau</option>`;
+        (tkbSessionsListCache || []).forEach((ts) => {
+          html += `<option value="${esc(ts.id)}"${selectedId === ts.id ? ' selected' : ''}>${esc(ts.name || ts.id)}</option>`;
+        });
+        return html;
+      };
+
+      wrap.innerHTML = plan.map((item) => {
+        if (item.mode === 'protected') {
+          return `
+            <div style="border:1.5px solid #cbd5e1;border-left:5px solid #64748b;border-radius:10px;padding:10px 12px;background:#f8fafc;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:13px;color:#334155;">🔒 ${esc(item.existingWave.name || item.parsedWave.defaultName)}</strong>
+                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">GIỮ NGUYÊN 100% — ĐÃ KHÓA ${item.totalLocked} Ô</span>
+              </div>
+              <div style="font-size:12px;color:#475569;margin-top:4px;">
+                Có ${item.protectedSlotsCount}/${item.ownSlots.length} buổi đã phân công/khóa. Hệ thống <strong>khóa cứng, không động chạm</strong> bất kỳ thông số, lịch, phòng hay phân công nào của đợt này.
+              </div>
+            </div>
+          `;
+        }
+
+        if (item.mode === 'update_dates') {
+          const rowsHtml = item.slotPairs.map((p) => {
+            const cur = p.existingSlot;
+            const ex = p.excelSlot;
+            if (!cur) return '';
+            const changed = cur.date !== ex.date || cur.session !== ex.session;
+            return `
+              <tr style="border-top:1px solid #e2e8f0;">
+                <td style="padding:4px 8px;font-weight:700;color:#0f172a;">${esc(ex.buoiLabel)}</td>
+                <td style="padding:4px 8px;color:#475569;">${esc(cur.date)} (${esc(cur.session)})</td>
+                <td style="padding:4px 8px;font-weight:800;color:${changed ? '#0369a1' : '#059669'};">${changed ? `→ ${esc(ex.date)} (${esc(ex.session)})` : '✓ Giữ nguyên'}</td>
+                <td style="padding:4px 8px;color:#334155;">${esc(cur.subject)}</td>
+              </tr>
+            `;
+          }).join('');
+          return `
+            <div class="proc-ex-wave-card" data-plan-idx="${item.index}" style="border:1.5px solid #93c5fd;border-left:5px solid #0284c7;border-radius:10px;padding:10px 12px;background:#fff;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input type="checkbox" class="proc-ex-wave-enable" checked />
+                  <strong style="font-size:13px;color:#0c4a6e;">✏️ ${esc(item.existingWave.name)}</strong>
+                </label>
+                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;">CHỈ ĐỔI NGÀY (${item.dateChanges} BUỔI) • GIỮ NGUYÊN CẤU HÌNH &amp; DS BẬN</span>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                <thead>
+                  <tr style="background:#f0f9ff;color:#0369a1;text-align:left;">
+                    <th style="padding:4px 8px;">Buổi Excel</th>
+                    <th style="padding:4px 8px;">Ngày cũ trong app</th>
+                    <th style="padding:4px 8px;">Ngày mới</th>
+                    <th style="padding:4px 8px;">Môn (giữ nguyên)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+              <div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11.5px;color:#475569;">
+                <span>Bảo toàn: phòng <code>${esc(item.existingWave.roomPrefix || '')}${String(item.existingWave.startRoom || 1).padStart(2, '0')}</code> (${item.existingWave.rooms}P), ${item.existingWave.gtPerRoom} GT, ${item.existingWave.hall} HL, ds bận &amp; GV miễn.</span>
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:#64748b;">
+                  <input type="checkbox" class="proc-ex-wave-upd-subj" /> Cập nhật luôn giờ/tên môn từ Excel
+                </label>
+              </div>
+            </div>
+          `;
+        }
+
+        // new_wave
+        const newRowsHtml = item.parsedWave.slots.map((ex) => `
+          <tr style="border-top:1px solid #d1fae5;">
+            <td style="padding:4px 8px;font-weight:700;color:#065f46;">${esc(ex.buoiLabel)}</td>
+            <td style="padding:4px 8px;font-weight:700;color:#0f172a;">${esc(ex.date)} (${esc(ex.session)})</td>
+            <td style="padding:4px 8px;color:#334155;">${esc(ex.issueTime)} → ${esc(ex.collectTime)}</td>
+            <td style="padding:4px 8px;color:#0f172a;">${esc(ex.subject)}</td>
+            <td style="padding:4px 8px;text-align:center;font-weight:700;">${ex.roomCount}P</td>
+          </tr>
+        `).join('');
+        return `
+          <div class="proc-ex-wave-card" data-plan-idx="${item.index}" style="border:1.5px solid #6ee7b7;border-left:5px solid #059669;border-radius:10px;padding:10px 12px;background:#f0fdf4;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" class="proc-ex-wave-enable" checked />
+                <strong style="font-size:13.5px;color:#065f46;">➕ Thêm đợt mới</strong>
+              </label>
+              <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#047857;">THÊM MỚI ${item.parsedWave.slots.length} BUỔI THI</span>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(180px,2fr) 74px 74px 74px 78px 74px;gap:6px;align-items:end;margin-bottom:8px;">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">Tên đợt thi</div>
+                <input type="text" class="proc-ex-new-name" value="${esc(item.defaultName)}" style="width:100%;box-sizing:border-box;padding:4px 7px;font-size:12px;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;" />
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">Tiền tố</div>
+                <input type="text" class="proc-ex-new-prefix" value="${esc(item.defaultPrefix)}" style="width:100%;box-sizing:border-box;padding:4px 6px;font-size:12px;text-align:center;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;" />
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">Phòng đầu</div>
+                <input type="number" class="proc-ex-new-start" value="${item.defaultStartRoom}" min="1" max="100" style="width:100%;box-sizing:border-box;padding:4px 5px;font-size:12px;text-align:center;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;" />
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">Số phòng</div>
+                <input type="number" class="proc-ex-new-rooms" value="${item.defaultRooms}" min="1" max="100" style="width:100%;box-sizing:border-box;padding:4px 5px;font-size:12px;text-align:center;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;" />
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">GT/phòng</div>
+                <select class="proc-ex-new-gt" style="width:100%;box-sizing:border-box;padding:4px 4px;font-size:12px;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;">
+                  <option value="1"${item.defaultGt === 1 ? ' selected' : ''}>1 GT</option>
+                  <option value="2"${item.defaultGt === 2 ? ' selected' : ''}>2 GT</option>
+                </select>
+              </div>
+              <div>
+                <div style="font-size:10.5px;font-weight:700;color:#065f46;margin-bottom:2px;">Hành lang</div>
+                <input type="number" class="proc-ex-new-hall" value="${item.defaultHall}" min="0" max="20" style="width:100%;box-sizing:border-box;padding:4px 5px;font-size:12px;text-align:center;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;" />
+              </div>
+            </div>
+            ${pState.workMode === 'tkb' ? `
+            <div style="margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11px;font-weight:700;color:#065f46;">Phiên TKB áp dụng:</span>
+              <select class="proc-ex-new-tkb" style="flex:1;min-width:220px;padding:4px 8px;font-size:12px;font-weight:700;border:1px solid #6ee7b7;border-radius:6px;background:#fff;">
+                ${tkbOptionsHtml(item.defaultTkbId)}
+              </select>
+            </div>` : ''}
+            <table style="width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:6px;overflow:hidden;border:1px solid #a7f3d0;">
+              <thead>
+                <tr style="background:#d1fae5;color:#065f46;text-align:left;">
+                  <th style="padding:4px 8px;">Buổi</th>
+                  <th style="padding:4px 8px;">Ngày &amp; Buổi</th>
+                  <th style="padding:4px 8px;">Giờ thi</th>
+                  <th style="padding:4px 8px;">Môn thi</th>
+                  <th style="padding:4px 8px;text-align:center;">Phòng</th>
+                </tr>
+              </thead>
+              <tbody>${newRowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+    };
+
+    const handlePickedFile = async (file) => {
+      if (!file || !global.XlsxHelper) return;
+      try {
+        let rows = null;
+        if (typeof global.XlsxHelper.parseAllSheetsFromFile === 'function') {
+          const sheets = await global.XlsxHelper.parseAllSheetsFromFile(file);
+          const pref = sheets.find((s) => /lich.?thi/i.test(stripAccents(s.name || ''))) || sheets[0];
+          rows = pref ? pref.rows : [];
+        } else {
+          rows = await global.XlsxHelper.parseExcelOrCsvFile(file);
+        }
+        const parsed = parseExamScheduleExcelRows(rows);
+        currentPlan = buildSafeExcelImportPlan(parsed.waves);
+        renderPlanPreview(currentPlan, file.name, parsed.totalSessions);
+      } catch (err) {
+        $('procExSchedFileStatus').textContent = `⚠️ Lỗi đọc file: ${err.message || err}`;
+        $('procExSchedPreviewWrap').innerHTML = '';
+        $('btnApplyProcExSched').disabled = true;
+        currentPlan = null;
+      }
+    };
+
+    $('btnProcExSchedPick').addEventListener('click', () => $('inpProcExSchedFile').click());
+    $('inpProcExSchedFile').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) await handlePickedFile(f);
+      e.target.value = '';
+    });
+
+    $('btnApplyProcExSched').addEventListener('click', () => {
+      if (!currentPlan) return;
+      const uiOpts = {};
+      backdrop.querySelectorAll('.proc-ex-wave-card').forEach((card) => {
+        const idx = parseInt(card.dataset.planIdx, 10);
+        const en = card.querySelector('.proc-ex-wave-enable');
+        const updSubj = card.querySelector('.proc-ex-wave-upd-subj');
+        const nameEl = card.querySelector('.proc-ex-new-name');
+        const prefEl = card.querySelector('.proc-ex-new-prefix');
+        const startEl = card.querySelector('.proc-ex-new-start');
+        const roomsEl = card.querySelector('.proc-ex-new-rooms');
+        const gtEl = card.querySelector('.proc-ex-new-gt');
+        const hallEl = card.querySelector('.proc-ex-new-hall');
+        const tkbEl = card.querySelector('.proc-ex-new-tkb');
+        uiOpts[idx] = {
+          enabled: en ? en.checked : true,
+          updateTimesAndSubj: updSubj ? updSubj.checked : false,
+          name: nameEl ? nameEl.value : undefined,
+          roomPrefix: prefEl ? prefEl.value : undefined,
+          startRoom: startEl ? startEl.value : undefined,
+          rooms: roomsEl ? roomsEl.value : undefined,
+          gtPerRoom: gtEl ? gtEl.value : undefined,
+          hall: hallEl ? hallEl.value : undefined,
+          tkbSessionId: tkbEl ? tkbEl.value : undefined
+        };
+      });
+      applySafeExcelImportPlan(currentPlan, uiOpts);
+      close();
+    });
+  }
+
+  // ==================== TẠO NHANH / THÊM LINH HOẠT NHIỀU ĐỢT (2–10 ĐỢT, BẢO VỆ ĐỢT ĐÃ KHÓA) ====================
+
+  function buildDefaultFourGradeWaves(cfgInput) {
+    const cfg = cfgInput || getSettings();
+    const base3 = buildDefaultThreeGradeWaves(cfg);
+    base3.push({
+      id: 'w4',
+      name: 'Đợt 4 (Khối 12 – KS lần 3 – KS cụm)',
+      slots: 3,
+      startDate: '30/12/2026',
+      roomPrefix: '12.',
+      startRoom: 1,
+      rooms: 14,
+      gtPerRoom: 1,
+      hall: 5,
+      templateSlots: [
+        { date: '30/12/2026', session: 'Chiều', issueTime: '14:20', time: '14:25', durationMins: 120, collectTime: '16:25', workStart: '14:00', workEnd: '16:45', subject: 'Ngữ văn (KS lần 3 – KS cụm)', targetGrades: ['12'] },
+        { date: '31/12/2026', session: 'Sáng', issueTime: '07:30', time: '07:40', durationMins: 90, collectTime: '09:10', workStart: '07:10', workEnd: '09:30', subject: 'Toán (KS lần 3 – KS cụm)', targetGrades: ['12'] },
+        {
+          date: '31/12/2026', session: 'Chiều', issueTime: '14:20', time: '14:25', durationMins: 50, collectTime: '16:20', workStart: '14:00', workEnd: '16:40', subject: 'Môn lựa chọn 1 (KS lần 3 – KS cụm) / Môn lựa chọn 2 (KS lần 3 – KS cụm)', targetGrades: ['12'],
+          subExams: [
+            { subject: 'Môn lựa chọn 1 (KS lần 3 – KS cụm)', issueTime: '14:20', startTime: '14:25', durationMins: 50, collectTime: '15:15' },
+            { subject: 'Môn lựa chọn 2 (KS lần 3 – KS cụm)', issueTime: '15:25', startTime: '15:30', durationMins: 50, collectTime: '16:20' }
+          ]
+        }
+      ]
+    });
+    return base3;
+  }
+
+  async function openQuickMultiWavesModal() {
+    const old = $('procQuickWavesBackdrop');
+    if (old) old.remove();
+
+    if (global.SessionStore && typeof global.SessionStore.listSessions === 'function') {
+      try { tkbSessionsListCache = await global.SessionStore.listSessions(); } catch (_) {}
+    }
+
+    ensureDefaultExamWaves();
+    const curWaves = pState.examWaves || [];
+    const curSlots = pState.slots || [];
+    let protSlots = 0;
+    let protLocked = 0;
+    curSlots.forEach((s) => {
+      const st = countSlotAssignedAndLocked(s && s.id);
+      if (st.isProtected) protSlots++;
+      protLocked += st.lockedCount;
+    });
+    const latestTkbId = (() => {
+      for (let i = curWaves.length - 1; i >= 0; i--) {
+        if (curWaves[i] && curWaves[i].tkbSessionId && curWaves[i].tkbSessionId !== '__pending_tkb__') {
+          return curWaves[i].tkbSessionId;
+        }
+      }
+      if (tkbSessionsListCache.length) return tkbSessionsListCache[tkbSessionsListCache.length - 1].id || '';
+      return '';
+    })();
+
+    const tkbOptsHtml = `
+      <option value="">(Theo TKB đang mở)</option>
+      <option value="__pending_tkb__">⏳ Chờ TKB tuần sau</option>
+      ${(tkbSessionsListCache || []).map((ts) => `<option value="${esc(ts.id)}"${ts.id === latestTkbId ? ' selected' : ''}>${esc(ts.name || ts.id)}</option>`).join('')}
+    `;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'procQuickWavesBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10025;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+
+    const hasExisting = curSlots.length > 0;
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(740px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 55px rgba(15,23,42,0.34);">
+        <div style="padding:12px 16px;background:linear-gradient(90deg,#3730a3,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <strong style="font-size:15px;display:block;">⚡ Tạo nhanh / Thêm nhiều đợt thi linh hoạt (2–10 đợt)</strong>
+            <span style="font-size:11.5px;opacity:0.92;">Hỗ trợ 3 đợt, 4 đợt (có KS cụm), 5 đợt hoặc N đợt tùy chọn • An toàn tuyệt đối cho các đợt đã khóa</span>
+          </div>
+          <button type="button" id="btnCloseProcQuickWaves" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+        </div>
+        <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
+          <div style="background:${protSlots > 0 ? '#eff6ff' : '#f8fafc'};border:1px solid ${protSlots > 0 ? '#93c5fd' : '#e2e8f0'};border-radius:9px;padding:8px 12px;font-size:12px;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span>📊 Hiện có: <strong>${curWaves.length} đợt</strong> (${curSlots.length} buổi${protSlots > 0 ? `, đang khóa cứng <strong>${protLocked} ô</strong> ở ${protSlots} buổi` : ''})</span>
+            ${protSlots > 0 ? '<span style="font-weight:800;color:#047857;">🛡️ Mặc định bảo toàn 100% buổi đã thi</span>' : ''}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #818cf8;border-radius:10px;background:#eef2ff;cursor:pointer;">
+              <input type="radio" name="procQwMode" value="append_n" ${hasExisting ? 'checked' : ''} style="margin-top:3px;" />
+              <div style="flex:1;">
+                <strong style="font-size:13px;color:#312e81;display:block;">➕ Thêm tiếp N đợt mới (An toàn — giữ nguyên toàn bộ ${curWaves.length} đợt hiện có)</strong>
+                <span style="font-size:11.5px;color:#4338ca;">Phù hợp khi muốn thêm Đợt ${curWaves.length + 1}, Đợt ${curWaves.length + 2}... (KS cụm, thi thử, thi lại) mà không đụng bất kỳ đợt cũ hay danh sách bận nào.</span>
+              </div>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #6ee7b7;border-radius:10px;background:#ecfdf5;cursor:pointer;">
+              <input type="radio" name="procQwMode" value="preset_4" ${!hasExisting ? 'checked' : ''} style="margin-top:3px;" />
+              <div style="flex:1;">
+                <strong style="font-size:13px;color:#065f46;display:block;">📋 Mẫu 4 đợt chuẩn (K12 • K10 • K11 • K12 KS lần 3 – KS cụm)</strong>
+                <span style="font-size:11.5px;color:#047857;">Đợt 1 K12 (24–25/12), Đợt 2 K10 (28–30/12), Đợt 3 K11 (28–29/12 &amp; 04/01/2027), Đợt 4 K12 KS cụm (30–31/12 • 14P • 1 GT • 5 HL).</span>
+              </div>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;background:#f8fafc;cursor:pointer;">
+              <input type="radio" name="procQwMode" value="custom_reset" style="margin-top:3px;" />
+              <div style="flex:1;">
+                <strong style="font-size:13px;color:#1e293b;display:block;">🗂️ Tạo mới bộ N đợt tùy chọn (2–10 đợt hoặc mẫu 3 đợt K12•K10•K11)</strong>
+                <span style="font-size:11.5px;color:#475569;">Dùng khi bắt đầu một kỳ thi mới hoàn toàn (sẽ hỏi xác nhận nếu kỳ hiện tại đã có buổi xếp/khóa).</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="procQwConfigPanel" style="border:1px solid #e2e8f0;border-radius:10px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
+          <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcQuickWaves">Đóng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcQuickWaves" style="font-weight:800;background:#3730a3;border-color:#3730a3;">✓ Thực hiện</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const close = () => backdrop.remove();
+    $('btnCloseProcQuickWaves').addEventListener('click', close);
+    $('btnCancelProcQuickWaves').addEventListener('click', close);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+
+    const panel = $('procQwConfigPanel');
+    const getMode = () => {
+      const el = backdrop.querySelector('input[name="procQwMode"]:checked');
+      return el ? el.value : 'append_n';
+    };
+
+    const renderAppendNames = (count, startIdx) => {
+      const host = $('procQwNamesHost');
+      if (!host) return;
+      const n = Math.max(1, Math.min(10, parseInt(count, 10) || 1));
+      host.innerHTML = Array.from({ length: n }, (_, k) => {
+        const waveNo = startIdx + k;
+        const placeholder = waveNo === 4 ? 'Đợt 4 (Khối 12 – KS cụm)' : `Đợt ${waveNo}`;
+        return `
+          <div style="display:grid;grid-template-columns:56px 1fr 70px 72px;gap:6px;align-items:center;">
+            <span style="font-size:11.5px;font-weight:800;color:#4338ca;">Đợt ${waveNo}</span>
+            <input type="text" class="proc-qw-row-name" value="${esc(placeholder)}" style="padding:4px 8px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="text" class="proc-qw-row-prefix" value="${waveNo === 4 ? '12.' : ''}" placeholder="Tiền tố" style="padding:4px 6px;font-size:12px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="text" class="proc-qw-row-date" value="${esc(getDefaultExamStartDateStr())}" placeholder="dd/mm/yyyy" style="padding:4px 5px;font-size:11.5px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;" />
+          </div>
+        `;
+      }).join('');
+    };
+
+    const renderPanel = () => {
+      const mode = getMode();
+      if (mode === 'append_n') {
+        panel.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#312e81;margin-bottom:3px;">Số đợt thêm</div>
+              <input type="number" id="inpQwAppendCount" value="1" min="1" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:800;text-align:center;border:1.5px solid #818cf8;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Số buổi / đợt</div>
+              <input type="number" id="inpQwSlotsPerWave" value="3" min="1" max="15" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Số phòng</div>
+              <input type="number" id="inpQwRooms" value="14" min="1" max="100" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">GT / phòng</div>
+              <select id="selQwGt" style="width:100%;box-sizing:border-box;padding:5px 5px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:7px;background:#fff;">
+                <option value="1" selected>1 GT</option>
+                <option value="2">2 GT</option>
+              </select>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Hành lang</div>
+              <input type="number" id="inpQwHall" value="5" min="0" max="20" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+          </div>
+          ${pState.workMode === 'tkb' ? `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;font-weight:700;color:#0369a1;">Phiên TKB cho đợt mới:</span>
+            <select id="selQwTkb" style="flex:1;min-width:220px;padding:4px 8px;font-size:12px;font-weight:700;border:1px solid #93c5fd;border-radius:7px;background:#f0f9ff;">${tkbOptsHtml}</select>
+          </div>` : ''}
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:#312e81;margin-bottom:5px;">Tên, tiền tố &amp; ngày bắt đầu từng đợt sắp thêm:</div>
+            <div id="procQwNamesHost" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#047857;cursor:pointer;">
+            <input type="checkbox" id="chkQwPushNow" checked /> Đưa ngay các buổi mới vào Lịch thi (giữ nguyên 100% các đợt cũ &amp; danh sách bận)
+          </label>
+        `;
+        renderAppendNames(1, curWaves.length + 1);
+        $('inpQwAppendCount').addEventListener('input', (e) => renderAppendNames(e.target.value, curWaves.length + 1));
+      } else if (mode === 'preset_4') {
+        panel.innerHTML = `
+          <div style="font-size:12px;color:#065f46;line-height:1.5;">
+            <div>• <strong>Đợt 1 (Khối 12):</strong> 24–25/12/2026 • 3 buổi • 14 phòng (<code>12.01–12.14</code>)</div>
+            <div>• <strong>Đợt 2 (Khối 10):</strong> 28–30/12/2026 • 3 buổi • 19 phòng (<code>10.01–10.19</code>)</div>
+            <div>• <strong>Đợt 3 (Khối 11):</strong> 28/12, 29/12 &amp; 04/01/2027 • 3 buổi • 14 phòng (<code>11.20–11.33</code>)</div>
+            <div>• <strong>Đợt 4 (Khối 12 – KS lần 3 – KS cụm):</strong> 30–31/12/2026 • 3 buổi • 14 phòng • <strong>1 GT/p • 5 HL</strong></div>
+          </div>
+          ${hasExisting ? `
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #6ee7b7;padding:7px 10px;border-radius:8px;cursor:pointer;">
+            <input type="checkbox" id="chkQwPreset4SafeMerge" checked /> Chế độ an toàn: Giữ nguyên 100% các đợt đã thi/đã có, chỉ bổ sung các đợt còn thiếu (VD: thêm Đợt 4)
+          </label>` : ''}
+        `;
+      } else {
+        panel.innerHTML = `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:11.5px;font-weight:700;color:#334155;">Chọn nhanh:</span>
+            <button type="button" class="btn btn-sm btn-soft proc-qw-chip" data-preset="3grades" style="font-size:11.5px;font-weight:700;">Mẫu 3 đợt (K12•K10•K11)</button>
+            <button type="button" class="btn btn-sm btn-soft proc-qw-chip" data-count="4" style="font-size:11.5px;font-weight:700;">4 đợt</button>
+            <button type="button" class="btn btn-sm btn-soft proc-qw-chip" data-count="5" style="font-size:11.5px;font-weight:700;">5 đợt</button>
+            <button type="button" class="btn btn-sm btn-soft proc-qw-chip" data-count="6" style="font-size:11.5px;font-weight:700;">6 đợt</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#1e293b;margin-bottom:3px;">Tổng số đợt</div>
+              <input type="number" id="inpQwResetCount" value="5" min="2" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:800;text-align:center;border:1.5px solid #64748b;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Buổi / đợt</div>
+              <input type="number" id="inpQwResetSlots" value="3" min="1" max="15" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Số phòng</div>
+              <input type="number" id="inpQwResetRooms" value="14" min="1" max="100" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">GT / phòng</div>
+              <select id="selQwResetGt" style="width:100%;box-sizing:border-box;padding:5px 5px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:7px;background:#fff;">
+                <option value="1" selected>1 GT</option>
+                <option value="2">2 GT</option>
+              </select>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Hành lang</div>
+              <input type="number" id="inpQwResetHall" value="5" min="0" max="20" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:7px;" />
+            </div>
+          </div>
+          <input type="hidden" id="inpQwResetPresetTag" value="" />
+          ${protSlots > 0 ? `<div style="font-size:11.5px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;padding:6px 9px;border-radius:7px;font-weight:700;">⚠️ Lưu ý: Tạo mới bộ đợt sẽ thay thế lịch hiện tại (đang có ${protLocked} ô khóa) — hệ thống sẽ hỏi xác nhận trước khi chạy.</div>` : ''}
+        `;
+        panel.querySelectorAll('.proc-qw-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            if (chip.dataset.preset === '3grades') {
+              $('inpQwResetCount').value = '3';
+              $('inpQwResetPresetTag').value = '3grades';
+            } else {
+              $('inpQwResetCount').value = chip.dataset.count || '4';
+              $('inpQwResetPresetTag').value = '';
+            }
+          });
+        });
+        $('inpQwResetCount').addEventListener('input', () => { $('inpQwResetPresetTag').value = ''; });
+      }
+    };
+
+    backdrop.querySelectorAll('input[name="procQwMode"]').forEach((r) => r.addEventListener('change', renderPanel));
+    renderPanel();
+
+    $('btnApplyProcQuickWaves').addEventListener('click', async () => {
+      const mode = getMode();
+      const stamp = Date.now();
+
+      if (mode === 'append_n') {
+        const sCnt = Math.max(1, Math.min(15, parseInt($('inpQwSlotsPerWave').value, 10) || 3));
+        const rooms = Math.max(1, Math.min(100, parseInt($('inpQwRooms').value, 10) || 14));
+        const gtPer = Math.max(1, Math.min(2, parseInt($('selQwGt').value, 10) || 1));
+        const hall = Math.max(0, Math.min(20, parseInt($('inpQwHall').value, 10)));
+        const safeHall = Number.isFinite(hall) ? hall : 5;
+        const tkbId = $('selQwTkb') ? $('selQwTkb').value : '';
+        const pushNow = $('chkQwPushNow') ? $('chkQwPushNow').checked : true;
+
+        const nameEls = Array.from(backdrop.querySelectorAll('.proc-qw-row-name'));
+        const prefixEls = Array.from(backdrop.querySelectorAll('.proc-qw-row-prefix'));
+        const dateEls = Array.from(backdrop.querySelectorAll('.proc-qw-row-date'));
+        let addedW = 0;
+        let addedS = 0;
+
+        nameEls.forEach((nEl, k) => {
+          const wName = String(nEl.value || '').trim() || `Đợt ${pState.examWaves.length + 1}`;
+          const wPrefix = String((prefixEls[k] && prefixEls[k].value) || '').trim();
+          const wStartDate = String((dateEls[k] && dateEls[k].value) || '').trim() || getDefaultExamStartDateStr();
+          const wId = `w_${stamp}_q${k + 1}`;
+          const newWaveSlots = Array.from({ length: sCnt }, (_, j) => {
+            const isMorn = j % 2 === 0;
+            const dStr = addDaysToDateStr(wStartDate, Math.floor(j / 2));
+            return {
+              id: `s_${stamp}_q${k}_${j}`,
+              date: dStr,
+              session: isMorn ? 'Sáng' : 'Chiều',
+              issueTime: isMorn ? '07:25' : '14:00',
+              time: isMorn ? '07:30' : '14:05',
+              durationMins: 90,
+              collectTime: isMorn ? '09:00' : '15:35',
+              subject: `${wName} - Ca ${j + 1}`,
+              roomPrefix: wPrefix,
+              customRooms: '',
+              startRoom: 1,
+              roomCount: rooms,
+              proctorsPerRoom: gtPer,
+              hallCount: safeHall,
+              tkbSessionId: tkbId,
+              waveId: wId,
+              waveName: wName
+            };
+          });
+          pState.examWaves.push({
+            id: wId,
+            name: wName,
+            slots: sCnt,
+            startDate: wStartDate,
+            roomPrefix: wPrefix,
+            startRoom: 1,
+            rooms,
+            gtPerRoom: gtPer,
+            hall: safeHall,
+            tkbSessionId: tkbId,
+            templateSlots: JSON.parse(JSON.stringify(newWaveSlots))
+          });
+          if (pushNow) {
+            newWaveSlots.forEach((sl) => pState.slots.push(sl));
+            addedS += newWaveSlots.length;
+          }
+          addedW++;
+        });
+        if (pState.examWaves.length > 1) pState.activeWaveId = '__multi__';
+        saveState();
+        ensureSlotTkbSessionsLoaded().then(() => refresh());
+        refresh();
+        close();
+        if (global.showAppToast) {
+          global.showAppToast(`✓ Đã thêm ${addedW} đợt mới${pushNow ? ` (${addedS} buổi)` : ''} — giữ nguyên 100% các đợt cũ & ô đã khóa!`);
+        }
+        return;
+      }
+
+      if (mode === 'preset_4') {
+        const safeMerge = $('chkQwPreset4SafeMerge') ? $('chkQwPreset4SafeMerge').checked : false;
+        const fourWaves = buildDefaultFourGradeWaves();
+        if (safeMerge && hasExisting) {
+          let added = 0;
+          fourWaves.forEach((fw) => {
+            const fwGrade = extractGradeCodeFromText(fw.name);
+            const fwExtra = detectExtraWaveTag(fw.name);
+            const exists = pState.examWaves.some((ew) => {
+              const ewGrade = extractGradeCodeFromText(ew.name);
+              const ewExtra = detectExtraWaveTag(ew.name);
+              return ewGrade === fwGrade && Boolean(ewExtra) === Boolean(fwExtra) && (!fwExtra || tagsMatchForExistingWave(fwExtra, ewExtra));
+            });
+            if (!exists) {
+              const newId = `w_${stamp}_p4_${added + 1}`;
+              const slotsToAdd = (fw.templateSlots || []).map((tpl, j) => ({
+                ...JSON.parse(JSON.stringify(tpl)),
+                id: `s_${stamp}_p4_${added}_${j}`,
+                roomPrefix: fw.roomPrefix || '',
+                customRooms: '',
+                startRoom: fw.startRoom || 1,
+                roomCount: fw.rooms || 14,
+                proctorsPerRoom: fw.gtPerRoom || 1,
+                hallCount: fw.hall != null ? fw.hall : 5,
+                tkbSessionId: latestTkbId,
+                waveId: newId,
+                waveName: fw.name
+              }));
+              pState.examWaves.push({
+                ...fw,
+                id: newId,
+                tkbSessionId: latestTkbId,
+                templateSlots: JSON.parse(JSON.stringify(slotsToAdd))
+              });
+              slotsToAdd.forEach((sl) => pState.slots.push(sl));
+              added++;
+            }
+          });
+          if (pState.examWaves.length > 1) pState.activeWaveId = '__multi__';
+          saveState();
+          ensureSlotTkbSessionsLoaded().then(() => refresh());
+          refresh();
+          close();
+          if (global.showAppToast) {
+            global.showAppToast(added > 0
+              ? `✓ Đã bổ sung an toàn ${added} đợt còn thiếu (tổng ${pState.examWaves.length} đợt) — giữ nguyên 100% các đợt cũ!`
+              : '✓ Kỳ thi của bạn đã đủ cả 4 đợt — không cần bổ sung thêm!');
+          }
+          return;
+        }
+        if (protSlots > 0 || curSlots.length > 0) {
+          const msg = `CẢNH BÁO: Thay thế toàn bộ bằng Mẫu 4 đợt sẽ xóa ${curSlots.length} buổi hiện tại${protSlots > 0 ? ` (gồm ${protLocked} ô đã khóa)` : ''}.\nTiếp tục?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận nạp mới Mẫu 4 đợt', message: msg, okText: '⚠️ Tạo mới 4 đợt', cancelText: 'Hủy', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
+        pState.examWaves = fourWaves;
+        pState.slots = [];
+        applyAllWavesToSlots(pState.examWaves, false);
+        close();
+        if (global.showAppToast) global.showAppToast(`✓ Đã tạo Mẫu 4 đợt (${pState.slots.length} buổi): K12, K10, K11 & K12 KS cụm!`);
+        return;
+      }
+
+      // mode === 'custom_reset'
+      const totalN = Math.max(2, Math.min(10, parseInt($('inpQwResetCount').value, 10) || 4));
+      const presetTag = $('inpQwResetPresetTag') ? $('inpQwResetPresetTag').value : '';
+      if (protSlots > 0 || curSlots.length > 0) {
+        const msg = `CẢNH BÁO: Tạo mới bộ ${totalN} đợt sẽ XÓA ${curSlots.length} buổi hiện tại${protSlots > 0 ? ` (gồm ${protLocked} ô đã khóa)` : ''}!\n(Nếu muốn giữ nguyên các đợt đã có, hãy chọn chế độ "➕ Thêm tiếp N đợt mới").\n\nTiếp tục?`;
+        const ok = global.showAppConfirm
+          ? await global.showAppConfirm({ title: `Xác nhận tạo mới ${totalN} đợt`, message: msg, okText: `⚠️ Tạo mới ${totalN} đợt`, cancelText: 'Hủy (Giữ nguyên)', tone: 'danger' })
+          : confirm(msg);
+        if (!ok) return;
+      }
+      if (presetTag === '3grades') {
+        pState.examWaves = buildDefaultThreeGradeWaves();
+      } else {
+        const sCnt = Math.max(1, Math.min(15, parseInt($('inpQwResetSlots').value, 10) || 3));
+        const rooms = Math.max(1, Math.min(100, parseInt($('inpQwResetRooms').value, 10) || 14));
+        const gtPer = Math.max(1, Math.min(2, parseInt($('selQwResetGt').value, 10) || 1));
+        const hall = Math.max(0, Math.min(20, parseInt($('inpQwResetHall').value, 10)));
+        const safeHall = Number.isFinite(hall) ? hall : 5;
+        const baseDate = getDefaultExamStartDateStr();
+        pState.examWaves = Array.from({ length: totalN }, (_, idx) => ({
+          id: `w_${stamp}_r${idx + 1}`,
+          name: `Đợt ${idx + 1}`,
+          slots: sCnt,
+          startDate: addDaysToDateStr(baseDate, idx * 2),
+          roomPrefix: '',
+          startRoom: 1,
+          rooms,
+          gtPerRoom: gtPer,
+          hall: safeHall,
+          tkbSessionId: latestTkbId
+        }));
+      }
+      pState.slots = [];
+      applyAllWavesToSlots(pState.examWaves, false);
+      close();
+      if (global.showAppToast) global.showAppToast(`✓ Đã tạo mới ${pState.examWaves.length} đợt (${pState.slots.length} buổi)!`);
+    });
+  }
+
 
 
   function preAllocateSessions() {
@@ -11396,7 +12886,7 @@
     const html = buildWordDocHtml(pages, false);
     const blob = buildWordDocxBlob(html);
     if (returnBlobOnly) return blob;
-    const dlRes = await global.ZipExporter.triggerBlobDownload(blob, `DS-GV-Coi-Theo-Buoi-Boc-Tham-${new Date().toISOString().slice(0, 10)}.docx`);
+    const dlRes = await global.ZipExporter.triggerBlobDownload(blob, `DS-GV-Coi-Theo-Buoi-Boc-Tham${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.docx`);
     if (dlRes && !dlRes.cancelled && dlRes.ok !== false && global.showAppToast) global.showAppToast(`✓ Đã xuất Word DS GV coi thi theo buổi (${slots.length} buổi đã có TKB — chuẩn khung A4)!`);
   }
 
@@ -13624,11 +15114,13 @@
         if (isPendingTkb) return;
         const data = pState.assignments[slot.id];
         const et = getSlotExamTimes(slot, cfg);
+        const gradeTxt = getSlotGradeLabel(slot);
+        const gradeBadge = gradeTxt && gradeTxt !== 'Chung' ? `[${esc(gradeTxt)}] ` : '';
         if (!data) {
           if (pState.slotBusyMap && pState.slotBusyMap[slot.id]) {
             const busySet = new Set(pState.slotBusyMap[slot.id]);
             if (!busySet.has(t.name)) {
-              duties.push(`<strong>Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(et.startTime)} • ${esc(slot.subject)}): <span style="color:#0f766e;">Coi buổi này (chưa phân phòng)</span>`);
+              duties.push(`<strong>${gradeBadge}Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(et.startTime)} • ${esc(slot.subject)}): <span style="color:#0f766e;">Coi buổi này (chưa phân phòng)</span>`);
             }
           }
           return;
@@ -13654,7 +15146,7 @@
             if (seTags.length) slotDuties.push(`C${k + 1} (${se.subject}): ${seTags.join(', ')}`);
           });
           if (slotDuties.length) {
-            duties.push(`<strong>Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(slot.session)}): <span style="color:#1e3a8a;">${esc(slotDuties.join(' → '))}</span>`);
+            duties.push(`<strong>${gradeBadge}Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(slot.session)}): <span style="color:#1e3a8a;">${esc(slotDuties.join(' → '))}</span>`);
           }
           return;
         }
@@ -13671,7 +15163,7 @@
           if ((data.hall || [])[h] === t.name) slotDuties.push('Hành lang / Dự phòng');
         }
         if (slotDuties.length) {
-          duties.push(`<strong>Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(et.startTime)} • ${esc(slot.subject)}): <span style="color:#1e3a8a;">${esc(slotDuties.join(', '))}</span>`);
+          duties.push(`<strong>${gradeBadge}Buổi ${sIdx + 1}</strong> (${esc(slot.date)} • ${esc(et.startTime)} • ${esc(slot.subject)}): <span style="color:#1e3a8a;">${esc(slotDuties.join(', '))}</span>`);
         }
       });
       if (duties.length) {
@@ -14191,10 +15683,12 @@
         return;
       }
       const zipBlob = global.ZipExporter.createZipBlob(entries);
-      const zipName = `Tron bo ho so coi thi ${dateIso}.zip`;
+      const waveSlug = getExportFileWaveSlug().replace(/^-/, ' ');
+      const zipName = `Tron bo ho so coi thi${waveSlug} ${dateIso}.zip`;
       const dlRes = await global.ZipExporter.triggerBlobDownload(zipBlob, zipName);
       if (dlRes && !dlRes.cancelled && dlRes.ok !== false && global.showAppToast) {
-        global.showAppToast(`✓ Đã xuất trọn bộ hồ sơ coi thi (${entries.length} biểu mẫu trong 1 file ZIP)!`);
+        const scopeNote = pState._activeExportScopeLabel ? ` (${pState._activeExportScopeLabel})` : '';
+        global.showAppToast(`✓ Đã xuất trọn bộ hồ sơ coi thi${scopeNote} (${entries.length} biểu mẫu trong 1 file ZIP)!`);
       }
     } catch (err) {
       if (global.showAppAlert) global.showAppAlert(`Lỗi đóng gói hồ sơ ZIP: ${(err && err.message) || err}`, 'Lỗi xuất tệp', 'warn');
@@ -14223,7 +15717,7 @@
     const slotRows = [
       ['KẾ HOẠCH CÁC ĐỢT THI & DANH SÁCH BUỔI THI'],
       [`Kỳ thi: ${cfg.examTitle} • Tổng số buổi: ${slots.length} • Ngày xuất: ${dateNow}`],
-      ['STT', 'Đợt thi', 'Ngày thi', 'Thứ', 'Buổi', 'Môn thi', 'Số phòng', 'GT/phòng', 'Hành lang', 'Tổng lượt cần', 'Quy tắc tránh môn/khối']
+      ['STT', 'Đợt thi', 'Khối', 'Ngày thi', 'Thứ', 'Buổi', 'Môn thi', 'Số phòng', 'GT/phòng', 'Hành lang', 'Tổng lượt cần', 'Quy tắc tránh môn/khối']
     ];
     let totalTurnsNeed = 0;
     slots.forEach((sl, idx) => {
@@ -14242,6 +15736,7 @@
       slotRows.push([
         idx + 1,
         sl.waveName || 'Đợt 1',
+        getSlotGradeLabel(sl),
         sl.date || '',
         di.valid ? di.weekdayLabel : '',
         sl.session || '',
@@ -14253,11 +15748,11 @@
         ruleTxt
       ]);
     });
-    slotRows.push(['', 'TỔNG CỘNG', '', '', '', `${slots.length} buổi`, '', '', '', totalTurnsNeed, '']);
+    slotRows.push(['', 'TỔNG CỘNG', '', '', '', '', `${slots.length} buổi`, '', '', '', totalTurnsNeed, '']);
     sheets.push({
       name: safeExcelSheetName('1_Lich_Thi_Dot', usedNames),
       rows: slotRows,
-      opts: { styled: true, headerRowIdx: 2, colWidths: [6, 18, 13, 12, 10, 32, 10, 10, 11, 13, 30] }
+      opts: { styled: true, headerRowIdx: 2, colWidths: [6, 18, 12, 13, 12, 10, 32, 10, 10, 11, 13, 30] }
     });
 
     // 2. Hội đồng coi thi
@@ -14343,7 +15838,7 @@
     exclSheets.forEach((sh) => sheets.push(sh));
 
     const wb = global.ExcelTkbImporter.createWorkbook(sheets);
-    const dlRes = await global.ZipExporter.triggerBlobDownload(wb, `Bao-Cao-Ra-Soat-Ky-Thi-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const dlRes = await global.ZipExporter.triggerBlobDownload(wb, `Bao-Cao-Ra-Soat-Ky-Thi${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.xlsx`);
     if (dlRes && !dlRes.cancelled && dlRes.ok !== false && global.showAppToast) global.showAppToast(`✓ Đã xuất Báo cáo Rà soát Tổng hợp (${sheets.length} sheet: Lịch thi, Hội đồng, Định mức GV & DS nghỉ/miễn)!`);
   }
 
@@ -14611,13 +16106,15 @@
     targetSlots.forEach((slot, sIdx) => {
       const data = pState.assignments[slot.id];
       const et = getSlotExamTimes(slot, cfg);
+      const gradeTxt = getSlotGradeLabel(slot);
+      const subjWithGrade = gradeTxt && gradeTxt !== 'Chung' ? `[${gradeTxt}] ${slot.subject || ''}` : (slot.subject || '');
       if (!data) {
         if (pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id]) && !pState.slotBusyMap[slot.id].includes(st.teacher.name)) {
           duties.push({
             ca: `Buổi ${sIdx + 1}`,
             date: `${slot.date} (${slot.session})`,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: slot.subject || '',
+            subject: subjWithGrade,
             role: 'Coi buổi này (chưa xếp phòng)'
           });
         }
@@ -14651,7 +16148,7 @@
             ca: `Buổi ${sIdx + 1}`,
             date: `${slot.date} (${slot.session})`,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: slot.subject || '',
+            subject: subjWithGrade,
             role: subParts.join(' • ')
           });
         }
@@ -14675,7 +16172,7 @@
           ca: `Buổi ${sIdx + 1}`,
           date: `${slot.date} (${slot.session})`,
           time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-          subject: slot.subject || '',
+          subject: subjWithGrade,
           role: roles.join(', ')
         });
       }
@@ -14918,25 +16415,11 @@
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
     const schoolName = appSet.school || 'TRƯỜNG THPT';
 
-    const detectGradeGroup = (s) => {
-      const subj = String(s.subject || '');
-      const wave = String(s.waveName || '');
-      if (/(?:khối|k)\s*12\b/i.test(subj)) return '12';
-      if (/(?:khối|k)\s*11\b/i.test(subj)) return '11';
-      if (/(?:khối|k)\s*10\b/i.test(subj)) return '10';
-      const has12 = /(?:khối|k)\s*12\b/i.test(wave);
-      const has11 = /(?:khối|k)\s*11\b/i.test(wave);
-      const has10 = /(?:khối|k)\s*10\b/i.test(wave);
-      if (has12 && !has11 && !has10) return '12';
-      if (has11 && !has12 && !has10) return '11';
-      if (has10 && !has12 && !has11) return '10';
-      return 'other';
-    };
-
     const buildRowsForSlots = (slotList) => slotList.map((s, i) => {
       const di = parseExamDateInfo(s.date);
       const et = getSlotExamTimes(s, cfg);
       const dTxt = di.valid ? `${di.weekdayLabel}<br>(${s.date})` : s.date;
+      const gradeTxt = getSlotGradeLabel(s);
       if (et.hasSubExams) {
         return et.subExams.map((se, k) => {
           const brk = k > 0 ? getSubExamBreakMins(et.subExams[k - 1], se) : 0;
@@ -14944,6 +16427,7 @@
           return `
             <tr style="height:28px;">
               <td style="text-align:center;font-weight:bold;">Ca ${k + 1}</td>
+              <td style="text-align:center;font-weight:bold;color:#0f172a;">${esc(gradeTxt)}</td>
               <td style="text-align:center;">${dTxt}</td>
               <td style="text-align:center;">${esc(s.session)}</td>
               <td><strong>${esc(se.subject)}</strong>${brkTxt}</td>
@@ -14958,6 +16442,7 @@
       return `
         <tr style="height:28px;">
           <td style="text-align:center;font-weight:bold;">Ca ${i + 1}</td>
+          <td style="text-align:center;font-weight:bold;color:#0f172a;">${esc(gradeTxt)}</td>
           <td style="text-align:center;">${dTxt}</td>
           <td style="text-align:center;">${esc(s.session)}</td>
           <td><strong>${esc(s.subject)}</strong></td>
@@ -14969,27 +16454,22 @@
       `;
     }).join('');
 
-    const grouped = { '12': [], '11': [], '10': [], other: [] };
-    pState.slots.forEach((s) => grouped[detectGradeGroup(s)].push(s));
-    const gradeOrder = [
-      { key: '12', title: 'KHỐI 12' },
-      { key: '11', title: 'KHỐI 11' },
-      { key: '10', title: 'KHỐI 10' },
-      { key: 'other', title: 'CÁC KHỐI / CHUNG' }
-    ].filter((g) => grouped[g.key].length > 0);
-    const hasMultiGrades = gradeOrder.filter((g) => g.key !== 'other').length >= 2;
+    const uniqueGrades = Array.from(new Set(pState.slots.map((s) => getSlotGradeLabel(s)).filter((g) => g && g !== 'Chung')));
+    const singleGradeTitle = uniqueGrades.length === 1 ? uniqueGrades[0].toUpperCase() : '';
+    const multiGradeSub = uniqueGrades.length > 1 ? ` (${uniqueGrades.join(' • ')})` : (singleGradeTitle ? ` ${singleGradeTitle}` : '');
 
     const tblHeadHtml = `
       <thead>
         <tr>
-          <th style="width:45px;">Ca</th>
-          <th style="width:95px;">Ngày thi</th>
-          <th style="width:55px;">Buổi</th>
+          <th style="width:42px;">Ca</th>
+          <th style="width:66px;">Khối</th>
+          <th style="width:92px;">Ngày thi</th>
+          <th style="width:52px;">Buổi</th>
           <th>Môn thi</th>
-          <th style="width:76px;">${esc(cfg.lblIssueTime || 'Phát đề')}</th>
-          <th style="width:82px;">${esc(cfg.lblStartTime || 'Làm bài')}</th>
-          <th style="width:70px;">Thời gian</th>
-          <th style="width:82px;">${esc(cfg.lblCollectTime || 'Thu bài')}</th>
+          <th style="width:72px;">${esc(cfg.lblIssueTime || 'Phát đề')}</th>
+          <th style="width:76px;">${esc(cfg.lblStartTime || 'Làm bài')}</th>
+          <th style="width:64px;">Thời gian</th>
+          <th style="width:76px;">${esc(cfg.lblCollectTime || 'Thu bài')}</th>
         </tr>
       </thead>
     `;
@@ -15003,21 +16483,19 @@
       ${buildFormSignFooter(cfg, 'BỘ PHẬN CHUYÊN MÔN', cfg.boardSecretary, 'HIỆU TRƯỞNG', cfg.boardLeader)}
     `;
 
-    const body = hasMultiGrades
-      ? gradeOrder.map((g, gIdx) => `
-          <div style="${gIdx > 0 ? 'page-break-before:always;' : ''}">
-            ${buildOfficialFormHeader(deptName, schoolName, `THÔNG BÁO LỊCH KIỂM TRA / THI — ${g.title}`, `<div><strong>${esc(cfg.examTitle)}</strong></div><div><em>(Dành cho Học sinh và Cha mẹ Học sinh ${esc(g.title)})</em></div>`, 'BAN TỔ CHỨC KỲ THI')}
-            <table class="tbl">${tblHeadHtml}<tbody>${buildRowsForSlots(grouped[g.key])}</tbody></table>
-            ${noteAndFooterHtml}
-          </div>
-        `).join('')
-      : `
-          <div>
-            ${buildOfficialFormHeader(deptName, schoolName, 'THÔNG BÁO LỊCH KIỂM TRA / THI', `<div><strong>${esc(cfg.examTitle)}</strong></div><div><em>(Dành cho Học sinh và Cha mẹ Học sinh)</em></div>`, 'BAN TỔ CHỨC KỲ THI')}
-            <table class="tbl">${tblHeadHtml}<tbody>${buildRowsForSlots(pState.slots)}</tbody></table>
-            ${noteAndFooterHtml}
-          </div>
-        `;
+    const body = `
+      <div>
+        ${buildOfficialFormHeader(
+          deptName,
+          schoolName,
+          singleGradeTitle ? `THÔNG BÁO LỊCH KIỂM TRA / THI — ${singleGradeTitle}` : 'THÔNG BÁO LỊCH KIỂM TRA / THI',
+          `<div><strong>${esc(cfg.examTitle)}</strong></div><div><em>(Dành cho Học sinh và Cha mẹ Học sinh${esc(multiGradeSub)})</em></div>`,
+          'BAN TỔ CHỨC KỲ THI'
+        )}
+        <table class="tbl">${tblHeadHtml}<tbody>${buildRowsForSlots(pState.slots)}</tbody></table>
+        ${noteAndFooterHtml}
+      </div>
+    `;
     const html = buildWordDocHtml(body, true);
     const blob = buildWordDocxBlob(html);
     await global.ZipExporter.triggerBlobDownload(blob, `Lich-Thi-Hoc-Sinh-Phu-Huynh${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.docx`);
@@ -15168,7 +16646,8 @@
       const dTxt = di.valid ? `${di.weekdayLabel} (${s.date})` : s.date;
       const rCnt = getRoomsForSlot(s).length;
       const hCnt = getHallCountForSlot(s, cfg);
-      return `<tr><td style="text-align:center;">${i + 1}</td><td>${esc(dTxt)}</td><td style="text-align:center;">${esc(s.session)}</td><td style="text-align:center;">${esc(et.startTime)} (${et.durationMins}p)</td><td><strong>${esc(s.subject)}</strong></td><td style="text-align:center;">${rCnt} phòng${hCnt ? ` + ${hCnt} HL` : ''}</td></tr>`;
+      const gradeTxt = getSlotGradeLabel(s);
+      return `<tr><td style="text-align:center;">${i + 1}</td><td style="text-align:center;font-weight:bold;">${esc(gradeTxt)}</td><td>${esc(dTxt)}</td><td style="text-align:center;">${esc(s.session)}</td><td style="text-align:center;">${esc(et.startTime)} (${et.durationMins}p)</td><td><strong>${esc(s.subject)}</strong></td><td style="text-align:center;">${rCnt} phòng${hCnt ? ` + ${hCnt} HL` : ''}</td></tr>`;
     }).join('');
 
     const proctorListHtml = enabled.map((t, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${esc(t.displayName)}</strong></td><td>${esc(formatCleanMainSubjects(t.subjectsText || ''))}</td><td>${cfg.moet2026 ? 'Cán bộ coi thi / Giám sát' : 'Giám thị coi thi'}</td></tr>`).join('');
@@ -15199,7 +16678,7 @@
 
         <div style="text-align:center;font-weight:bold;font-size:13pt;margin-bottom:10px;">HIỆU TRƯỞNG ${esc(schoolName.toUpperCase())}</div>
         <div style="font-size:13pt;margin-bottom:10px;text-align:justify;text-indent:24pt;">
-          <div><em>Căn cứ Thông tư số 32/2020/TT-BGDĐT ngày 15/9/2020 của Bộ trưởng Bộ Giáo dục và Đào tạo ban hành Điều lệ trường trung học cơ sở, trường trung học phổ thông và trường phổ thông có nhiều cấp học;</em></div>
+          <div><em>Căn cứ Thông tư số 15/2026/TT-BGDĐT ngày 24/3/2026 của Bộ trưởng Bộ Giáo dục và Đào tạo ban hành Điều lệ trường tiểu học, trường trung học cơ sở, trường trung học phổ thông và trường phổ thông có nhiều cấp học;</em></div>
           <div><em>Căn cứ Quy chế kiểm tra, đánh giá học sinh trung học phổ thông hiện hành của Bộ Giáo dục và Đào tạo;</em></div>
           <div><em>Căn cứ Kế hoạch tổ chức ${esc(cfg.examTitle)} năm học ${now.getFullYear()}–${now.getFullYear() + 1} của ${esc(schoolName)};</em></div>
           <div><em>Theo đề nghị của Bộ phận Chuyên môn và Văn phòng nhà trường.</em></div>
@@ -15246,7 +16725,7 @@
           <div style="text-align:center;font-size:13pt;font-weight:bold;">LỊCH THI VÀ QUY MÔ CÁC CA COI THI</div>
           <div style="text-align:center;font-size:11.5pt;font-style:italic;margin-bottom:8px;">(Kèm theo Quyết định số ...../QĐ-THPT ${dateLine} của Hiệu trưởng ${esc(schoolName)})</div>
           <table class="tbl" style="font-size:11.5pt;">
-            <thead><tr><th style="width:40px;">Ca</th><th>Ngày thi</th><th style="width:70px;">Buổi</th><th style="width:110px;">Giờ thi</th><th>Môn thi</th><th style="width:120px;">Quy mô</th></tr></thead>
+            <thead><tr><th style="width:36px;">Ca</th><th style="width:68px;">Khối</th><th>Ngày thi</th><th style="width:62px;">Buổi</th><th style="width:105px;">Giờ thi</th><th>Môn thi</th><th style="width:112px;">Quy mô</th></tr></thead>
             <tbody>${slotRowsHtml}</tbody>
           </table>
         </div>
@@ -16355,7 +17834,7 @@
         id: 'w2',
         name: 'Đợt 2 (Khối 10)',
         slots: 3,
-        startDate: '29/12/2026',
+        startDate: '28/12/2026',
         roomPrefix: '10.',
         startRoom: 1,
         rooms: 19,
@@ -16363,7 +17842,7 @@
         hall: hallPer,
         templateSlots: [
           {
-            date: '29/12/2026', session: 'Sáng', time: '07:30', durationMins: 90, subject: 'Toán / Lịch sử / Tin-CN',
+            date: '28/12/2026', session: 'Sáng', time: '07:30', durationMins: 90, subject: 'Toán / Lịch sử / Tin-CN',
             subExams: [
               { subject: 'Toán', issueTime: '07:25', startTime: '07:30', durationMins: 90, collectTime: '09:00' },
               { subject: 'Lịch sử', issueTime: '09:15', startTime: '09:20', durationMins: 45, collectTime: '10:05' },
@@ -16371,14 +17850,14 @@
             ]
           },
           {
-            date: '30/12/2026', session: 'Chiều', time: '14:05', durationMins: 90, subject: 'Ngữ văn / Tiếng Anh',
+            date: '29/12/2026', session: 'Chiều', time: '14:05', durationMins: 90, subject: 'Ngữ văn / Tiếng Anh',
             subExams: [
               { subject: 'Ngữ văn', issueTime: '14:00', startTime: '14:05', durationMins: 90, collectTime: '15:35' },
               { subject: 'Tiếng Anh', issueTime: '15:45', startTime: '15:50', durationMins: 60, collectTime: '16:50' }
             ]
           },
           {
-            date: '31/12/2026', session: 'Sáng', time: '07:30', durationMins: 45, subject: 'Lí-Địa / Sinh-Lí / Hóa-GDKT',
+            date: '30/12/2026', session: 'Sáng', time: '07:30', durationMins: 45, subject: 'Lí-Địa / Sinh-Lí / Hóa-GDKT',
             subExams: [
               { subject: 'Lí(A1,2,3,10)/Địa(A4,5,6,7,8,9)', issueTime: '07:25', startTime: '07:30', durationMins: 45, collectTime: '08:15' },
               { subject: 'Sinh(A1,2,3,4,6,10)/Lí(A5,7,8,9)', issueTime: '08:25', startTime: '08:30', durationMins: 45, collectTime: '09:15' },
@@ -16391,7 +17870,7 @@
         id: 'w3',
         name: 'Đợt 3 (Khối 11)',
         slots: 3,
-        startDate: '29/12/2026',
+        startDate: '28/12/2026',
         roomPrefix: '11.',
         startRoom: 20,
         rooms: 14,
@@ -16399,14 +17878,14 @@
         hall: hallPer,
         templateSlots: [
           {
-            date: '29/12/2026', session: 'Chiều', time: '14:05', durationMins: 90, subject: 'Ngữ văn / Tiếng Anh',
+            date: '28/12/2026', session: 'Chiều', time: '14:05', durationMins: 90, subject: 'Ngữ văn / Tiếng Anh',
             subExams: [
               { subject: 'Ngữ văn', issueTime: '14:00', startTime: '14:05', durationMins: 90, collectTime: '15:35' },
               { subject: 'Tiếng Anh', issueTime: '15:45', startTime: '15:50', durationMins: 60, collectTime: '16:50' }
             ]
           },
           {
-            date: '30/12/2026', session: 'Sáng', time: '07:30', durationMins: 90, subject: 'Toán / Lịch sử / Tin-CN',
+            date: '29/12/2026', session: 'Sáng', time: '07:30', durationMins: 90, subject: 'Toán / Lịch sử / Tin-CN',
             subExams: [
               { subject: 'Toán', issueTime: '07:25', startTime: '07:30', durationMins: 90, collectTime: '09:00' },
               { subject: 'Lịch sử', issueTime: '09:15', startTime: '09:20', durationMins: 45, collectTime: '10:05' },
@@ -16414,7 +17893,7 @@
             ]
           },
           {
-            date: '31/12/2026', session: 'Chiều', time: '14:05', durationMins: 45, subject: 'Lí-Địa / Sinh-Lí / Hóa-GDKT',
+            date: '04/01/2027', session: 'Chiều', time: '14:05', durationMins: 45, subject: 'Lí-Địa / Sinh-Lí / Hóa-GDKT',
             subExams: [
               { subject: 'Lí(A1,2,3)/Địa(A4,5,6,7,8)', issueTime: '14:00', startTime: '14:05', durationMins: 45, collectTime: '14:50' },
               { subject: 'Sinh(A1,2,3,4,6)/Lí(A5,7,8)', issueTime: '15:00', startTime: '15:05', durationMins: 45, collectTime: '15:50' },
@@ -16426,13 +17905,36 @@
     ];
   }
 
+  function syncAfterWaveOrSlotChange(opts) {
+    const o = opts || {};
+    if (o.syncWaves) syncSlotsBackToExamWaves(false);
+    saveState();
+    renderSlotsList();
+    renderExamWavesPlanner();
+    renderTeachersChecklist();
+    renderScheduleAndFairness();
+    if (typeof syncAddSlotWaveDropdown === 'function') syncAddSlotWaveDropdown();
+    if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
+    if (o.refreshQuota !== false && typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
+  }
+
   function syncSlotsBackToExamWaves(onlyTemplates) {
     if (!Array.isArray(pState.examWaves) || !Array.isArray(pState.slots)) return;
     const cfgSync = getSettings();
     pState.examWaves.forEach((w, idx) => {
       const waveKey = w.id || String(idx);
       const own = pState.slots.filter((s) => (s.waveId || '') === waveKey || (!s.waveId && idx === 0 && pState.examWaves.length === 1));
-      if (!own.length) return;
+      if (!own.length) {
+        if (!onlyTemplates && Array.isArray(w.templateSlots) && w.templateSlots.length > 0) {
+          w.slots = 0;
+          w.templateSlots = [];
+          w.slotRooms = null;
+          w.slotGtPerRoom = null;
+          w.slotHalls = null;
+          w.exactTurns = null;
+        }
+        return;
+      }
       w.templateSlots = JSON.parse(JSON.stringify(own));
       if (onlyTemplates) return;
       w.slots = own.length;
@@ -16492,22 +17994,30 @@
         const rk = (Array.isArray(w.slotRooms) && k < w.slotRooms.length) ? Math.max(1, Number(w.slotRooms[k]) || defR) : defR;
         const gk = (Array.isArray(w.slotGtPerRoom) && k < w.slotGtPerRoom.length) ? Math.max(1, Math.min(2, Number(w.slotGtPerRoom[k]) || gtPer)) : gtPer;
         const hk = (Array.isArray(w.slotHalls) && k < w.slotHalls.length) ? Math.max(0, Number(w.slotHalls[k]) || 0) : defH;
-        const tpl = ownSlots[k] || (Array.isArray(w.templateSlots) && w.templateSlots[k]) || fallbackTemplates[k] || null;
+        const existingOwn = ownSlots[k] || null;
+        // HARD GUARD: Never mutate or drop fields on protected (assigned/locked) slots!
+        if (existingOwn && countSlotAssignedAndLocked(existingOwn.id).isProtected) {
+          nextSlots.push(existingOwn);
+          continue;
+        }
+        const tpl = existingOwn || (Array.isArray(w.templateSlots) && w.templateSlots[k]) || null;
         const tplHasValidDate = tpl && tpl.date && !/^Ngày\s+\d+$/i.test(String(tpl.date).trim()) && parseExamDateInfo(tpl.date).valid;
         const isMorn = k % 2 === 0;
+        const baseObj = tpl ? JSON.parse(JSON.stringify(tpl)) : {};
         nextSlots.push({
-          id: (ownSlots[k] && ownSlots[k].id) ? ownSlots[k].id : `s_${stamp}_${idx}_${k}`,
+          ...baseObj,
+          id: (existingOwn && existingOwn.id) ? existingOwn.id : `s_${stamp}_${idx}_${k}`,
           date: tplHasValidDate ? tpl.date : addDaysToDateStr(waveStartDate, Math.floor(k / 2)),
-          session: tpl ? tpl.session : (isMorn ? 'Sáng' : 'Chiều'),
-          time: tpl ? tpl.time : (isMorn ? '07:30' : '13:30'),
+          session: tpl && tpl.session ? tpl.session : (isMorn ? 'Sáng' : 'Chiều'),
+          time: tpl && tpl.time ? tpl.time : (isMorn ? '07:30' : '13:30'),
           durationMins: tpl ? (tpl.durationMins || 90) : 90,
-          subject: tpl ? tpl.subject : (w.name ? `${w.name} - Ca ${k + 1}` : 'Môn thi'),
+          subject: tpl && tpl.subject ? tpl.subject : (w.name ? `${w.name} - Ca ${k + 1}` : 'Môn thi'),
           subExams: (tpl && Array.isArray(tpl.subExams)) ? JSON.parse(JSON.stringify(tpl.subExams)) : undefined,
           proctorMode: (tpl && tpl.proctorMode) ? tpl.proctorMode : undefined,
           allowCrossSubject: (tpl && typeof tpl.allowCrossSubject === 'boolean') ? tpl.allowCrossSubject : undefined,
           avoidRule: (tpl && tpl.avoidRule) ? JSON.parse(JSON.stringify(tpl.avoidRule)) : undefined,
           roomPrefix: defPrefix,
-            customRooms: String(w.customRooms || '').trim(),
+          customRooms: String(w.customRooms || '').trim(),
           startRoom: defStartRoom,
           roomCount: rk,
           proctorsPerRoom: gk,
@@ -16549,6 +18059,7 @@
     renderSlotsList();
     updateCapacityBanner();
     renderScheduleAndFairness();
+    if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
   }
 
   function ensureDefaultExamWaves() {
@@ -16991,6 +18502,8 @@
           });
           renderSlotsList();
           renderScheduleAndFairness();
+          if (typeof syncAddSlotWaveDropdown === 'function') syncAddSlotWaveDropdown();
+          if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
         }
         if (f === 'roomPrefix' || f === 'startRoom' || f === 'customRooms') {
           if (f === 'roomPrefix') pState.examWaves[idx].roomPrefix = String(val || '').trim();
@@ -16998,15 +18511,21 @@
           else pState.examWaves[idx].startRoom = Math.max(1, Number(val) || 1);
           const waveKey = pState.examWaves[idx].id || String(idx);
           const isCur = pState.activeWaveId === waveKey || pState.examWaves.length === 1;
+          let skippedProt = 0;
           (pState.slots || []).forEach((sl) => {
             if (sl && (sl.waveId === waveKey || (!sl.waveId && isCur))) {
+              if (countSlotAssignedAndLocked(sl.id).isProtected) { skippedProt++; return; }
               if (f === 'roomPrefix') sl.roomPrefix = pState.examWaves[idx].roomPrefix;
               else if (f === 'customRooms') sl.customRooms = pState.examWaves[idx].customRooms;
               else sl.startRoom = pState.examWaves[idx].startRoom;
             }
           });
+          if (skippedProt > 0 && global.showAppToast) {
+            global.showAppToast(`🔒 Đã giữ nguyên ${skippedProt} buổi đã phân công/khóa của đợt này — chỉ áp dụng cho các buổi chưa xếp.`);
+          }
           renderSlotsList();
           renderScheduleAndFairness();
+          if (typeof syncAddSlotWaveDropdown === 'function') syncAddSlotWaveDropdown();
         }
         if (f === 'rooms' || f === 'gtPerRoom' || f === 'hall') {
           if (f === 'rooms') {
@@ -17021,16 +18540,25 @@
           }
           const waveKey = pState.examWaves[idx].id || String(idx);
           const isCur = pState.activeWaveId === waveKey || pState.examWaves.length === 1;
+          let skippedProt = 0;
           (pState.slots || []).forEach((sl) => {
             if (sl && (sl.waveId === waveKey || (!sl.waveId && isCur))) {
+              if (countSlotAssignedAndLocked(sl.id).isProtected) { skippedProt++; return; }
               if (f === 'rooms') sl.roomCount = pState.examWaves[idx].rooms;
               else if (f === 'gtPerRoom') sl.proctorsPerRoom = pState.examWaves[idx].gtPerRoom;
               else sl.hallCount = pState.examWaves[idx].hall;
             }
           });
+          if (skippedProt > 0 && global.showAppToast) {
+            global.showAppToast(`🔒 Đã giữ nguyên ${skippedProt} buổi đã phân công/khóa của đợt này — chỉ áp dụng cho các buổi chưa xếp.`);
+          }
           renderSlotsList();
           renderTeachersChecklist();
           renderScheduleAndFairness();
+          if (typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
+        }
+        if (f === 'slots' && typeof renderInlineQuotaCalculator === 'function') {
+          renderInlineQuotaCalculator();
         }
         if (f !== 'name') pState.examWaves[idx].exactTurns = null;
         saveState();
@@ -17060,11 +18588,16 @@
           w.slotRooms = null;
           w.slotGtPerRoom = null;
           w.slotHalls = null;
+          let skippedProt = 0;
           ownSlots.forEach((sl) => {
+            if (countSlotAssignedAndLocked(sl.id).isProtected) { skippedProt++; return; }
             sl.roomCount = w.rooms;
             sl.proctorsPerRoom = w.gtPerRoom;
             sl.hallCount = w.hall;
           });
+          if (skippedProt > 0 && global.showAppToast) {
+            global.showAppToast(`🔒 Đã giữ nguyên ${skippedProt} buổi đã phân công/khóa của đợt này.`);
+          }
         } else {
           const sCnt = Math.max(1, Number(w.slots) || ownSlots.length || 1);
           const defR = Math.max(1, Number(w.rooms) || 10);
@@ -17080,6 +18613,7 @@
         renderTeachersChecklist();
         renderScheduleAndFairness();
         renderExamWavesPlanner();
+        if (typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
       });
     });
     const syncWavePerSlotToSlots = (w, idx, sIdx, field, val) => {
@@ -17087,10 +18621,15 @@
       const isCur = pState.activeWaveId === waveKey || pState.examWaves.length === 1;
       const ownSlots = (pState.slots || []).filter((sl) => sl && (sl.waveId === waveKey || (!sl.waveId && isCur)));
       if (ownSlots[sIdx]) {
+        if (countSlotAssignedAndLocked(ownSlots[sIdx].id).isProtected) {
+          if (global.showAppToast) global.showAppToast('🔒 Ca thi này đã phân công/khóa nên được giữ nguyên trên Lịch thi.');
+          return;
+        }
         ownSlots[sIdx][field] = val;
         renderSlotsList();
         renderTeachersChecklist();
         renderScheduleAndFairness();
+        if (typeof renderInlineQuotaCalculator === 'function') renderInlineQuotaCalculator();
       }
     };
     wrap.querySelectorAll('.proc-wave-slot-room').forEach((inp) => {
@@ -17170,7 +18709,12 @@
         const waveStartDate = (w.startDate && parseExamDateInfo(w.startDate).valid)
           ? String(w.startDate).trim()
           : getDefaultExamStartDateStr();
-        const prev = ownOldSlots[k] || (Array.isArray(w.templateSlots) && w.templateSlots[k]) || null;
+        const ownExisting = ownOldSlots[k] || null;
+        if (ownExisting && countSlotAssignedAndLocked(ownExisting.id).isProtected) {
+          waveNewSlots.push(ownExisting);
+          continue;
+        }
+        const prev = ownExisting || (Array.isArray(w.templateSlots) && w.templateSlots[k]) || null;
         if (prev) {
           const prevHasValidDate = prev.date && !/^Ngày\s+\d+$/i.test(String(prev.date).trim()) && parseExamDateInfo(prev.date).valid;
           waveNewSlots.push({
@@ -17241,6 +18785,7 @@
       renderSlotsList();
       updateCapacityBanner();
       renderScheduleAndFairness();
+      if (typeof renderExportWaveSelector === 'function') renderExportWaveSelector();
       if (global.showAppToast) {
         global.showAppToast(otherSlotsCount > 0
           ? `✓ Đã cập nhật ${sCnt} buổi thi của "${w.name || `Đợt ${idx + 1}`}" (vẫn giữ nguyên các đợt khác, tổng ${nextSlots.length} ca)!`
@@ -17251,13 +18796,39 @@
       btn.addEventListener('click', () => applyWaveToSlots(Number(btn.dataset.idx)));
     });
     wrap.querySelectorAll('.proc-wave-del').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const idx = Number(btn.dataset.idx);
+        const w = pState.examWaves[idx];
+        const wKey = w ? (w.id || String(idx)) : '';
+        const ownAll = w ? (pState.slots || []).filter((s) => (s.waveId || '') === wKey) : [];
+        const ownProt = ownAll.filter((s) => countSlotAssignedAndLocked(s.id).isProtected);
+        if (w && ownAll.length > 0) {
+          let protLocked = 0;
+          ownProt.forEach((s) => { protLocked += countSlotAssignedAndLocked(s.id).lockedCount; });
+          const msg = ownProt.length > 0
+            ? `CẢNH BÁO: Đợt "${w.name || `Đợt ${idx + 1}`}" có ${ownAll.length} buổi thi, trong đó ${ownProt.length} buổi ĐÃ PHÂN CÔNG/KHÓA (${protLocked} ô khóa)!\n\nXóa đợt sẽ đồng thời xóa ${ownAll.length} buổi thi thuộc đợt này khỏi Lịch thi để tránh lệch số liệu. Bạn có chắc chắn muốn xóa không?`
+            : `Xóa "${w.name || `Đợt ${idx + 1}`}" sẽ đồng thời xóa ${ownAll.length} buổi thi của đợt này khỏi Lịch thi. Tiếp tục?`;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({ title: 'Xác nhận xóa đợt thi', message: msg, okText: '⚠️ Xóa đợt & buổi', cancelText: 'Hủy (Giữ nguyên)', tone: 'danger' })
+            : confirm(msg);
+          if (!ok) return;
+        }
+        pushUndoSnapshot();
         pState.examWaves.splice(idx, 1);
-        saveState();
-        renderExamWavesPlanner();
-        renderSlotsList();
-        if (typeof renderNewSlotWaveSelect === 'function') renderNewSlotWaveSelect();
+        if (ownAll.length > 0) {
+          const dropIds = new Set(ownAll.map((s) => s.id));
+          pState.slots = (pState.slots || []).filter((s) => !dropIds.has(s.id));
+          dropIds.forEach((sid) => {
+            delete pState.assignments[sid];
+            Object.keys(pState.lockedCells || {}).forEach((k) => {
+              if (k.startsWith(`${sid}|`)) delete pState.lockedCells[k];
+            });
+            ['slotBusyMap', 'userSlotExemptMap', 'slotPoolPinnedMap', 'slotAutoFilledMap', 'fixedHallMap'].forEach((mk) => {
+              if (pState[mk] && pState[mk][sid] !== undefined) delete pState[mk][sid];
+            });
+          });
+        }
+        syncAfterWaveOrSlotChange({ syncWaves: false });
       });
     });
     const totals = computeExamWavesTotals();
@@ -17285,7 +18856,7 @@
             : ` • <span style="color:#dc2626;">Tổng trần ĐM: ${sumMax} lượt (⚠️ Thiếu ${-diff})</span>`)
         : '';
       const syncWarn = isWave1OutOfSync
-        ? ` <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11px;">⚠️ Đợt 1 (${w0Turns} lượt) khác lịch đang mở (${pState.slots.length} ca • ${curSlotsTurns} lượt) — bấm "Lấy số liệu lịch đang mở vào Đợt 1"</span>`
+        ? ` <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11px;">⚠️ Đợt 1 (${w0Turns} lượt) khác lịch đang mở (${pState.slots.length} ca • ${curSlotsTurns} lượt) — bấm "📥 Đồng bộ từ Lịch thi vào các Đợt"</span>`
         : '';
       banner.innerHTML = `📊 Tổng cả kỳ (${pState.examWaves.length} đợt): <span style="color:#1d4ed8;">${totals.totalSlots} buổi thi</span> • <span style="color:#b45309;">${totals.totalTurns} lượt coi</span>${quotaCmp}${syncWarn}`;
     }

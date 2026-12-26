@@ -3687,7 +3687,7 @@
     const raw = String((state.settings && state.settings.effectiveDate) || '').trim();
     if (!raw) return '';
     const cleaned = raw.replace(/[\/\\:*?"<>|\s]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-    return cleaned ? `_AD_${cleaned}` : '';
+    return cleaned ? `-AD-${cleaned}` : '';
   }
 
   function buildPngFilename(type, itemObj, usedSet) {
@@ -5414,7 +5414,7 @@
         opts: { styled: true, headerRowIdx: 0, freezeRows: 1, colWidths: [18, 24, 22, 22, 24, 24, 18, 26] }
       }
     ]);
-    window.ZipExporter.triggerBlobDownload(blob, `Mau_Sua_Tiet_Ghep${getEffectiveDateSuffix()}.xlsx`).then((dlRes) => {
+    window.ZipExporter.triggerBlobDownload(blob, `Mau Sua Tiet Ghep${getEffectiveDateSuffix()}.xlsx`).then((dlRes) => {
       if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
         showToast(`Đã tạo file Excel mẫu (${classRows.length - 1} dòng theo Lớp, ${teacherRows.length - 1} dòng theo GV)!`);
       }
@@ -12374,7 +12374,7 @@
       { name: 'Thong_Ke_GV', rows: s1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 14, 16, 15, 48] } },
       { name: 'Trung_Gio_GV', rows: s2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 24, 48] } }
     ]);
-    await window.ZipExporter.triggerBlobDownload(blob, `Bao_Cao_Kiem_Tra_TKB${getEffectiveDateSuffix()}.xlsx`);
+    await window.ZipExporter.triggerBlobDownload(blob, `Bao Cao Kiem Tra TKB${getEffectiveDateSuffix()}.xlsx`);
   }
 
   function bindEvents() {
