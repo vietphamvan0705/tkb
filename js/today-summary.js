@@ -277,17 +277,20 @@
     const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     const dateStr = now.toLocaleDateString('vi-VN');
 
+    const cfg = loadPeriodTimesCfg();
+    const firstStartHm = cfg.morning[0] || '07:15';
     if (dow === 0) {
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
         badgeText: 'Chủ Nhật',
-        countdownText: '☀️ Chủ Nhật — Nghỉ học',
+        countdownText: `☀️ Chủ Nhật — Nghỉ học • Hẹn Thứ Hai ${firstStartHm}`,
+        heroMain: '☀️ Chủ Nhật — Nghỉ học',
+        heroSub: `Hẹn Thứ Hai • ${firstStartHm}`,
         countdownTone: 'off'
       };
     }
 
-    const cfg = loadPeriodTimesCfg();
     const slots = [];
     const pushSessionSlots = (arr, sessionName, sessionEndFallback) => {
       const starts = arr.map((t, i) => parseHmToMins(t, (sessionName === 'Sáng' ? 435 : 810) + i * 50));
@@ -320,12 +323,16 @@
       const sl = slots[i];
       if (mins >= sl.start && mins < sl.end) {
         const rem = sl.end - mins;
+        const mainTxt = `🔔 Đang ${sl.period} ${sl.session}`;
+        const subTxt = `Còn ${formatDurationVi(rem)} hết tiết (${minsToHmStr(sl.end)})`;
         return {
           dayName, timeStr, dateStr,
           session: sl.session,
           period: sl.period,
           badgeText: `${sl.session} • ${sl.period}`,
-          countdownText: `🔔 Đang ${sl.period} ${sl.session} • Còn ${formatDurationVi(rem)} hết tiết (${minsToHmStr(sl.end)})`,
+          countdownText: `${mainTxt} • ${subTxt}`,
+          heroMain: mainTxt,
+          heroSub: subTxt,
           countdownTone: 'live'
         };
       }
@@ -336,39 +343,56 @@
     if (nextSl) {
       const wait = nextSl.start - mins;
       if (mins >= lunchS && mins < lunchE) {
+        const mainTxt = '🍜 Đang giờ nghỉ trưa';
+        const subTxt = `${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`;
         return {
           dayName, timeStr, dateStr,
           session: 'Nghỉ trưa', period: '',
           badgeText: 'Nghỉ trưa',
-          countdownText: `🍜 Nghỉ trưa • ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+          countdownText: `${mainTxt} • ${subTxt}`,
+          heroMain: mainTxt,
+          heroSub: subTxt,
           countdownTone: 'break'
         };
       }
       const firstMorning = slots[0];
       if (firstMorning && mins < firstMorning.start) {
+        const mainTxt = `🌅 Sắp vào ${nextSl.period} ${nextSl.session}`;
+        const subTxt = `Còn ${formatDurationVi(wait)} nữa (${minsToHmStr(nextSl.start)})`;
         return {
           dayName, timeStr, dateStr,
           session: 'Chưa vào giờ', period: '',
           badgeText: 'Sắp vào tiết',
-          countdownText: `🌅 ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+          countdownText: `${mainTxt} • ${subTxt}`,
+          heroMain: mainTxt,
+          heroSub: subTxt,
           countdownTone: 'soon'
         };
       }
+      const mainTxt = '☕ Đang giờ ra chơi';
+      const subTxt = `${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`;
       return {
         dayName, timeStr, dateStr,
         session: 'Ra chơi', period: '',
         badgeText: 'Ra chơi',
-        countdownText: `☕ Ra chơi • ${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`,
+        countdownText: `${mainTxt} • ${subTxt}`,
+        heroMain: mainTxt,
+        heroSub: subTxt,
         countdownTone: 'soon'
       };
     }
 
-    // 3) Sau tiết cuối ngày
+    // 3) Sau tiết cuối ngày (Tối Thứ Bảy tự hẹn Thứ Hai thay vì ngày mai Chủ Nhật)
+    const nextDayLabel = dow === 6 ? 'Thứ Hai' : 'ngày mai';
+    const offMain = '🌙 Đã hết giờ học hôm nay';
+    const offSub = `Hẹn ${nextDayLabel} • ${firstStartHm}`;
     return {
       dayName, timeStr, dateStr,
       session: 'Ngoài giờ', period: '',
       badgeText: 'Ngoài giờ',
-      countdownText: `🌙 Đã hết giờ học hôm nay • Hẹn ngày mai ${cfg.morning[0] || '07:15'}`,
+      countdownText: `${offMain} • ${offSub}`,
+      heroMain: offMain,
+      heroSub: offSub,
       countdownTone: 'off'
     };
   }
@@ -2169,6 +2193,8 @@
       : '';
 
     const countdownText = slot.countdownText || `${slotBadge}`;
+    const heroMainText = slot.heroMain || countdownText;
+    const heroSubText = slot.heroSub || '';
     const countdownTone = slot.countdownTone || 'off';
 
     // Thẻ gọn "Chuẩn bị Ngày mai" tự hiện vào buổi tối (sau giờ nghỉ tối) hoặc Chủ Nhật
@@ -2458,7 +2484,8 @@
           <div class="thc-hero-top">
             <div class="thc-hero-left">
               <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
-              <div class="thc-hero-status">${escapeHtml(countdownText)}</div>
+              <div class="thc-hero-status">${escapeHtml(heroMainText)}</div>
+              ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
           </div>
