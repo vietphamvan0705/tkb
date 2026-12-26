@@ -1493,8 +1493,18 @@
   }
 
   function getActiveTkbEffectiveStatus() {
-    const raw = String((state.settings && state.settings.effectiveDate) || '').trim();
-    const effIso = parseAnyDateToIso(raw);
+    const actSess = (Array.isArray(state.savedSessions) && state.activeSessionId)
+      ? state.savedSessions.find((s) => s && s.id === state.activeSessionId)
+      : null;
+    const parseFromAny = (txt) => {
+      const s = String(txt || '').trim();
+      if (!s) return '';
+      return parseAnyDateToIso(s) || parseAnyDateToIso(extractEffectiveDateFromFileName(s));
+    };
+    const effIso = (actSess && (parseFromAny(actSess.effectiveDate) || parseFromAny(actSess.name) || parseFromAny(actSess.sourceFileName)))
+      || parseFromAny(state.settings && state.settings.effectiveDate)
+      || parseFromAny(state.loadedFileName)
+      || '';
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     if (!effIso) return { isFuture: false, effIso: '', effVn: '', shortVn: '' };
@@ -6793,9 +6803,19 @@
       }
       const subStore = rawStore ? JSON.parse(rawStore) : null;
       const activeItem = (subStore && subStore.activeId && subStore.items) ? subStore.items[subStore.activeId] : null;
+      // Khi đang mở phiên TKB tuần tới (chưa đến ngày hiệu lực), không trộn nhầm phương án dạy thay của tuần cũ hơn vào TKB mới
+      const curEffSt = getActiveTkbEffectiveStatus();
+      let skipOldSubStore = false;
+      if (curEffSt.isFuture && curEffSt.effIso && activeItem) {
+        const subDateStr = extractEffectiveDateFromFileName(activeItem.name || '');
+        const subEffIso = parseAnyDateToIso(subDateStr);
+        if (!subEffIso || subEffIso < curEffSt.effIso) {
+          skipOldSubStore = true;
+        }
+      }
       let plan = [];
       let absencesList = [];
-      if (activeItem) {
+      if (activeItem && !skipOldSubStore) {
         if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
           const mode = activeItem.lastVersionMode || '';
           if (mode === 'original') {
@@ -6823,16 +6843,16 @@
           if (Array.isArray(activeItem.absences)) absencesList = activeItem.absences;
         }
       }
-      if (!plan.length && !absencesList.length) {
-        const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1');
-        if (rawDrafts) {
-          const drafts = JSON.parse(rawDrafts) || {};
+      if (!skipOldSubStore && !plan.length && !absencesList.length && subStore && subStore.activeId) {
+        const rawDrafts2 = localStorage.getItem('tkb_tool_drafts_v1');
+        if (rawDrafts2) {
+          const drafts = JSON.parse(rawDrafts2) || {};
           const saved = drafts[subStore.activeId];
           plan = Array.isArray(saved) ? saved : (saved && Array.isArray(saved.plan) ? saved.plan : []);
           if (saved && !Array.isArray(saved) && Array.isArray(saved.absences)) absencesList = saved.absences;
         }
       }
-      if (!plan.length && !absencesList.length) return null;
+      if (!plan.length && !absencesList.length && !rawWebLeave) return null;
 
       const dayKeys = ['HAI', 'BA', 'TƯ', 'NĂM', 'SÁU', 'BẢY'];
       const mapColToDayKey = (col, colIdx) => {
@@ -7149,6 +7169,10 @@
           placedCount++;
         });
       });
+      if (!plan.length && !absentTeacherSlots.size && !absentTeacherPeriods.size) {
+        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: null };
+        return null;
+      }
       if (placedCount === 0) {
         _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: null };
         return null;
@@ -12577,7 +12601,9 @@
           if (!Array.isArray(cellItems) || !cellItems.length) return;
           cellItems.forEach((it) => {
             if (!it) return;
-            const cls = String(it.className || it.student || it.group || '').trim();
+            const cls = (Array.isArray(it.students) && it.students.length
+              ? it.students.filter(Boolean).join('/')
+              : String(it.className || it.student || it.group || '')).trim();
             const subj = String(it.subject || '').trim();
             hitLessons.push({
               sessionIdx: sessIdx,

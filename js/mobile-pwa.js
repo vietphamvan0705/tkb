@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v122';
+  const WEB_UI_VERSION = 'v124';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -239,6 +239,10 @@
       return { ok: true, mode: 'download' };
     }
 
+    if (isDesktopExe() && !isImage && global.ZipExporter && typeof global.ZipExporter.triggerBlobDownload === 'function') {
+      await global.ZipExporter.triggerBlobDownload(blobOrFile, safeName);
+      return { ok: true, mode: 'desktop-download' };
+    }
     if (options.preferShare) {
       const st = await shareFileSync(file, options.title || safeName);
       if (st === 'shared' || st === 'aborted') return { ok: true, mode: st };
@@ -4257,7 +4261,6 @@ ${slotArr.map((s) => `    <Not_Available_Time>
   }
 
   function injectWebLeaveTopbarButton() {
-    if (isDesktopExe()) return;
     const topCenter = document.querySelector('.topbar-center');
     if (!topCenter || document.getElementById('btnWebLeaveManagerTop')) return;
     const btn = document.createElement('button');

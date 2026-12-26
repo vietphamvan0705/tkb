@@ -9,6 +9,7 @@
   const LEAVE_CACHE_KEY = 'tkb_web_leave_cache_v1';
   const EXCLUDE_LS_KEYS = new Set([
     CFG_KEY,
+    LEAVE_CACHE_KEY,
     'fet_zalo_pc_cfg_v1',
     'tkb_zalo_auto_enter',
     'tkb_zalo_delay_ms',
@@ -157,6 +158,9 @@
       localStorage.setItem(LEAVE_CACHE_KEY, raw);
       _leaveCacheRaw = raw;
       _leaveCacheMem = clean;
+      if (global.TodaySummary && typeof global.TodaySummary.refresh === 'function') {
+        try { global.TodaySummary.refresh(); } catch (_) {}
+      }
     } catch (_) {}
   }
 
