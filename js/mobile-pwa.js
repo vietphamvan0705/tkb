@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v120';
+  const WEB_UI_VERSION = 'v122';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2188,11 +2188,11 @@
     const actSess = (state && Array.isArray(state.savedSessions) && curId)
       ? state.savedSessions.find((x) => x && x.id === curId)
       : null;
-    const effIso = (actSess && parseAny(actSess.effectiveDate))
-      || (state && state.settings && parseAny(state.settings.effectiveDate))
-      || (actSess && (parseAny(actSess.name) || parseAny(actSess.sourceFileName)))
+    const stateMatchesCur = !curId || !state || !state.activeSessionId || state.activeSessionId === curId;
+    const effIso = (actSess && (parseAny(actSess.effectiveDate) || parseAny(actSess.name) || parseAny(actSess.sourceFileName)))
       || (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex] && parseAny(sel.options[sel.selectedIndex].textContent))
-      || (state && parseAny(state.loadedFileName))
+      || (state && stateMatchesCur && state.settings && parseAny(state.settings.effectiveDate))
+      || (state && stateMatchesCur && parseAny(state.loadedFileName))
       || '';
     if (!effIso) return { isFuture: false, effIso: '', effVn: '', shortVn: '' };
     const now = new Date();
@@ -2204,6 +2204,46 @@
       effVn: `${p[2]}/${p[1]}/${p[0]}`,
       shortVn: `${p[2]}/${p[1]}`
     };
+  }
+
+  function syncFutureTkbTabRibbons() {
+    const targets = [
+      { hostId: 'auditScrollBody', ribbonId: 'mpAuditFutureRibbon', label: 'Trực ban' },
+      { hostId: 'freeScrollBody', ribbonId: 'mpFreeFutureRibbon', label: 'Dự giờ' }
+    ];
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const state = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    const effSt = getQuickTkbEffectiveStatus(state);
+    const sw = (global.TodaySummary && typeof global.TodaySummary.getSwitchableTodaySession === 'function')
+      ? global.TodaySummary.getSwitchableTodaySession()
+      : null;
+
+    targets.forEach((t) => {
+      const host = document.getElementById(t.hostId);
+      const old = document.getElementById(t.ribbonId);
+      if (!effSt.isFuture || !host) {
+        if (old) old.remove();
+        return;
+      }
+      const el = old || document.createElement('div');
+      el.id = t.ribbonId;
+      el.className = 'mp-future-tab-ribbon';
+      el.setAttribute('role', 'status');
+      el.innerHTML = `
+        <span class="mp-ftr-txt">⏳ <strong>${escapeQuickHtml(t.label)}</strong> đang đọc theo TKB tuần tới (từ <strong>${escapeQuickHtml(effSt.effVn)}</strong>)</span>
+        ${sw ? `<button type="button" class="mp-ftr-btn" data-mp-ftr-sid="${escapeQuickHtml(sw.id)}">↩ Bản ${escapeQuickHtml(sw.effShort || 'hiện hành')}</button>` : ''}
+      `;
+      if (!old) host.prepend(el);
+      const btn = el.querySelector('[data-mp-ftr-sid]');
+      if (btn) {
+        btn.onclick = () => {
+          const sid = btn.dataset.mpFtrSid;
+          if (sid && global.TodaySummary && typeof global.TodaySummary.switchToSessionById === 'function') {
+            global.TodaySummary.switchToSessionById(sid);
+          }
+        };
+      }
+    });
   }
 
   function buildQuickTkbLiveOverlayHtml(canvas, gridSpec, effSt) {
@@ -4288,8 +4328,24 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     uncollapseCardsOnMobile();
     setTimeout(uncollapseCardsOnMobile, 350);
     setTimeout(uncollapseCardsOnMobile, 1200);
+    syncFutureTkbTabRibbons();
+    [350, 1100, 1900].forEach((ms) => setTimeout(syncFutureTkbTabRibbons, ms));
+    const selSess = document.getElementById('selActiveSession');
+    if (selSess && !selSess.dataset.mpFtrWired) {
+      selSess.dataset.mpFtrWired = '1';
+      selSess.addEventListener('change', () => {
+        setTimeout(syncFutureTkbTabRibbons, 180);
+        setTimeout(syncFutureTkbTabRibbons, 650);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.main-nav-tab, .mbn-item')) {
+        setTimeout(syncFutureTkbTabRibbons, 120);
+      }
+    }, true);
     // Khi quay lại app trên điện thoại sau thời gian khóa máy: tự làm mới đồng hồ Trực ban thực & khung Hôm nay trên ảnh TKB
     global.addEventListener('tkb:app-resume', () => {
+      try { syncFutureTkbTabRibbons(); } catch (_) {}
       try {
         if (document.getElementById('chkDutyRealtime')?.checked) {
           document.getElementById('btnDutyNow')?.click();

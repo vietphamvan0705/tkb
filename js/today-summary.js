@@ -69,8 +69,47 @@
     return activePast.length ? activePast[0].s : null;
   }
 
+  function isNextWeekAutoWindow(now) {
+    const dt = now instanceof Date ? now : new Date();
+    const dow = dt.getDay(); // 0=CN, 5=T6, 6=T7
+    if (dow === 0 || dow === 6) return true;
+    if (dow === 5) {
+      const curMins = dt.getHours() * 60 + dt.getMinutes();
+      return curMins >= (17 * 60 + 35);
+    }
+    return false;
+  }
+
+  function findNextWeekSession(list, now) {
+    if (!Array.isArray(list) || !list.length) return null;
+    const dt = now instanceof Date ? now : new Date();
+    const todayStart = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const dow = todayStart.getDay();
+    const daysFromMon = dow === 0 ? 6 : (dow - 1);
+    const nextMon = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - daysFromMon + 7);
+    const nextSat = new Date(nextMon.getFullYear(), nextMon.getMonth(), nextMon.getDate() + 5);
+    const minTs = nextMon.getTime();
+    const maxTs = nextSat.getTime();
+
+    const matches = list
+      .map((s) => {
+        const d = getSessionEffDateObj(s);
+        return { s, ts: d ? d.getTime() : null };
+      })
+      .filter((x) => x.ts !== null && x.ts >= minTs && x.ts <= maxTs)
+      .sort((a, b) => (a.ts - b.ts) || ((Number(b.s && b.s.updatedAt) || 0) - (Number(a.s && a.s.updatedAt) || 0)));
+    return matches.length ? matches[0].s : null;
+  }
+
   function pickSessionForToday(list) {
     if (!Array.isArray(list) || !list.length) return null;
+    const now = new Date();
+    // Từ 17:35 Thứ Sáu trở đi (T6 tối, Thứ Bảy, Chủ Nhật): ưu tiên mở mặc định TKB tuần kế tiếp nếu đã có
+    if (isNextWeekAutoWindow(now)) {
+      const nextWk = findNextWeekSession(list, now);
+      if (nextWk) return nextWk;
+    }
+
     const activeToday = findActiveTodaySession(list);
     if (activeToday) return activeToday;
 
@@ -596,6 +635,7 @@
   let _homeScopeMode = null; // 'personal' | 'school'
   let _pendingScopeAnim = ''; // 'from-right' | 'from-left' | ''
   let _schedViewMode = 'today'; // 'today' | 'tomorrow' | 'week'
+  let _userPickedSchedMode = false;
   let _todoExpanded = false;
   let _todoAdding = false;
 
@@ -899,32 +939,36 @@
     const pool = getSavedSessionsPool();
     const actSess = curId ? pool.find((s) => s && s.id === curId) : null;
 
-    // 1) Ưu tiên ngày áp dụng chính thức của phiên đang mở
-    if (actSess && actSess.effectiveDate) {
-      const dAct = parseEffDate(actSess.effectiveDate);
+    // 1) Ưu tiên ngày áp dụng chính thức của chính phiên đang chọn (rồi mới tới ngày trong tên phiên đó)
+    if (actSess) {
+      const dAct = parseEffDate(actSess.effectiveDate)
+        || parseEffDate(actSess.name)
+        || parseEffDate(actSess.sourceFileName);
       if (dAct) return dAct;
     }
-    // 2) Đọc từ settings.effectiveDate của app chính
-    if (st && st.settings && st.settings.effectiveDate) {
-      const dSt = parseEffDate(st.settings.effectiveDate);
-      if (dSt) return dSt;
-    }
-    // 3) Fallback sang tên phiên đang chọn trên thanh Topbar / tên file
-    if (actSess) {
-      const dActName = parseEffDate(actSess.name) || parseEffDate(actSess.sourceFileName);
-      if (dActName) return dActName;
-    }
+    // 2) Đọc từ tên option đang chọn trên thanh Topbar
     const sel = document.getElementById('selActiveSession');
     if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
       const dSel = parseEffDate(sel.options[sel.selectedIndex].textContent);
       if (dSel) return dSel;
     }
-    if (st && st.loadedFileName) {
-      const dFn = parseEffDate(st.loadedFileName);
-      if (dFn) return dFn;
+    // 3) Chỉ đọc settings.effectiveDate / loadedFileName khi khớp phiên đang nạp (tránh đọc sót ngày phiên cũ lúc đang chuyển)
+    const stateMatchesCur = !curId || !st || !st.activeSessionId || st.activeSessionId === curId;
+    if (st && stateMatchesCur) {
+      if (st.settings && st.settings.effectiveDate) {
+        const dSt = parseEffDate(st.settings.effectiveDate);
+        if (dSt) return dSt;
+      }
+      if (st.loadedFileName) {
+        const dFn = parseEffDate(st.loadedFileName);
+        if (dFn) return dFn;
+      }
     }
     // 4) Fallback từ _todaySessionInfo
-    return getSessionEffDateObj(_todaySessionInfo);
+    if (!curId || (_todaySessionInfo && _todaySessionInfo.id === curId)) {
+      return getSessionEffDateObj(_todaySessionInfo);
+    }
+    return null;
   }
 
   function formatDateVn(d) {
@@ -980,6 +1024,20 @@
     if (bridge && typeof bridge.activateSavedSession === 'function') {
       bridge.activateSavedSession(sessId);
     }
+  }
+
+  function shouldIgnoreSubForFutureTkb() {
+    const fut = getFutureTkbInfo(new Date());
+    if (!fut.isFuture || !fut.effDate) return false;
+    try {
+      const rawStore = localStorage.getItem('tkb_tool_schedules_v2');
+      if (!rawStore) return true;
+      const subStore = JSON.parse(rawStore);
+      const act = subStore && subStore.activeId && subStore.items ? subStore.items[subStore.activeId] : null;
+      const subEff = parseEffDate(act && act.name);
+      if (subEff && subEff.getTime() >= fut.effDate.getTime()) return false;
+    } catch (_) {}
+    return true;
   }
 
   function getDayRelationInWeek(d, now) {
@@ -1195,8 +1253,9 @@
     return { code: rawCode, displayName: rawCode };
   }
 
-  function getClassDayAlerts(info, targetDow) {
+  function getClassDayAlerts(info, targetDow, opts) {
     const alerts = [];
+    if (opts && opts.ignoreSub) return alerts;
     const dayKey = SUB_DAY_KEY_BY_DOW[targetDow] || '';
     if (!dayKey || !info) return alerts;
     const { plan } = loadActiveSubPlanAndAbsences();
@@ -1218,8 +1277,9 @@
     return alerts;
   }
 
-  function buildClassDaySchedule(ctx, classCode, dow, currentSlot, dayRel) {
+  function buildClassDaySchedule(ctx, classCode, dow, currentSlot, dayRel, opts) {
     const rel = dayRel === true ? 'today' : (dayRel === false ? 'future' : (dayRel || 'future'));
+    const ignoreSub = Boolean(opts && opts.ignoreSub);
     const info = resolveClassEntry(ctx, classCode);
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) {
@@ -1233,7 +1293,7 @@
       ctx.resolver,
       { hideVirtualPeriods: ctx.hideVirtual }
     );
-    const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+    const adjInfo = (!ignoreSub && typeof global.getSubstituteAdjustedTeacherCells === 'function')
       ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
       : null;
     const now = new Date();
@@ -1470,11 +1530,12 @@
     return false;
   }
 
-  function getTeacherDayAlerts(info, targetDate, targetDow) {
+  function getTeacherDayAlerts(info, targetDate, targetDow, opts) {
     const alerts = [];
+    const ignoreSub = Boolean(opts && opts.ignoreSub);
     const dayKey = SUB_DAY_KEY_BY_DOW[targetDow] || '';
-    if (dayKey) {
-      const { plan, absences } = loadActiveSubPlanAndAbsences();
+    if (dayKey && !ignoreSub) {
+      const { absences } = loadActiveSubPlanAndAbsences();
       absences.forEach((ab) => {
         if (!ab || String(ab.day || '').trim().toUpperCase() !== dayKey) return;
         if (namesMatchTeacher(ab.teacher, info)) {
@@ -1500,7 +1561,7 @@
       } catch (_) {}
     }
 
-    if (dayKey) {
+    if (dayKey && !ignoreSub) {
       const { plan } = loadActiveSubPlanAndAbsences();
       const subSeen = new Set();
       plan.forEach((p) => {
@@ -1815,12 +1876,13 @@
     const tmrDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const tmrDow = tmrDate.getDay();
     if (tmrDow >= 1 && tmrDow <= 6 && !getFutureTkbInfo(tmrDate).isFuture) {
+      const subOpt = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
       const tmrSch = isCls
-        ? buildClassDaySchedule(ctx, parsed.code, tmrDow, null, 'future')
-        : buildTeacherDaySchedule(ctx, parsed.code, tmrDow, null, 'future');
+        ? buildClassDaySchedule(ctx, parsed.code, tmrDow, null, 'future', subOpt)
+        : buildTeacherDaySchedule(ctx, parsed.code, tmrDow, null, 'future', subOpt);
       const tmrAlerts = isCls
-        ? getClassDayAlerts({ code: tmrSch.code, displayName: tmrSch.displayName }, tmrDow)
-        : getTeacherDayAlerts({ code: tmrSch.code, displayName: tmrSch.displayName }, tmrDate, tmrDow);
+        ? getClassDayAlerts({ code: tmrSch.code, displayName: tmrSch.displayName }, tmrDow, subOpt)
+        : getTeacherDayAlerts({ code: tmrSch.code, displayName: tmrSch.displayName }, tmrDate, tmrDow, subOpt);
       const segs = [];
       if (tmrSch.sang.length) segs.push(`Sáng ${formatPeriodsCompactRange(tmrSch.sang)}`);
       if (tmrSch.chieu.length) segs.push(`Chiều ${formatPeriodsCompactRange(tmrSch.chieu)}`);
@@ -1853,8 +1915,9 @@
     const calcCommonForDay = (d) => {
       const busyS = new Set();
       const busyC = new Set();
+      const subOpt = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
       teaPins.forEach((k) => {
-        const sch = buildTeacherDaySchedule(ctx, k, d, null, 'future');
+        const sch = buildTeacherDaySchedule(ctx, k, d, null, 'future', subOpt);
         (sch.sang || []).forEach((it) => busyS.add(it.pNum));
         (sch.chieu || []).forEach((it) => busyC.add(it.pNum));
       });
@@ -1960,6 +2023,7 @@
 
     if (isWeekView) {
       let anyHasClasses = false;
+      const subOptWeek = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
       const itemsHtml = pinnedList.map((pinKey) => {
         const parsed = parsePinKey(pinKey);
         const isCls = parsed.kind === 'class';
@@ -1971,8 +2035,8 @@
           const dayRel = getDayRelationInWeek(d, now);
           const isRowToday = dayRel === 'today';
           const sch = isCls
-            ? buildClassDaySchedule(ctx, parsed.code, d, isRowToday ? currentSlot : null, dayRel)
-            : buildTeacherDaySchedule(ctx, parsed.code, d, isRowToday ? currentSlot : null, dayRel);
+            ? buildClassDaySchedule(ctx, parsed.code, d, isRowToday ? currentSlot : null, dayRel, subOptWeek)
+            : buildTeacherDaySchedule(ctx, parsed.code, d, isRowToday ? currentSlot : null, dayRel, subOptWeek);
           totalWeek += sch.total;
           doneWeek += (sch.doneCount || 0);
           const tag = `T${d + 1}`;
@@ -2039,15 +2103,16 @@
 
     const effRel = isTodayView ? getDayRelationInWeek(dow, now) : 'future';
     const slotForHighlight = effRel === 'today' ? currentSlot : null;
+    const subOptDay = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
     const itemsHtml = pinnedList.map((pinKey) => {
       const parsed = parsePinKey(pinKey);
       const isCls = parsed.kind === 'class';
       const sch = isCls
-        ? buildClassDaySchedule(ctx, parsed.code, dow, slotForHighlight, effRel)
-        : buildTeacherDaySchedule(ctx, parsed.code, dow, slotForHighlight, effRel);
+        ? buildClassDaySchedule(ctx, parsed.code, dow, slotForHighlight, effRel, subOptDay)
+        : buildTeacherDaySchedule(ctx, parsed.code, dow, slotForHighlight, effRel, subOptDay);
       const alerts = isCls
-        ? getClassDayAlerts({ code: sch.code, displayName: sch.displayName }, dow)
-        : getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow);
+        ? getClassDayAlerts({ code: sch.code, displayName: sch.displayName }, dow, subOptDay)
+        : getTeacherDayAlerts({ code: sch.code, displayName: sch.displayName }, targetDate, dow, subOptDay);
       const alertsHtml = alerts.length
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
@@ -2458,8 +2523,17 @@
     // Lịch cá nhân (chế độ ⭐ Cá nhân — tối giản 100%, bỏ tiêu đề lặp)
     const pinnedList = getPinnedTeachers();
     const activeScope = getHomeScopeMode(pinnedList);
-    const todayFutureInfo = getFutureTkbInfo(new Date());
+    const nowForHome = new Date();
+    const todayFutureInfo = getFutureTkbInfo(nowForHome);
     const switchTodaySess = todayFutureInfo.isFuture ? getSwitchableTodaySession() : null;
+    if (!_userPickedSchedMode) {
+      if (todayFutureInfo.isFuture) {
+        const tmrCheck = new Date(nowForHome.getFullYear(), nowForHome.getMonth(), nowForHome.getDate() + 1);
+        _schedViewMode = (nowForHome.getDay() === 0 && !getFutureTkbInfo(tmrCheck).isFuture) ? 'tomorrow' : 'week';
+      } else {
+        _schedViewMode = 'today';
+      }
+    }
     let personalTodayTotal = 0;
     try {
       const ctxHome = getActiveTimetableContext();
@@ -2699,6 +2773,7 @@
     if (tmrSchedBtn) {
       tmrSchedBtn.addEventListener('click', () => {
         setHomeScopeMode('personal');
+        _userPickedSchedMode = true;
         _schedViewMode = 'tomorrow';
         renderHomeCard();
         setTimeout(() => {
@@ -2752,6 +2827,7 @@
     card.querySelectorAll('.thc-day-btn[data-thc-mode]').forEach((dBtn) => {
       dBtn.addEventListener('click', () => {
         const m = dBtn.dataset.thcMode;
+        _userPickedSchedMode = true;
         _schedViewMode = (m === 'tomorrow' || m === 'week') ? m : 'today';
         renderHomeCard();
       });
@@ -2759,12 +2835,16 @@
     card.querySelectorAll('[data-thc-switch-sess]').forEach((swBtn) => {
       swBtn.addEventListener('click', () => {
         const sid = swBtn.dataset.thcSwitchSess;
-        if (sid) switchToSessionById(sid);
+        if (sid) {
+          _userPickedSchedMode = false;
+          switchToSessionById(sid);
+        }
       });
     });
     card.querySelectorAll('[data-thc-go-week]').forEach((wkBtn) => {
       wkBtn.addEventListener('click', () => {
         setHomeScopeMode('personal');
+        _userPickedSchedMode = true;
         _schedViewMode = 'week';
         renderHomeCard();
       });
@@ -2794,6 +2874,7 @@
     const focusTmrBtn = card.querySelector('#btnThcFocusTomorrow');
     if (focusTmrBtn) {
       focusTmrBtn.addEventListener('click', () => {
+        _userPickedSchedMode = true;
         _schedViewMode = 'tomorrow';
         renderHomeCard();
       });
@@ -3065,9 +3146,10 @@
       }
     } catch (_) {}
 
-    // 2. Kiểm tra GV trực ban tuần bị trùng tiết / báo nghỉ sau đồng bộ
+    // 2. Kiểm tra GV trực ban tuần bị trùng tiết / báo nghỉ sau đồng bộ (bỏ qua khi đang xem trước TKB tuần sau để tránh so nhầm trực ban tuần cũ)
     try {
-      const rawDuty = localStorage.getItem(WEEKLY_DUTY_KEY);
+      const isViewingFutureTkb = getFutureTkbInfo(new Date()).isFuture;
+      const rawDuty = isViewingFutureTkb ? '' : localStorage.getItem(WEEKLY_DUTY_KEY);
       const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
         ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
         : null;
@@ -3543,7 +3625,7 @@
     ctx.font = "700 14.5px 'Segoe UI', Arial, sans-serif";
     ctx.fillText('SỞ GD&ĐT PHÚ THỌ  •  TRƯỜNG THPT SÁNG SƠN', W / 2, 42);
     ctx.fillStyle = '#ffffff';
-    ctx.font = "800 25px 'Segoe UI', Arial, sans-serif";
+    ctx.font = "700 25px 'Segoe UI', Arial, sans-serif";
     const titleTag = data.dayOffset === 0 ? 'HÔM NAY' : (data.dayOffset === 1 ? 'NGÀY MAI' : '');
     ctx.fillText(`BẢN TIN ĐIỀU HÀNH ${titleTag ? titleTag + ' — ' : ''}${data.dayLabel.toUpperCase()}`, W / 2, 78);
     ctx.fillStyle = '#fde68a';
@@ -3562,7 +3644,7 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = sec.color;
-      ctx.font = "800 17px 'Segoe UI', Arial, sans-serif";
+      ctx.font = "700 17px 'Segoe UI', Arial, sans-serif";
       ctx.fillText(sec.title, padX + 20, y + 29);
 
       ctx.fillStyle = '#0f172a';
@@ -4275,8 +4357,11 @@
     const s1 = new Date(m1.getFullYear(), m1.getMonth(), m1.getDate() + 5);
     const fmtDm = (dt) => `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
     const isSun = new Date().getDay() === 0;
+    const futIcs = getFutureTkbInfo(new Date());
+    const defaultWeekOffset = (futIcs.isFuture && futIcs.effDate && m0.getTime() < futIcs.effDate.getTime() && m1.getTime() >= futIcs.effDate.getTime()) ? 1 : 0;
+    const defaultOrigTkb = defaultWeekOffset > 0 || shouldIgnoreSubForFutureTkb();
 
-    let weekOffset = 0;
+    let weekOffset = defaultWeekOffset;
     let alarmMins = 10;
     const backdrop = document.createElement('div');
     backdrop.id = 'thcIcsModalBackdrop';
@@ -4297,8 +4382,8 @@
           <div class="thc-pm-field">
             <div class="thc-pm-lbl">Tuần áp dụng (không lặp vô hạn để tránh trùng khi đổi TKB)</div>
             <div class="thc-pm-seg2" id="thcIcsWeekSeg">
-              <button type="button" class="thc-pm-seg-btn active" data-wk="0">${isSun ? 'Tuần tới' : 'Tuần này'} (${fmtDm(m0)}–${fmtDm(s0)})</button>
-              <button type="button" class="thc-pm-seg-btn" data-wk="1">Tuần kế (${fmtDm(m1)}–${fmtDm(s1)})</button>
+              <button type="button" class="thc-pm-seg-btn${defaultWeekOffset === 0 ? ' active' : ''}" data-wk="0">${isSun ? 'Tuần tới' : 'Tuần này'} (${fmtDm(m0)}–${fmtDm(s0)})</button>
+              <button type="button" class="thc-pm-seg-btn${defaultWeekOffset === 1 ? ' active' : ''}" data-wk="1">${isSun ? 'Tuần sau nữa' : 'Tuần tới'} (${fmtDm(m1)}–${fmtDm(s1)})</button>
             </div>
           </div>
           <div class="thc-pm-field">
@@ -4312,7 +4397,7 @@
           <div class="thc-pm-checks">
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsMerge" checked /> <span>Gộp tiết liền nhau cùng lớp (1 chuông báo/ca)</span></label>
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsExtras" checked /> <span>Kèm Trực ban, Coi thi &amp; Dự giờ (nếu có)</span></label>
-            <label class="thc-pm-chk"><input type="checkbox" id="chkIcsOrigTkb" /> <span>Dùng TKB gốc (bỏ dạy thay tạm của tuần này)</span></label>
+            <label class="thc-pm-chk"><input type="checkbox" id="chkIcsOrigTkb"${defaultOrigTkb ? ' checked' : ''} /> <span>Dùng TKB gốc (bỏ dạy thay tạm của tuần cũ)</span></label>
           </div>
           <div class="thc-pm-summary" id="thcIcsSummary"></div>
         </div>
@@ -4483,13 +4568,17 @@
     const rows = [];
     let totalWeek = 0;
     const dutyParts = [];
+    const wpIsFuture = getFutureTkbInfo(new Date()).isFuture;
+    const wpSubOpt = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
     for (let d = 1; d <= 6; d++) {
-      const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future');
+      const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future', wpSubOpt);
       totalWeek += sch.total;
       if (sch.sang.length) rows.push({ tag: `T${d + 1}`, isAft: false, map: sch.sangMap });
       if (sch.chieu.length) rows.push({ tag: `T${d + 1}`, isAft: true, map: sch.chieuMap });
-      const dAlerts = getTeacherDayAlerts(info, new Date(), d).filter((a) => a.cls === 'is-duty');
-      dAlerts.forEach((a) => dutyParts.push(`T${d + 1} (${a.text.replace('🛡️ Trực ban ', '')})`));
+      if (!wpIsFuture) {
+        const dAlerts = getTeacherDayAlerts(info, new Date(), d, wpSubOpt).filter((a) => a.cls === 'is-duty');
+        dAlerts.forEach((a) => dutyParts.push(`T${d + 1} (${a.text.replace('🛡️ Trực ban ', '')})`));
+      }
     }
 
     // Khung TKB nằm gọn vùng an toàn iPhone (y = 830..2470 — chừa 30% trên cho đồng hồ, 11% dưới cho đèn pin/camera)
@@ -4526,7 +4615,7 @@
 
     // Tiêu đề thẻ
     g.fillStyle = th.headText;
-    g.font = '800 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     g.textBaseline = 'middle';
     g.textAlign = 'left';
     g.fillText(`TKB • ${info.displayName}`, cardX + 38, cardY + 56);
@@ -4544,7 +4633,7 @@
     const cellW = Math.floor((cardW - padX * 2 - tagW - 14 - cellGap * 4) / 5);
     const colY = cardY + headH + 28;
     g.fillStyle = th.colText;
-    g.font = '800 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     g.textAlign = 'center';
     for (let p = 1; p <= 5; p++) {
       const cx = cellsStartX + (p - 1) * (cellW + cellGap) + cellW / 2;
@@ -4594,7 +4683,7 @@
         g.fill();
         g.fillStyle = rw.isAft ? th.dayChieuTxt : th.daySangTxt;
         g.textAlign = 'center';
-        g.font = '900 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        g.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         g.fillText(rw.tag, cardX + padX + tagW / 2, ry + rowH * 0.36);
         g.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         g.fillText(rw.isAft ? 'Chiều' : 'Sáng', cardX + padX + tagW / 2, ry + rowH * 0.70);
@@ -4607,7 +4696,7 @@
             g.fillStyle = th.emptyBg;
             g.fill();
             g.fillStyle = th.emptyDot;
-            g.font = '800 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            g.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             g.textAlign = 'center';
             g.fillText('·', cx + cellW / 2, ry + rowH / 2);
           } else {
@@ -4620,7 +4709,7 @@
             g.fillStyle = pal.bar;
             g.fillRect(cx, ry, 9, rowH);
             g.fillStyle = pal.cls;
-            g.font = `900 ${clsFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+            g.font = `700 ${clsFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
             g.textAlign = 'center';
             g.fillText(fitText(it.clsText, cellW - 22), cx + cellW / 2 + 3, ry + rowH * 0.37);
             g.fillStyle = pal.sub;
@@ -4634,7 +4723,7 @@
 
     if (dutyParts.length) {
       g.fillStyle = th.dutyText;
-      g.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      g.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       g.textAlign = 'left';
       g.fillText(fitText(`🛡️ Trực ban: ${dutyParts.join(' • ')}`, cardW - 76), cardX + 38, cardY + cardH - 36);
     }
@@ -4782,6 +4871,7 @@
     if (!sel || sel.dataset.thcWired) return;
     sel.dataset.thcWired = '1';
     sel.addEventListener('change', async () => {
+      _userPickedSchedMode = false;
       if (sel.value && global.SessionStore && typeof global.SessionStore.getSession === 'function') {
         try {
           const s = await global.SessionStore.getSession(sel.value);
@@ -4854,6 +4944,10 @@
     openDailyBulletin: openDailyBulletinModal,
     openClassNotesModal,
     openIcsExportModal,
-    openWallpaperModal
+    openWallpaperModal,
+    getSwitchableTodaySession,
+    switchToSessionById,
+    getFutureTkbInfo,
+    shouldIgnoreSubForFutureTkb
   };
 })(window);

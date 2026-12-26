@@ -8533,3 +8533,40 @@ body.mp-kb-open #pmvPresetWrap {
   font-weight: 600;
   text-align: center;
 }
+.mp-future-tab-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+.mp-ftr-txt {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.mp-ftr-txt strong {
+  font-weight: 700;
+  color: #78350f;
+}
+.mp-ftr-btn {
+  flex-shrink: 0;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #d97706;
+  background: #ffffff;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}

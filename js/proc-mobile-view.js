@@ -604,7 +604,7 @@
     ctx.fillText(orgLine.slice(0, 88), W / 2, pad + 30);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 24px "Segoe UI", -apple-system, Arial, sans-serif';
+    ctx.font = '700 24px "Segoe UI", -apple-system, Arial, sans-serif';
     const mainTitle = shiftTitle
       ? `PHÂN PHÒNG COI THI — ${shiftTitle.toUpperCase()}`
       : `PHÂN PHÒNG COI THI — ${(slot.subject || slot.name || 'BUỔI THI').toUpperCase()}`;
@@ -632,7 +632,7 @@
       ctx.strokeRect(startX, startY, tblW, thH + keysSlice.length * rowH);
 
       ctx.fillStyle = '#1e3a8a';
-      ctx.font = '800 15px "Segoe UI", -apple-system, Arial, sans-serif';
+      ctx.font = '700 15px "Segoe UI", -apple-system, Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Phòng', startX + colRoomW / 2, startY + 25);
       ctx.textAlign = 'left';
@@ -666,7 +666,7 @@
         const gt2 = list[1] ? String(list[1]) : '—';
 
         ctx.fillStyle = '#1e3a8a';
-        ctx.font = '800 15px "Segoe UI", -apple-system, Arial, sans-serif';
+        ctx.font = '700 15px "Segoe UI", -apple-system, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(getDisplayRoomName(state, rk), startX + colRoomW / 2, y + 24);
 
