@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v117';
+  const WEB_UI_VERSION = 'v118';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2767,6 +2767,7 @@
 
   // ==================== MODULE QUẢN LÝ BÁO NGHỈ GV (TUẦN TỚI & NGÀY SẮP TỚI) ====================
   const LEAVE_CACHE_KEY = 'lv_cache_v1';
+  const PC_LEAVE_CACHE_KEY = 'tkb_web_leave_cache_v1';
   const DEFAULT_PUBLIC_LEAVE_URL = 'https://vietphamvan0705.github.io/bao-nghi/';
   const EMBEDDED_LEAVE_SCRIPT_ID = 'AKfycbwP-_c3WjxQd6MQeqrg9PTYiMThgUXK20PXGMSDuY7crreNvj2euQUCtMdEUStU9mJw';
   const EMBEDDED_LEAVE_FORM_KEY = 'bn6dac3d0db55844c5';
@@ -2918,6 +2919,7 @@
   }
 
   function lvSaveCache() {
+    const nowMs = Date.now();
     try {
       localStorage.setItem(LEAVE_CACHE_KEY, JSON.stringify({
         today: _leaveState.today,
@@ -2930,31 +2932,56 @@
         teacherCount: _leaveState.teacherCount,
         teachersWithPhoneCount: _leaveState.teachersWithPhoneCount,
         entries: _leaveState.entries,
-        savedAt: Date.now()
+        savedAt: nowMs
+      }));
+    } catch (_) {}
+    // Đồng bộ sang khóa đệm của bộ đối chiếu nạp TKB (v1.0.632) để 2 nơi luôn chung 1 dữ liệu tươi mới nhất
+    try {
+      localStorage.setItem(PC_LEAVE_CACHE_KEY, JSON.stringify({
+        entries: Array.isArray(_leaveState.entries) ? _leaveState.entries : [],
+        fetchedAt: nowMs,
+        updatedAt: nowMs,
+        today: _leaveState.today || ''
       }));
     } catch (_) {}
   }
 
   function lvLoadCache() {
+    let loadedAny = false;
+    let lvSavedAt = 0;
     try {
       const raw = localStorage.getItem(LEAVE_CACHE_KEY);
-      if (!raw) return false;
-      const d = JSON.parse(raw);
-      if (!d || typeof d !== 'object') return false;
-      _leaveState.today = d.today || '';
-      _leaveState.formKey = d.formKey || '';
-      _leaveState.publicFormUrl = d.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL;
-      _leaveState.schoolName = d.schoolName || 'Trường THPT Sáng Sơn';
-      _leaveState.note = d.note || '';
-      _leaveState.accepting = d.accepting !== false;
-      _leaveState.lockedWeeks = d.lockedWeeks || {};
-      _leaveState.teacherCount = Number(d.teacherCount) || 0;
-      _leaveState.teachersWithPhoneCount = Number(d.teachersWithPhoneCount) || 0;
-      _leaveState.entries = Array.isArray(d.entries) ? d.entries : [];
-      return true;
-    } catch (_) {
-      return false;
-    }
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          _leaveState.today = d.today || '';
+          _leaveState.formKey = d.formKey || '';
+          _leaveState.publicFormUrl = d.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL;
+          _leaveState.schoolName = d.schoolName || 'Trường THPT Sáng Sơn';
+          _leaveState.note = d.note || '';
+          _leaveState.accepting = d.accepting !== false;
+          _leaveState.lockedWeeks = d.lockedWeeks || {};
+          _leaveState.teacherCount = Number(d.teacherCount) || 0;
+          _leaveState.teachersWithPhoneCount = Number(d.teachersWithPhoneCount) || 0;
+          _leaveState.entries = Array.isArray(d.entries) ? d.entries : [];
+          lvSavedAt = Number(d.savedAt) || 0;
+          loadedAny = true;
+        }
+      }
+    } catch (_) {}
+    try {
+      const pcRaw = localStorage.getItem(PC_LEAVE_CACHE_KEY);
+      if (pcRaw) {
+        const pc = JSON.parse(pcRaw);
+        const pcAt = Number((pc && pc.fetchedAt) || 0);
+        if (pc && Array.isArray(pc.entries) && pcAt > lvSavedAt) {
+          _leaveState.entries = pc.entries;
+          if (pc.today) _leaveState.today = pc.today;
+          loadedAny = true;
+        }
+      }
+    } catch (_) {}
+    return loadedAny;
   }
 
   function getLeaveSummary() {
@@ -2967,9 +2994,11 @@
     const upcoming = active.filter((e) => lvWeekBucket(e.date) === 'upcoming');
     const nextTeachers = new Set(nextWk.map((e) => e.teacherName));
     const thisTeachers = new Set(thisWk.map((e) => e.teacherName));
+    const pendingTeachers = new Set(pending.map((e) => e.teacherName));
     return {
       totalUpcoming: active.length,
       pendingCount: pending.length,
+      pendingTeachers: pendingTeachers.size,
       thisWeekCount: thisWk.length,
       thisWeekTeachers: thisTeachers.size,
       nextWeekCount: nextWk.length,
@@ -3573,7 +3602,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         <select id="selLvStatus" class="mp-lv-select">
           <option value="all" ${_leaveState.statusFilter === 'all' ? 'selected' : ''}>Mọi trạng thái</option>
           <option value="pending" ${_leaveState.statusFilter === 'pending' ? 'selected' : ''}>⏳ Chờ xử lý</option>
-          <option value="applied" ${_leaveState.statusFilter === 'applied' ? 'selected' : ''}>✅ Đưa vào TKB</option>
+          <option value="applied" ${_leaveState.statusFilter === 'applied' ? 'selected' : ''}>✅ Đã xếp TKB</option>
           <option value="substituted" ${_leaveState.statusFilter === 'substituted' ? 'selected' : ''}>🔄 Đã dạy thay</option>
         </select>
       </div>
@@ -3644,6 +3673,12 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         <button type="button" class="mp-lv-btn mp-lv-lock-btn ${isWkLocked ? 'is-ok' : 'is-warn'}" id="btnLvToggleWeekLock" data-wk="${wkMon}" data-next-lock="${isWkLocked ? '0' : '1'}">
           ${isWkLocked ? '🔓 Mở khóa' : '🔒 Khóa tuần'}
         </button>
+      </div>
+      <div class="mp-lv-mx-legend">
+        <span><i class="mp-lv-pdot is-must"></i> Bắt buộc</span>
+        <span><i class="mp-lv-pdot is-prefer"></i> Hạn chế</span>
+        <span><i class="mp-lv-pdot is-done"></i> Đã xử lý</span>
+        <span class="mp-lv-mx-lg-tip">• Chạm tên GV xem nhanh TKB</span>
       </div>
       <div class="mp-lv-mx-wrap">
         <table class="mp-lv-mx-table">
@@ -3868,6 +3903,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         btn.disabled = true;
         const oldTxt = btn.textContent;
         btn.textContent = `⏳ Đang cập nhật ${ids.length} ngày...`;
+        let doneCnt = 0;
         try {
           for (let i = 0; i < ids.length; i++) {
             const id = ids[i];
@@ -3875,15 +3911,25 @@ ${slotArr.map((s) => `    <Not_Available_Time>
             const target = _leaveState.entries.find((e) => e.id === id);
             if (target && res.entry) Object.assign(target, res.entry);
             else if (target) target.status = 'applied';
+            doneCnt++;
           }
           lvSaveCache();
           updateLeaveBadges();
           renderLeaveModalBody();
           if (global.showAppToast) global.showAppToast(`✅ Đã đánh dấu xếp TKB cả ${ids.length} ngày cho ${teaLbl}!`);
         } catch (err) {
-          if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi cập nhật nhóm', 'danger');
-          btn.disabled = false;
-          btn.textContent = oldTxt;
+          if (doneCnt > 0) {
+            lvSaveCache();
+            updateLeaveBadges();
+            renderLeaveModalBody();
+          } else {
+            btn.disabled = false;
+            btn.textContent = oldTxt;
+          }
+          const detail = doneCnt > 0
+            ? `Đã lưu ${doneCnt}/${ids.length} ngày trước khi gặp lỗi: ${err.message || String(err)}`
+            : (err.message || String(err));
+          if (global.showAppAlert) global.showAppAlert(detail, 'Lỗi cập nhật nhóm', 'danger');
         }
       });
     });
@@ -4079,8 +4125,9 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     }
   }
 
-  function openLeaveManagerModal(initialTab) {
+  function openLeaveManagerModal(initialTab, initialScope) {
     if (initialTab) _leaveState.activeTab = initialTab;
+    if (initialScope) _leaveState.scopeFilter = initialScope;
     closeLeaveManagerModal();
     lvLoadCache();
 

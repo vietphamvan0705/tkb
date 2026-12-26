@@ -1902,11 +1902,97 @@
     return `${slotId}|hall|${pos}`;
   }
 
+  function parseProcSlotDateIso(dateStr) {
+    const s = String(dateStr || '').trim();
+    if (!s) return '';
+    let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if (m) return `${m[1]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if (m) return `${m[3]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`;
+    return '';
+  }
+
+  function formatProcWebLeaveScope(entry) {
+    const sc = String((entry && entry.scope) || 'full');
+    if (sc === 'full') return 'Cả ngày';
+    if (sc === 'morning') return 'Cả buổi Sáng';
+    if (sc === 'afternoon') return 'Cả buổi Chiều';
+    const parts = [];
+    const mp = Array.isArray(entry && entry.morningPeriods) ? entry.morningPeriods : [];
+    const ap = Array.isArray(entry && entry.afternoonPeriods) ? entry.afternoonPeriods : [];
+    if (mp.length) parts.push(`Sáng T${mp.join(',')}`);
+    if (ap.length) parts.push(`Chiều T${ap.join(',')}`);
+    return parts.length ? parts.join(' • ') : 'Tiết lẻ';
+  }
+
+  function getWebLeaveMapForSlot(slot) {
+    const res = new Map();
+    if (!slot || !global.CloudSync || typeof global.CloudSync.getCachedLeaveEntries !== 'function') return res;
+    const cached = global.CloudSync.getCachedLeaveEntries();
+    const entries = Array.isArray(cached && cached.entries) ? cached.entries : [];
+    if (!entries.length) return res;
+    const slotIso = parseProcSlotDateIso(slot.date);
+    if (!slotIso) return res;
+    const sessNorm = stripAccents(String(slot.session || ''));
+    const isAfternoon = sessNorm.includes('chieu');
+    const isMorning = !isAfternoon;
+
+    const catalog = getTeachersCatalog();
+    const byNorm = new Map();
+    catalog.forEach((t) => {
+      byNorm.set(stripAccents(t.name), t.name);
+      if (t.displayName) byNorm.set(stripAccents(t.displayName), t.name);
+    });
+
+    entries.forEach((entry) => {
+      if (!entry || entry.status === 'rejected') return;
+      if (parseProcSlotDateIso(entry.date) !== slotIso) return;
+      const sc = String(entry.scope || 'full');
+      let hitsSession = false;
+      if (sc === 'full') hitsSession = true;
+      else if (sc === 'morning' && isMorning) hitsSession = true;
+      else if (sc === 'afternoon' && isAfternoon) hitsSession = true;
+      else if (sc === 'periods') {
+        const mp = Array.isArray(entry.morningPeriods) ? entry.morningPeriods : [];
+        const ap = Array.isArray(entry.afternoonPeriods) ? entry.afternoonPeriods : [];
+        if ((isMorning && mp.length > 0) || (isAfternoon && ap.length > 0)) hitsSession = true;
+      }
+      if (!hitsSession) return;
+
+      const rawName = String(entry.teacherName || '').trim();
+      const rawDisp = String(entry.teacherDisplay || '').trim();
+      const matchedName = byNorm.get(stripAccents(rawName)) || byNorm.get(stripAccents(rawDisp)) || rawName;
+      if (!matchedName) return;
+
+      const isMust = entry.priority !== 'prefer';
+      const prev = res.get(matchedName);
+      if (!prev || (isMust && !prev.isMust)) {
+        res.set(matchedName, {
+          entry,
+          isMust,
+          priority: isMust ? 'must' : 'prefer',
+          scopeLabel: formatProcWebLeaveScope(entry),
+          reason: String(entry.reason || '').trim(),
+          status: String(entry.status || 'pending')
+        });
+      }
+    });
+    return res;
+  }
+
   function getSlotHardExemptSet(slotId) {
     const arr = (pState.userSlotExemptMap && Array.isArray(pState.userSlotExemptMap[slotId]))
       ? pState.userSlotExemptMap[slotId]
       : [];
-    return new Set(arr);
+    const out = new Set(arr);
+    const slot = (pState.slots || []).find((s) => s && s.id === slotId);
+    if (slot) {
+      const leaveMap = getWebLeaveMapForSlot(slot);
+      leaveMap.forEach((info, tName) => {
+        if (info && info.isMust) out.add(tName);
+      });
+    }
+    return out;
   }
 
   function isTeacherAllowedForSlot(t, slot, isRoomPos, cfgInput, allowZeroQuota) {
@@ -6236,6 +6322,8 @@
         if (hn) trackSlotPos(hn, 'hall', '', hIdx, `HL #${hIdx + 1}`);
       });
 
+      const webLeaveMapForSlot = getWebLeaveMapForSlot(slot);
+
       const optsHtmlForSlot = (selectedName, curKind, curRm, curPos) =>
         '<option value="">-- Trống --</option>' +
         enabled.map((t) => {
@@ -6245,10 +6333,12 @@
             : '';
           const subjEv = evaluateTeacherSubjectConflict(t, activeConflictSlot, cfg);
           const subjTag = subjEv.strictBlocked ? ' [⛔ Cấm môn]' : (subjEv.matched ? ' [⚠️ Trùng môn]' : '');
+          const wlInfo = webLeaveMapForSlot.get(t.name);
+          const wlTag = wlInfo ? (wlInfo.isMust ? ` [🔴 Nghỉ Web: ${wlInfo.scopeLabel}]` : ` [🟡 Ưu tiên nghỉ Web: ${wlInfo.scopeLabel}]`) : '';
           const posArr = slotPosMap.get(t.name) || [];
           const otherPos = posArr.find((p) => !(p.kind === curKind && p.rm === (curRm || '') && p.pos === curPos));
           const dupTag = otherPos ? ` [Đang ở ${otherPos.label}]` : '';
-          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + tkbTag + subjTag + dupTag)}</option>`;
+          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + wlTag + tkbTag + subjTag + dupTag)}</option>`;
         }).join('');
 
       const dupTeachers = Array.from(slotCounts.entries())
@@ -6263,10 +6353,17 @@
         if ((slotCounts.get(tName) || 0) > 1 || overlapSetForSlot.has(tName)) {
           return 'padding:4px 6px;font-size:12px;border-color:#ef4444;background:#fef2f2;color:#b91c1c;font-weight:700;';
         }
+        const wl = webLeaveMapForSlot.get(tName);
+        if (wl && wl.isMust) {
+          return 'padding:4px 6px;font-size:12px;border-color:#dc2626;background:#fef2f2;color:#b91c1c;font-weight:700;';
+        }
         const tObj = catalogMap.get(tName);
         const subjEv = tObj ? evaluateTeacherSubjectConflict(tObj, slot, cfg) : null;
         if (subjEv && subjEv.strictBlocked) {
           return 'padding:4px 6px;font-size:12px;border-color:#dc2626;background:#fef2f2;color:#b91c1c;font-weight:700;';
+        }
+        if (wl && !wl.isMust) {
+          return 'padding:4px 6px;font-size:12px;border-color:#f59e0b;background:#fffbeb;color:#92400e;font-weight:700;';
         }
         if (subjEv && subjEv.matched) {
           return 'padding:4px 6px;font-size:12px;border-color:#f59e0b;background:#fffbeb;color:#92400e;';
@@ -14686,7 +14783,56 @@
       }
     }
 
-    return { issues, overlapTeacherSlotMap, pendingTkbCount };
+    // Kiểm tra trùng đơn Báo nghỉ GV từ Web trên các buổi đã xếp phòng hoặc đã phân bổ
+    let webLeaveConflictCount = 0;
+    pState.slots.forEach((slot, sIdx) => {
+      const leaveMap = getWebLeaveMapForSlot(slot);
+      if (!leaveMap.size) return;
+      const data = pState.assignments[slot.id];
+      const slotHits = new Map(); // tName -> Set(posLabel)
+      const addHit = (tName, posLbl) => {
+        if (!tName || !leaveMap.has(tName)) return;
+        if (!slotHits.has(tName)) slotHits.set(tName, new Set());
+        slotHits.get(tName).add(posLbl);
+      };
+      if (data) {
+        const sRooms = getRoomsForSlot(slot);
+        const sGtPer = getProctorsPerRoomForSlot(slot, cfg);
+        const sHallCnt = getHallCountForSlot(slot, cfg);
+        if (Array.isArray(data.subExams) && data.subExams.length >= 2) {
+          data.subExams.forEach((se, k) => {
+            sRooms.forEach((rm) => {
+              const pair = (se.rooms && se.rooms[rm]) || [];
+              for (let p = 0; p < sGtPer; p++) addHit(pair[p], `Ca ${k + 1} ${rm}`);
+            });
+            for (let h = 0; h < sHallCnt; h++) addHit((se.hall || [])[h], `Ca ${k + 1} HL#${h + 1}`);
+          });
+        } else {
+          sRooms.forEach((rm) => {
+            const pair = (data.rooms && data.rooms[rm]) || [];
+            for (let p = 0; p < sGtPer; p++) addHit(pair[p], rm);
+          });
+          for (let h = 0; h < sHallCnt; h++) addHit((data.hall || [])[h], `HL#${h + 1}`);
+        }
+      } else if (pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id])) {
+        const busySet = new Set(pState.slotBusyMap[slot.id]);
+        enabled.forEach((t) => {
+          if (!busySet.has(t.name) && leaveMap.has(t.name)) {
+            addHit(t.name, 'DS phân bổ buổi');
+          }
+        });
+      }
+      slotHits.forEach((posSet, tName) => {
+        const info = leaveMap.get(tName);
+        const disp = catalogMap.get(tName) ? catalogMap.get(tName).displayName : tName;
+        const lvTag = info.isMust ? '🔴 [Báo nghỉ Web - Bắt buộc]' : '🟡 [Báo nghỉ Web - Ưu tiên]';
+        const reasonTxt = info.reason ? ` — Lý do: ${info.reason}` : '';
+        issues.push(`${lvTag} Buổi ${sIdx + 1} (${slot.date} ${slot.session}): ${disp} đang xếp ở ${Array.from(posSet).join(', ')} nhưng đã xin nghỉ (${info.scopeLabel}${reasonTxt}).`);
+        webLeaveConflictCount++;
+      });
+    });
+
+    return { issues, overlapTeacherSlotMap, pendingTkbCount, webLeaveConflictCount };
   }
 
   function updateAuditBadge(issueCount) {
@@ -20503,6 +20649,23 @@
     renderExportWaveSelector();
     initProcStickyObserver();
     requestAnimationFrame(syncProcStickyOffset);
+    if (global.CloudSync && typeof global.CloudSync.fetchLeaveEntries === 'function') {
+      global.CloudSync.fetchLeaveEntries({ forceRefresh: false, maxAgeMs: 120000, timeoutMs: 6000 }).then((res) => {
+        if (!res || !res.ok) return;
+        const auditAfter = collectScheduleIssues();
+        updateAuditBadge(auditAfter.issues.length);
+        if (!res.fromCache) {
+          renderScheduleAndFairness();
+          renderInlineQuotaCalculator();
+        }
+        if (auditAfter.webLeaveConflictCount > 0 && !pState._webLeaveWarnedCountShown) {
+          pState._webLeaveWarnedCountShown = true;
+          if (global.showAppToast) {
+            global.showAppToast(`⚠️ Coi thi: Có ${auditAfter.webLeaveConflictCount} vị trí trùng đơn Báo nghỉ GV từ Web — bấm "🩺 Kiểm tra lỗi" để xem chi tiết!`);
+          }
+        }
+      }).catch(() => {});
+    }
   }
 
   function getConvertedPeriodsMap() {

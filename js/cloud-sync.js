@@ -6,6 +6,7 @@
   'use strict';
 
   const CFG_KEY = 'tkb_cloud_sync_cfg_v1';
+  const LEAVE_CACHE_KEY = 'tkb_web_leave_cache_v1';
   const EXCLUDE_LS_KEYS = new Set([
     CFG_KEY,
     'fet_zalo_pc_cfg_v1',
@@ -80,7 +81,7 @@
     }
   }
 
-  async function callApi(cfg, bodyObj) {
+  async function callApi(cfg, bodyObj, timeoutMs) {
     const url = String(cfg.url || '').trim();
     if (!url || !/^https:\/\/script\.google\.com\/macros\/s\//i.test(url)) {
       throw new Error('URL Apps Script chưa hợp lệ (phải bắt đầu bằng https://script.google.com/macros/s/...).');
@@ -88,12 +89,24 @@
     if (!cfg.token || cfg.token.length < 6) {
       throw new Error('Vui lòng nhập mã bảo vệ đồng bộ (tối thiểu 6 ký tự).');
     }
-    const resp = await fetch(url, {
+    const fetchOpts = {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(Object.assign({}, bodyObj, { token: cfg.token })),
       redirect: 'follow'
-    });
+    };
+    let timer = null;
+    if (timeoutMs && typeof AbortController !== 'undefined') {
+      const ctrl = new AbortController();
+      fetchOpts.signal = ctrl.signal;
+      timer = setTimeout(() => ctrl.abort(), Number(timeoutMs));
+    }
+    let resp;
+    try {
+      resp = await fetch(url, fetchOpts);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     const text = await resp.text();
     let json = null;
     try {
@@ -105,6 +118,88 @@
       throw new Error(json && json.error ? json.error : 'Lỗi kết nối (' + resp.status + ')');
     }
     return json;
+  }
+
+  function getCachedLeaveEntries() {
+    try {
+      const raw = localStorage.getItem(LEAVE_CACHE_KEY);
+      if (!raw) return { entries: [], fetchedAt: 0, updatedAt: 0, today: '' };
+      const parsed = JSON.parse(raw);
+      return {
+        entries: Array.isArray(parsed && parsed.entries) ? parsed.entries : [],
+        fetchedAt: Number((parsed && parsed.fetchedAt) || 0),
+        updatedAt: Number((parsed && parsed.updatedAt) || 0),
+        today: String((parsed && parsed.today) || '')
+      };
+    } catch (_) {
+      return { entries: [], fetchedAt: 0, updatedAt: 0, today: '' };
+    }
+  }
+
+  function saveCachedLeaveEntries(data) {
+    try {
+      localStorage.setItem(LEAVE_CACHE_KEY, JSON.stringify({
+        entries: Array.isArray(data.entries) ? data.entries : [],
+        fetchedAt: Number(data.fetchedAt || Date.now()),
+        updatedAt: Number(data.updatedAt || 0),
+        today: String(data.today || '')
+      }));
+    } catch (_) {}
+  }
+
+  async function fetchLeaveEntries(opts) {
+    const options = opts || {};
+    const cfg = loadCfg();
+    const cached = getCachedLeaveEntries();
+    const configured = Boolean(cfg.url && /^https:\/\/script\.google\.com\/macros\/s\//i.test(cfg.url) && cfg.token && cfg.token.length >= 6);
+    if (!configured) {
+      return {
+        configured: false,
+        ok: false,
+        fromCache: true,
+        entries: cached.entries,
+        fetchedAt: cached.fetchedAt,
+        updatedAt: cached.updatedAt,
+        today: cached.today
+      };
+    }
+    const maxAgeMs = options.forceRefresh ? 0 : (Number(options.maxAgeMs) || 120000);
+    if (!options.forceRefresh && cached.fetchedAt > 0 && (Date.now() - cached.fetchedAt) < maxAgeMs) {
+      return {
+        configured: true,
+        ok: true,
+        fromCache: true,
+        entries: cached.entries,
+        fetchedAt: cached.fetchedAt,
+        updatedAt: cached.updatedAt,
+        today: cached.today
+      };
+    }
+    try {
+      const res = await callApi(cfg, { action: 'leaveAdminGet' }, Number(options.timeoutMs) || 6500);
+      if (!res || !res.ok) {
+        throw new Error((res && res.error) || 'Không tải được dữ liệu báo nghỉ từ Cloud.');
+      }
+      const payload = {
+        entries: Array.isArray(res.entries) ? res.entries : [],
+        fetchedAt: Date.now(),
+        updatedAt: Number(res.updatedAt || 0),
+        today: String(res.today || '')
+      };
+      saveCachedLeaveEntries(payload);
+      return Object.assign({ configured: true, ok: true, fromCache: false }, payload);
+    } catch (err) {
+      return {
+        configured: true,
+        ok: false,
+        fromCache: true,
+        error: err && err.name === 'AbortError' ? 'Quá thời gian kết nối Cloud (timeout)' : (err && err.message ? err.message : String(err)),
+        entries: cached.entries,
+        fetchedAt: cached.fetchedAt,
+        updatedAt: cached.updatedAt,
+        today: cached.today
+      };
+    }
   }
 
   function collectLocalStorageData() {
@@ -643,6 +738,8 @@
     markDirty,
     push: handlePush,
     pull: handlePull,
-    checkStatus: handleCheckStatus
+    checkStatus: handleCheckStatus,
+    fetchLeaveEntries,
+    getCachedLeaveEntries
   };
 })(window);

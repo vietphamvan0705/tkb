@@ -479,7 +479,7 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:800;" id="btnTodayNotes">📌 Ghi chú tuần</button>
+        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:700;" id="btnTodayNotes">📌 Ghi chú tuần</button>
       </div>
     `;
 
@@ -2452,7 +2452,7 @@
     let lvSubText = 'Lấy link gửi GV & xem lịch nghỉ sắp tới';
     if (lvSum && lvSum.totalUpcoming > 0) {
       const parts = [];
-      if (lvPending > 0) parts.push(`${lvPending} đơn mới chờ xử lý`);
+      if (lvPending > 0) parts.push(`${lvPending} lượt chờ xử lý`);
       if (lvSum.nextWeekTeachers > 0) parts.push(`Tuần tới: ${lvSum.nextWeekTeachers} GV`);
       if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
       if (lvSum.futureCount > 0) parts.push(`Sắp tới: ${lvSum.futureCount} lượt`);
@@ -2743,6 +2743,10 @@
     card.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
       ab.addEventListener('click', () => {
         const targetTab = ab.dataset.thcAlertTab;
+        if (targetTab === 'leave-today' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+          global.LeavePlanner.openModal('list', 'this');
+          return;
+        }
         if (targetTab === 'proctoring' && global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('schedule');
           return;
@@ -2761,6 +2765,20 @@
         const dutyTxt = liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length
           ? ` • 🛡️ Trực ban: ${liveDuty.dutyNames.join(', ')}`
           : '';
+        let pcWebLeaveBadge = '';
+        try {
+          if (global.CloudSync && typeof global.CloudSync.getCachedLeaveEntries === 'function') {
+            const nowD = new Date();
+            const todayIsoPc = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+            const cachedWl = global.CloudSync.getCachedLeaveEntries();
+            const todayWl = (Array.isArray(cachedWl && cachedWl.entries) ? cachedWl.entries : [])
+              .filter((e) => e && e.status !== 'rejected' && String(e.date || '').trim() === todayIsoPc);
+            if (todayWl.length > 0) {
+              const names = todayWl.map((e) => e.teacherDisplay || e.teacherName).filter(Boolean).slice(0, 4).join(', ');
+              pcWebLeaveBadge = ` <span style="font-size:12px;font-weight:800;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;padding:2px 9px;border-radius:999px;" title="GV đã báo nghỉ qua Web hôm nay">🗓️ Báo nghỉ Web hôm nay (${todayWl.length}): ${escapeHtml(names)}${todayWl.length > 4 ? '...' : ''}</span>`;
+            }
+          }
+        } catch (_) {}
         let pcCollapsed = false;
         try {
           const cm = JSON.parse(localStorage.getItem('fet_collapsed_cards_v1') || '{}') || {};
@@ -2770,13 +2788,13 @@
         pcBar.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:14px;font-weight:800;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
+              <span style="font-size:14px;font-weight:700;color:#0f172a;">⚡ Điều hành nhanh hôm nay</span>
               <span style="font-size:12.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 9px;border-radius:999px;">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slotBadge)}</span>
-              ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}
+              ${dutyTxt ? `<span style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${escapeHtml(dutyTxt)}</span>` : ''}${pcWebLeaveBadge}
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:800;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
-              <button type="button" id="btnPcDailyTomorrow" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:800;padding:5px 11px;font-size:12px;">📅 Bản tin Ngày mai</button>
+              <button type="button" id="btnPcDailyToday" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#0f766e,#0284c7);border:none;font-weight:700;padding:5px 11px;font-size:12px;">📰 Bản tin Hôm nay</button>
+              <button type="button" id="btnPcDailyTomorrow" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;padding:5px 11px;font-size:12px;">📅 Bản tin Ngày mai</button>
               <button type="button" id="btnPcDailyCollapse" class="card-collapse-toggle-btn">${pcCollapsed ? '▸ Mở rộng' : '▾ Thu gọn'}</button>
             </div>
           </div>
@@ -2794,7 +2812,14 @@
           renderHomeCard();
         });
         pcBar.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
-          ab.addEventListener('click', () => goTab(ab.dataset.thcAlertTab));
+          ab.addEventListener('click', () => {
+            const targetTab = ab.dataset.thcAlertTab;
+            if (targetTab === 'leave-today' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+              global.LeavePlanner.openModal('list', 'this');
+              return;
+            }
+            goTab(targetTab);
+          });
         });
       }
     }
@@ -2942,6 +2967,33 @@
           });
         }
       }
+      // 3b. Kiểm tra thêm đơn báo nghỉ hôm nay gửi qua link đang Chờ xử lý (chưa có trong Dạy thay hôm nay)
+      if (global.LeavePlanner && typeof global.LeavePlanner.getEntriesForDate === 'function') {
+        const nowD = new Date();
+        const todayIso = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+        const lvToday = global.LeavePlanner.getEntriesForDate(todayIso).filter((lv) => !lv.status || lv.status === 'pending');
+        if (lvToday.length) {
+          const subTodayTeachers = new Set(
+            absences
+              .filter((a) => String(a && a.day || '').trim().toUpperCase() === todayKey)
+              .map((a) => stripVi(a.teacher))
+          );
+          const pendingTodayTeas = new Set();
+          lvToday.forEach((lv) => {
+            const nt = stripVi(lv.teacherName);
+            const nd = stripVi(lv.teacherDisplay);
+            if ((nt && subTodayTeachers.has(nt)) || (nd && subTodayTeachers.has(nd))) return;
+            pendingTodayTeas.add(lv.teacherName || lv.teacherDisplay || lv.id);
+          });
+          if (pendingTodayTeas.size > 0) {
+            items.push({
+              tab: 'leave-today',
+              tone: 'red',
+              text: `📝 ${pendingTodayTeas.size} GV báo nghỉ hôm nay qua link chờ xử lý`
+            });
+          }
+        }
+      }
     } catch (_) {}
 
     // 4. File Tiến độ GD có mục mới chưa nạp trong thư mục app
@@ -3041,6 +3093,36 @@
             if (alreadyInSub) return;
             const scTxt = typeof global.LeavePlanner.describeScope === 'function' ? global.LeavePlanner.describeScope(lv) : 'Cả ngày';
             const line = `${tName} (${scTxt} — báo qua link${lv.reason ? ': ' + lv.reason : ''})`;
+            if (!absSeen.has(line)) {
+              absSeen.add(line);
+              dayAbsences.push(line);
+            }
+          });
+        } catch (_) {}
+      } else if (global.CloudSync && typeof global.CloudSync.getCachedLeaveEntries === 'function') {
+        try {
+          const targetIso = `${yyyy}-${mm}-${dd}`;
+          const cachedWl = global.CloudSync.getCachedLeaveEntries();
+          const lvItems = (Array.isArray(cachedWl && cachedWl.entries) ? cachedWl.entries : [])
+            .filter((lv) => lv && lv.status !== 'rejected' && String(lv.date || '').trim() === targetIso);
+          lvItems.forEach((lv) => {
+            const tName = lv.teacherDisplay || lv.teacherName;
+            const normT = stripVi(lv.teacherName);
+            const normD = stripVi(tName);
+            const alreadyInSub = dayAbsences.some((s) => {
+              const ns = stripVi(s);
+              return (normT && ns.includes(normT)) || (normD && ns.includes(normD));
+            });
+            if (alreadyInSub) return;
+            const sc = String(lv.scope || 'full');
+            const mp = Array.isArray(lv.morningPeriods) ? lv.morningPeriods : [];
+            const ap = Array.isArray(lv.afternoonPeriods) ? lv.afternoonPeriods : [];
+            const scTxt = sc === 'full' ? 'Cả ngày'
+              : (sc === 'morning' ? 'Buổi Sáng'
+                : (sc === 'afternoon' ? 'Buổi Chiều'
+                  : [mp.length ? `Sáng T${mp.join(',')}` : '', ap.length ? `Chiều T${ap.join(',')}` : ''].filter(Boolean).join(' • ') || 'Tiết lẻ'));
+            const prioTxt = lv.priority === 'prefer' ? 'Ưu tiên nghỉ' : 'Báo nghỉ Web';
+            const line = `${tName} (${scTxt} — ${prioTxt}${lv.reason ? ': ' + lv.reason : ''})`;
             if (!absSeen.has(line)) {
               absSeen.add(line);
               dayAbsences.push(line);

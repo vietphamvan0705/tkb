@@ -3574,6 +3574,7 @@
             : '';
           showToast(`Đã nạp Excel: ${state.classesList.length} Lớp & ${state.teachersList.length} Giáo viên${fmt}${monWarn}`);
         }
+        runWebLeaveCheckOnUpload(excelFile.name);
       } catch (err) {
         showAppAlertModal('Lỗi đọc file Excel/CSV:\n' + (err.message || String(err)));
       }
@@ -3678,6 +3679,7 @@
           showToast(`⚠️ Lưu ý: Ngày áp dụng ${state.settings.effectiveDate} là ${monInfo.weekdayLabel} (không phải Thứ 2) — có thể sửa nhanh về ${monInfo.suggestedMonday}!`);
         }
       }
+      runWebLeaveCheckOnUpload(fetFile.name);
     } catch (err) {
       showAppAlertModal('Lỗi đọc file FET:\n' + (err.message || String(err)));
     }
@@ -6662,12 +6664,13 @@
         if (chk && !chk.checked) return null;
       }
       if (!state.gridSpec || !Array.isArray(state.classesList) || !state.classesList.length) return null;
-      const rawStore = localStorage.getItem('tkb_tool_schedules_v2');
-      if (!rawStore) return null;
+      const rawStore = localStorage.getItem('tkb_tool_schedules_v2') || '';
       const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1') || '';
-      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${rawStore.length}|${rawDrafts.length}`;
+      const rawWebLeave = localStorage.getItem('tkb_web_leave_cache_v1') || '';
+      if (!rawStore && !rawWebLeave) return null;
+      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${state.settings.effectiveDate || ''}|${rawStore.length}|${rawDrafts.length}|${rawWebLeave.length}`;
       const nowMs = Date.now();
-      if (_subAdjCache && _subAdjCache.key === cacheKey && _subAdjCache.rawStore === rawStore && _subAdjCache.rawDrafts === rawDrafts && (nowMs - _subAdjCache.ts) < 1500) {
+      if (_subAdjCache && _subAdjCache.key === cacheKey && _subAdjCache.rawStore === rawStore && _subAdjCache.rawDrafts === rawDrafts && _subAdjCache.rawWebLeave === rawWebLeave && (nowMs - _subAdjCache.ts) < 1500) {
         const cachedRes = _subAdjCache.result;
         if (!cachedRes) return null;
         return {
@@ -6680,36 +6683,37 @@
           planCount: cachedRes.planCount
         };
       }
-      const subStore = JSON.parse(rawStore);
-      if (!subStore || !subStore.activeId || !subStore.items) return null;
-      const activeItem = subStore.items[subStore.activeId];
-      if (!activeItem) return null;
+      const subStore = rawStore ? JSON.parse(rawStore) : null;
+      const activeItem = (subStore && subStore.activeId && subStore.items) ? subStore.items[subStore.activeId] : null;
       let plan = [];
       let absencesList = [];
-      if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
-        const mode = activeItem.lastVersionMode || '';
-        if (mode === 'original') {
-          return null;
-        } else if (mode === 'combined' || !mode) {
-          activeItem.versions.forEach((v) => {
-            if (v && Array.isArray(v.plan)) plan.push(...v.plan);
-            if (v && Array.isArray(v.absences)) absencesList.push(...v.absences);
-          });
-        } else {
-          const hitV = activeItem.versions.find((v) => v && v.id === mode);
-          if (hitV) {
-            if (Array.isArray(hitV.plan)) plan = hitV.plan.slice();
-            if (Array.isArray(hitV.absences)) absencesList = hitV.absences.slice();
-          } else {
+      if (activeItem) {
+        if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
+          const mode = activeItem.lastVersionMode || '';
+          if (mode === 'original') {
+            plan = [];
+            absencesList = [];
+          } else if (mode === 'combined' || !mode) {
             activeItem.versions.forEach((v) => {
               if (v && Array.isArray(v.plan)) plan.push(...v.plan);
               if (v && Array.isArray(v.absences)) absencesList.push(...v.absences);
             });
+          } else {
+            const hitV = activeItem.versions.find((v) => v && v.id === mode);
+            if (hitV) {
+              if (Array.isArray(hitV.plan)) plan = hitV.plan.slice();
+              if (Array.isArray(hitV.absences)) absencesList = hitV.absences.slice();
+            } else {
+              activeItem.versions.forEach((v) => {
+                if (v && Array.isArray(v.plan)) plan.push(...v.plan);
+                if (v && Array.isArray(v.absences)) absencesList.push(...v.absences);
+              });
+            }
           }
+        } else if (Array.isArray(activeItem.plan)) {
+          plan = activeItem.plan;
+          if (Array.isArray(activeItem.absences)) absencesList = activeItem.absences;
         }
-      } else if (Array.isArray(activeItem.plan)) {
-        plan = activeItem.plan;
-        if (Array.isArray(activeItem.absences)) absencesList = activeItem.absences;
       }
       if (!plan.length && !absencesList.length) {
         const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1');
@@ -6823,6 +6827,57 @@
           if (!isProcReason) absentNonProcSlots.add(k);
         }
       });
+
+      // Hợp nhất đơn Báo nghỉ GV từ Web mức Bắt buộc (must) thuộc đúng tuần áp dụng TKB
+      if (rawWebLeave) {
+        try {
+          const parsedWl = JSON.parse(rawWebLeave);
+          const wlEntries = Array.isArray(parsedWl && parsedWl.entries) ? parsedWl.entries : [];
+          const targetWeekIso = getDefaultAuditLeaveWeekIso();
+          wlEntries.forEach((en) => {
+            if (!en || en.status === 'rejected' || en.priority === 'prefer') return;
+            const enWeek = parseAnyDateToIso(en.weekStart) || getWeekMondayIsoFromDate(en.date);
+            if (!targetWeekIso || enWeek !== targetWeekIso) return;
+            const tItem = resolveTeacherItemForLeave(en);
+            if (!tItem) return;
+            const wd = getIsoWeekdayInfo(en.date);
+            if (wd.colIdx < 0) return;
+            const sc = String(en.scope || 'full');
+            if (sc === 'full' || sc === 'morning') {
+              const k = `${tItem.name}||${wd.colIdx}||0`;
+              absentTeacherSlots.add(k);
+              absentNonProcSlots.add(k);
+            }
+            if (sc === 'full' || sc === 'afternoon') {
+              const k = `${tItem.name}||${wd.colIdx}||1`;
+              absentTeacherSlots.add(k);
+              absentNonProcSlots.add(k);
+            }
+            if (sc === 'periods') {
+              const mp = Array.isArray(en.morningPeriods) ? en.morningPeriods.map(Number) : [];
+              const ap = Array.isArray(en.afternoonPeriods) ? en.afternoonPeriods.map(Number) : [];
+              if (mp.length >= 5) {
+                const k = `${tItem.name}||${wd.colIdx}||0`;
+                absentTeacherSlots.add(k);
+                absentNonProcSlots.add(k);
+              } else {
+                mp.forEach((pNum) => {
+                  if (pNum >= 1 && pNum <= 10) absentTeacherPeriods.add(`${tItem.name}||${wd.colIdx}||0||${pNum - 1}`);
+                });
+              }
+              if (ap.length >= 5) {
+                const k = `${tItem.name}||${wd.colIdx}||1`;
+                absentTeacherSlots.add(k);
+                absentNonProcSlots.add(k);
+              } else {
+                ap.forEach((pNum) => {
+                  if (pNum >= 1 && pNum <= 10) absentTeacherPeriods.add(`${tItem.name}||${wd.colIdx}||1||${pNum - 1}`);
+                });
+              }
+            }
+          });
+        } catch (_) {}
+      }
 
       const matchCls = (rec, rawCls) => {
         const k = normalizeClsKey(rawCls);
@@ -6987,7 +7042,7 @@
         });
       });
       if (placedCount === 0) {
-        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, ts: nowMs, result: null };
+        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: null };
         return null;
       }
       const finalRes = {
@@ -6999,7 +7054,7 @@
         absentTeacherPeriods,
         planCount: plan.length
       };
-      _subAdjCache = { key: cacheKey, rawStore, rawDrafts, ts: nowMs, result: finalRes };
+      _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: finalRes };
       return finalRes;
     } catch (_) {
       return null;
@@ -12252,6 +12307,363 @@
     });
   }
 
+  // ==================== ĐỐI CHIẾU ĐƠN BÁO NGHỈ GV TỪ WEB ====================
+  let webLeaveSelectedWeekIso = '';
+  let webLeaveLastSyncMeta = { configured: false, ok: false, fromCache: true, fetchedAt: 0, error: '' };
+
+  function parseAnyDateToIso(str) {
+    const s = String(str || '').trim();
+    if (!s) return '';
+    let m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
+    if (m) {
+      return `${m[1]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[3])).padStart(2, '0')}`;
+    }
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+    if (m) {
+      return `${m[3]}-${String(Number(m[2])).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  function getWeekMondayIsoFromDate(isoDate) {
+    const iso = parseAnyDateToIso(isoDate);
+    if (!iso) return '';
+    const p = iso.split('-').map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+    if (isNaN(d.getTime())) return '';
+    const dow = d.getDay();
+    const diff = dow === 0 ? -6 : 1 - dow;
+    d.setDate(d.getDate() + diff);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatIsoDateVn(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || '');
+  }
+
+  function getIsoWeekdayInfo(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return { dow: -1, colIdx: -1, label: '' };
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+    const dow = d.getDay(); // 0=CN, 1=T2..6=T7
+    const labels = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    return { dow, colIdx: dow >= 1 && dow <= 6 ? dow - 1 : -1, label: labels[dow] || '' };
+  }
+
+  function getDefaultAuditLeaveWeekIso() {
+    const effIso = parseAnyDateToIso(state.settings && state.settings.effectiveDate);
+    if (effIso) {
+      const mon = getWeekMondayIsoFromDate(effIso);
+      if (mon) return mon;
+    }
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return getWeekMondayIsoFromDate(todayIso);
+  }
+
+  function formatLeaveScopeVi(entry) {
+    const scope = String((entry && entry.scope) || 'full');
+    if (scope === 'full') return 'Cả ngày (Sáng + Chiều)';
+    if (scope === 'morning') return 'Cả buổi Sáng';
+    if (scope === 'afternoon') return 'Cả buổi Chiều';
+    const parts = [];
+    const m = Array.isArray(entry && entry.morningPeriods) ? entry.morningPeriods : [];
+    const a = Array.isArray(entry && entry.afternoonPeriods) ? entry.afternoonPeriods : [];
+    if (m.length) parts.push(`Sáng T${m.join(', ')}`);
+    if (a.length) parts.push(`Chiều T${a.join(', ')}`);
+    return parts.length ? parts.join(' • ') : 'Tiết lẻ';
+  }
+
+  function normalizeLeaveTeacherKey(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function resolveTeacherItemForLeave(entry) {
+    const list = Array.isArray(state.teachersList) ? state.teachersList : [];
+    if (!list.length || !entry) return null;
+    const rawName = String(entry.teacherName || '').trim();
+    const rawDisp = String(entry.teacherDisplay || '').trim();
+    let hit = list.find((t) => t.name === rawName);
+    if (hit) return hit;
+    const nName = normalizeLeaveTeacherKey(rawName);
+    const nDisp = normalizeLeaveTeacherKey(rawDisp);
+    hit = list.find((t) => {
+      const k1 = normalizeLeaveTeacherKey(t.name);
+      const k2 = normalizeLeaveTeacherKey(formatTeacherDisplayName(t.name));
+      return (nName && (k1 === nName || k2 === nName)) || (nDisp && (k1 === nDisp || k2 === nDisp));
+    });
+    return hit || null;
+  }
+
+  function computeWebLeaveConflicts(entries, targetWeekStartIso) {
+    const allEntries = Array.isArray(entries) ? entries : [];
+    const activeEntries = allEntries.filter((e) => e && e.status !== 'rejected' && parseAnyDateToIso(e.date));
+    const weekSet = new Set();
+    const defaultWeek = getDefaultAuditLeaveWeekIso();
+    if (defaultWeek) weekSet.add(defaultWeek);
+    activeEntries.forEach((e) => {
+      const wk = parseAnyDateToIso(e.weekStart) || getWeekMondayIsoFromDate(e.date);
+      if (wk) weekSet.add(wk);
+    });
+    const availableWeeks = Array.from(weekSet).sort().reverse();
+    const weekIso = parseAnyDateToIso(targetWeekStartIso) || defaultWeek;
+
+    const weekEntries = activeEntries.filter((e) => {
+      const wk = parseAnyDateToIso(e.weekStart) || getWeekMondayIsoFromDate(e.date);
+      return wk === weekIso;
+    });
+
+    const conflicts = [];
+    const gridCols = (state.gridSpec && Array.isArray(state.gridSpec.columns)) ? state.gridSpec.columns : [];
+    const findGridColIdx = (dowColIdx) => {
+      if (dowColIdx < 0) return -1;
+      if (gridCols.length > dowColIdx) return dowColIdx;
+      return -1;
+    };
+
+    weekEntries.forEach((entry) => {
+      const tItem = resolveTeacherItemForLeave(entry);
+      if (!tItem || !tItem.timetable || !Array.isArray(tItem.timetable.cells)) return;
+      const wd = getIsoWeekdayInfo(entry.date);
+      const colIdx = findGridColIdx(wd.colIdx);
+      if (colIdx < 0) return;
+
+      const scope = String(entry.scope || 'full');
+      const mPeriods = (scope === 'full' || scope === 'morning')
+        ? [1, 2, 3, 4, 5]
+        : (Array.isArray(entry.morningPeriods) ? entry.morningPeriods.map(Number).filter((n) => n >= 1 && n <= 10) : []);
+      const aPeriods = (scope === 'full' || scope === 'afternoon')
+        ? [1, 2, 3, 4, 5]
+        : (Array.isArray(entry.afternoonPeriods) ? entry.afternoonPeriods.map(Number).filter((n) => n >= 1 && n <= 10) : []);
+
+      const hitLessons = [];
+      const checkSession = (sessIdx, periods) => {
+        const sessGrid = tItem.timetable.cells[sessIdx];
+        if (!Array.isArray(sessGrid)) return;
+        periods.forEach((pNum) => {
+          const rIdx = pNum - 1;
+          const row = sessGrid[rIdx];
+          if (!Array.isArray(row)) return;
+          const cellItems = row[colIdx];
+          if (!Array.isArray(cellItems) || !cellItems.length) return;
+          cellItems.forEach((it) => {
+            if (!it) return;
+            const cls = String(it.className || it.student || it.group || '').trim();
+            const subj = String(it.subject || '').trim();
+            hitLessons.push({
+              sessionIdx: sessIdx,
+              sessionLabel: sessIdx === 0 ? 'Sáng' : 'Chiều',
+              period: pNum,
+              className: cls,
+              subject: subj
+            });
+          });
+        });
+      };
+
+      checkSession(0, mPeriods);
+      checkSession(1, aPeriods);
+
+      if (hitLessons.length > 0) {
+        conflicts.push({
+          entry,
+          teacherName: tItem.name,
+          teacherDisplay: formatTeacherDisplayName(tItem.name),
+          dateIso: entry.date,
+          dateVn: formatIsoDateVn(entry.date),
+          weekdayLabel: wd.label,
+          weekStart: weekIso,
+          priority: entry.priority === 'prefer' ? 'prefer' : 'must',
+          reason: String(entry.reason || '').trim(),
+          status: String(entry.status || 'pending'),
+          alreadySubstituted: entry.status === 'substituted',
+          scopeLabel: formatLeaveScopeVi(entry),
+          hitLessons
+        });
+      }
+    });
+
+    conflicts.sort((a, b) => {
+      const rank = (x) => (x.alreadySubstituted ? 2 : (x.priority === 'must' ? 0 : 1));
+      return (rank(a) - rank(b))
+        || String(a.dateIso).localeCompare(String(b.dateIso))
+        || a.teacherDisplay.localeCompare(b.teacherDisplay, 'vi');
+    });
+
+    const mustCount = conflicts.filter((c) => !c.alreadySubstituted && c.priority === 'must').length;
+    const preferCount = conflicts.filter((c) => !c.alreadySubstituted && c.priority === 'prefer').length;
+    const subCount = conflicts.filter((c) => c.alreadySubstituted).length;
+
+    return {
+      weekIso,
+      weekVn: formatIsoDateVn(weekIso),
+      availableWeeks,
+      weekEntriesCount: weekEntries.length,
+      totalActiveEntries: activeEntries.length,
+      conflicts,
+      mustCount,
+      preferCount,
+      subCount
+    };
+  }
+
+  function openWebLeaveConflictModal(initialRes, opts) {
+    const old = document.getElementById('webLeaveConflictBackdrop');
+    if (old) old.remove();
+    const options = opts || {};
+
+    let currentRes = initialRes;
+    const backdrop = document.createElement('div');
+    backdrop.id = 'webLeaveConflictBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+
+    const renderBody = () => {
+      const r = currentRes;
+      const hasMust = r.mustCount > 0;
+      const hdrBg = hasMust
+        ? 'linear-gradient(135deg,#b91c1c,#dc2626)'
+        : (r.preferCount > 0 ? 'linear-gradient(135deg,#b45309,#d97706)' : 'linear-gradient(135deg,#0f766e,#0d9488)');
+      const weekOptionsHtml = (r.availableWeeks || []).map((wk) => {
+        const lbl = `Tuần từ Thứ 2 (${formatIsoDateVn(wk)})${wk === getDefaultAuditLeaveWeekIso() ? ' — Tuần TKB đang mở' : ''}`;
+        return `<option value="${escapeHtmlText(wk)}" ${wk === r.weekIso ? 'selected' : ''}>${escapeHtmlText(lbl)}</option>`;
+      }).join('');
+
+      const rowsHtml = r.conflicts.length
+        ? r.conflicts.map((c, idx) => {
+            const badge = c.alreadySubstituted
+              ? '<span class="free-badge" style="background:#dcfce7;color:#166534;">✓ Đã dạy thay</span>'
+              : (c.priority === 'must'
+                ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 Bắt buộc</span>'
+                : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:800;">🟡 Ưu tiên</span>');
+            const lessonsTxt = c.hitLessons.map((l) => `<strong>${l.sessionLabel} T${l.period}</strong>${l.className ? ` (${escapeHtmlText(l.className)}${l.subject ? ` - ${escapeHtmlText(l.subject)}` : ''})` : ''}`).join('<br>');
+            return `
+              <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td><strong>${escapeHtmlText(c.teacherDisplay)}</strong></td>
+                <td style="white-space:nowrap;"><strong>${escapeHtmlText(c.weekdayLabel)}</strong><br><span style="font-size:11.5px;color:#475569;">${escapeHtmlText(c.dateVn)}</span></td>
+                <td>
+                  <div style="font-weight:700;color:#0f172a;">${escapeHtmlText(c.scopeLabel)}</div>
+                  ${c.reason ? `<div style="font-size:11.5px;color:#64748b;margin-top:2px;">Lý do: ${escapeHtmlText(c.reason)}</div>` : ''}
+                </td>
+                <td style="font-size:12px;color:#b91c1c;line-height:1.45;">${lessonsTxt}</td>
+                <td style="text-align:center;">${badge}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="6" style="text-align:center;padding:18px;color:#047857;font-weight:700;">✅ Không có giáo viên nào bị xếp tiết trùng đơn báo nghỉ trong tuần từ ${escapeHtmlText(r.weekVn)} (${r.weekEntriesCount} đơn đã đối chiếu).</td></tr>`;
+
+      const syncNote = webLeaveLastSyncMeta.fromCache && webLeaveLastSyncMeta.fetchedAt
+        ? `Đang dùng bản lưu đệm (${new Date(webLeaveLastSyncMeta.fetchedAt).toLocaleString('vi-VN')})${webLeaveLastSyncMeta.error ? ` — ${webLeaveLastSyncMeta.error}` : ''}`
+        : (webLeaveLastSyncMeta.fetchedAt ? `Đã đồng bộ từ Web lúc ${new Date(webLeaveLastSyncMeta.fetchedAt).toLocaleTimeString('vi-VN')}` : '');
+
+      backdrop.innerHTML = `
+        <div style="background:#fff;border-radius:14px;width:min(960px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
+          <div style="padding:12px 16px;background:${hdrBg};color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;">⚠️ Cảnh báo TKB trùng đơn Báo nghỉ GV (từ Web)</div>
+              <div style="font-size:12px;opacity:0.92;margin-top:2px;">
+                ${options.sourceLabel ? `File: ${escapeHtmlText(options.sourceLabel)} • ` : ''}
+                Phát hiện <strong>${r.mustCount}</strong> bắt buộc, <strong>${r.preferCount}</strong> ưu tiên${r.subCount ? `, ${r.subCount} đã dạy thay` : ''} / ${r.weekEntriesCount} đơn tuần từ ${escapeHtmlText(r.weekVn)}
+              </div>
+            </div>
+            <button type="button" id="btnCloseWebLeaveModalX" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+          </div>
+          <div style="padding:10px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label style="font-size:12px;font-weight:700;color:#334155;">Tuần đối chiếu:</label>
+              <select id="selWebLeaveModalWeek" style="padding:4px 9px;border-radius:8px;border:1.5px solid #cbd5e1;font-size:12px;font-weight:700;background:#fff;">${weekOptionsHtml}</select>
+              <button type="button" id="btnRefreshWebLeaveModal" class="btn btn-sm btn-soft" style="font-weight:700;">🔄 Tải mới từ Web</button>
+            </div>
+            <div style="font-size:11.5px;color:#64748b;">${escapeHtmlText(syncNote)}</div>
+          </div>
+          <div style="padding:12px 16px;overflow-y:auto;flex:1;">
+            <table class="free-tbl">
+              <thead>
+                <tr>
+                  <th style="width:42px;">STT</th>
+                  <th style="width:165px;">Giáo viên</th>
+                  <th style="width:110px;">Ngày nghỉ</th>
+                  <th style="width:205px;">Khung xin nghỉ &amp; Lý do</th>
+                  <th>Tiết đang bị dính trên TKB</th>
+                  <th style="width:110px;">Mức độ</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnWebLeaveGoSwap" class="btn btn-sm btn-soft" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">🔁 Mở Đổi tiết 1–1</button>
+              <button type="button" id="btnWebLeaveGoSub" class="btn btn-sm btn-soft" style="border-color:#6ee7b7;color:#065f46;background:#ecfdf5;font-weight:700;">🔄 Mở Phân công Dạy thay</button>
+            </div>
+            <button type="button" id="btnCloseWebLeaveModal" class="btn btn-sm btn-primary" style="font-weight:800;padding:6px 16px;">Đóng</button>
+          </div>
+        </div>
+      `;
+
+      const close = () => backdrop.remove();
+      document.getElementById('btnCloseWebLeaveModalX')?.addEventListener('click', close);
+      document.getElementById('btnCloseWebLeaveModal')?.addEventListener('click', close);
+      document.getElementById('selWebLeaveModalWeek')?.addEventListener('change', (ev) => {
+        const wk = ev.target.value;
+        webLeaveSelectedWeekIso = wk;
+        const cached = window.CloudSync && window.CloudSync.getCachedLeaveEntries ? window.CloudSync.getCachedLeaveEntries() : { entries: [] };
+        currentRes = computeWebLeaveConflicts(cached.entries, wk);
+        renderBody();
+      });
+      document.getElementById('btnRefreshWebLeaveModal')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btnRefreshWebLeaveModal');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải...'; }
+        if (window.CloudSync && typeof window.CloudSync.fetchLeaveEntries === 'function') {
+          const fetched = await window.CloudSync.fetchLeaveEntries({ forceRefresh: true });
+          webLeaveLastSyncMeta = fetched;
+          currentRes = computeWebLeaveConflicts(fetched.entries, currentRes.weekIso);
+          renderBody();
+          renderAuditReport();
+        }
+      });
+      document.getElementById('btnWebLeaveGoSwap')?.addEventListener('click', () => {
+        close();
+        document.querySelector('.main-nav-tab[data-main-tab="audit"]')?.click();
+        setTimeout(() => {
+          document.querySelector('[data-audit-subtab="rooms"]')?.click();
+        }, 60);
+      });
+      document.getElementById('btnWebLeaveGoSub')?.addEventListener('click', () => {
+        close();
+        document.querySelector('.main-nav-tab[data-main-tab="substitute"]')?.click();
+      });
+    };
+
+    document.body.appendChild(backdrop);
+    renderBody();
+  }
+
+  async function runWebLeaveCheckOnUpload(sourceLabel) {
+    if (!state.fetData || !window.CloudSync || typeof window.CloudSync.fetchLeaveEntries !== 'function') return;
+    try {
+      const fetched = await window.CloudSync.fetchLeaveEntries({ forceRefresh: true, timeoutMs: 6500 });
+      webLeaveLastSyncMeta = fetched;
+      if (!fetched.configured && (!fetched.entries || !fetched.entries.length)) return;
+      webLeaveSelectedWeekIso = getDefaultAuditLeaveWeekIso();
+      const res = computeWebLeaveConflicts(fetched.entries, webLeaveSelectedWeekIso);
+      const curTab = document.querySelector('.main-nav-tab.active')?.dataset?.mainTab;
+      if (curTab === 'audit') renderAuditReport();
+      if (res.mustCount > 0 || res.preferCount > 0) {
+        openWebLeaveConflictModal(res, { sourceLabel });
+      } else if (res.weekEntriesCount > 0) {
+        showToast(`✓ Đã đối chiếu ${res.weekEntriesCount} đơn báo nghỉ tuần ${res.weekVn}: 0 GV bị xếp trùng!`);
+      }
+    } catch (_) {}
+  }
+
   function renderAuditReport() {
     if (!els.auditResultContainer) return;
     renderPedagogyAudit();
@@ -12260,6 +12672,16 @@
       renderEmptyTkbPrompt(els.auditResultContainer, 'Chưa có dữ liệu Thời khóa biểu để kiểm tra & trực ban.');
       return;
     }
+
+    const cachedLeave = window.CloudSync && typeof window.CloudSync.getCachedLeaveEntries === 'function'
+      ? window.CloudSync.getCachedLeaveEntries()
+      : { entries: [], fetchedAt: 0 };
+    if (cachedLeave.fetchedAt && !webLeaveLastSyncMeta.fetchedAt) {
+      webLeaveLastSyncMeta = { configured: true, ok: true, fromCache: true, fetchedAt: cachedLeave.fetchedAt, error: '' };
+    }
+    const targetLeaveWeek = webLeaveSelectedWeekIso || getDefaultAuditLeaveWeekIso();
+    const leaveRes = computeWebLeaveConflicts(cachedLeave.entries, targetLeaveWeek);
+    const leavePendingConflicts = leaveRes.mustCount + leaveRes.preferCount;
 
     const teachersWithGaps = data.teacherGaps.filter((x) => x.totalGaps > 0);
     const totalGapsSum = teachersWithGaps.reduce((acc, x) => acc + x.totalGaps, 0);
@@ -12272,20 +12694,24 @@
           <span class="sidebar-kpi-lbl">1. Trùng giờ GV</span>
           <span class="sidebar-kpi-val">${data.teacherConflicts.length} lỗi</span>
         </button>
+        <button type="button" class="sidebar-kpi-item ${leaveRes.mustCount ? 'is-danger' : (leaveRes.preferCount ? 'is-warn' : 'is-ok')}" data-audit-jump="auditSecWebLeave" title="Đối chiếu đơn Báo nghỉ GV từ Web">
+          <span class="sidebar-kpi-lbl">2. Trùng báo nghỉ Web</span>
+          <span class="sidebar-kpi-val">${leavePendingConflicts} trùng</span>
+        </button>
         <button type="button" class="sidebar-kpi-item ${teachersWithGaps.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecGaps" title="Tiết thủng (trống giữa buổi)">
-          <span class="sidebar-kpi-lbl">2. Tiết thủng</span>
+          <span class="sidebar-kpi-lbl">3. Tiết thủng</span>
           <span class="sidebar-kpi-val">${totalGapsSum}t • ${teachersWithGaps.length} GV</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${data.unusualClasses.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditPedagogyContainer" title="Lớp lệch tổng tiết (chuẩn ~${data.medianClassPeriods})">
-          <span class="sidebar-kpi-lbl">3. Lớp lệch tiết</span>
+          <span class="sidebar-kpi-lbl">4. Lớp lệch tiết</span>
           <span class="sidebar-kpi-val">${data.unusualClasses.length} lớp</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${(data.missingZaloClasses.length + data.missingZaloTeachers.length) ? 'is-info' : 'is-ok'}" data-audit-jump="auditSecZalo" title="Chưa có SĐT Zalo">
-          <span class="sidebar-kpi-lbl">4. Thiếu SĐT Zalo</span>
+          <span class="sidebar-kpi-lbl">5. Thiếu SĐT Zalo</span>
           <span class="sidebar-kpi-val">${data.missingZaloClasses.length}L • ${data.missingZaloTeachers.length}GV</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${data.teacherHeavySchedules.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecHeavy" title="Lịch dạy nặng (5T/buổi, 2 buổi/ngày)">
-          <span class="sidebar-kpi-lbl">5. Lịch dạy nặng</span>
+          <span class="sidebar-kpi-lbl">6. Lịch dạy nặng</span>
           <span class="sidebar-kpi-val">${data.teacherHeavySchedules.length} GV</span>
         </button>
       `;
@@ -12298,6 +12724,46 @@
         });
       });
     }
+
+    const leaveWeekOpts = (leaveRes.availableWeeks || []).map((wk) =>
+      `<option value="${escapeHtmlText(wk)}" ${wk === leaveRes.weekIso ? 'selected' : ''}>Tuần từ ${escapeHtmlText(formatIsoDateVn(wk))}${wk === getDefaultAuditLeaveWeekIso() ? ' (Tuần TKB)' : ''}</option>`
+    ).join('');
+    const leaveSyncHint = webLeaveLastSyncMeta.fetchedAt
+      ? `Cập nhật: ${new Date(webLeaveLastSyncMeta.fetchedAt).toLocaleString('vi-VN')}`
+      : 'Bấm "Tải mới đơn nghỉ Web" để đối chiếu dữ liệu mới nhất';
+    const webLeaveHtml = `
+      <div id="auditSecWebLeave" style="margin-bottom:16px;padding:12px 14px;border-radius:10px;border:1.5px solid ${leaveRes.mustCount ? '#fca5a5' : (leaveRes.preferCount ? '#fcd34d' : '#cbd5e1')};background:${leaveRes.mustCount ? '#fef2f2' : (leaveRes.preferCount ? '#fffbeb' : '#f8fafc')};">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="font-weight:800;color:${leaveRes.mustCount ? '#b91c1c' : (leaveRes.preferCount ? '#92400e' : '#0f172a')};font-size:13.5px;">
+            🗓️ Đối chiếu đơn Báo nghỉ GV từ Web — Tuần từ ${escapeHtmlText(leaveRes.weekVn)}
+            (${leaveRes.mustCount ? `🔴 ${leaveRes.mustCount} bắt buộc` : '0 bắt buộc'}${leaveRes.preferCount ? ` • 🟡 ${leaveRes.preferCount} ưu tiên` : ''}${leaveRes.subCount ? ` • ✓ ${leaveRes.subCount} đã dạy thay` : ''} / ${leaveRes.weekEntriesCount} đơn)
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <select id="selAuditLeaveWeek" style="padding:3px 8px;border-radius:7px;border:1px solid #cbd5e1;font-size:11.5px;font-weight:700;background:#fff;">${leaveWeekOpts}</select>
+            <button type="button" id="btnAuditRefreshWebLeave" class="btn btn-sm btn-soft" style="font-weight:700;padding:3px 9px;font-size:11.5px;">🔄 Tải mới đơn nghỉ Web</button>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:#64748b;margin-bottom:${leaveRes.conflicts.length ? '8px' : '0'};">${escapeHtmlText(leaveSyncHint)}</div>
+        ${leaveRes.conflicts.length ? `
+          <div style="overflow-x:auto;">
+            <table class="free-tbl" style="background:#fff;">
+              <thead><tr><th style="width:42px;">STT</th><th style="width:165px;">Giáo viên</th><th style="width:110px;">Ngày nghỉ</th><th style="width:200px;">Khung xin nghỉ &amp; Lý do</th><th>Tiết đang bị dính trên TKB</th><th style="width:110px;">Mức độ</th></tr></thead>
+              <tbody>
+                ${leaveRes.conflicts.map((c, idx) => {
+                  const badge = c.alreadySubstituted
+                    ? '<span class="free-badge" style="background:#dcfce7;color:#166534;">✓ Đã dạy thay</span>'
+                    : (c.priority === 'must'
+                      ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 Bắt buộc</span>'
+                      : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:800;">🟡 Ưu tiên</span>');
+                  const lessonsTxt = c.hitLessons.map((l) => `<strong>${l.sessionLabel} T${l.period}</strong>${l.className ? ` (${escapeHtmlText(l.className)}${l.subject ? ` - ${escapeHtmlText(l.subject)}` : ''})` : ''}`).join(' • ');
+                  return `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${escapeHtmlText(c.teacherDisplay)}</strong></td><td><strong>${escapeHtmlText(c.weekdayLabel)}</strong> (${escapeHtmlText(c.dateVn)})</td><td><div><strong>${escapeHtmlText(c.scopeLabel)}</strong></div>${c.reason ? `<div style="font-size:11.5px;color:#64748b;">${escapeHtmlText(c.reason)}</div>` : ''}</td><td style="color:#b91c1c;font-size:12px;">${lessonsTxt}</td><td style="text-align:center;">${badge}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div style="font-size:12.5px;color:#047857;font-weight:700;margin-top:4px;">✅ Không có giáo viên nào bị xếp tiết trùng đơn báo nghỉ trong tuần từ ${escapeHtmlText(leaveRes.weekVn)}.</div>`}
+      </div>
+    `;
 
     const conflictHtml = data.teacherConflicts.length
       ? `<div id="auditSecConflicts" style="margin-bottom:16px;"><div style="font-weight:800;color:#dc2626;margin-bottom:6px;">⚠️ Chi tiết trùng giờ Giáo viên:</div>
@@ -12348,7 +12814,30 @@
         </div>`
       : '';
 
-    els.auditResultContainer.innerHTML = conflictHtml + heavyHtml + gapsHtml + missingHtml;
+    els.auditResultContainer.innerHTML = webLeaveHtml + conflictHtml + heavyHtml + gapsHtml + missingHtml;
+    document.getElementById('selAuditLeaveWeek')?.addEventListener('change', (ev) => {
+      webLeaveSelectedWeekIso = ev.target.value;
+      renderAuditReport();
+    });
+    document.getElementById('btnAuditRefreshWebLeave')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btnAuditRefreshWebLeave');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải...'; }
+      if (!window.CloudSync || typeof window.CloudSync.fetchLeaveEntries !== 'function') {
+        showToast('Chưa sẵn sàng mô-đun Đồng bộ Cloud.');
+        renderAuditReport();
+        return;
+      }
+      const fetched = await window.CloudSync.fetchLeaveEntries({ forceRefresh: true, timeoutMs: 8000 });
+      webLeaveLastSyncMeta = fetched;
+      if (!fetched.configured) {
+        showToast('Chưa cấu hình nút "☁️ Đồng bộ" (URL Apps Script & mã bảo vệ).');
+      } else if (!fetched.ok) {
+        showToast('Không tải được đơn báo nghỉ từ Web: ' + (fetched.error || 'lỗi kết nối'));
+      } else {
+        showToast(`✓ Đã cập nhật ${fetched.entries.length} đơn báo nghỉ từ Web!`);
+      }
+      renderAuditReport();
+    });
   }
 
   async function exportAuditExcel() {
@@ -12370,9 +12859,25 @@
     ];
     data.teacherConflicts.forEach((c, i) => s2.push([i + 1, c.teacher, c.slot, c.detail]));
 
+    const cachedLeave = window.CloudSync && typeof window.CloudSync.getCachedLeaveEntries === 'function'
+      ? window.CloudSync.getCachedLeaveEntries()
+      : { entries: [] };
+    const leaveRes = computeWebLeaveConflicts(cachedLeave.entries, webLeaveSelectedWeekIso || getDefaultAuditLeaveWeekIso());
+    const s3 = [
+      [`ĐỐI CHIẾU ĐƠN BÁO NGHỈ GV TỪ WEB — TUẦN TỪ ${leaveRes.weekVn}`],
+      [`Tổng trùng: ${leaveRes.conflicts.length} (${leaveRes.mustCount} bắt buộc, ${leaveRes.preferCount} ưu tiên, ${leaveRes.subCount} đã dạy thay)`],
+      ['STT', 'Giáo viên', 'Thứ / Ngày', 'Khung xin nghỉ', 'Lý do', 'Tiết bị dính trên TKB', 'Mức độ / Trạng thái']
+    ];
+    leaveRes.conflicts.forEach((c, i) => {
+      const lessonsPlain = c.hitLessons.map((l) => `${l.sessionLabel} T${l.period}${l.className ? ` (${l.className}${l.subject ? ` - ${l.subject}` : ''})` : ''}`).join(' • ');
+      const stLbl = c.alreadySubstituted ? 'Đã dạy thay' : (c.priority === 'must' ? 'Bắt buộc' : 'Ưu tiên');
+      s3.push([i + 1, c.teacherDisplay, `${c.weekdayLabel} (${c.dateVn})`, c.scopeLabel, c.reason, lessonsPlain, stLbl]);
+    });
+
     const blob = window.ExcelTkbImporter.createWorkbook([
       { name: 'Thong_Ke_GV', rows: s1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 14, 16, 15, 48] } },
-      { name: 'Trung_Gio_GV', rows: s2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 24, 48] } }
+      { name: 'Trung_Gio_GV', rows: s2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 24, 48] } },
+      { name: 'Trung_Bao_Nghi_Web', rows: s3, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 22, 18, 22, 26, 40, 16] } }
     ]);
     await window.ZipExporter.triggerBlobDownload(blob, `Bao Cao Kiem Tra TKB${getEffectiveDateSuffix()}.xlsx`);
   }
@@ -14330,6 +14835,14 @@
             renderDutyTable();
           }
           renderAuditReport();
+          if (window.CloudSync && typeof window.CloudSync.fetchLeaveEntries === 'function') {
+            window.CloudSync.fetchLeaveEntries({ forceRefresh: false, maxAgeMs: 120000, timeoutMs: 6000 }).then((res) => {
+              if (res) {
+                webLeaveLastSyncMeta = res;
+                if (res.ok && !res.fromCache) renderAuditReport();
+              }
+            }).catch(() => {});
+          }
           renderTeachingLoadTable();
           populateLbgTeacherSelect();
           populateRoomFilters();
@@ -14717,6 +15230,7 @@
         : '';
       const finalLabel = resOw && resOw.updatedObj ? resOw.updatedObj.name : targetSess.name;
       showToast(`✓ Đã thay file & lưu đè phiên "${finalLabel}" (${state.classesList.length} lớp, ${state.teachersList.length} GV)${pNote}!`);
+      runWebLeaveCheckOnUpload(file.name);
     } catch (err) {
       showAppAlertModal('Không thể thay file cho phiên TKB:\n' + (err.message || err));
     }
