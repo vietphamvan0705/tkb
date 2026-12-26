@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v115';
+  const WEB_UI_VERSION = 'v116';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -3439,44 +3439,54 @@ ${slotArr.map((s) => `    <Not_Available_Time>
 
     const showWeekTag = _leaveState.scopeFilter === 'all' || _leaveState.scopeFilter === 'upcoming';
 
-    const renderEntryDetailsHtml = (e, isGroupedSub) => {
-      const bk = lvWeekBucket(e.date);
-      const bkBadge = showWeekTag
-        ? (bk === 'this'
-          ? '<span class="mp-lv-tag is-red">🔴 Tuần này</span>'
-          : (bk === 'next' ? '<span class="mp-lv-tag is-blue">🔵 Tuần tới</span>' : '<span class="mp-lv-tag is-purple">🟣 Sắp tới</span>'))
-        : '';
-      const prioBadge = e.priority === 'prefer'
-        ? '<span class="mp-lv-tag is-amber">🟡 Hạn chế</span>'
-        : '<span class="mp-lv-tag is-red-soft">🔴 Bắt buộc</span>';
-      let stBadge = '<span class="mp-lv-tag is-pending">⏳ Chờ xử lý</span>';
-      if (e.status === 'applied') stBadge = '<span class="mp-lv-tag is-green">✅ Đã đưa vào TKB</span>';
-      else if (e.status === 'substituted') stBadge = '<span class="mp-lv-tag is-teal">🔄 Đã dạy thay</span>';
-      else if (e.status === 'rejected') stBadge = '<span class="mp-lv-tag is-muted">✕ Đã hủy</span>';
-
-      const imp = lvComputeTkbImpact(e);
-      const inner = `
-        <div class="mp-lv-item-meta ${isGroupedSub ? 'is-sub-meta' : ''}">
-          <div class="mp-lv-meta-main">
-            <strong>${escapeQuickHtml(lvFmtDayFull(e.date))}</strong> • <span class="mp-lv-scope-txt">${escapeQuickHtml(lvDescribeScope(e))}</span>
-          </div>
-          <div class="mp-lv-meta-tags">
-            ${bkBadge} ${prioBadge} ${isGroupedSub ? stBadge : ''}
-          </div>
-        </div>
-        ${imp.available && imp.text ? `<div class="mp-lv-impact ${imp.count > 0 ? 'has-impact' : ''}">${escapeQuickHtml(imp.text)}</div>` : ''}
-        ${e.reason ? `<div class="mp-lv-reason">💬 ${escapeQuickHtml(e.reason)}</div>` : ''}
-        <div class="mp-lv-item-acts">
-          <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✅ Xếp TKB</button>
-          <button type="button" class="mp-lv-act ${e.status === 'substituted' ? 'is-active-teal' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="substituted">🔄 Dạy thay</button>
-          ${e.status !== 'pending' ? `<button type="button" class="mp-lv-act" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="pending">↩️ Chờ</button>` : ''}
-          <button type="button" class="mp-lv-act is-del" data-lv-del-id="${escapeQuickHtml(e.id)}" title="Xóa phiếu này">🗑️</button>
-        </div>
-      `;
-      return { html: inner, stBadge };
+    const compactScope = (e) => {
+      if (!e) return '';
+      if (e.scope === 'full') return 'Cả ngày';
+      if (e.scope === 'morning') return 'Sáng';
+      if (e.scope === 'afternoon') return 'Chiều';
+      return lvDescribeScope(e).replace(/\s*\(T1–T5\)/g, '');
     };
 
-    // Gộp các đơn cùng 1 Giáo viên vào chung 1 thẻ (giữ dữ liệu từng ngày riêng biệt để thao tác linh hoạt)
+    const renderFlatDayRowHtml = (e, isMulti) => {
+      const bk = lvWeekBucket(e.date);
+      const isPref = e.priority === 'prefer';
+      const imp = lvComputeTkbImpact(e);
+      const dayShort = lvFmtDayShort(e.date).replace(' ', ', ');
+      const wkTxt = showWeekTag
+        ? `<span class="mp-lv-inline-wk is-${bk}">${bk === 'this' ? 'Tuần này' : (bk === 'next' ? 'Tuần tới' : 'Sắp tới')}</span>`
+        : '';
+      const prefTxt = isPref ? '<span class="mp-lv-inline-pref">Hạn chế</span>' : '';
+      const reasonTxt = e.reason ? `<span class="mp-lv-inline-meta">· ${escapeQuickHtml(e.reason)}</span>` : '';
+      const freeTxt = (imp.available && imp.count === 0) ? '<span class="mp-lv-inline-free">· Trống tiết</span>' : '';
+      const subStChip = (isMulti && e.status && e.status !== 'pending')
+        ? (e.status === 'applied'
+          ? '<span class="mp-lv-inline-done">✓ TKB</span>'
+          : (e.status === 'substituted' ? '<span class="mp-lv-inline-sub">↻ Thay</span>' : ''))
+        : '';
+      const impactHtml = (imp.available && imp.count > 0 && imp.text)
+        ? `<div class="mp-lv-impact has-impact">${escapeQuickHtml(imp.text)}</div>`
+        : '';
+
+      return `
+        <div class="mp-lv-day-row status-${escapeQuickHtml(e.status || 'pending')}">
+          <div class="mp-lv-day-line">
+            <i class="mp-lv-pdot ${isPref ? 'is-prefer' : 'is-must'}" title="${isPref ? 'Xin hạn chế xếp' : 'Bắt buộc nghỉ'}"></i>
+            <strong class="mp-lv-day-dt">${escapeQuickHtml(dayShort)}</strong>
+            <span class="mp-lv-scope-txt">${escapeQuickHtml(compactScope(e))}</span>
+            ${prefTxt}${reasonTxt}${freeTxt}${wkTxt}${subStChip}
+          </div>
+          ${impactHtml}
+          <div class="mp-lv-item-acts">
+            <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✓ TKB</button>
+            <button type="button" class="mp-lv-act ${e.status === 'substituted' ? 'is-active-teal' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="substituted">↻ Thay</button>
+            ${e.status !== 'pending' ? `<button type="button" class="mp-lv-act" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="pending">↩ Chờ</button>` : ''}
+            <button type="button" class="mp-lv-act is-del" data-lv-del-id="${escapeQuickHtml(e.id)}" title="Xóa phiếu này">🗑️</button>
+          </div>
+        </div>
+      `;
+    };
+
+    // Gộp các đơn cùng 1 Giáo viên vào chung 1 thẻ phẳng gọn (không khung lồng khung)
     const groupMap = new Map();
     list.forEach((e) => {
       const key = String(e.teacherName || e.teacherDisplay || '').trim() || e.id;
@@ -3509,60 +3519,42 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     });
 
     const summaryBarHtml = list.length
-      ? `<div class="mp-lv-group-summary">Đang hiển thị <strong>${list.length} lượt nghỉ</strong> • <strong>${groups.length} giáo viên</strong></div>`
+      ? `<div class="mp-lv-group-summary"><strong>${groups.length} giáo viên</strong> • <strong>${list.length} lượt nghỉ</strong> <span class="mp-lv-legend-mini">(<i class="mp-lv-pdot is-must"></i> Bắt buộc &nbsp;<i class="mp-lv-pdot is-prefer"></i> Hạn chế)</span></div>`
       : '';
 
     const itemsHtml = groups.length ? groups.map((g) => {
       const tel = resolvePhoneFromNames(g.teacherName, phoneMap) || resolvePhoneFromNames(g.teacherDisplay, phoneMap);
       const displayTitle = `${escapeQuickHtml(g.teacherDisplay || g.teacherName)}${g.teacherDisplay && g.teacherDisplay !== g.teacherName ? ' (' + escapeQuickHtml(g.teacherName) + ')' : ''}`;
-
-      if (g.entries.length === 1) {
-        const e = g.entries[0];
-        const det = renderEntryDetailsHtml(e, false);
-        return `
-          <div class="mp-lv-item status-${escapeQuickHtml(e.status || 'pending')}">
-            <div class="mp-lv-item-head">
-              <div class="mp-lv-tea-wrap">
-                <button type="button" class="mp-lv-tea-btn" data-lv-open-tkb="${escapeQuickHtml(g.teacherName)}">${displayTitle}</button>
-                ${tel ? `<a class="mp-lv-call-btn" href="tel:${escapeQuickHtml(tel)}" title="Gọi ${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">📞</a>` : ''}
-              </div>
-              ${det.stBadge}
-            </div>
-            ${det.html}
-          </div>
-        `;
-      }
-
+      const isMulti = g.entries.length > 1;
       const allSub = g.pendingCount === 0 && g.entries.every((x) => x.status === 'substituted');
       const grpStCls = g.pendingCount > 0 ? 'status-pending' : (allSub ? 'status-substituted' : 'status-applied');
-      const grpStBadge = g.pendingCount > 0
-        ? `<span class="mp-lv-tag is-pending">⏳ ${g.pendingCount} chờ</span>`
-        : '<span class="mp-lv-tag is-green">✅ Đã xử lý</span>';
 
-      const subRowsHtml = g.entries.map((e) => {
-        const det = renderEntryDetailsHtml(e, true);
-        return `<div class="mp-lv-subrow status-${escapeQuickHtml(e.status || 'pending')}">${det.html}</div>`;
-      }).join('');
+      let stBadge = '';
+      if (g.pendingCount > 0) {
+        stBadge = `<span class="mp-lv-tag is-pending">${isMulti ? `${g.pendingCount}/${g.entries.length} chờ` : 'Chờ xử lý'}</span>`;
+      } else if (allSub) {
+        stBadge = '<span class="mp-lv-tag is-teal">Đã dạy thay</span>';
+      } else {
+        stBadge = '<span class="mp-lv-tag is-green">Đã xếp TKB</span>';
+      }
 
+      const rowsHtml = g.entries.map((e) => renderFlatDayRowHtml(e, isMulti)).join('');
       const bulkHtml = g.pendingCount >= 2 ? `
         <button type="button" class="mp-lv-bulk-btn" data-lv-bulk-ids="${escapeQuickHtml(g.pendingIds.join(','))}" data-lv-bulk-tea="${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">
-          ✅ Xếp TKB cả ${g.pendingCount} ngày chờ
+          ✓ Xếp TKB cả ${g.pendingCount} ngày chờ
         </button>
       ` : '';
 
       return `
-        <div class="mp-lv-item is-grouped ${grpStCls}">
-          <div class="mp-lv-item-head is-group-head">
+        <div class="mp-lv-item ${isMulti ? 'is-grouped' : ''} ${grpStCls}">
+          <div class="mp-lv-item-head">
             <div class="mp-lv-tea-wrap">
               <button type="button" class="mp-lv-tea-btn" data-lv-open-tkb="${escapeQuickHtml(g.teacherName)}">${displayTitle}</button>
               ${tel ? `<a class="mp-lv-call-btn" href="tel:${escapeQuickHtml(tel)}" title="Gọi ${escapeQuickHtml(g.teacherDisplay || g.teacherName)}">📞</a>` : ''}
             </div>
-            <div class="mp-lv-head-tags">
-              <span class="mp-lv-tag is-blue">${g.entries.length} ngày</span>
-              ${grpStBadge}
-            </div>
+            ${stBadge}
           </div>
-          <div class="mp-lv-sublist">${subRowsHtml}</div>
+          <div class="mp-lv-days">${rowsHtml}</div>
           ${bulkHtml}
         </div>
       `;

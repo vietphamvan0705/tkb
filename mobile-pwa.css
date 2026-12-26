@@ -7672,84 +7672,129 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-tag.is-muted { background: #e2e8f0; color: #475569; }
 
 .mp-lv-impact {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-.mp-lv-impact.has-impact {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 7px;
   background: #fff7ed;
   color: #9a3412;
-  border-color: #fed7aa;
-}
-.mp-lv-reason {
-  font-size: 12.5px;
-  color: #475569;
+  border: 1px solid #fed7aa;
+  line-height: 1.35;
 }
 .mp-lv-group-summary {
   font-size: 11.5px;
   font-weight: 600;
   color: #475569;
   padding: 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 .mp-lv-group-summary strong {
   color: #1e3a8a;
   font-weight: 700;
 }
-.mp-lv-item.is-grouped {
-  gap: 8px;
-}
-.mp-lv-item-head.is-group-head {
-  padding-bottom: 6px;
-  border-bottom: 1px solid #e2e8f0;
-}
-.mp-lv-head-tags {
+.mp-lv-legend-mini {
+  color: #64748b;
+  font-size: 11px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
+}
+.mp-lv-pdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
   flex-shrink: 0;
 }
-.mp-lv-sublist {
+.mp-lv-pdot.is-must { background: #dc2626; }
+.mp-lv-pdot.is-prefer { background: #d97706; }
+.mp-lv-days {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
-.mp-lv-subrow {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-left: 3px solid #f59e0b;
-  border-radius: 10px;
-  padding: 8px 9px;
+.mp-lv-day-row {
+  padding: 7px 0;
+  border-top: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-.mp-lv-subrow.status-applied { border-left-color: #16a34a; background: #f8fef9; }
-.mp-lv-subrow.status-substituted { border-left-color: #0d9488; background: #f5fefe; }
-.mp-lv-meta-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
+.mp-lv-day-row:first-child {
+  padding-top: 5px;
 }
-.mp-lv-meta-tags {
-  display: inline-flex;
+.mp-lv-day-row:last-child {
+  padding-bottom: 0;
+}
+.mp-lv-day-line {
+  display: flex;
   align-items: center;
-  gap: 5px;
   flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #0f172a;
+}
+.mp-lv-day-dt {
+  font-weight: 700;
+  color: #0f172a;
+}
+.mp-lv-inline-meta {
+  color: #475569;
+  font-weight: 500;
+  font-size: 12px;
+}
+.mp-lv-inline-free {
+  color: #15803d;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.mp-lv-inline-pref {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mp-lv-inline-wk {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mp-lv-inline-wk.is-this { background: #fee2e2; color: #b91c1c; }
+.mp-lv-inline-wk.is-next { background: #dbeafe; color: #1d4ed8; }
+.mp-lv-inline-done {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mp-lv-inline-sub {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 10.5px;
+  font-weight: 700;
 }
 .mp-lv-bulk-btn {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
-  border-radius: 9px;
-  border: 1.5px solid #16a34a;
+  min-height: 32px;
+  padding: 4px 10px;
+  margin-top: 4px;
+  border-radius: 8px;
+  border: 1px solid #86efac;
   background: #f0fdf4;
   color: #166534;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -7763,20 +7808,19 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-item-acts {
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: 5px;
   width: 100%;
-  margin-top: 2px;
 }
 .mp-lv-act {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 34px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  border: 1.5px solid #cbd5e1;
+  min-height: 29px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -7787,12 +7831,12 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-act.is-active-ok { background: #16a34a; border-color: #16a34a; color: #ffffff; }
 .mp-lv-act.is-active-teal { background: #0d9488; border-color: #0d9488; color: #ffffff; }
 .mp-lv-act.is-del {
-  flex: 0 0 36px;
-  width: 36px;
+  flex: 0 0 32px;
+  width: 32px;
   margin-left: 0;
   padding: 0;
-  background: #fef2f2;
-  border-color: #fca5a5;
+  background: #fff5f5;
+  border-color: #fecaca;
   color: #b91c1c;
 }
 
