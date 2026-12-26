@@ -492,7 +492,7 @@
         return `
           <div class="pmv-slot-card rt-${h.rt.cls}" role="button" tabindex="0" data-pmv-jump-slot="${escapeHtml(h.slot.id)}">
             <div class="pmv-slot-top">
-              <strong class="pmv-slot-title">${escapeHtml(h.teacher)}</strong>
+              <strong class="pmv-slot-title" data-pmv-open-tea="${escapeHtml(h.teacher)}">${escapeHtml(h.teacher)}</strong>
               <span class="pmv-slot-top-right">
                 ${callHtml}
                 <span class="pmv-badge ${h.isHall ? 'wait' : 'ok'}">${h.isHall ? '🚶 Hành lang' : ('🏫 ' + escapeHtml(h.room) + ' • ' + escapeHtml(h.role))}</span>
@@ -800,7 +800,7 @@
           const fullGt = rawGt ? String(rawGt).trim() : '';
           const shortGt = fullGt ? formatShortTeacherName(fullGt, revShortMap) : '—';
           const tagCls = idx === 0 ? 'g1' : (idx === 1 ? 'g2' : 'g3');
-          return `<div class="pmv-gt-row" title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span></div>`;
+          return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span></div>`;
         }).join('');
         return `
           <div class="pmv-room-card">
@@ -814,7 +814,7 @@
     }
 
     const hallHtml = hallArr.length
-      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill" title="${escapeHtml(h)}">${escapeHtml(formatShortTeacherName(h, revShortMap))}</span>`).join(' ')}</div>`
+      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill is-tappable" data-pmv-open-tea="${escapeHtml(h)}" title="${escapeHtml(h)}">${escapeHtml(formatShortTeacherName(h, revShortMap))}</span>`).join(' ')}</div>`
       : '';
 
     _curRenderState = state;
@@ -944,9 +944,21 @@
     contentWrap.querySelectorAll('.pmv-call-btn').forEach((a) => {
       a.addEventListener('click', (e) => e.stopPropagation());
     });
+    contentWrap.querySelectorAll('[data-pmv-open-tea]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (global.innerWidth > 900) return;
+        const tea = (el.dataset.pmvOpenTea || '').trim();
+        if (!tea) return;
+        if (global.MobilePWA && typeof global.MobilePWA.openQuickTkbModal === 'function') {
+          e.preventDefault();
+          e.stopPropagation();
+          global.MobilePWA.openQuickTkbModal('teacher', tea);
+        }
+      });
+    });
     contentWrap.querySelectorAll('[data-pmv-jump-slot]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
-        if (e.target && e.target.closest && e.target.closest('.pmv-call-btn')) return;
+        if (e.target && e.target.closest && e.target.closest('.pmv-call-btn, [data-pmv-open-tea]')) return;
         _activeSlotId = btn.dataset.pmvJumpSlot;
         _teacherQuery = '';
         _activeShiftIdx = 0;

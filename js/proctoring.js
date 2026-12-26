@@ -118,6 +118,34 @@
     };
   }
 
+  function getSlotChronoSortKey(slot, fallbackIdx) {
+    const di = parseExamDateInfo(slot && slot.date);
+    let dateNum = 99999999;
+    if (di && di.valid && di.formattedDate) {
+      const m = di.formattedDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) dateNum = Number(m[3]) * 10000 + Number(m[2]) * 100 + Number(m[1]);
+    }
+    const sessRaw = stripAccents(String((slot && slot.session) || ''));
+    const sessNum = sessRaw.includes('chieu') ? 1 : (sessRaw.includes('toi') ? 2 : 0);
+    const timeStr = String((slot && (slot.time || slot.workStart)) || '').trim();
+    let timeMins = 9999;
+    const tm = timeStr.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+    if (tm) timeMins = Number(tm[1]) * 60 + Number(tm[2]);
+    return { dateNum, sessNum, timeMins, idx: fallbackIdx };
+  }
+
+  function sortExamSlotsChronologically(slots) {
+    return (Array.isArray(slots) ? slots : [])
+      .map((s, idx) => ({ s, k: getSlotChronoSortKey(s, idx) }))
+      .sort((a, b) =>
+        (a.k.dateNum - b.k.dateNum) ||
+        (a.k.sessNum - b.k.sessNum) ||
+        (a.k.timeMins - b.k.timeMins) ||
+        (a.k.idx - b.k.idx)
+      )
+      .map((x) => x.s);
+  }
+
   function getAppBridgeState() {
     return global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function'
       ? global.__TKB_APP_BRIDGE__.getState()
@@ -1751,19 +1779,13 @@
       if (global.showAppAlert) global.showAppAlert('Đợt thi đang chọn chưa có buổi thi nào để xuất!', 'Chưa có buổi thi', 'warn');
       return;
     }
-    if (scope.waveId === '__all__') {
-      try {
-        return await fn(scope);
-      } catch (err) {
-        if (global.showAppAlert) global.showAppAlert(`Lỗi khi xuất tệp: ${err && err.message ? err.message : err}`, 'Lỗi xuất tệp', 'warn');
-        return;
-      }
-    }
+    const sortedSlots = sortExamSlotsChronologically(scope.slots);
+    const sortedScope = Object.assign({}, scope, { slots: sortedSlots });
     const origSlots = pState.slots;
-    pState.slots = scope.slots;
-    pState._activeExportScopeLabel = scope.label;
+    pState.slots = sortedSlots;
+    pState._activeExportScopeLabel = scope.waveId === '__all__' ? '' : scope.label;
     try {
-      return await fn(scope);
+      return await fn(sortedScope);
     } catch (err) {
       if (global.showAppAlert) global.showAppAlert(`Lỗi khi xuất tệp: ${err && err.message ? err.message : err}`, 'Lỗi xuất tệp', 'warn');
     } finally {
@@ -6747,7 +6769,7 @@
     const cfg = getSettings();
     const rooms = getRoomsList();
     const enabled = getEnabledTeachers();
-    const targetSlots = Array.isArray(customSlots) ? customSlots : pState.slots;
+    const targetSlots = sortExamSlotsChronologically(Array.isArray(customSlots) ? customSlots : pState.slots);
     const statsMap = new Map();
     enabled.forEach((t) => {
       statsMap.set(t.name, {
@@ -8495,7 +8517,7 @@
 
   function openNotifyProctors() {
     const exportScope = getExportScopeInfo();
-    const targetSlots = exportScope.slots;
+    const targetSlots = sortExamSlotsChronologically(exportScope.slots);
     const cfg = Object.assign({}, getSettings(), {
       examTitle: getSettings().examTitle + (exportScope.label ? ` — ${exportScope.label}` : '')
     });
@@ -9243,6 +9265,18 @@
     if ($('inpProcFairSearch')) $('inpProcFairSearch').addEventListener('input', renderFairnessTable);
     if ($('selProcFairFilter')) $('selProcFairFilter').addEventListener('change', renderFairnessTable);
     if ($('btnProcNowSlot')) $('btnProcNowSlot').addEventListener('click', fillNowSlotInputs);
+    if ($('btnProcSortSlots')) {
+      $('btnProcSortSlots').addEventListener('click', () => {
+        if (!Array.isArray(pState.slots) || pState.slots.length < 2) {
+          if (global.showAppToast) global.showAppToast('Cần ít nhất 2 buổi thi để sắp xếp.');
+          return;
+        }
+        pState.slots = sortExamSlotsChronologically(pState.slots);
+        saveState();
+        refresh();
+        if (global.showAppToast) global.showAppToast('✓ Đã sắp xếp các buổi thi theo thứ tự Ngày → Buổi (Sáng/Chiều) → Giờ!');
+      });
+    }
     if ($('btnProcAutoWorkTimes')) $('btnProcAutoWorkTimes').addEventListener('click', autoCalcAllWorkTimes);
     ['procWorkPreMins', 'procWorkPostMins'].forEach((id) => {
       if ($(id)) $(id).addEventListener('change', autoCalcAllWorkTimes);
@@ -9828,7 +9862,7 @@
           return byTeacher.get(tName);
         };
         const convMap = getConvertedPeriodsMap();
-        (pState.slots || []).forEach((slot, sIdx) => {
+        sortExamSlotsChronologically(pState.slots || []).forEach((slot, sIdx) => {
           const asg = pState.assignments && pState.assignments[slot.id];
           if (!asg) return;
           const sRooms = Array.from(new Set([...getRoomsForSlot(slot), ...Object.keys(asg.rooms || {})]));
@@ -11149,7 +11183,7 @@
   function buildPreAllocatedSummaryText(slotsList) {
     const cfg = getSettings();
     const enabled = getEnabledTeachers();
-    const slots = slotsList && slotsList.length ? slotsList : (pState.slots || []);
+    const slots = sortExamSlotsChronologically(slotsList && slotsList.length ? slotsList : (pState.slots || []));
     const lines = [`DANH SÁCH GIÁO VIÊN COI THI THEO BUỔI (CHƯA PHÂN PHÒNG) — ${cfg.examTitle}`];
     slots.forEach((sl, idx) => {
       const di = parseExamDateInfo(sl.date);
@@ -11182,7 +11216,7 @@
     }
     const cfg = getSettings();
     const enabled = getEnabledTeachers();
-    const slots = slotsList && slotsList.length ? slotsList : (pState.slots || []);
+    const slots = sortExamSlotsChronologically(slotsList && slotsList.length ? slotsList : (pState.slots || []));
     if (!slots.length) return;
     const dateNow = new Date().toLocaleDateString('vi-VN');
     const usedNames = new Set();
@@ -11294,7 +11328,7 @@
     const enabled = getEnabledTeachers();
     const rawSlots = slotsList && slotsList.length ? slotsList : (pState.slots || []);
     const readySlots = rawSlots.filter((s) => !(pState.workMode === 'tkb' && s.tkbSessionId === '__pending_tkb__'));
-    const slots = readySlots.length ? readySlots : rawSlots;
+    const slots = sortExamSlotsChronologically(readySlots.length ? readySlots : rawSlots);
     if (!slots.length) return;
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
@@ -12590,7 +12624,7 @@
       return;
     }
     const waveFilter = $('selProcSchedWaveFilter') ? $('selProcSchedWaveFilter').value : '';
-    const activeSlots = waveFilter ? slots.filter((s) => (s.waveName || 'Đợt 1') === waveFilter) : slots;
+    const activeSlots = sortExamSlotsChronologically(waveFilter ? slots.filter((s) => (s.waveName || 'Đợt 1') === waveFilter) : slots);
     const hdr = [
       'STT',
       'Giáo viên',
@@ -14140,6 +14174,8 @@
       const u8 = await toU8(blob);
       if (u8 && u8.length) entries.push({ path: name, data: u8 });
     };
+    const origSlots = pState.slots;
+    pState.slots = sortExamSlotsChronologically(pState.slots);
     try {
       await addEntry(`1 Phan cong coi thi ${dateIso}.docx`, await exportProctoringWord(true));
       if (global.ExcelTkbImporter && global.ExcelTkbImporter.createWorkbook) {
@@ -14162,6 +14198,8 @@
       }
     } catch (err) {
       if (global.showAppAlert) global.showAppAlert(`Lỗi đóng gói hồ sơ ZIP: ${(err && err.message) || err}`, 'Lỗi xuất tệp', 'warn');
+    } finally {
+      pState.slots = origSlots;
     }
   }
 
@@ -14569,7 +14607,7 @@
     const appSet = getAppBridgeState().settings || {};
     const schoolName = (appSet.school || 'TRƯỜNG THPT').toUpperCase();
     const duties = [];
-    const targetSlots = Array.isArray(customSlots) ? customSlots : pState.slots;
+    const targetSlots = sortExamSlotsChronologically(Array.isArray(customSlots) ? customSlots : pState.slots);
     targetSlots.forEach((slot, sIdx) => {
       const data = pState.assignments[slot.id];
       const et = getSlotExamTimes(slot, cfg);

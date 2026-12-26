@@ -6345,12 +6345,13 @@ body.mp-kb-open #pmvPresetWrap {
   .mm-item[data-mm-action="sessions"],
   .mm-item[data-mm-tab="data"] { order: 2 !important; }
   .mm-item[data-mm-tab="directory"] { order: 3 !important; }
+  .mm-item.mm-quick-pull,
   .mm-item.mm-reload {
     order: 4 !important;
     grid-column: auto !important;
-    background: #f0f9ff !important;
-    border-color: #7dd3fc !important;
-    color: #0369a1 !important;
+    background: #ecfdf5 !important;
+    border-color: #6ee7b7 !important;
+    color: #065f46 !important;
     justify-content: flex-start;
   }
   .mm-item.mm-install {
@@ -7261,7 +7262,13 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     gap: 8px !important;
   }
-  .mp-qtkb-stage img {
+  .mp-qtkb-img-wrap {
+    position: relative !important;
+    width: 100% !important;
+    line-height: 0 !important;
+    cursor: zoom-in !important;
+  }
+  .mp-qtkb-img-wrap img {
     width: 100% !important;
     height: auto !important;
     max-height: 58dvh !important;
@@ -7270,8 +7277,26 @@ body.mp-kb-open #pmvPresetWrap {
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-    cursor: zoom-in !important;
+    display: block !important;
     -webkit-touch-callout: default !important;
+  }
+  .mp-qtkb-live-ov {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+  .mp-qtkb-live-ov .tkb-ov-col-tag {
+    font-size: 9px !important;
+    padding: 1px 6px !important;
+  }
+  .pmv-gt-row.is-tappable .pmv-gt-name,
+  .pmv-hall-pill.is-tappable,
+  .pmv-slot-title[data-pmv-open-tea] {
+    cursor: pointer !important;
+    text-decoration: underline dotted #94a3b8 !important;
+    text-underline-offset: 2px !important;
   }
   .mp-qtkb-zoom-btn {
     border: 1px solid #bfdbfe !important;

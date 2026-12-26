@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v101';
+  const WEB_UI_VERSION = 'v103';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -547,7 +547,7 @@
           <button type="button" class="mm-item" data-mm-tab="proctoring"><span>📝</span>Phân công Coi thi</button>
           <button type="button" class="mm-item" data-mm-tab="email"><span>📧</span>Gửi Email</button>
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
-          <button type="button" class="mm-item mm-reload" data-mm-action="reload"><span>🔄</span>Tải lại trang (F5)</button>
+          <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
       </div>
@@ -591,6 +591,21 @@
           const openBtn = document.getElementById('btnOpenSessionsModal');
           if (openBtn) openBtn.click();
           else switchMainTab('data');
+        }
+        if (act === 'quick-pull') {
+          const refBtn = document.getElementById('btnCloudQuickRefresh');
+          const cfg = (global.CloudSync && typeof global.CloudSync.loadCfg === 'function')
+            ? global.CloudSync.loadCfg()
+            : null;
+          if (refBtn) {
+            if (cfg && cfg.url && String(cfg.token || '').length >= 6 && typeof global.showAppToast === 'function') {
+              global.showAppToast('☁️ Đang kiểm tra bản mới trên Google Drive...');
+            }
+            refBtn.click();
+          } else if (global.CloudSync && typeof global.CloudSync.openModal === 'function') {
+            global.CloudSync.openModal();
+          }
+          return;
         }
         if (act === 'reload') {
           await forceHardReload();
@@ -2133,6 +2148,84 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function buildQuickTkbLiveOverlayHtml(canvas, gridSpec) {
+    const meta = canvas && canvas.__tkbLayoutMeta;
+    if (!meta || !meta.width || !meta.height || !meta.dayColRects) return '';
+    const now = new Date();
+    const dow = now.getDay();
+    if (dow < 1 || dow > 6) return '';
+
+    const cols = (gridSpec && Array.isArray(gridSpec.columns)) ? gridSpec.columns : [];
+    const reMap = {
+      1: /\b(hai|t2|mon|monday|thu\s*2)\b/,
+      2: /\b(ba|t3|tue|tuesday|thu\s*3)\b/,
+      3: /\b(tu|t4|wed|wednesday|thu\s*4)\b/,
+      4: /\b(nam|t5|thursday|thu\s*5)\b/,
+      5: /\b(sau|t6|fri|friday|thu\s*6)\b/,
+      6: /\b(bay|t7|sat|saturday|thu\s*7)\b/
+    };
+    let dayIdx = -1;
+    for (let i = 0; i < cols.length; i++) {
+      const lbl = stripVi((cols[i] && (cols[i].label || cols[i].name)) || '');
+      if (!lbl) continue;
+      if (dow === 2 && /\bbay\b/.test(lbl)) continue;
+      if (dow === 4 && lbl === 'thu') { dayIdx = i; break; }
+      if (reMap[dow] && reMap[dow].test(lbl)) { dayIdx = i; break; }
+    }
+    if (dayIdx < 0 && dow <= cols.length) dayIdx = dow - 1;
+    const colRect = meta.dayColRects[dayIdx];
+    if (!colRect) return '';
+
+    const toPct = (v, tot) => `${((v / tot) * 100).toFixed(3)}%`;
+    const parts = [
+      `<div class="tkb-ov-col" style="left:${toPct(colRect.left, meta.width)};top:${toPct(colRect.top, meta.height)};width:${toPct(colRect.width, meta.width)};height:${toPct(colRect.height, meta.height)};">` +
+        `<span class="tkb-ov-col-tag">HÔM NAY</span>` +
+      `</div>`
+    ];
+
+    try {
+      const defM = ['07:15', '08:05', '08:55', '09:50', '10:40'];
+      const defA = ['13:30', '14:20', '15:10', '16:00', '16:50'];
+      let cfg = { morning: defM, afternoon: defA };
+      const rawPt = localStorage.getItem('fet_period_start_times_v1');
+      if (rawPt) {
+        const p = JSON.parse(rawPt);
+        if (p && Array.isArray(p.morning) && p.morning.length) cfg.morning = p.morning;
+        if (p && Array.isArray(p.afternoon) && p.afternoon.length) cfg.afternoon = p.afternoon;
+      }
+      const parseHm = (s, fb) => {
+        const m = String(s || '').match(/(\d{1,2}):(\d{2})/);
+        return m ? (Number(m[1]) * 60 + Number(m[2])) : fb;
+      };
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const allSlots = [];
+      const addSess = (arr, sIdx, base) => {
+        const sts = arr.map((h, i) => parseHm(h, base + i * 50));
+        sts.forEach((st, i) => {
+          const nextSt = i + 1 < sts.length ? sts[i + 1] : null;
+          let en = st + 45;
+          if (nextSt !== null && nextSt < en) en = nextSt;
+          allSlots.push({ sessIdx: sIdx, periodIdx: i, start: st, end: en });
+        });
+      };
+      addSess(cfg.morning, 0, 435);
+      addSess(cfg.afternoon, 1, 810);
+      const liveSlot = allSlots.find((s) => nowMins >= s.start && nowMins < s.end);
+      const nextSlot = !liveSlot ? allSlots.find((s) => s.start > nowMins) : null;
+      const target = liveSlot || nextSlot;
+      if (target && meta.cellRects) {
+        const cRect = meta.cellRects[`${target.sessIdx}|${target.periodIdx}|${dayIdx}`];
+        if (cRect) {
+          parts.push(
+            `<div class="tkb-ov-cell ${liveSlot ? 'is-live' : 'is-next'}" style="left:${toPct(cRect.left, meta.width)};top:${toPct(cRect.top, meta.height)};width:${toPct(cRect.width, meta.width)};height:${toPct(cRect.height, meta.height)};"></div>`
+          );
+        }
+      }
+    } catch (_) {}
+
+    return `<div class="tkb-live-overlay mp-qtkb-live-ov" aria-hidden="true" style="display:block;">${parts.join('')}</div>`;
+  }
+
   function openQuickTkbModal(entityType, rawName) {
     const bridge = global.__TKB_APP_BRIDGE__;
     const state = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
@@ -2160,6 +2253,7 @@
     } catch (_) {
       return false;
     }
+    const liveOverlayHtml = buildQuickTkbLiveOverlayHtml(tmpCanvas, state.gridSpec);
 
     let telNum = '';
     if (type === 'teacher') {
@@ -2184,7 +2278,10 @@
           </div>
         </div>
         <div class="mp-qtkb-stage">
-          <img id="imgQuickTkbPreview" src="${built.dataUrl}" alt="TKB ${escapeQuickHtml(titleLabel)}" />
+          <div class="mp-qtkb-img-wrap" id="mpQuickTkbImgWrap">
+            <img id="imgQuickTkbPreview" src="${built.dataUrl}" alt="TKB ${escapeQuickHtml(titleLabel)}" />
+            ${liveOverlayHtml}
+          </div>
           <button type="button" class="mp-qtkb-zoom-btn" id="btnQuickTkbZoom">🔍 Phóng to / Xoay</button>
         </div>
         <div class="mp-qtkb-foot">
@@ -2210,7 +2307,7 @@
         dataUrl: built.dataUrl
       });
     };
-    backdrop.querySelector('#imgQuickTkbPreview')?.addEventListener('click', openZoom);
+    backdrop.querySelector('#mpQuickTkbImgWrap')?.addEventListener('click', openZoom);
     backdrop.querySelector('#btnQuickTkbZoom')?.addEventListener('click', openZoom);
 
     backdrop.querySelector('#btnQuickTkbShare')?.addEventListener('click', async () => {
@@ -2225,6 +2322,9 @@
 
     backdrop.querySelector('#btnQuickTkbJump')?.addEventListener('click', () => {
       close();
+      if (global.ProcMobileView && typeof global.ProcMobileView.close === 'function') {
+        global.ProcMobileView.close();
+      }
       if (bridge && typeof bridge.__mpOrigOpenEntityInTkb === 'function') {
         bridge.__mpOrigOpenEntityInTkb(type, entity.name);
       } else if (bridge && typeof bridge.openEntityInTkb === 'function') {
@@ -2255,22 +2355,56 @@
     setTimeout(hookBridge, 800);
     global.addEventListener('load', hookBridge);
 
-    // Chặn nút "TKB ↗" trong popup Tra cứu nhanh (#globalQuickSearchBackdrop) để mở Popup tại chỗ thay vì nhảy tab
+    // Chặn thống nhất toàn app trên Mobile để luôn mở Popup Xem nhanh TKB tại chỗ:
+    // 1) Nút "TKB ↗" trong Tra cứu nhanh (#globalQuickSearchBackdrop)
+    // 2) Tên GV trong Dự giờ / GV trống tiết / Họp Tổ (.free-teacher-link)
+    // 3) Tên GV / Lớp trong Danh bạ (#scDirectoryList .sc-entity-title)
     if (!document.body.dataset.mpGqsOpenPatched) {
       document.body.dataset.mpGqsOpenPatched = '1';
       document.addEventListener('click', (e) => {
         if (global.innerWidth > 900 || isDesktopExe()) return;
-        const btn = e.target && e.target.closest ? e.target.closest('#globalQuickSearchBackdrop .js-gsearch-open') : null;
-        if (!btn) return;
-        const kind = btn.dataset.kind || 'class';
-        const name = btn.dataset.name || '';
-        if (!name) return;
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        const qsBack = document.getElementById('globalQuickSearchBackdrop');
-        if (qsBack) qsBack.remove();
-        openQuickTkbModal(kind, name);
+        const target = e.target;
+        if (!target || !target.closest) return;
+
+        // 1) Tra cứu nhanh -> TKB ↗
+        const gqsBtn = target.closest('#globalQuickSearchBackdrop .js-gsearch-open');
+        if (gqsBtn) {
+          const kind = gqsBtn.dataset.kind || 'class';
+          const name = gqsBtn.dataset.name || '';
+          if (!name) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          const qsBack = document.getElementById('globalQuickSearchBackdrop');
+          if (qsBack) qsBack.remove();
+          openQuickTkbModal(kind, name);
+          return;
+        }
+
+        // 2) Dự giờ -> GV trống tiết / Họp Tổ (.free-teacher-link) -> nâng cấp từ popup cũ PC sang Popup Mobile v102
+        const freeTeaBtn = target.closest('#freeResultContainer .free-teacher-link[data-t], #groupFreeResultContainer .free-teacher-link[data-t]');
+        if (freeTeaBtn) {
+          const tName = (freeTeaBtn.dataset.t || freeTeaBtn.textContent || '').trim();
+          if (!tName) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          openQuickTkbModal('teacher', tName);
+          return;
+        }
+
+        // 3) Danh bạ (#scDirectoryList .sc-entity-title) -> mở xem nhanh TKB ngay trên Danh bạ
+        const dirTitle = target.closest('#scDirectoryList .sc-entity-title');
+        if (dirTitle) {
+          const row = dirTitle.closest('.sc-dir-row');
+          const isCls = !!(row && row.querySelector('.tag-class'));
+          const rawName = (dirTitle.getAttribute('title') || dirTitle.textContent || '').trim();
+          if (!rawName) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          openQuickTkbModal(isCls ? 'class' : 'teacher', rawName);
+        }
       }, true);
     }
   }
