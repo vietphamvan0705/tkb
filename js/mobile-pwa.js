@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v125';
+  const WEB_UI_VERSION = 'v126';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -1733,7 +1733,7 @@
 
   function enhanceAuditCollapsibles() {
     if (global.innerWidth > 900) return;
-    const ids = ['auditSecConflicts', 'auditSecHeavy', 'auditSecGaps'];
+    const ids = ['auditSecConflicts', 'auditSecNoonRush', 'auditSecHeavy', 'auditSecGaps'];
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (!el || el.dataset.mpCollapsibleInit) return;
@@ -2875,6 +2875,23 @@
     schoolName: 'Trường THPT Sáng Sơn',
     note: '',
     accepting: true,
+    alertsSupported: false,
+    alerts: {
+      enabled: true,
+      emails: '',
+      defaultEmail: '',
+      instantMode: 'all',
+      notifyOnDelete: true,
+      hasTelegramBot: false,
+      telegramBotTokenMasked: '',
+      telegramChatId: '',
+      digestEnabled: true,
+      digestDays: [4, 5],
+      digestHour: 16
+    },
+    remainingDailyQuota: null,
+    alertStatusMsg: '',
+    alertStatusTone: '',
     lockedWeeks: {},
     teacherCount: 0,
     teachersWithPhoneCount: 0,
@@ -3016,6 +3033,9 @@
         schoolName: _leaveState.schoolName,
         note: _leaveState.note,
         accepting: _leaveState.accepting,
+        alertsSupported: !!_leaveState.alertsSupported,
+        alerts: _leaveState.alerts,
+        remainingDailyQuota: _leaveState.remainingDailyQuota,
         lockedWeeks: _leaveState.lockedWeeks,
         teacherCount: _leaveState.teacherCount,
         teachersWithPhoneCount: _leaveState.teachersWithPhoneCount,
@@ -3048,6 +3068,13 @@
           _leaveState.schoolName = d.schoolName || 'Trường THPT Sáng Sơn';
           _leaveState.note = d.note || '';
           _leaveState.accepting = d.accepting !== false;
+          _leaveState.alertsSupported = !!d.alertsSupported;
+          if (d.alerts && typeof d.alerts === 'object') {
+            _leaveState.alerts = Object.assign({}, _leaveState.alerts, d.alerts);
+          }
+          if (d.remainingDailyQuota !== undefined && d.remainingDailyQuota !== null) {
+            _leaveState.remainingDailyQuota = Number(d.remainingDailyQuota);
+          }
           _leaveState.lockedWeeks = d.lockedWeeks || {};
           _leaveState.teacherCount = Number(d.teacherCount) || 0;
           _leaveState.teachersWithPhoneCount = Number(d.teachersWithPhoneCount) || 0;
@@ -3138,6 +3165,13 @@
       _leaveState.schoolName = res.schoolName || 'Trường THPT Sáng Sơn';
       _leaveState.note = res.note || '';
       _leaveState.accepting = res.accepting !== false;
+      _leaveState.alertsSupported = res.alertsSupported === true || !!(res.alerts && typeof res.alerts === 'object');
+      if (res.alerts && typeof res.alerts === 'object') {
+        _leaveState.alerts = Object.assign({}, _leaveState.alerts, res.alerts);
+      }
+      if (res.remainingDailyQuota !== undefined && res.remainingDailyQuota !== null) {
+        _leaveState.remainingDailyQuota = Number(res.remainingDailyQuota);
+      }
       _leaveState.lockedWeeks = res.lockedWeeks || {};
       _leaveState.teacherCount = Number(res.teacherCount) || 0;
       _leaveState.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
@@ -3843,6 +3877,90 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         <button type="button" class="mp-lv-btn is-teal" id="btnLvSaveCfg" style="width:100%;">💾 Lưu cài đặt Form</button>
       </div>
 
+      ${(() => {
+        const al = _leaveState.alerts || {};
+        const dDays = Array.isArray(al.digestDays) ? al.digestDays : [4, 5];
+        const dayOptList = [
+          { d: 4, lbl: 'Thứ Năm' },
+          { d: 5, lbl: 'Thứ Sáu' },
+          { d: 6, lbl: 'Thứ Bảy' }
+        ];
+        const quotaTxt = (_leaveState.remainingDailyQuota !== null && _leaveState.remainingDailyQuota !== undefined)
+          ? `Hạn mức Gmail còn lại hôm nay: <strong>${_leaveState.remainingDailyQuota}/100</strong>`
+          : 'Sử dụng quyền Gmail có sẵn trên Apps Script (miễn phí 100 thư/ngày)';
+        const defEmailHint = al.defaultEmail
+          ? `Để trống sẽ tự gửi về Gmail chủ dự án: ${al.defaultEmail}`
+          : 'Để trống sẽ tự gửi về chính Gmail cài Google Apps Script';
+        const statusBoxHtml = _leaveState.alertStatusMsg
+          ? `<div id="lvAlertStatusBox" class="mp-lv-warn-box ${_leaveState.alertStatusTone === 'err' ? 'is-err' : (_leaveState.alertStatusTone === 'ok' ? 'is-ok' : '')}">${escapeQuickHtml(_leaveState.alertStatusMsg)}</div>`
+          : '<div id="lvAlertStatusBox" style="display:none;"></div>';
+        return `
+          <div class="mp-lv-set-card is-alert-card">
+            <div class="mp-lv-set-title">🔔 Cảnh báo tự động (Email / Telegram)</div>
+            <p class="mp-lv-set-desc">Tự báo ngay khi có GV gửi hoặc hủy đơn (gắn cờ <strong>🔴 KHẨN — TUẦN NÀY</strong> nếu nghỉ đột xuất trong tuần đang dạy) và gửi bảng tổng hợp tuần tới theo lịch.</p>
+            ${!_leaveState.alertsSupported && _leaveState.loaded ? '<div class="mp-lv-warn-box">⚠️ Bản Google Apps Script đang chạy chưa cập nhật mã cảnh báo mới. Hãy dán <code>google-apps-script/Code.gs</code> mới và bấm <strong>Triển khai → Phiên bản mới</strong> (giữ nguyên link cũ) rồi tải lại.</div>' : ''}
+            ${statusBoxHtml}
+            <label class="mp-lv-switch-row">
+              <input type="checkbox" id="chkLvAlertEnabled" ${al.enabled !== false ? 'checked' : ''} />
+              <span><strong>Bật cảnh báo tự động</strong></span>
+            </label>
+            <div class="mp-lv-field">
+              <label for="selLvAlertMode">Chế độ báo tức thì</label>
+              <select id="selLvAlertMode" class="mp-lv-select" style="width:100%;">
+                <option value="all" ${al.instantMode === 'all' || !al.instantMode ? 'selected' : ''}>Báo ngay mọi đơn mới / cập nhật</option>
+                <option value="urgent_only" ${al.instantMode === 'urgent_only' ? 'selected' : ''}>Chỉ báo ngay đơn KHẨN (trong tuần đang dạy)</option>
+                <option value="off" ${al.instantMode === 'off' ? 'selected' : ''}>Tắt báo tức thì (chỉ nhận tổng hợp định kỳ)</option>
+              </select>
+            </div>
+            <label class="mp-lv-switch-row">
+              <input type="checkbox" id="chkLvAlertDel" ${al.notifyOnDelete !== false ? 'checked' : ''} />
+              <span>Báo cả khi GV tự rút / hủy ngày nghỉ</span>
+            </label>
+            <div class="mp-lv-field">
+              <label for="inpLvAlertEmails">Email nhận thông báo (có thể nhập nhiều email, cách nhau dấu phẩy)</label>
+              <input type="text" id="inpLvAlertEmails" class="mp-lv-input" value="${escapeQuickHtml(al.emails || '')}" placeholder="${escapeQuickHtml(defEmailHint)}" />
+            </div>
+            <div class="mp-lv-digest-box">
+              <label class="mp-lv-switch-row">
+                <input type="checkbox" id="chkLvDigestEnabled" ${al.digestEnabled !== false ? 'checked' : ''} />
+                <span><strong>Gửi bảng tổng hợp tuần tới lúc</strong></span>
+              </label>
+              <div class="mp-lv-digest-row">
+                <select id="selLvDigestHour" class="mp-lv-select" style="width:auto;min-width:96px;">
+                  ${[15, 16, 17, 18, 19, 20].map((h) => `<option value="${h}" ${Number(al.digestHour || 16) === h ? 'selected' : ''}>${h}h00 – ${h + 1}h00</option>`).join('')}
+                </select>
+                <div class="mp-lv-day-checks">
+                  ${dayOptList.map((it) => `<label class="mp-lv-day-chk"><input type="checkbox" class="chkLvDigestDay" value="${it.d}" ${dDays.includes(it.d) ? 'checked' : ''} /><span>${it.lbl}</span></label>`).join('')}
+                </div>
+              </div>
+            </div>
+            <details class="mp-lv-tg-details">
+              <summary>✈️ Tùy chọn thêm Telegram Bot (nổi chuông trong 1 giây)${al.hasTelegramBot ? ' — ✅ Đã cài' : ''}</summary>
+              <div class="mp-lv-tg-body">
+                <div class="mp-lv-field">
+                  <label for="inpLvTgToken">Telegram Bot Token ${al.hasTelegramBot ? `(đã lưu: ${escapeQuickHtml(al.telegramBotTokenMasked || '••••')})` : '(lấy từ @BotFather)'}</label>
+                  <input type="password" id="inpLvTgToken" class="mp-lv-input" value="" autocomplete="off" placeholder="${al.hasTelegramBot ? 'Để trống nếu giữ nguyên token đã lưu' : 'VD: 123456:ABC-DEF...'}" />
+                </div>
+                <div class="mp-lv-field">
+                  <label for="inpLvTgChatId">Telegram Chat ID</label>
+                  <input type="text" id="inpLvTgChatId" class="mp-lv-input" value="${escapeQuickHtml(al.telegramChatId || '')}" placeholder="VD: 5123456789" />
+                </div>
+                ${al.hasTelegramBot ? '<label class="mp-lv-switch-row"><input type="checkbox" id="chkLvTgClear" /><span>Xóa cấu hình Telegram Bot đã lưu</span></label>' : ''}
+              </div>
+            </details>
+            <div class="mp-lv-set-acts-2">
+              <button type="button" class="mp-lv-btn is-primary" id="btnLvSaveAlerts">💾 Lưu cài đặt cảnh báo</button>
+              <button type="button" class="mp-lv-btn is-amber" id="btnLvSetupTrigger">⏰ Bật hẹn giờ tự động</button>
+            </div>
+            <div class="mp-lv-set-acts-2">
+              <button type="button" class="mp-lv-btn" id="btnLvTestInstant">🧪 Gửi thử cảnh báo</button>
+              <button type="button" class="mp-lv-btn is-teal" id="btnLvTestDigest">📊 Gửi tổng hợp tuần tới</button>
+            </div>
+            <div style="font-size:11.5px;color:#64748b;">${quotaTxt}</div>
+          </div>
+        `;
+      })()}
+
       <div class="mp-lv-set-card">
         <div class="mp-lv-set-title">🛡️ Bảo mật &amp; Dọn dẹp</div>
         <div class="mp-lv-set-acts-2">
@@ -4166,6 +4284,111 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi lưu cài đặt', 'danger');
         btn.disabled = false;
       }
+    });
+
+    const setAlertStatusInPlace = (msg, tone) => {
+      _leaveState.alertStatusMsg = msg || '';
+      _leaveState.alertStatusTone = tone || '';
+      const box = body.querySelector('#lvAlertStatusBox');
+      if (box) {
+        if (!msg) {
+          box.style.display = 'none';
+          box.textContent = '';
+        } else {
+          box.style.display = 'block';
+          box.className = 'mp-lv-warn-box' + (tone === 'err' ? ' is-err' : (tone === 'ok' ? ' is-ok' : ''));
+          box.textContent = msg;
+        }
+      }
+    };
+
+    body.querySelector('#btnLvSaveAlerts')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const digestDays = Array.from(body.querySelectorAll('.chkLvDigestDay:checked')).map((el) => Number(el.value)).filter((n) => n >= 1 && n <= 6);
+      const alertsPayload = {
+        enabled: !!body.querySelector('#chkLvAlertEnabled')?.checked,
+        instantMode: body.querySelector('#selLvAlertMode')?.value || 'all',
+        notifyOnDelete: !!body.querySelector('#chkLvAlertDel')?.checked,
+        emails: (body.querySelector('#inpLvAlertEmails')?.value || '').trim(),
+        digestEnabled: !!body.querySelector('#chkLvDigestEnabled')?.checked,
+        digestHour: Number(body.querySelector('#selLvDigestHour')?.value || 16),
+        digestDays: digestDays.length ? digestDays : [4, 5],
+        telegramBotToken: (body.querySelector('#inpLvTgToken')?.value || '').trim(),
+        telegramChatId: (body.querySelector('#inpLvTgChatId')?.value || '').trim(),
+        clearTelegramBot: !!body.querySelector('#chkLvTgClear')?.checked
+      };
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang lưu...';
+      try {
+        const res = await lvCallAdminApi({ action: 'leaveAdminConfig', alerts: alertsPayload });
+        _leaveState.alertsSupported = res.alertsSupported === true || !!(res.alerts && typeof res.alerts === 'object');
+        if (res.alerts && typeof res.alerts === 'object') {
+          _leaveState.alerts = Object.assign({}, _leaveState.alerts, res.alerts);
+        }
+        if (res.remainingDailyQuota !== undefined && res.remainingDailyQuota !== null) {
+          _leaveState.remainingDailyQuota = Number(res.remainingDailyQuota);
+        }
+        _leaveState.alertStatusMsg = _leaveState.alertsSupported
+          ? '✅ Đã lưu cài đặt cảnh báo tự động thành công!'
+          : '⚠️ Đã gửi lưu nhưng bản Apps Script trên Google chưa hỗ trợ mục Cảnh báo — hãy cập nhật Code.gs và Triển khai bản mới.';
+        _leaveState.alertStatusTone = _leaveState.alertsSupported ? 'ok' : '';
+        lvSaveCache();
+        if (global.showAppToast && _leaveState.alertsSupported) global.showAppToast('✅ Đã lưu cài đặt cảnh báo báo nghỉ!');
+        renderLeaveModalBody();
+      } catch (err) {
+        setAlertStatusInPlace('❌ Lỗi lưu cảnh báo: ' + (err.message || String(err)), 'err');
+        btn.disabled = false;
+        btn.textContent = '💾 Lưu cài đặt cảnh báo';
+      }
+    });
+
+    body.querySelector('#btnLvSetupTrigger')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang bật...';
+      try {
+        const res = await lvCallAdminApi({ action: 'leaveAdminSetupTrigger' });
+        setAlertStatusInPlace('✅ ' + (res.message || 'Đã bật lịch gửi tổng hợp tự động!'), 'ok');
+        if (global.showAppToast) global.showAppToast('✅ Đã bật hẹn giờ tổng hợp tuần tới!');
+      } catch (err) {
+        setAlertStatusInPlace('⚠️ ' + (err.message || String(err)), 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⏰ Bật hẹn giờ tự động';
+      }
+    });
+
+    const runTestAlert = async (btn, kind, idleLabel) => {
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang gửi...';
+      try {
+        const res = await lvCallAdminApi({ action: 'leaveAdminTestAlert', kind });
+        if (res.remainingDailyQuota !== undefined && res.remainingDailyQuota !== null) {
+          _leaveState.remainingDailyQuota = Number(res.remainingDailyQuota);
+          lvSaveCache();
+        }
+        const chParts = [];
+        if (res.channels && res.channels.email && res.channels.email.ok) chParts.push(`Email (${res.channels.email.to})`);
+        if (res.channels && res.channels.telegram && res.channels.telegram.ok) chParts.push('Telegram');
+        const extra = kind === 'digest' && res.weekRange
+          ? ` — Tuần ${res.weekRange} (${res.teacherCount || 0} GV / ${res.entryCount || 0} lượt)`
+          : '';
+        const okMsg = `✅ Đã gửi thành công qua ${chParts.join(' + ') || 'kênh đã cài'}${extra}!`;
+        setAlertStatusInPlace(okMsg, 'ok');
+        if (global.showAppToast) global.showAppToast(okMsg);
+      } catch (err) {
+        setAlertStatusInPlace('❌ ' + (err.message || String(err)), 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = idleLabel;
+      }
+    };
+
+    body.querySelector('#btnLvTestInstant')?.addEventListener('click', (e) => {
+      runTestAlert(e.currentTarget, 'instant', '🧪 Gửi thử cảnh báo');
+    });
+    body.querySelector('#btnLvTestDigest')?.addEventListener('click', (e) => {
+      runTestAlert(e.currentTarget, 'digest', '📊 Gửi tổng hợp tuần tới');
     });
     body.querySelector('#btnLvRotateKey')?.addEventListener('click', async () => {
       const ok = typeof global.showAppConfirm === 'function'

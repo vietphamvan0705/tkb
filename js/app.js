@@ -9424,19 +9424,30 @@
       });
     });
 
-    // 2. Teacher gap (tiết thủng) & active session stats
+    // 2. Teacher gap (tiết thủng), noon rush (5S+1C) & active session stats
     const teacherGaps = [];
     const teacherHeavySchedules = [];
+    const teacherNoonRush = [];
+    const fmtBriefSlot = (entries) => {
+      if (!Array.isArray(entries) || !entries.length) return '';
+      const e = entries[0];
+      const cls = (Array.isArray(e.students) && e.students.length) ? e.students.join('/') : '';
+      const subj = String(e.subject || '').trim();
+      return [cls, subj].filter(Boolean).join(' - ') || 'Có tiết';
+    };
     state.teachersList.forEach((tItem) => {
       const cells = tItem.timetable && tItem.timetable.cells ? tItem.timetable.cells : [];
       let totalGaps = 0;
       let activeSessions = 0;
       const gapDetails = [];
       const heavyReasons = [];
+      const noonRushDays = [];
 
       state.gridSpec.columns.forEach((col, cIdx) => {
         let dayMorningCnt = 0;
         let dayAfternoonCnt = 0;
+        let morningLastEntries = null;
+        let afternoonFirstEntries = null;
         state.gridSpec.sessions.forEach((sess, sIdx) => {
           const isAft = sess.key === 'afternoon';
           const sLbl = isAft ? 'Chiều' : 'Sáng';
@@ -9445,6 +9456,14 @@
             const entries = (cells[sIdx] && cells[sIdx][rIdx] && cells[sIdx][rIdx][cIdx]) || [];
             if (entries.length > 0) occupiedRows.push(rIdx);
           });
+          if (!isAft && sess.rows.length >= 5) {
+            const lastM = (cells[sIdx] && cells[sIdx][4] && cells[sIdx][4][cIdx]) || [];
+            if (lastM.length > 0) morningLastEntries = lastM;
+          }
+          if (isAft && sess.rows.length >= 1) {
+            const firstA = (cells[sIdx] && cells[sIdx][0] && cells[sIdx][0][cIdx]) || [];
+            if (firstA.length > 0) afternoonFirstEntries = firstA;
+          }
           if (isAft) dayAfternoonCnt = occupiedRows.length;
           else dayMorningCnt = occupiedRows.length;
           if (occupiedRows.length >= 5) {
@@ -9475,10 +9494,22 @@
             }
           }
         });
+        if (morningLastEntries && afternoonFirstEntries) {
+          noonRushDays.push(`${col.label} (Sáng T5: ${fmtBriefSlot(morningLastEntries)} → Chiều T1: ${fmtBriefSlot(afternoonFirstEntries)})`);
+        }
         if (dayMorningCnt > 0 && dayAfternoonCnt > 0) {
           heavyReasons.push(`${col.label} (dạy cả Sáng ${dayMorningCnt}T & Chiều ${dayAfternoonCnt}T)`);
         }
       });
+
+      if (noonRushDays.length > 0) {
+        teacherNoonRush.push({
+          teacher: tItem.displayName || tItem.name,
+          totalPeriods: tItem.totalPeriods || 0,
+          count: noonRushDays.length,
+          days: noonRushDays
+        });
+      }
 
       if (heavyReasons.length > 0) {
         teacherHeavySchedules.push({
@@ -9497,6 +9528,7 @@
       });
     });
     teacherGaps.sort((a, b) => (b.totalGaps - a.totalGaps) || (b.totalPeriods - a.totalPeriods));
+    teacherNoonRush.sort((a, b) => (b.count - a.count) || (b.totalPeriods - a.totalPeriods));
 
     // 3. Class period count anomalies (compare against median)
     const classCounts = state.classesList.map((c) => c.totalPeriods || 0).sort((a, b) => a - b);
@@ -9523,6 +9555,7 @@
       teacherConflicts,
       teacherGaps,
       teacherHeavySchedules,
+      teacherNoonRush,
       medianClassPeriods,
       unusualClasses,
       missingZaloClasses,
@@ -12238,11 +12271,11 @@
     const totalWarn = sameDaySplit.length + peBadSlot.length + teaFiveStraight.length;
     box.innerHTML = `
       <details ${totalWarn > 0 ? 'open' : ''} style="background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:10px;padding:8px 12px;">
-        <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#92400e;list-style:none;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#92400e;list-style:none;">
           🩺 Kiểm tra sư phạm TKB chuyên sâu: ${totalWarn === 0 ? '✓ Đạt chuẩn (0 lưu ý)' : `⚠️ Phát hiện ${totalWarn} điểm cần lưu ý (Trùng môn S/C: ${sameDaySplit.length} • Thể dục/QP giờ nắng: ${peBadSlot.length} • GV dạy 5 tiết liền: ${teaFiveStraight.length})`} ▾
         </summary>
         ${totalWarn === 0 ? '<div style="margin-top:6px;font-size:12px;color:#047857;">TKB phân bố hợp lý về mặt sư phạm!</div>' : `
-          <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:12px;">
+          <div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;font-size:12px;">
             <div style="background:#fff;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;">
               <strong style="color:#b45309;">1. Học cùng 1 môn cả Sáng &amp; Chiều (${sameDaySplit.length}):</strong>
               <div style="margin-top:4px;max-height:140px;overflow-y:auto;color:#334155;">${sameDaySplit.length ? sameDaySplit.map((x) => `• ${escapeHtmlText(x)}`).join('<br>') : '<span style="color:#059669;">Không có</span>'}</div>
@@ -12259,6 +12292,12 @@
         `}
       </details>
     `;
+    return {
+      totalWarn,
+      sameDaySplitCount: sameDaySplit.length,
+      peBadSlotCount: peBadSlot.length,
+      teaFiveStraightCount: teaFiveStraight.length
+    };
   }
 
   function computeSubBalanceRows(monthFilter) {
@@ -12455,7 +12494,185 @@
 
   // ==================== ĐỐI CHIẾU ĐƠN BÁO NGHỈ GV TỪ WEB ====================
   let webLeaveSelectedWeekIso = '';
+  let webLeaveSelectedWeekSessionId = '';
   let webLeaveLastSyncMeta = { configured: false, ok: false, fromCache: true, fetchedAt: 0, error: '' };
+  let auditCompareSessionId = '';
+  let auditCompareForActiveId = '';
+  let lastAuditSessionDiff = null;
+  const auditSessionPeriodCountCache = new Map();
+
+  function getSessionEffIsoForAudit(sess) {
+    if (!sess) return '';
+    const tryParse = (txt) => {
+      const s = String(txt || '').trim();
+      if (!s) return '';
+      return parseAnyDateToIso(s) || parseAnyDateToIso(extractEffectiveDateFromFileName(s));
+    };
+    return tryParse(sess.effectiveDate) || tryParse(sess.name) || tryParse(sess.sourceFileName) || '';
+  }
+
+  function pickDefaultCompareSessionId() {
+    const list = (Array.isArray(state.savedSessions) ? state.savedSessions : [])
+      .filter((s) => s && s.id && s.id !== state.activeSessionId);
+    if (!list.length) return '';
+    const actEffIso = getActiveTkbEffectiveStatus().effIso || '';
+    const withMeta = list.map((s) => ({
+      s,
+      effIso: getSessionEffIsoForAudit(s),
+      upd: Number(s.updatedAt) || 0
+    }));
+    if (actEffIso) {
+      const earlier = withMeta
+        .filter((x) => x.effIso && x.effIso < actEffIso)
+        .sort((a, b) => b.effIso.localeCompare(a.effIso) || (b.upd - a.upd));
+      if (earlier.length) return earlier[0].s.id;
+    }
+    withMeta.sort((a, b) => (b.effIso || '').localeCompare(a.effIso || '') || (b.upd - a.upd));
+    return withMeta[0].s.id;
+  }
+
+  async function getPeriodCountsForSavedSession(sessId) {
+    if (!sessId || !window.SessionStore) return null;
+    const sess = await window.SessionStore.getSession(sessId);
+    if (!sess || !sess.payload) return null;
+    const cacheKey = `${sess.id}|${sess.updatedAt || 0}|${state.settings.hideVirtualPeriods !== false ? 'hv1' : 'hv0'}`;
+    if (auditSessionPeriodCountCache.has(cacheKey)) {
+      return auditSessionPeriodCountCache.get(cacheKey);
+    }
+    let fData = null;
+    try {
+      if (sess.sourceKind === 'fet' && sess.payload.xmlString && window.FETParser) {
+        fData = window.FETParser.parseFetXml(sess.payload.xmlString);
+        if (sess.payload.auxXmlString && fData) {
+          window.FETParser.mergeActivitiesXml(fData, sess.payload.auxXmlString);
+        }
+      } else if (sess.payload.serializedFetData && window.SessionStore.deserializeFetData) {
+        fData = window.SessionStore.deserializeFetData(sess.payload.serializedFetData);
+      }
+    } catch (_) {
+      return null;
+    }
+    if (!fData || !window.FETParser) return null;
+
+    const filterOpts = getVirtualFilterOpts();
+    const gSpec = window.FETParser.buildGridSpec(fData, {
+      sessionMode: state.settings.sessionMode,
+      morningPeriodCount: state.settings.morningPeriodCount,
+      alwaysShowTwoSessions: state.settings.alwaysShowTwoSessions,
+      emptyAfternoonPeriods: state.settings.morningPeriodCount,
+      renumberAfternoon: state.settings.renumberAfternoon,
+      weekdayFormat: state.settings.weekdayFormat,
+      customWeekdays: state.settings.customWeekdays
+    });
+    const resolver = window.FETParser.createNameResolver(fData, {
+      useLongNames: state.settings.useLongNames,
+      useFetLongNames: state.settings.useFetLongNames,
+      customTeachers: state.nameMaps.teachers,
+      customSubjects: state.nameMaps.subjects,
+      customClasses: state.nameMaps.classes
+    });
+    const isVirt = typeof window.FETParser.isVirtualEntityName === 'function'
+      ? (nm) => window.FETParser.isVirtualEntityName(nm, filterOpts)
+      : () => false;
+
+    const teacherCounts = new Map();
+    (fData.teachers || []).forEach((t) => {
+      const raw = typeof t === 'string' ? t : (t && t.name);
+      if (!raw || isVirt(raw)) return;
+      const tt = window.FETParser.buildEntityTimetable(fData, gSpec, 'teacher', raw, resolver, filterOpts);
+      teacherCounts.set(raw, {
+        name: raw,
+        display: (tt && tt.displayName) || formatTeacherDisplayName(raw),
+        total: (tt && tt.stats && Number(tt.stats.totalPeriods)) || 0
+      });
+    });
+
+    const classCounts = new Map();
+    const levelKey = state.settings.studentLevel || 'auto';
+    let rawClasses = (fData.studentSets && (fData.studentSets[levelKey] || fData.studentSets.auto)) || [];
+    if (!Array.isArray(rawClasses) || !rawClasses.length) {
+      rawClasses = (fData.studentSets && fData.studentSets.auto) || [];
+    }
+    rawClasses.forEach((c) => {
+      const raw = typeof c === 'string' ? c : (c && c.name);
+      if (!raw || isVirt(raw)) return;
+      const tt = window.FETParser.buildEntityTimetable(fData, gSpec, 'class', raw, resolver, filterOpts);
+      classCounts.set(raw, {
+        name: raw,
+        display: (tt && tt.displayName) || raw,
+        total: (tt && tt.stats && Number(tt.stats.totalPeriods)) || 0
+      });
+    });
+
+    const effIso = getSessionEffIsoForAudit(sess);
+    const res = {
+      sessionId: sess.id,
+      sessionName: sess.name || sess.sourceFileName || sess.id,
+      effVn: effIso ? formatIsoDateVn(effIso) : '',
+      teacherCounts,
+      classCounts
+    };
+    auditSessionPeriodCountCache.set(cacheKey, res);
+    return res;
+  }
+
+  async function computeSessionLoadDiffAsync(targetCompareId) {
+    if (!targetCompareId || !state.fetData) return null;
+    const prev = await getPeriodCountsForSavedSession(targetCompareId);
+    if (!prev) return null;
+
+    const currTea = new Map();
+    (state.teachersList || []).forEach((t) => {
+      currTea.set(t.name, { name: t.name, display: t.displayName || formatTeacherDisplayName(t.name), total: t.totalPeriods || 0 });
+    });
+    const allTeaKeys = new Set([...prev.teacherCounts.keys(), ...currTea.keys()]);
+    const teacherDiffs = [];
+    allTeaKeys.forEach((k) => {
+      const p = prev.teacherCounts.get(k);
+      const c = currTea.get(k);
+      const pv = p ? p.total : 0;
+      const cv = c ? c.total : 0;
+      if (pv !== cv) {
+        teacherDiffs.push({
+          name: (c && c.display) || (p && p.display) || k,
+          prev: pv,
+          curr: cv,
+          delta: cv - pv
+        });
+      }
+    });
+    teacherDiffs.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.name.localeCompare(b.name, 'vi'));
+
+    const currCls = new Map();
+    (state.classesList || []).forEach((c) => {
+      currCls.set(c.name, { name: c.name, display: c.displayName || c.name, total: c.totalPeriods || 0 });
+    });
+    const allClsKeys = new Set([...prev.classCounts.keys(), ...currCls.keys()]);
+    const classDiffs = [];
+    allClsKeys.forEach((k) => {
+      const p = prev.classCounts.get(k);
+      const c = currCls.get(k);
+      const pv = p ? p.total : 0;
+      const cv = c ? c.total : 0;
+      if (pv !== cv) {
+        classDiffs.push({
+          name: (c && c.display) || (p && p.display) || k,
+          prev: pv,
+          curr: cv,
+          delta: cv - pv
+        });
+      }
+    });
+    classDiffs.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.name.localeCompare(b.name, 'vi'));
+
+    return {
+      compareSessionId: prev.sessionId,
+      compareSessionName: prev.sessionName,
+      compareEffVn: prev.effVn,
+      teacherDiffs,
+      classDiffs
+    };
+  }
 
   function parseAnyDateToIso(str) {
     const s = String(str || '').trim();
@@ -12498,7 +12715,8 @@
   }
 
   function getDefaultAuditLeaveWeekIso() {
-    const effIso = parseAnyDateToIso(state.settings && state.settings.effectiveDate);
+    const activeEff = getActiveTkbEffectiveStatus().effIso;
+    const effIso = activeEff || parseAnyDateToIso(state.settings && state.settings.effectiveDate);
     if (effIso) {
       const mon = getWeekMondayIsoFromDate(effIso);
       if (mon) return mon;
@@ -12688,8 +12906,8 @@
             const badge = c.alreadySubstituted
               ? '<span class="free-badge" style="background:#dcfce7;color:#166534;">✓ Đã dạy thay</span>'
               : (c.priority === 'must'
-                ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 Bắt buộc</span>'
-                : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:800;">🟡 Ưu tiên</span>');
+                ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:700;">🔴 Bắt buộc</span>'
+                : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:700;">🟡 Ưu tiên</span>');
             const lessonsTxt = c.hitLessons.map((l) => `<strong>${l.sessionLabel} T${l.period}</strong>${l.className ? ` (${escapeHtmlText(l.className)}${l.subject ? ` - ${escapeHtmlText(l.subject)}` : ''})` : ''}`).join('<br>');
             return `
               <tr>
@@ -12715,13 +12933,13 @@
         <div style="background:#fff;border-radius:14px;width:min(960px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
           <div style="padding:12px 16px;background:${hdrBg};color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div>
-              <div style="font-size:15px;font-weight:800;">⚠️ Cảnh báo TKB trùng đơn Báo nghỉ GV (từ Web)</div>
+              <div style="font-size:15px;font-weight:700;">⚠️ Cảnh báo TKB trùng đơn Báo nghỉ GV (từ Web)</div>
               <div style="font-size:12px;opacity:0.92;margin-top:2px;">
                 ${options.sourceLabel ? `File: ${escapeHtmlText(options.sourceLabel)} • ` : ''}
                 Phát hiện <strong>${r.mustCount}</strong> bắt buộc, <strong>${r.preferCount}</strong> ưu tiên${r.subCount ? `, ${r.subCount} đã dạy thay` : ''} / ${r.weekEntriesCount} đơn tuần từ ${escapeHtmlText(r.weekVn)}
               </div>
             </div>
-            <button type="button" id="btnCloseWebLeaveModalX" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+            <button type="button" id="btnCloseWebLeaveModalX" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700;">✕</button>
           </div>
           <div style="padding:10px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -12751,7 +12969,7 @@
               <button type="button" id="btnWebLeaveGoSwap" class="btn btn-sm btn-soft" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">🔁 Mở Đổi tiết 1–1</button>
               <button type="button" id="btnWebLeaveGoSub" class="btn btn-sm btn-soft" style="border-color:#6ee7b7;color:#065f46;background:#ecfdf5;font-weight:700;">🔄 Mở Phân công Dạy thay</button>
             </div>
-            <button type="button" id="btnCloseWebLeaveModal" class="btn btn-sm btn-primary" style="font-weight:800;padding:6px 16px;">Đóng</button>
+            <button type="button" id="btnCloseWebLeaveModal" class="btn btn-sm btn-primary" style="font-weight:700;padding:6px 16px;">Đóng</button>
           </div>
         </div>
       `;
@@ -12812,13 +13030,78 @@
     } catch (_) {}
   }
 
+  function renderAuditSessionDiffHtml(diffRes, otherSessions, selectedId) {
+    if (!otherSessions || !otherSessions.length) {
+      return `
+        <div id="auditSecSessionDiff" class="audit-diff-box">
+          <div class="audit-diff-head">
+            <span class="audit-diff-title">🔄 Soát biến động tổng tiết so với phiên TKB trước</span>
+          </div>
+          <div style="font-size:12.5px;color:#64748b;padding:8px 12px;">Hiện mới có 1 phiên TKB nên chưa có phiên trước để đối chiếu biến động số tiết.</div>
+        </div>
+      `;
+    }
+    const optsHtml = otherSessions.map((s) => {
+      const effIso = getSessionEffIsoForAudit(s);
+      const effTag = effIso ? ` (${formatIsoDateVn(effIso)})` : '';
+      return `<option value="${escapeHtmlText(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${escapeHtmlText((s.name || s.sourceFileName || s.id) + effTag)}</option>`;
+    }).join('');
+    const teaCount = diffRes ? diffRes.teacherDiffs.length : 0;
+    const clsCount = diffRes ? diffRes.classDiffs.length : 0;
+    const bodyHtml = !diffRes
+      ? '<div style="font-size:12.5px;color:#64748b;padding:10px 12px;">⏳ Đang đối chiếu tổng tiết với phiên TKB trước...</div>'
+      : (teaCount === 0 && clsCount === 0
+        ? `<div style="font-size:12.5px;color:#047857;font-weight:700;padding:10px 12px;">✅ Tổng số tiết của toàn bộ Giáo viên và Lớp khớp 100% so với <em>${escapeHtmlText(diffRes.compareSessionName)}</em>.</div>`
+        : `
+          <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px;">
+            ${clsCount ? `
+              <div>
+                <div style="font-size:12.5px;font-weight:700;color:#b45309;margin-bottom:5px;">🏫 Lớp thay đổi tổng tiết (${clsCount} lớp):</div>
+                <div class="audit-diff-pills">
+                  ${diffRes.classDiffs.map((c) => `<span class="audit-diff-pill ${c.delta > 0 ? 'is-up' : 'is-down'}"><strong>${escapeHtmlText(c.name)}</strong>: ${c.prev} → ${c.curr} <em>(${c.delta > 0 ? '+' + c.delta : c.delta})</em></span>`).join('')}
+                </div>
+              </div>
+            ` : '<div style="font-size:12px;color:#047857;font-weight:700;">✅ Toàn bộ các Lớp giữ nguyên tổng số tiết.</div>'}
+            ${teaCount ? `
+              <div>
+                <div style="font-size:12.5px;font-weight:700;color:#1e3a8a;margin-bottom:5px;">👩‍🏫 Giáo viên thay đổi tổng tiết (${teaCount} GV):</div>
+                <div class="audit-diff-pills">
+                  ${diffRes.teacherDiffs.map((t) => `<span class="audit-diff-pill ${t.delta > 0 ? 'is-up' : 'is-down'}"><strong>${escapeHtmlText(t.name)}</strong>: ${t.prev} → ${t.curr} <em>(${t.delta > 0 ? '+' + t.delta : t.delta})</em></span>`).join('')}
+                </div>
+              </div>
+            ` : '<div style="font-size:12px;color:#047857;font-weight:700;">✅ Toàn bộ Giáo viên giữ nguyên tổng số tiết.</div>'}
+          </div>
+        `);
+
+    return `
+      <div id="auditSecSessionDiff" class="audit-diff-box">
+        <div class="audit-diff-head">
+          <span class="audit-diff-title">🔄 Soát biến động tổng tiết so với phiên TKB trước</span>
+          <select id="selAuditCompareSession" class="audit-diff-sel" title="Chọn phiên TKB trước để đối chiếu tổng tiết">${optsHtml}</select>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
   function renderAuditReport() {
     if (!els.auditResultContainer) return;
-    renderPedagogyAudit();
+    const pedRes = renderPedagogyAudit() || { totalWarn: 0, sameDaySplitCount: 0, peBadSlotCount: 0, teaFiveStraightCount: 0 };
     const data = computeAuditData();
     if (!data) {
       renderEmptyTkbPrompt(els.auditResultContainer, 'Chưa có dữ liệu Thời khóa biểu để kiểm tra & trực ban.');
       return;
+    }
+
+    const curActId = state.activeSessionId || '';
+    if (webLeaveSelectedWeekSessionId !== curActId) {
+      webLeaveSelectedWeekSessionId = curActId;
+      webLeaveSelectedWeekIso = '';
+    }
+    if (auditCompareForActiveId !== curActId) {
+      auditCompareForActiveId = curActId;
+      auditCompareSessionId = pickDefaultCompareSessionId();
+      lastAuditSessionDiff = null;
     }
 
     const cachedLeave = window.CloudSync && typeof window.CloudSync.getCachedLeaveEntries === 'function'
@@ -12833,11 +13116,89 @@
 
     const teachersWithGaps = data.teacherGaps.filter((x) => x.totalGaps > 0);
     const totalGapsSum = teachersWithGaps.reduce((acc, x) => acc + x.totalGaps, 0);
+    const noonRushList = Array.isArray(data.teacherNoonRush) ? data.teacherNoonRush : [];
+    const noonRushSlots = noonRushList.reduce((acc, x) => acc + (x.count || 0), 0);
+
+    // Tính điểm Sức khỏe TKB (0-100) minh bạch
+    let penalty = 0;
+    penalty += Math.min(50, data.teacherConflicts.length * 25);
+    penalty += Math.min(36, leaveRes.mustCount * 12);
+    penalty += Math.min(15, data.unusualClasses.length * 5);
+    penalty += Math.min(12, leaveRes.preferCount * 4);
+    penalty += Math.min(12, noonRushSlots * 2);
+    penalty += Math.min(10, Math.round(totalGapsSum * 0.5));
+    penalty += Math.min(8, Math.round(data.teacherHeavySchedules.length * 0.5));
+    penalty += Math.min(8, pedRes.totalWarn * 1);
+    const healthScore = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+    const blockingRed = data.teacherConflicts.length + leaveRes.mustCount;
+    const healthTone = blockingRed > 0 ? 'is-blocked' : (healthScore >= 85 ? 'is-ready' : 'is-warn');
+    const healthVerdict = blockingRed > 0
+      ? `🔴 Chưa nên phát hành — Cần xử lý ${blockingRed} lỗi đỏ`
+      : (healthScore >= 85 ? '✅ Sẵn sàng phát hành' : '🟡 Có thể phát hành — Nên tối ưu thêm');
+    const effSt = getActiveTkbEffectiveStatus();
+    const effSub = effSt.effVn ? `Áp dụng từ ${effSt.effVn}` : (state.loadedFileName || 'TKB hiện hành');
+
+    const otherSessions = (Array.isArray(state.savedSessions) ? state.savedSessions : [])
+      .filter((s) => s && s.id && s.id !== curActId);
+    if (!otherSessions.some((s) => s.id === auditCompareSessionId)) {
+      auditCompareSessionId = pickDefaultCompareSessionId();
+    }
+    const diffReady = lastAuditSessionDiff && lastAuditSessionDiff.compareSessionId === auditCompareSessionId ? lastAuditSessionDiff : null;
+    const diffTotalChanged = diffReady ? (diffReady.teacherDiffs.length + diffReady.classDiffs.length) : null;
+
+    const healthCardHtml = `
+      <div id="auditHealthCard" class="audit-health-card ${healthTone}">
+        <div class="audit-health-head">
+          <div class="audit-health-head-left">
+            <div class="audit-health-title">🩺 Sức khỏe TKB trước khi phát hành</div>
+            <div class="audit-health-sub">${escapeHtmlText(effSub)} • ${state.classesList.length} lớp • ${state.teachersList.length} GV</div>
+          </div>
+          <div class="audit-health-score-wrap">
+            <span class="audit-health-score">${healthScore}/100</span>
+            <span class="audit-health-verdict">${escapeHtmlText(healthVerdict)}</span>
+          </div>
+        </div>
+        <div class="audit-health-grid">
+          <button type="button" class="audit-hc-chip ${data.teacherConflicts.length ? 'is-danger' : 'is-ok'}" data-audit-jump="auditSecConflicts">
+            <span class="audit-hc-lbl">Trùng giờ GV</span>
+            <span class="audit-hc-val">${data.teacherConflicts.length ? `${data.teacherConflicts.length} lỗi` : '0 ✓'}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${leaveRes.mustCount ? 'is-danger' : (leaveRes.preferCount ? 'is-warn' : 'is-ok')}" data-audit-jump="auditSecWebLeave">
+            <span class="audit-hc-lbl">Trùng báo nghỉ</span>
+            <span class="audit-hc-val">${leavePendingConflicts ? `${leavePendingConflicts} trùng` : '0 ✓'}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${noonRushList.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecNoonRush">
+            <span class="audit-hc-lbl">Sát trưa 5S+1C</span>
+            <span class="audit-hc-val">${noonRushList.length ? `${noonRushList.length} GV • ${noonRushSlots} ngày` : '0 ✓'}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${teachersWithGaps.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecGaps">
+            <span class="audit-hc-lbl">Tiết thủng</span>
+            <span class="audit-hc-val">${totalGapsSum ? `${totalGapsSum}t • ${teachersWithGaps.length} GV` : '0 ✓'}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${data.teacherHeavySchedules.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecHeavy">
+            <span class="audit-hc-lbl">Lịch dạy nặng</span>
+            <span class="audit-hc-val">${data.teacherHeavySchedules.length ? `${data.teacherHeavySchedules.length} GV` : '0 ✓'}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${pedRes.totalWarn ? 'is-warn' : 'is-ok'}" data-audit-jump="auditPedagogyContainer">
+            <span class="audit-hc-lbl">Sư phạm TKB</span>
+            <span class="audit-hc-val">${pedRes.totalWarn ? `${pedRes.totalWarn} lưu ý` : 'Đạt ✓'}</span>
+          </button>
+          <button type="button" id="auditHcDiffChip" class="audit-hc-chip ${diffTotalChanged === null ? 'is-info' : (diffTotalChanged > 0 ? 'is-warn' : 'is-ok')}" data-audit-jump="auditSecSessionDiff">
+            <span class="audit-hc-lbl">Biến động phiên</span>
+            <span class="audit-hc-val" id="auditHcDiffVal">${!otherSessions.length ? '1 phiên' : (diffTotalChanged === null ? 'Đang soát...' : (diffTotalChanged > 0 ? `${diffReady.teacherDiffs.length}GV • ${diffReady.classDiffs.length}L` : 'Khớp 100% ✓'))}</span>
+          </button>
+          <button type="button" class="audit-hc-chip ${data.unusualClasses.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditPedagogyContainer">
+            <span class="audit-hc-lbl">Lớp lệch tiết</span>
+            <span class="audit-hc-val">${data.unusualClasses.length ? `${data.unusualClasses.length} lớp` : '0 ✓'}</span>
+          </button>
+        </div>
+      </div>
+    `;
 
     const auditSideKpiEl = document.getElementById('auditSidebarKpis');
     if (auditSideKpiEl) {
       auditSideKpiEl.innerHTML = `
-        <div class="sidebar-kpi-title">📊 Tổng quan Kiểm tra TKB</div>
+        <div class="sidebar-kpi-title">📊 Tổng quan Kiểm tra TKB (${healthScore}/100)</div>
         <button type="button" class="sidebar-kpi-item ${data.teacherConflicts.length ? 'is-danger' : 'is-ok'}" data-audit-jump="auditSecConflicts" title="Trùng giờ Giáo viên">
           <span class="sidebar-kpi-lbl">1. Trùng giờ GV</span>
           <span class="sidebar-kpi-val">${data.teacherConflicts.length} lỗi</span>
@@ -12846,21 +13207,29 @@
           <span class="sidebar-kpi-lbl">2. Trùng báo nghỉ Web</span>
           <span class="sidebar-kpi-val">${leavePendingConflicts} trùng</span>
         </button>
+        <button type="button" class="sidebar-kpi-item ${noonRushList.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecNoonRush" title="GV dạy Tiết 5 Sáng + Tiết 1 Chiều cùng ngày">
+          <span class="sidebar-kpi-lbl">3. Sát trưa 5S+1C</span>
+          <span class="sidebar-kpi-val">${noonRushList.length} GV • ${noonRushSlots}n</span>
+        </button>
         <button type="button" class="sidebar-kpi-item ${teachersWithGaps.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecGaps" title="Tiết thủng (trống giữa buổi)">
-          <span class="sidebar-kpi-lbl">3. Tiết thủng</span>
+          <span class="sidebar-kpi-lbl">4. Tiết thủng</span>
           <span class="sidebar-kpi-val">${totalGapsSum}t • ${teachersWithGaps.length} GV</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${data.unusualClasses.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditPedagogyContainer" title="Lớp lệch tổng tiết (chuẩn ~${data.medianClassPeriods})">
-          <span class="sidebar-kpi-lbl">4. Lớp lệch tiết</span>
+          <span class="sidebar-kpi-lbl">5. Lớp lệch tiết</span>
           <span class="sidebar-kpi-val">${data.unusualClasses.length} lớp</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${(data.missingZaloClasses.length + data.missingZaloTeachers.length) ? 'is-info' : 'is-ok'}" data-audit-jump="auditSecZalo" title="Chưa có SĐT Zalo">
-          <span class="sidebar-kpi-lbl">5. Thiếu SĐT Zalo</span>
+          <span class="sidebar-kpi-lbl">6. Thiếu SĐT Zalo</span>
           <span class="sidebar-kpi-val">${data.missingZaloClasses.length}L • ${data.missingZaloTeachers.length}GV</span>
         </button>
         <button type="button" class="sidebar-kpi-item ${data.teacherHeavySchedules.length ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecHeavy" title="Lịch dạy nặng (5T/buổi, 2 buổi/ngày)">
-          <span class="sidebar-kpi-lbl">6. Lịch dạy nặng</span>
+          <span class="sidebar-kpi-lbl">7. Lịch dạy nặng</span>
           <span class="sidebar-kpi-val">${data.teacherHeavySchedules.length} GV</span>
+        </button>
+        <button type="button" class="sidebar-kpi-item ${diffTotalChanged ? 'is-warn' : 'is-ok'}" data-audit-jump="auditSecSessionDiff" title="Đối chiếu biến động tổng tiết so với phiên TKB trước">
+          <span class="sidebar-kpi-lbl">8. Biến động phiên</span>
+          <span class="sidebar-kpi-val" id="auditSideDiffVal">${!otherSessions.length ? '1 phiên' : (diffTotalChanged === null ? '...' : `${diffReady.teacherDiffs.length}GV • ${diffReady.classDiffs.length}L`)}</span>
         </button>
       `;
       auditSideKpiEl.querySelectorAll('[data-audit-jump]').forEach((jBtn) => {
@@ -12882,7 +13251,7 @@
     const webLeaveHtml = `
       <div id="auditSecWebLeave" style="margin-bottom:16px;padding:12px 14px;border-radius:10px;border:1.5px solid ${leaveRes.mustCount ? '#fca5a5' : (leaveRes.preferCount ? '#fcd34d' : '#cbd5e1')};background:${leaveRes.mustCount ? '#fef2f2' : (leaveRes.preferCount ? '#fffbeb' : '#f8fafc')};">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div style="font-weight:800;color:${leaveRes.mustCount ? '#b91c1c' : (leaveRes.preferCount ? '#92400e' : '#0f172a')};font-size:13.5px;">
+          <div style="font-weight:700;color:${leaveRes.mustCount ? '#b91c1c' : (leaveRes.preferCount ? '#92400e' : '#0f172a')};font-size:13.5px;">
             🗓️ Đối chiếu đơn Báo nghỉ GV từ Web — Tuần từ ${escapeHtmlText(leaveRes.weekVn)}
             (${leaveRes.mustCount ? `🔴 ${leaveRes.mustCount} bắt buộc` : '0 bắt buộc'}${leaveRes.preferCount ? ` • 🟡 ${leaveRes.preferCount} ưu tiên` : ''}${leaveRes.subCount ? ` • ✓ ${leaveRes.subCount} đã dạy thay` : ''} / ${leaveRes.weekEntriesCount} đơn)
           </div>
@@ -12901,8 +13270,8 @@
                   const badge = c.alreadySubstituted
                     ? '<span class="free-badge" style="background:#dcfce7;color:#166534;">✓ Đã dạy thay</span>'
                     : (c.priority === 'must'
-                      ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 Bắt buộc</span>'
-                      : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:800;">🟡 Ưu tiên</span>');
+                      ? '<span class="free-badge" style="background:#fee2e2;color:#b91c1c;font-weight:700;">🔴 Bắt buộc</span>'
+                      : '<span class="free-badge" style="background:#fef3c7;color:#92400e;font-weight:700;">🟡 Ưu tiên</span>');
                   const lessonsTxt = c.hitLessons.map((l) => `<strong>${l.sessionLabel} T${l.period}</strong>${l.className ? ` (${escapeHtmlText(l.className)}${l.subject ? ` - ${escapeHtmlText(l.subject)}` : ''})` : ''}`).join(' • ');
                   return `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${escapeHtmlText(c.teacherDisplay)}</strong></td><td><strong>${escapeHtmlText(c.weekdayLabel)}</strong> (${escapeHtmlText(c.dateVn)})</td><td><div><strong>${escapeHtmlText(c.scopeLabel)}</strong></div>${c.reason ? `<div style="font-size:11.5px;color:#64748b;">${escapeHtmlText(c.reason)}</div>` : ''}</td><td style="color:#b91c1c;font-size:12px;">${lessonsTxt}</td><td style="text-align:center;">${badge}</td></tr>`;
                 }).join('')}
@@ -12914,15 +13283,27 @@
     `;
 
     const conflictHtml = data.teacherConflicts.length
-      ? `<div id="auditSecConflicts" style="margin-bottom:16px;"><div style="font-weight:800;color:#dc2626;margin-bottom:6px;">⚠️ Chi tiết trùng giờ Giáo viên:</div>
+      ? `<div id="auditSecConflicts" style="margin-bottom:16px;"><div style="font-weight:700;color:#dc2626;margin-bottom:6px;">⚠️ Chi tiết trùng giờ Giáo viên:</div>
           <table class="free-tbl"><thead><tr><th>STT</th><th>Giáo viên</th><th>Thời điểm</th><th>Chi tiết trùng</th></tr></thead><tbody>
           ${data.teacherConflicts.map((c, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${escapeHtmlText(c.teacher)}</strong></td><td>${escapeHtmlText(c.slot)}</td><td style="color:#b91c1c;">${escapeHtmlText(c.detail)}</td></tr>`).join('')}
           </tbody></table></div>`
       : '';
 
+    const noonRushHtml = noonRushList.length
+      ? `<div id="auditSecNoonRush" style="margin-bottom:16px;">
+          <div style="font-weight:700;color:#b45309;margin-bottom:6px;">☀️ Cảnh báo GV dạy sát trưa — Tiết 5 Sáng + Tiết 1 Chiều cùng ngày (${noonRushList.length} GV • ${noonRushSlots} lượt):</div>
+          <table class="free-tbl">
+            <thead><tr><th style="width:48px;">STT</th><th style="width:220px;">Giáo viên</th><th style="width:95px;">Số ngày dính</th><th>Chi tiết tiết dính sát trưa</th></tr></thead>
+            <tbody>
+              ${noonRushList.map((n, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${escapeHtmlText(n.teacher)}</strong></td><td style="text-align:center;font-weight:700;">${n.count}</td><td style="color:#92400e;font-size:12px;">${escapeHtmlText(n.days.join(' • '))}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`
+      : '';
+
     const gapsHtml = `
       <div id="auditSecGaps" style="margin-bottom:16px;">
-        <div style="font-weight:800;color:#0f172a;margin-bottom:6px;">📊 Thống kê số tiết, số buổi dạy &amp; tiết chờ của Giáo viên (${teachersWithGaps.length} GV có tiết chờ):</div>
+        <div style="font-weight:700;color:#0f172a;margin-bottom:6px;">📊 Thống kê số tiết, số buổi dạy &amp; tiết chờ của Giáo viên (${teachersWithGaps.length} GV có tiết chờ):</div>
         <div style="overflow-x:auto;">
           <table class="free-tbl">
             <thead><tr><th style="width:48px;">STT</th><th>Giáo viên</th><th style="width:90px;">Tổng tiết</th><th style="width:105px;">Số buổi dạy</th><th style="width:105px;">Số tiết thủng</th><th>Vị trí tiết thủng</th></tr></thead>
@@ -12945,7 +13326,7 @@
 
     const heavyHtml = data.teacherHeavySchedules.length
       ? `<div id="auditSecHeavy" style="margin-bottom:16px;">
-          <div style="font-weight:800;color:#9a3412;margin-bottom:6px;">⚠️ Cảnh báo lịch dạy dày / nhiều tiết trong 1 buổi (${data.teacherHeavySchedules.length} GV):</div>
+          <div style="font-weight:700;color:#9a3412;margin-bottom:6px;">⚠️ Cảnh báo lịch dạy dày / nhiều tiết trong 1 buổi (${data.teacherHeavySchedules.length} GV):</div>
           <table class="free-tbl">
             <thead><tr><th style="width:48px;">STT</th><th style="width:220px;">Giáo viên</th><th style="width:90px;">Tổng tiết</th><th>Chi tiết cần lưu ý</th></tr></thead>
             <tbody>
@@ -12955,6 +13336,8 @@
         </div>`
       : '';
 
+    const diffSlotHtml = renderAuditSessionDiffHtml(diffReady, otherSessions, auditCompareSessionId);
+
     const missingHtml = (data.missingZaloTeachers.length || data.missingZaloClasses.length)
       ? `<div id="auditSecZalo" style="padding:10px 12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12.5px;color:#1e3a8a;">
           ${data.missingZaloTeachers.length ? `<div><strong>GV chưa có SĐT Zalo (${data.missingZaloTeachers.length}):</strong> ${escapeHtmlText(data.missingZaloTeachers.join(', '))}</div>` : ''}
@@ -12962,7 +13345,64 @@
         </div>`
       : '';
 
-    els.auditResultContainer.innerHTML = webLeaveHtml + conflictHtml + heavyHtml + gapsHtml + missingHtml;
+    els.auditResultContainer.innerHTML = healthCardHtml + webLeaveHtml + conflictHtml + noonRushHtml + diffSlotHtml + heavyHtml + gapsHtml + missingHtml;
+
+    els.auditResultContainer.querySelectorAll('#auditHealthCard [data-audit-jump]').forEach((jBtn) => {
+      jBtn.addEventListener('click', () => {
+        const targetEl = document.getElementById(jBtn.getAttribute('data-audit-jump'));
+        if (targetEl && targetEl.scrollIntoView) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    const wireCompareSelect = () => {
+      const selCmp = document.getElementById('selAuditCompareSession');
+      if (!selCmp) return;
+      selCmp.addEventListener('change', (ev) => {
+        auditCompareSessionId = ev.target.value;
+        lastAuditSessionDiff = null;
+        renderAuditReport();
+      });
+    };
+    wireCompareSelect();
+
+    if (otherSessions.length && auditCompareSessionId && !diffReady) {
+      const reqCompareId = auditCompareSessionId;
+      const reqActiveId = curActId;
+      computeSessionLoadDiffAsync(reqCompareId).then((resDiff) => {
+        if (reqCompareId !== auditCompareSessionId || reqActiveId !== (state.activeSessionId || '')) return;
+        if (!resDiff) {
+          const valEl0 = document.getElementById('auditHcDiffVal');
+          if (valEl0) valEl0.textContent = 'Không đọc được';
+          return;
+        }
+        lastAuditSessionDiff = resDiff;
+        const oldBox = document.getElementById('auditSecSessionDiff');
+        if (oldBox) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = renderAuditSessionDiffHtml(resDiff, otherSessions, reqCompareId);
+          const nextBox = tmp.firstElementChild;
+          if (nextBox) oldBox.replaceWith(nextBox);
+          wireCompareSelect();
+        }
+        const totalChg = resDiff.teacherDiffs.length + resDiff.classDiffs.length;
+        const txt = totalChg > 0 ? `${resDiff.teacherDiffs.length}GV • ${resDiff.classDiffs.length}L` : 'Khớp 100% ✓';
+        const valEl = document.getElementById('auditHcDiffVal');
+        if (valEl) valEl.textContent = txt;
+        const chipEl = document.getElementById('auditHcDiffChip');
+        if (chipEl) {
+          chipEl.classList.remove('is-info', 'is-warn', 'is-ok');
+          chipEl.classList.add(totalChg > 0 ? 'is-warn' : 'is-ok');
+        }
+        const sideEl = document.getElementById('auditSideDiffVal');
+        if (sideEl) sideEl.textContent = totalChg > 0 ? `${resDiff.teacherDiffs.length}GV • ${resDiff.classDiffs.length}L` : '0 đổi';
+      }).catch(() => {
+        const valElErr = document.getElementById('auditHcDiffVal');
+        if (valElErr) valElErr.textContent = 'Chưa đối chiếu';
+      });
+    }
+
     document.getElementById('selAuditLeaveWeek')?.addEventListener('change', (ev) => {
       webLeaveSelectedWeekIso = ev.target.value;
       renderAuditReport();
@@ -12993,7 +13433,7 @@
     if (!data || !window.ExcelTkbImporter || !window.ExcelTkbImporter.createWorkbook) return;
     const s1 = [
       ['THỐNG KÊ TIẾT THỦNG & SỐ BUỔI DẠY CỦA GIÁO VIÊN'],
-      [`Tổng GV: ${data.teacherGaps.length} • Tổng lỗi trùng giờ: ${data.teacherConflicts.length}`],
+      [`Tổng GV: ${data.teacherGaps.length} • Tổng lỗi trùng giờ: ${data.teacherConflicts.length} • Sát trưa 5S+1C: ${(data.teacherNoonRush || []).length} GV`],
       ['STT', 'Giáo viên', 'Tổng số tiết', 'Số buổi dạy/tuần', 'Số tiết thủng', 'Chi tiết tiết thủng']
     ];
     data.teacherGaps.forEach((g, i) => {
@@ -13022,11 +13462,34 @@
       s3.push([i + 1, c.teacherDisplay, `${c.weekdayLabel} (${c.dateVn})`, c.scopeLabel, c.reason, lessonsPlain, stLbl]);
     });
 
-    const blob = window.ExcelTkbImporter.createWorkbook([
+    const s4 = [
+      ['CẢNH BÁO GIÁO VIÊN DẠY SÁT TRƯA (TIẾT 5 SÁNG + TIẾT 1 CHIỀU CÙNG NGÀY)'],
+      [`Tổng số GV bị dính: ${(data.teacherNoonRush || []).length}`],
+      ['STT', 'Giáo viên', 'Số ngày dính', 'Chi tiết các ngày (Sáng T5 → Chiều T1)']
+    ];
+    (data.teacherNoonRush || []).forEach((n, i) => {
+      s4.push([i + 1, n.teacher, n.count, n.days.join(' • ')]);
+    });
+
+    const sheets = [
       { name: 'Thong_Ke_GV', rows: s1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 14, 16, 15, 48] } },
       { name: 'Trung_Gio_GV', rows: s2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 24, 48] } },
-      { name: 'Trung_Bao_Nghi_Web', rows: s3, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 22, 18, 22, 26, 40, 16] } }
-    ]);
+      { name: 'Trung_Bao_Nghi_Web', rows: s3, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 22, 18, 22, 26, 40, 16] } },
+      { name: 'Sat_Trua_5S_1C', rows: s4, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [7, 24, 15, 58] } }
+    ];
+
+    if (lastAuditSessionDiff && (lastAuditSessionDiff.teacherDiffs.length || lastAuditSessionDiff.classDiffs.length)) {
+      const s5 = [
+        [`BIẾN ĐỘNG TỔNG TIẾT SO VỚI PHIÊN: ${lastAuditSessionDiff.compareSessionName}`],
+        [`Lớp đổi tiết: ${lastAuditSessionDiff.classDiffs.length} • GV đổi tiết: ${lastAuditSessionDiff.teacherDiffs.length}`],
+        ['Loại', 'Tên Lớp / Giáo viên', 'Phiên trước', 'Phiên hiện tại', 'Chênh lệch']
+      ];
+      lastAuditSessionDiff.classDiffs.forEach((c) => s5.push(['Lớp', c.name, c.prev, c.curr, c.delta > 0 ? `+${c.delta}` : c.delta]));
+      lastAuditSessionDiff.teacherDiffs.forEach((t) => s5.push(['Giáo viên', t.name, t.prev, t.curr, t.delta > 0 ? `+${t.delta}` : t.delta]));
+      sheets.push({ name: 'Bien_Dong_So_Tiet', rows: s5, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [14, 28, 14, 16, 14] } });
+    }
+
+    const blob = window.ExcelTkbImporter.createWorkbook(sheets);
     await window.ZipExporter.triggerBlobDownload(blob, `Bao Cao Kiem Tra TKB${getEffectiveDateSuffix()}.xlsx`);
   }
 
