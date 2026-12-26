@@ -7341,7 +7341,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: rgba(245, 158, 11, 0.25) !important;
   color: #ffffff !important;
   border: 1.5px solid rgba(253, 224, 71, 0.7) !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   padding: 5px 10px !important;
   border-radius: 999px !important;
   font-size: 12px !important;
@@ -7359,7 +7359,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #dc2626;
   color: #ffffff;
   font-size: 10.5px;
-  font-weight: 900;
+  font-weight: 700;
   align-items: center;
   justify-content: center;
 }
@@ -7402,7 +7402,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-leave-head-title strong {
   font-size: 15.5px;
-  font-weight: 900;
+  font-weight: 700;
 }
 .mp-leave-head-title span {
   font-size: 11.5px;
@@ -7422,7 +7422,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -7445,7 +7445,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #f8fafc;
   color: #334155;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -7465,7 +7465,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #dc2626;
   color: #ffffff;
   font-size: 10.5px;
-  font-weight: 900;
+  font-weight: 700;
   align-items: center;
   justify-content: center;
 }
@@ -7495,7 +7495,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #ffffff;
   color: #334155;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -7587,7 +7587,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 0;
   color: #1e3a8a;
   font-size: 14.5px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: underline dotted #93c5fd;
   text-underline-offset: 3px;
@@ -7613,14 +7613,14 @@ body.mp-kb-open #pmvPresetWrap {
   gap: 6px;
   flex-wrap: wrap;
 }
-.mp-lv-scope-txt { font-weight: 800; color: #1d4ed8; }
+.mp-lv-scope-txt { font-weight: 700; color: #1d4ed8; }
 .mp-lv-tag {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .mp-lv-tag.is-red { background: #fee2e2; color: #b91c1c; }
 .mp-lv-tag.is-red-soft { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -7652,25 +7652,39 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-item-acts {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 6px;
-  flex-wrap: wrap;
+  width: 100%;
   margin-top: 2px;
 }
 .mp-lv-act {
-  min-height: 32px;
-  padding: 4px 9px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 8px;
   border-radius: 8px;
   border: 1.5px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
 }
 .mp-lv-act.is-active-ok { background: #16a34a; border-color: #16a34a; color: #ffffff; }
 .mp-lv-act.is-active-teal { background: #0d9488; border-color: #0d9488; color: #ffffff; }
-.mp-lv-act.is-del { margin-left: auto; background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+.mp-lv-act.is-del {
+  flex: 0 0 36px;
+  width: 36px;
+  margin-left: 0;
+  padding: 0;
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
 
 .mp-lv-btn {
   min-height: 36px;
@@ -7680,7 +7694,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #ffffff;
   color: #1e293b;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -7697,14 +7711,15 @@ body.mp-kb-open #pmvPresetWrap {
 
 .mp-lv-wk-nav {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
+  grid-template-columns: 92px minmax(0, 1fr) 92px;
+  align-items: stretch;
   gap: 8px;
 }
+.mp-lv-wk-nav .mp-lv-btn { width: 100%; padding: 6px 6px; }
 .mp-lv-wk-lbl {
   text-align: center;
   font-size: 13.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: #0f172a;
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
@@ -7725,7 +7740,7 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-mx-table th {
   background: #f8fafc;
   color: #1e3a8a;
-  font-weight: 900;
+  font-weight: 700;
   padding: 8px 8px;
   border-bottom: 1.5px solid #cbd5e1;
   text-align: left;
@@ -7757,7 +7772,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 3px 8px;
   border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
 }
@@ -7829,7 +7844,7 @@ body.mp-kb-open #pmvPresetWrap {
   flex-direction: column;
   gap: 8px;
 }
-.mp-lv-set-title { font-size: 14px; font-weight: 900; color: #1e3a8a; }
+.mp-lv-set-title { font-size: 14px; font-weight: 700; color: #1e3a8a; }
 .mp-lv-set-desc { margin: 0; font-size: 12.5px; color: #475569; }
 .mp-lv-steps { margin: 0; padding-left: 18px; font-size: 12.5px; color: #1e293b; display: flex; flex-direction: column; gap: 5px; }
 .mp-lv-warn-box {
@@ -7855,7 +7870,7 @@ body.mp-kb-open #pmvPresetWrap {
   flex-direction: column;
   gap: 4px;
 }
-.mp-lv-field label { font-size: 12px; font-weight: 800; color: #334155; }
+.mp-lv-field label { font-size: 12px; font-weight: 700; color: #334155; }
 .mp-lv-empty {
   text-align: center;
   padding: 26px 14px;
@@ -7930,7 +7945,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-qtkb-head-txt strong {
   font-size: 14.5px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: #ffffff !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -7968,7 +7983,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: rgba(255, 255, 255, 0.16) !important;
   color: #ffffff !important;
   font-size: 14px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -8030,7 +8045,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 4px 12px !important;
   min-height: 28px !important;
   font-size: 11.5px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   cursor: pointer !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
 }
@@ -8051,7 +8066,7 @@ body.mp-kb-open #pmvPresetWrap {
   background: #f8fafc !important;
   color: #0f172a !important;
   font-size: 13px !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
