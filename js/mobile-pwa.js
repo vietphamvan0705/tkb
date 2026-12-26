@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v111';
+  const WEB_UI_VERSION = 'v112';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -3428,10 +3428,11 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       <div class="mp-lv-lockbar ${isWkLocked ? 'is-locked' : ''}">
         <div class="mp-lv-lockbar-txt">
           <strong>${escapeQuickHtml(lvWeekLabel(activeWeekMon))}</strong>
-          <span>${isWkLocked ? '🔒 Đã khóa — GV không thể tự sửa/đăng ký tuần này' : '🔓 Đang mở cho GV đăng ký trực tuyến'}</span>
+          <span class="mp-lv-lock-sub-full">${isWkLocked ? '🔒 Đã khóa — GV không thể tự sửa/đăng ký tuần này' : '🔓 Đang mở cho GV đăng ký trực tuyến'}</span>
+          <span class="mp-lv-lock-sub-short">${isWkLocked ? '🔒 Đã khóa' : '🔓 Đang mở'}</span>
         </div>
-        <button type="button" class="mp-lv-btn ${isWkLocked ? 'is-ok' : 'is-warn'}" id="btnLvToggleWeekLock" data-wk="${activeWeekMon}" data-next-lock="${isWkLocked ? '0' : '1'}">
-          ${isWkLocked ? '🔓 Mở khóa tuần' : '🔒 Khóa tuần này'}
+        <button type="button" class="mp-lv-btn mp-lv-lock-btn ${isWkLocked ? 'is-ok' : 'is-warn'}" id="btnLvToggleWeekLock" data-wk="${activeWeekMon}" data-next-lock="${isWkLocked ? '0' : '1'}">
+          ${isWkLocked ? '🔓 Mở khóa' : '🔒 Khóa tuần'}
         </button>
       </div>
     ` : '';
@@ -3470,7 +3471,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
           ${imp.available && imp.text ? `<div class="mp-lv-impact ${imp.count > 0 ? 'has-impact' : ''}">${escapeQuickHtml(imp.text)}</div>` : ''}
           ${e.reason ? `<div class="mp-lv-reason">💬 ${escapeQuickHtml(e.reason)}</div>` : ''}
           <div class="mp-lv-item-acts">
-            <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✅ Đưa vào TKB</button>
+            <button type="button" class="mp-lv-act ${e.status === 'applied' ? 'is-active-ok' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="applied">✅ Xếp TKB</button>
             <button type="button" class="mp-lv-act ${e.status === 'substituted' ? 'is-active-teal' : ''}" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="substituted">🔄 Dạy thay</button>
             ${e.status !== 'pending' ? `<button type="button" class="mp-lv-act" data-lv-st-id="${escapeQuickHtml(e.id)}" data-lv-st="pending">↩️ Chờ</button>` : ''}
             <button type="button" class="mp-lv-act is-del" data-lv-del-id="${escapeQuickHtml(e.id)}" title="Xóa phiếu này">🗑️</button>
@@ -3482,21 +3483,21 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     return `
       ${firstTimeBannerHtml}
       <div class="mp-lv-scope-pills">
-        <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'this' ? 'active is-red' : ''}" data-lv-scope="this">🔴 Tuần này (${cThis})</button>
-        <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'next' ? 'active is-blue' : ''}" data-lv-scope="next">🔵 Tuần tới (${cNext})</button>
-        <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'upcoming' ? 'active is-purple' : ''}" data-lv-scope="upcoming">🟣 Sắp tới (${cUp})</button>
-        <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'all' ? 'active' : ''}" data-lv-scope="all">Tất cả (${cAll})</button>
+        <button type="button" class="mp-lv-pill is-red ${_leaveState.scopeFilter === 'this' ? 'active' : ''}" data-lv-scope="this"><span class="mp-lv-p-lbl">Tuần này</span><span class="mp-lv-p-cnt">${cThis}</span></button>
+        <button type="button" class="mp-lv-pill is-blue ${_leaveState.scopeFilter === 'next' ? 'active' : ''}" data-lv-scope="next"><span class="mp-lv-p-lbl">Tuần tới</span><span class="mp-lv-p-cnt">${cNext}</span></button>
+        <button type="button" class="mp-lv-pill is-purple ${_leaveState.scopeFilter === 'upcoming' ? 'active' : ''}" data-lv-scope="upcoming"><span class="mp-lv-p-lbl">Sắp tới</span><span class="mp-lv-p-cnt">${cUp}</span></button>
+        <button type="button" class="mp-lv-pill ${_leaveState.scopeFilter === 'all' ? 'active' : ''}" data-lv-scope="all"><span class="mp-lv-p-lbl">Tất cả</span><span class="mp-lv-p-cnt">${cAll}</span></button>
       </div>
-      ${lockBarHtml}
       <div class="mp-lv-filter-row">
-        <input type="search" id="inpLvSearch" class="mp-lv-search" value="${escapeQuickHtml(_leaveState.searchQuery)}" placeholder="🔍 Tìm tên GV, Tổ CM, lý do..." />
+        <input type="search" id="inpLvSearch" class="mp-lv-search" value="${escapeQuickHtml(_leaveState.searchQuery)}" placeholder="🔍 Tìm GV, tổ, lý do..." />
         <select id="selLvStatus" class="mp-lv-select">
           <option value="all" ${_leaveState.statusFilter === 'all' ? 'selected' : ''}>Mọi trạng thái</option>
           <option value="pending" ${_leaveState.statusFilter === 'pending' ? 'selected' : ''}>⏳ Chờ xử lý</option>
-          <option value="applied" ${_leaveState.statusFilter === 'applied' ? 'selected' : ''}>✅ Đã đưa vào TKB</option>
+          <option value="applied" ${_leaveState.statusFilter === 'applied' ? 'selected' : ''}>✅ Đưa vào TKB</option>
           <option value="substituted" ${_leaveState.statusFilter === 'substituted' ? 'selected' : ''}>🔄 Đã dạy thay</option>
         </select>
       </div>
+      ${lockBarHtml}
       <div class="mp-lv-list">${itemsHtml}</div>
     `;
   }
@@ -3555,10 +3556,11 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       </div>
       <div class="mp-lv-lockbar ${isWkLocked ? 'is-locked' : ''}">
         <div class="mp-lv-lockbar-txt">
-          <strong>Tổng tuần này: ${list.length} lượt nghỉ (${new Set(list.map((x) => x.teacherName)).size} GV)</strong>
-          <span>${isWkLocked ? '🔒 Đã khóa nhận đơn tuần này' : '🔓 Đang mở nhận đơn tuần này'}</span>
+          <strong>${list.length} lượt nghỉ (${new Set(list.map((x) => x.teacherName)).size} GV)</strong>
+          <span class="mp-lv-lock-sub-full">${isWkLocked ? '🔒 Đã khóa nhận đơn tuần này' : '🔓 Đang mở nhận đơn tuần này'}</span>
+          <span class="mp-lv-lock-sub-short">${isWkLocked ? '🔒 Khóa' : '🔓 Mở'}</span>
         </div>
-        <button type="button" class="mp-lv-btn ${isWkLocked ? 'is-ok' : 'is-warn'}" id="btnLvToggleWeekLock" data-wk="${wkMon}" data-next-lock="${isWkLocked ? '0' : '1'}">
+        <button type="button" class="mp-lv-btn mp-lv-lock-btn ${isWkLocked ? 'is-ok' : 'is-warn'}" id="btnLvToggleWeekLock" data-wk="${wkMon}" data-next-lock="${isWkLocked ? '0' : '1'}">
           ${isWkLocked ? '🔓 Mở khóa' : '🔒 Khóa tuần'}
         </button>
       </div>
@@ -3980,8 +3982,9 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       <div class="mp-leave-panel" role="dialog" aria-modal="true" aria-label="Quản lý Báo nghỉ Giáo viên">
         <div class="mp-leave-head">
           <div class="mp-leave-head-title">
-            <strong>📝 Báo nghỉ GV (Tuần tới &amp; Sắp tới)</strong>
-            <span>Tổng hợp đơn từ link gửi GV • Ma trận tuần • Xuất Excel &amp; FET</span>
+            <strong class="mp-lv-title-full">📝 Báo nghỉ GV (Tuần tới &amp; Sắp tới)</strong>
+            <strong class="mp-lv-title-short">📝 Báo nghỉ GV</strong>
+            <span class="mp-lv-head-sub">Tổng hợp đơn từ link gửi GV • Ma trận tuần • Xuất Excel &amp; FET</span>
           </div>
           <div class="mp-leave-head-acts">
             <button type="button" class="mp-leave-icon-btn" id="btnMpLvRefresh" title="Tải mới từ Google Drive">🔄</button>
@@ -3989,9 +3992,9 @@ ${slotArr.map((s) => `    <Not_Available_Time>
           </div>
         </div>
         <div class="mp-lv-tabs">
-          <button type="button" class="mp-lv-tab active" data-lv-tab="list">📋 Danh sách <span class="mp-lv-tab-badge" id="mpLvTabListBadge" style="display:none;">0</span></button>
-          <button type="button" class="mp-lv-tab" data-lv-tab="matrix">🗓️ Ma trận &amp; Xuất</button>
-          <button type="button" class="mp-lv-tab" data-lv-tab="settings">🔗 Link &amp; Cài đặt</button>
+          <button type="button" class="mp-lv-tab active" data-lv-tab="list"><span>📋 Danh sách</span><span class="mp-lv-tab-badge" id="mpLvTabListBadge" style="display:none;">0</span></button>
+          <button type="button" class="mp-lv-tab" data-lv-tab="matrix"><span class="mp-lv-lbl-full">🗓️ Ma trận &amp; Xuất</span><span class="mp-lv-lbl-short">🗓️ Ma trận</span></button>
+          <button type="button" class="mp-lv-tab" data-lv-tab="settings"><span class="mp-lv-lbl-full">🔗 Link &amp; Cài đặt</span><span class="mp-lv-lbl-short">🔗 Cài đặt</span></button>
         </div>
         <div class="mp-leave-body" id="mpLeaveBody"></div>
       </div>

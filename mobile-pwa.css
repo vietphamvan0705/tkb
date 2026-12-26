@@ -7404,6 +7404,11 @@ body.mp-kb-open #pmvPresetWrap {
   font-size: 15.5px;
   font-weight: 700;
 }
+.mp-lv-title-short,
+.mp-lv-lbl-short,
+.mp-lv-lock-sub-short {
+  display: none;
+}
 .mp-leave-head-title span {
   font-size: 11.5px;
   opacity: 0.9;
@@ -7489,7 +7494,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-pill {
   min-height: 36px;
-  padding: 6px 6px;
+  padding: 5px 7px;
   border-radius: 9px;
   border: 1.5px solid #cbd5e1;
   background: #ffffff;
@@ -7498,11 +7503,35 @@ body.mp-kb-open #pmvPresetWrap {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
+.mp-lv-pill.is-red { border-color: #fecaca; color: #991b1b; }
+.mp-lv-pill.is-blue { border-color: #bfdbfe; color: #1e40af; }
+.mp-lv-pill.is-purple { border-color: #ddd6fe; color: #5b21b6; }
+.mp-lv-p-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mp-lv-pill.is-red .mp-lv-p-cnt { background: #fee2e2; color: #b91c1c; }
+.mp-lv-pill.is-blue .mp-lv-p-cnt { background: #dbeafe; color: #1d4ed8; }
+.mp-lv-pill.is-purple .mp-lv-p-cnt { background: #ede9fe; color: #6d28d9; }
 .mp-lv-pill.active { background: #1e293b; border-color: #1e293b; color: #ffffff; }
 .mp-lv-pill.active.is-red { background: #dc2626; border-color: #dc2626; color: #ffffff; }
 .mp-lv-pill.active.is-blue { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
 .mp-lv-pill.active.is-purple { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+.mp-lv-pill.active .mp-lv-p-cnt { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
 
 .mp-lv-lockbar {
   display: flex;
@@ -7884,19 +7913,126 @@ body.mp-kb-open #pmvPresetWrap {
 
 @media (max-width: 900px) {
   .mp-leave-backdrop {
-    padding: 0 !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 0 !important;
     align-items: flex-end !important;
   }
   .mp-leave-panel {
+    width: 100% !important;
     max-width: 100% !important;
-    max-height: 94dvh !important;
-    border-radius: 18px 18px 0 0 !important;
+    height: calc(100dvh - env(safe-area-inset-top, 0px) - 6px) !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 6px) !important;
+    border-radius: 16px 16px 0 0 !important;
+  }
+  .mp-leave-head {
+    padding: 9px 12px !important;
+  }
+  .mp-lv-title-full,
+  .mp-lv-head-sub,
+  .mp-lv-lbl-full,
+  .mp-lv-lock-sub-full {
+    display: none !important;
+  }
+  .mp-lv-title-short,
+  .mp-lv-lbl-short,
+  .mp-lv-lock-sub-short {
+    display: inline !important;
+  }
+  .mp-leave-icon-btn {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 13px !important;
+  }
+  .mp-lv-tabs {
+    padding: 6px 10px !important;
+    gap: 5px !important;
+  }
+  .mp-lv-tab {
+    min-height: 34px !important;
+    padding: 4px 5px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .mp-leave-body {
+    padding: 8px 10px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 7px !important;
   }
   .mp-lv-scope-pills {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .mp-lv-pill {
+    min-height: 33px !important;
+    padding: 3px 3px !important;
+    font-size: 11px !important;
+    gap: 3px !important;
+    border-radius: 8px !important;
+  }
+  .mp-lv-p-cnt {
+    min-width: 16px !important;
+    height: 16px !important;
+    padding: 0 4px !important;
+    font-size: 10px !important;
   }
   .mp-lv-filter-row {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) 124px !important;
+    gap: 6px !important;
+  }
+  .mp-lv-search,
+  .mp-lv-select {
+    min-height: 34px !important;
+    padding: 5px 8px !important;
+    font-size: 12.5px !important;
+  }
+  .mp-lv-lockbar {
+    padding: 6px 9px !important;
+    border-radius: 10px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  .mp-lv-lockbar-txt {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+    font-size: 11.5px !important;
+    overflow: hidden !important;
+  }
+  .mp-lv-lockbar-txt strong {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .mp-lv-lockbar-txt span {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    flex-shrink: 0 !important;
+  }
+  .mp-lv-lock-btn {
+    min-height: 30px !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .mp-lv-item {
+    padding: 9px 10px !important;
+    gap: 5px !important;
+  }
+  .mp-lv-act {
+    font-size: 11.5px !important;
+    padding: 4px 5px !important;
+  }
+  .mp-lv-wk-nav {
+    grid-template-columns: 74px minmax(0, 1fr) 74px !important;
+    gap: 6px !important;
+  }
+  .mp-lv-wk-lbl {
+    font-size: 12.5px !important;
+    padding: 6px 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   .mp-lv-export-grid,
   .mp-lv-set-acts-3 {
