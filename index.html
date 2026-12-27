@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TKB All-in-One • Xuất TKB, Dự giờ, Dạy thay, Coi thi &amp; Gửi Zalo/Email</title>
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="theme-color" content="#1e40af" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=695" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=695" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=695" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=695" />
-  <link rel="stylesheet" href="styles.css?v=695" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=695" />
+  <link rel="manifest" href="manifest.json?v=701" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=701" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=701" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=701" />
+  <link rel="stylesheet" href="styles.css?v=701" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=701" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -27,12 +27,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=695" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=701" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.695 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.701 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -43,7 +43,6 @@
         <label for="selActiveSession" class="sess-topbar-label">Chọn Thời khóa biểu:</label>
         <select id="selActiveSession" class="sess-topbar-select" title="Chọn nhanh phiên TKB theo tuần đã lưu"></select>
       </div>
-      <button type="button" class="btn btn-sm btn-soft topbar-mr-btn" id="btnTopbarMonthlyReport" onclick="window.MonthlyReport && window.MonthlyReport.openModal()" title="Bảng tổng hợp Báo nghỉ, Dạy thay, Coi thi, Dự giờ theo tháng / học kỳ (Xuất Excel 5 sheet)">📊 Tổng hợp</button>
       <div class="file-status-pill" id="fileStatusPill">
         <span class="status-dot"></span>
         <span id="fileStatusText">Chưa nạp file</span>
@@ -103,7 +102,7 @@
       <button type="button" class="main-nav-tab" data-main-tab="zalo">📤 Gửi Zalo PC</button>
       <button type="button" class="main-nav-tab" data-main-tab="email">📧 Gửi Email</button>
       <button type="button" class="main-nav-tab" data-main-tab="directory">📒 Danh bạ &amp; Cài đặt</button>
-      <button type="button" class="main-nav-tab" data-main-tab="reports" title="Bản tin ngày, Tổng hợp tháng / học kỳ &amp; Sổ ghi chú tuần">📊 Báo cáo &amp; Tiện ích</button>
+      <button type="button" class="main-nav-tab" data-main-tab="reports" title="Bản tin ngày, Tổng hợp tháng / học kỳ, Sổ ghi chú tuần &amp; Báo nghỉ GV">📊 Báo cáo &amp; Tiện ích<span id="reportsTabLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; vertical-align: middle;">0</span></button>
     </div>
   </nav>
 
@@ -212,13 +211,24 @@
             <button type="button" class="btn btn-sm btn-primary" id="btnQuickNotes" style="margin-top: auto; background: #6d28d9; border-color: #6d28d9; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📌 Mở Sổ ghi chú tuần</button>
           </div>
         </div>
+
+        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
+          <div style="padding: 12px 16px; background: linear-gradient(90deg,#b91c1c,#ef4444); color: #fff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span>📝 Báo nghỉ Giáo viên</span>
+            <span id="reportsCardLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,0.25); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1;">0</span>
+          </div>
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
+            <p style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Xem, duyệt &amp; quản lý đơn báo nghỉ giáo viên tuần tới và các ngày sắp tới (tự đồng bộ cảnh báo sang TKB, Dạy thay &amp; Coi thi).</p>
+            <button type="button" class="btn btn-sm btn-primary" id="btnReportsOpenLeave" onclick="window.LeavePlanner && window.LeavePlanner.openModal()" style="margin-top: auto; background: #b91c1c; border-color: #b91c1c; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📝 Mở Quản lý Báo nghỉ GV</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=695" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=701" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1381,8 +1391,8 @@
             <input type="checkbox" id="chkQuickHideVirtual" checked style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
           </label>
 
-          <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 12px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none;">
-            <span>🔄 Kèm Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 11px; font-weight: 700; color: #0284c7;"></span></span>
+          <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none; white-space: nowrap;">
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🔄 Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 10.5px; font-weight: 700; color: #0284c7;"></span></span>
             <input type="checkbox" id="chkQuickApplySubOverlay" checked style="accent-color: #0284c7; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
           </label>
 
@@ -1394,7 +1404,7 @@
             ⚠️ Kí tự bất thường (<span id="unusualNamesCountBadge">0</span>)
           </button>
 
-          <button type="button" class="btn btn-sm btn-primary" id="btnOpenTkbDirectEditor" style="background: linear-gradient(135deg,#059669,#0d9488); border-color: #059669; font-weight: 800;" title="Thêm tiết trực tiếp, xếp Học bù (lọc khác ÔnTN, ưu tiên GV có giờ buổi đó &amp; trống tiết sau), ghép lớp/GV, hoán đổi &amp; Up trực tiếp sang file .fet (tự động backup _Backup_FET)">
+          <button type="button" class="btn btn-sm btn-primary" id="btnOpenTkbDirectEditor" style="background: linear-gradient(135deg,#059669,#0d9488); border-color: #059669; font-weight: 700;" title="Thêm tiết trực tiếp, xếp Học bù (lọc khác ÔnTN, ưu tiên GV có giờ buổi đó &amp; trống tiết sau), ghép lớp/GV, hoán đổi &amp; Up trực tiếp sang file .fet (tự động backup _Backup_FET)">
             ✏️ Sửa / Học bù &amp; Up .fet
           </button>
 
@@ -1410,17 +1420,15 @@
 
           <div class="toolbar-section-label" id="singleExportSectionLabel">Xuất riêng (Lớp đang xem)</div>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnCopyClipboard" title="Copy ảnh vào bộ nhớ tạm để bấm Ctrl+V gửi vào Zalo">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            Copy dán Zalo
-          </button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%;">
+            <button type="button" class="btn btn-sm btn-soft" id="btnCopyClipboard" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Copy ảnh vào bộ nhớ tạm để bấm Ctrl+V gửi vào Zalo">
+              🖼️ Copy ảnh
+            </button>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnCopyZaloText" title="Copy Thời khóa biểu dạng văn bản gọn đẹp để dán thẳng vào nhóm Zalo" style="color: #0369a1; border-color: #7dd3fc; background: #f0f9ff; font-weight: 700;">
-            📝 Copy chữ Zalo
-          </button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnCopyZaloText" title="Copy Thời khóa biểu dạng văn bản gọn đẹp để dán thẳng vào nhóm Zalo" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center; color: #0369a1; border-color: #7dd3fc; background: #f0f9ff; font-weight: 700;">
+              📝 Copy chữ
+            </button>
+          </div>
 
           <button type="button" class="btn btn-sm btn-primary" id="btnQuickSavePng">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1431,13 +1439,15 @@
             Tải ảnh .PNG
           </button>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnQuickSaveExcel" title="Xuất TKB đang xem ra file Excel (.xlsx)">
-            📊 Xuất Excel (.xlsx)
-          </button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%;">
+            <button type="button" class="btn btn-sm btn-soft" id="btnQuickSaveExcel" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất TKB đang xem ra file Excel (.xlsx)">
+              📊 Excel
+            </button>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnQuickPrintPdf" title="Xuất thẳng file PDF khổ A4 ngang (không cần máy in ảo)">
-            📄 Xuất PDF (A4)
-          </button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnQuickPrintPdf" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất thẳng file PDF khổ A4 ngang (không cần máy in ảo)">
+              📄 PDF (A4)
+            </button>
+          </div>
 
           <div class="batch-export-block">
             <div class="batch-export-label">XUẤT CHUNG / HÀNG LOẠT</div>
@@ -2993,24 +3003,24 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=695"></script>
-  <script src="js/sample-fet.js?v=695"></script>
-  <script src="js/canvas-renderer.js?v=695"></script>
-  <script src="js/zip-exporter.js?v=695"></script>
-  <script src="js/docx-helper.js?v=695"></script>
-  <script src="js/xlsx-helper.js?v=695"></script>
-  <script src="js/excel-tkb-importer.js?v=695"></script>
-  <script src="js/session-store.js?v=695"></script>
-  <script src="js/sender-assistant.js?v=695"></script>
-  <script src="js/tkb-bridge.js?v=695"></script>
-  <script src="js/to-chuyen-mon.js?v=695"></script>
-  <script src="js/proctoring.js?v=695"></script>
-  <script src="js/tkb-editor-fet.js?v=695"></script>
-  <script src="js/cloud-sync.js?v=695"></script>
-  <script src="js/monthly-report.js?v=695"></script>
-  <script src="js/today-summary.js?v=695"></script>
-  <script src="js/proc-mobile-view.js?v=695"></script>
-  <script src="js/mobile-pwa.js?v=695"></script>
-  <script src="js/app.js?v=695"></script>
+  <script src="js/fet-parser.js?v=701"></script>
+  <script src="js/sample-fet.js?v=701"></script>
+  <script src="js/canvas-renderer.js?v=701"></script>
+  <script src="js/zip-exporter.js?v=701"></script>
+  <script src="js/docx-helper.js?v=701"></script>
+  <script src="js/xlsx-helper.js?v=701"></script>
+  <script src="js/excel-tkb-importer.js?v=701"></script>
+  <script src="js/session-store.js?v=701"></script>
+  <script src="js/sender-assistant.js?v=701"></script>
+  <script src="js/tkb-bridge.js?v=701"></script>
+  <script src="js/to-chuyen-mon.js?v=701"></script>
+  <script src="js/proctoring.js?v=701"></script>
+  <script src="js/tkb-editor-fet.js?v=701"></script>
+  <script src="js/cloud-sync.js?v=701"></script>
+  <script src="js/monthly-report.js?v=701"></script>
+  <script src="js/today-summary.js?v=701"></script>
+  <script src="js/proc-mobile-view.js?v=701"></script>
+  <script src="js/mobile-pwa.js?v=701"></script>
+  <script src="js/app.js?v=701"></script>
 </body>
 </html>

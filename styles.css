@@ -70,7 +70,7 @@ body.app-ready {
 .topbar {
   height: 54px;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
@@ -457,6 +457,11 @@ body.app-ready {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+/* Bản PC: căn vừa toàn bộ chiều rộng màn hình (khớp lề 20px với thanh trên & thanh tab) */
+body:not(.is-mobile-ui) .hero-container {
+  max-width: none;
 }
 
 .hero-compact-head {
@@ -2471,6 +2476,11 @@ details.acc-card[open] summary {
   display: none;
 }
 
+/* Bản PC: đưa nút Báo nghỉ GV xuống tab Báo cáo & Tiện ích để thanh tiêu đề thoáng rộng */
+body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
+  display: none !important;
+}
+
 .sess-topbar-wrap {
   display: inline-flex;
   align-items: center;
@@ -2709,9 +2719,9 @@ details.acc-card[open] summary {
 
 /* ==================== MAIN FUNCTION TABS BAR ==================== */
 .main-nav-bar {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
   border-bottom: 1px solid #1e40af;
-  padding: 7px 16px;
+  padding: 7px 20px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2734,6 +2744,21 @@ details.acc-card[open] summary {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+}
+
+/* Bản PC: giãn đều thanh tab khớp đúng lề trái/phải với thanh tiêu đề trên */
+body:not(.is-mobile-ui) .main-nav-tabs {
+  width: 100%;
+  gap: 6px;
+}
+
+body:not(.is-mobile-ui) .main-nav-tab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .main-nav-tabs::-webkit-scrollbar {
@@ -5372,7 +5397,7 @@ details.acc-card[open] summary {
   flex-wrap: nowrap;
   padding: 2px 12px;
   min-height: 30px;
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.22);
   border-bottom: none;
   box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.16);
@@ -6260,6 +6285,10 @@ tr:hover .proc-cell-actions,
   width: 100% !important;
   margin: 0 auto !important;
   box-sizing: border-box;
+}
+
+body:not(.is-mobile-ui) #heroLanding .hero-container {
+  max-width: none !important;
 }
 
 /* Side-by-side 2-column tool cards on Tab 3 (Dự giờ) & Tab 4 (Kiểm tra & Trực ban) */

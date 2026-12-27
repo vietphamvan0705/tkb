@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v156';
+  const WEB_UI_VERSION = 'v157';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -3180,6 +3180,16 @@
     if (topBadge) {
       topBadge.textContent = String(n);
       topBadge.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+    const repTabBadge = document.getElementById('reportsTabLeaveBadge');
+    if (repTabBadge) {
+      repTabBadge.textContent = String(n);
+      repTabBadge.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+    const repCardBadge = document.getElementById('reportsCardLeaveBadge');
+    if (repCardBadge) {
+      repCardBadge.textContent = String(n);
+      repCardBadge.style.display = n > 0 ? 'inline-flex' : 'none';
     }
     const mobTopBadge = document.getElementById('btnMobileTopLeaveBadge');
     if (mobTopBadge) {
