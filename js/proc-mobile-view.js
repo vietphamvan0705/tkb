@@ -1054,7 +1054,27 @@
       return;
     }
 
-    const slots = state.slots;
+    function parseSlotSortMeta(sl, idx) {
+      let dateTs = Number.MAX_SAFE_INTEGER;
+      const rawD = String((sl && sl.date) || '').trim();
+      let m = rawD.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) {
+        dateTs = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)).getTime();
+      } else {
+        m = rawD.match(/(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+        if (m) dateTs = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10)).getTime();
+      }
+      const sNorm = stripVi((sl && sl.session) || '').toLowerCase();
+      const sessRank = sNorm.includes('sang') ? 0 : (sNorm.includes('chieu') ? 1 : (sNorm.includes('toi') ? 2 : 3));
+      const firstT = String((sl && (sl.workStart || sl.timeStart || sl.time || (Array.isArray(sl.subExams) && sl.subExams[0] ? (sl.subExams[0].startTime || sl.subExams[0].time || '') : ''))) || '');
+      const hm = firstT.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+      const startMins = hm ? (parseInt(hm[1], 10) * 60 + parseInt(hm[2], 10)) : 9999;
+      return { dateTs, sessRank, startMins, idx };
+    }
+    const slots = state.slots
+      .map((sl, idx) => ({ sl, meta: parseSlotSortMeta(sl, idx) }))
+      .sort((a, b) => (a.meta.dateTs - b.meta.dateTs) || (a.meta.sessRank - b.meta.sessRank) || (a.meta.startMins - b.meta.startMins) || (a.meta.idx - b.meta.idx))
+      .map((x) => x.sl);
     const assignedCnt = slots.filter((s) => hasAnyAssignedRooms(state.assignments && state.assignments[s.id])).length;
     const examTitle = _activePresetKey !== '__active__'
       ? `${_activePresetKey} • `

@@ -1456,6 +1456,11 @@
           const ws = String(slot.workStart || slot.timeStart || '').trim();
           const we = String(slot.workEnd || slot.timeEnd || '').trim();
           const timeRange = (ws && we) ? `${ws}–${we}` : (ws || we || '');
+          const sessNorm = stripVi(slot.session || '').toLowerCase();
+          const sessRank = sessNorm.includes('sang') ? 0 : (sessNorm.includes('chieu') ? 1 : (sessNorm.includes('toi') ? 2 : 3));
+          const firstTimeStr = ws || String(slot.time || (Array.isArray(slot.subExams) && slot.subExams[0] ? (slot.subExams[0].startTime || slot.subExams[0].time || '') : '') || '');
+          const hmMatch = firstTimeStr.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+          const startMins = hmMatch ? (parseInt(hmMatch[1], 10) * 60 + parseInt(hmMatch[2], 10)) : 9999;
           out.push({
             slot,
             state: st,
@@ -1463,6 +1468,8 @@
             isToday,
             isTomorrow,
             dateTs: d.getTime(),
+            sessRank,
+            startMins,
             dateLabel,
             title: slot.subject || slot.name || 'Buổi thi',
             session: slot.session || '',
@@ -1472,7 +1479,7 @@
         });
       } catch (_) {}
     });
-    out.sort((a, b) => (a.dateTs || 0) - (b.dateTs || 0));
+    out.sort((a, b) => ((a.dateTs || 0) - (b.dateTs || 0)) || (a.sessRank - b.sessRank) || (a.startMins - b.startMins));
     return out;
   }
 
@@ -2440,7 +2447,7 @@
             ? `🔄 <strong>${tmr.dayChanges.length} tiết</strong> dạy thay / học bù / đổi lịch`
             : '🔄 Chưa có phân công dạy thay / học bù';
           const examLines = tmr.dayExams.length
-            ? tmr.dayExams.map((ex) => `<div class="thc-tmr-line is-exam">📝 ${escapeHtml(ex)}</div>`).join('')
+            ? `<div class="thc-tmr-line is-exam"><div class="thc-abs-head">📝 Lịch thi (${tmr.dayExams.length} buổi):</div><div class="thc-abs-list">${tmr.dayExams.map((ex) => `<div class="thc-abs-item">• ${escapeHtml(ex)}</div>`).join('')}</div></div>`
             : '';
           const extraParts = [];
           if (tmr.dayObs && tmr.dayObs.length) extraParts.push(`🎯 ${tmr.dayObs.length} tiết dự giờ`);
@@ -3465,8 +3472,8 @@
       dayChanges.sort((x, y) => (x.sessOrder - y.sessOrder) || (x.periodOrder - y.periodOrder));
     }
 
-    // 3. Lịch coi thi trong ngày (quét cả 2 kho TKB & Độc lập, hỗ trợ mọi định dạng ngày YYYY-MM-DD / DD/MM/YYYY và subExams)
-    const dayExams = [];
+    // 3. Lịch coi thi trong ngày (quét cả 2 kho TKB & Độc lập, sắp xếp đúng Sáng -> Chiều -> Giờ bắt đầu)
+    const dayExamsRaw = [];
     const examSeen = new Set();
     [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((storageKey) => {
       try {
@@ -3511,10 +3518,22 @@
           if (roomCnt > 0) statParts.push(`${roomCnt} phòng`);
           if (hallCnt > 0) statParts.push(`${hallCnt} HL`);
           const statStr = statParts.length ? ` — ${statParts.join(', ')}` : ' — Chưa xếp phòng';
-          dayExams.push(`Buổi ${dayExams.length + 1}${sessTime ? ` (${sessTime})` : ''}: ${sl.subject || sl.name || 'Kiểm tra'}${statStr}`);
+          const sNorm = stripVi(sl.session || '').toLowerCase();
+          const sessRank = sNorm.includes('sang') ? 0 : (sNorm.includes('chieu') ? 1 : (sNorm.includes('toi') ? 2 : 3));
+          const hmM = (ws || String(sl.time || (Array.isArray(sl.subExams) && sl.subExams[0] ? (sl.subExams[0].startTime || sl.subExams[0].time || '') : '') || '')).match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+          const startMins = hmM ? (parseInt(hmM[1], 10) * 60 + parseInt(hmM[2], 10)) : 9999;
+          dayExamsRaw.push({
+            sessRank,
+            startMins,
+            sessTime,
+            subj: sl.subject || sl.name || 'Kiểm tra',
+            statStr
+          });
         });
       } catch (_) {}
     });
+    dayExamsRaw.sort((a, b) => (a.sessRank - b.sessRank) || (a.startMins - b.startMins));
+    const dayExams = dayExamsRaw.map((ex, i) => `Buổi ${i + 1}${ex.sessTime ? ` (${ex.sessTime})` : ''}: ${ex.subj}${ex.statStr}`);
 
     // 4. Lịch / Kế hoạch Dự giờ khớp thứ trong ngày
     const dayObs = [];
