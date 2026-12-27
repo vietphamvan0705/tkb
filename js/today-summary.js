@@ -684,8 +684,8 @@
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
         badgeText: 'Chủ Nhật',
-        countdownText: `☀️ Chủ Nhật — Nghỉ học • Hẹn Thứ Hai ${firstStartHm}`,
-        heroMain: '☀️ Chủ Nhật — Nghỉ học',
+        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn Thứ Hai ${firstStartHm}`,
+        heroMain: '☀️ Hôm nay: Nghỉ học',
         heroSub: `Hẹn Thứ Hai • ${firstStartHm}`,
         countdownTone: 'off'
       };
@@ -3216,13 +3216,17 @@
         </div>`
       : '';
 
+    const heroParts = String(heroMainText || '').match(/^((?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)\s*(.*)$/);
+    const heroIconTxt = heroParts ? heroParts[1] : '📅';
+    const heroCleanMain = heroParts && heroParts[2] ? heroParts[2] : heroMainText;
     const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-hero-banner tone-${countdownTone}">
           <div class="thc-hero-top">
+            <div class="thc-hero-ico" aria-hidden="true">${escapeHtml(heroIconTxt)}</div>
             <div class="thc-hero-left">
               <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
-              <div class="thc-hero-status">${escapeHtml(heroMainText)}</div>
+              <div class="thc-hero-status">${escapeHtml(heroCleanMain)}</div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
