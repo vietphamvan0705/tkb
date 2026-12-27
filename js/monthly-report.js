@@ -780,6 +780,7 @@
                 <th>Dạy bù</th>
                 <th>Coi thi</th>
                 <th>Dự giờ</th>
+                <th>Gửi</th>
               </tr>
             </thead>
             <tbody>
@@ -794,6 +795,7 @@
                   <td class="c${r.subMakeup ? ' v-teal' : ''}">${r.subMakeup || '—'}</td>
                   <td class="c${r.proctorCount ? ' v-amber' : ''}">${r.proctorCount || '—'}</td>
                   <td class="c${r.obsGiven ? ' v-green' : ''}">${r.obsGiven || '—'}</td>
+                  <td class="c"><button type="button" class="thc-remind-pill" data-mr-share-idx="${i}" title="Gửi tóm tắt cá nhân qua Zalo / Chép">📤</button></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -803,11 +805,14 @@
 
       const mobileCardsHtml = `
         <div class="mr-mobile-cards">
-          ${rows.map((r) => `
+          ${rows.map((r, i) => `
             <div class="mr-t-card">
               <div class="mr-t-card-head">
                 <span class="mr-t-name">${escapeHtml(r.fullName)}</span>
-                <span class="mr-t-dept">${escapeHtml(r.dept)}</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <span class="mr-t-dept">${escapeHtml(r.dept)}</span>
+                  <button type="button" class="thc-remind-pill" data-mr-share-idx="${i}" title="Gửi tóm tắt cá nhân qua Zalo / Chép">📤</button>
+                </span>
               </div>
               <div class="mr-t-stats">
                 <span>Nghỉ: <strong>${r.leaveTotal}</strong>${r.leaveTotal ? ` (${r.leavePersonal} VR, ${r.leaveBusiness} CT)` : ''}</span>
@@ -821,6 +826,27 @@
       `;
 
       listEl.innerHTML = tableHtml + mobileCardsHtml;
+      listEl.querySelectorAll('[data-mr-share-idx]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute('data-mr-share-idx'));
+          const r = rows[idx];
+          if (!r) return;
+          const periodLbl = `${formatViDate(data.fromIso)} – ${formatViDate(data.toIso)}`;
+          const msg = [
+            `📊 TỔNG HỢP CÁ NHÂN (${periodLbl}) — ${SCHOOL_NAME}`,
+            `• Giáo viên: Thầy/Cô ${r.fullName} (${r.dept})`,
+            `• Báo nghỉ: ${r.leaveTotal} buổi (${r.leavePersonal} việc riêng, ${r.leaveBusiness} công tác)`,
+            `• Dạy thay / Dạy bù: ${r.subTaught} tiết thay, ${r.subMakeup} tiết bù`,
+            `• Coi thi: ${r.proctorCount} buổi/ca`,
+            `• Dự giờ: ${r.obsGiven} tiết đi dự, ${r.obsReceived} tiết được dự`,
+            'Kính nhờ Thầy/Cô kiểm tra đối chiếu. Trân trọng!'
+          ].join('\n');
+          if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+            global.TkbReminderShare.shareReminderText(`Tổng hợp cá nhân — ${r.fullName}`, msg);
+          }
+        });
+      });
     }
 
     const btnExp = modal.querySelector('#btnMrExportExcel');

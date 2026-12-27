@@ -3278,13 +3278,24 @@
       </div>
     `;
 
+    // Thanh thông báo thông minh: "Việc cần xử lý" (tự ẩn khi không có việc tồn)
+    const pendingBarParts = [];
+    if (lvPending > 0) pendingBarParts.push(`${lvPending} đơn báo nghỉ chờ duyệt`);
+    if (alertCnt > 0) pendingBarParts.push(`${alertCnt} cảnh báo TKB/coi thi`);
+    const pendingSummaryBarHtml = pendingBarParts.length
+      ? `<button type="button" class="thc-pending-bar" id="btnThcPendingBar">
+          <span class="thc-pending-bar-txt">🔔 <strong>Cần xử lý:</strong> ${escapeHtml(pendingBarParts.join(' • '))}</span>
+          <span class="thc-pending-bar-arr">Mở ›</span>
+        </button>`
+      : '';
+
     const footMetaHtml = `
       <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
     `;
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
+      : `${schoolSearchHtml}${pendingSummaryBarHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -3298,6 +3309,16 @@
         switchHomeScopeWithAnim(nextScope);
       });
     });
+    const pendingBarBtn = card.querySelector('#btnThcPendingBar');
+    if (pendingBarBtn) {
+      pendingBarBtn.addEventListener('click', () => {
+        if (lvPending > 0 && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+          global.LeavePlanner.openModal();
+        } else {
+          goTab('audit');
+        }
+      });
+    }
     const quickLookupBtn = card.querySelector('#btnThcQuickLookup');
     if (quickLookupBtn) {
       quickLookupBtn.addEventListener('click', () => {

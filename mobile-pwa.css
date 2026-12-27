@@ -1816,9 +1816,9 @@
     font-weight: 700;
   }
   .thc-tmr-line.is-abs {
-    background: #fff7ed;
-    border-color: #fed7aa;
-    color: #9a3412;
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #9f1239;
     font-weight: 700;
   }
   .thc-tmr-line.is-extra {
@@ -2107,9 +2107,9 @@
     line-height: 1.35;
   }
   .thc-my-alert.is-abs {
-    background: #fff7ed;
-    border: 1px solid #fdba74;
-    color: #9a3412;
+    background: #fff1f2;
+    border: 1px solid #fda4af;
+    color: #9f1239;
   }
   .thc-my-alert.is-sub {
     background: #f5f3ff;
@@ -3078,8 +3078,8 @@
   border-color: #99f6e4;
 }
 .pmv-shift-row:nth-child(3n) {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: #f5f3ff;
+  border-color: #ddd6fe;
 }
 .pmv-shift-tag {
   font-size: 10.5px;
@@ -3094,7 +3094,7 @@
   background: #0d9488;
 }
 .pmv-shift-row:nth-child(3n) .pmv-shift-tag {
-  background: #d97706;
+  background: #7c3aed;
 }
 .pmv-shift-time {
   font-size: 11px;
@@ -8199,8 +8199,8 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-tag.is-red-soft { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 .mp-lv-tag.is-blue { background: #dbeafe; color: #1d4ed8; }
 .mp-lv-tag.is-purple { background: #f3e8ff; color: #6d28d9; }
-.mp-lv-tag.is-amber { background: #fef3c7; color: #92400e; }
-.mp-lv-tag.is-pending { background: #fef3c7; color: #92400e; }
+.mp-lv-tag.is-amber { background: #f5f3ff; color: #6d28d9; }
+.mp-lv-tag.is-pending { background: #ffe4e6; color: #9f1239; }
 .mp-lv-tag.is-green { background: #dcfce7; color: #166534; }
 .mp-lv-tag.is-teal { background: #ccfbf1; color: #0f766e; }
 .mp-lv-tag.is-muted { background: #e2e8f0; color: #475569; }
