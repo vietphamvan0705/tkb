@@ -3917,7 +3917,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
               <span>Báo cả khi GV tự rút / hủy ngày nghỉ</span>
             </label>
             <div class="mp-lv-field">
-              <label for="inpLvAlertEmails">Email nhận thông báo (có thể nhập nhiều email, cách nhau dấu phẩy)</label>
+              <label for="inpLvAlertEmails">Email nhận thông báo (nhiều email cách nhau dấu phẩy)</label>
               <input type="text" id="inpLvAlertEmails" class="mp-lv-input" value="${escapeQuickHtml(al.emails || '')}" placeholder="${escapeQuickHtml(defEmailHint)}" />
             </div>
             <div class="mp-lv-digest-box">
@@ -3935,7 +3935,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
               </div>
             </div>
             <details class="mp-lv-tg-details">
-              <summary>✈️ Tùy chọn thêm Telegram Bot (nổi chuông trong 1 giây)${al.hasTelegramBot ? ' — ✅ Đã cài' : ''}</summary>
+              <summary>✈️ Thêm Telegram Bot (báo chuông 1 giây)${al.hasTelegramBot ? ' — ✅ Đã cài' : ''}</summary>
               <div class="mp-lv-tg-body">
                 <div class="mp-lv-field">
                   <label for="inpLvTgToken">Telegram Bot Token ${al.hasTelegramBot ? `(đã lưu: ${escapeQuickHtml(al.telegramBotTokenMasked || '••••')})` : '(lấy từ @BotFather)'}</label>

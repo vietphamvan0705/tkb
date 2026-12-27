@@ -8752,3 +8752,26 @@ body.mp-kb-open #pmvPresetWrap {
   white-space: nowrap;
   cursor: pointer;
 }
+
+/* Chống rớt 1 chữ lẻ xuống dòng cuối trên mọi cỡ màn hình điện thoại */
+.mp-lv-set-title,
+.mp-lv-field label,
+.mp-lv-tg-details summary,
+.mp-lv-switch-row span,
+.cloud-sync-header h3,
+.cloud-sync-field,
+.thc-hero-status,
+.thc-card-title {
+  text-wrap: balance;
+}
+.mp-lv-set-desc,
+.mp-lv-warn-box,
+.cloud-sync-header p,
+.cloud-sync-msg,
+.cloud-sync-help li,
+.thc-hero-sub,
+.thc-card-sub,
+.thc-row-sub,
+.mp-ftr-txt {
+  text-wrap: pretty;
+}

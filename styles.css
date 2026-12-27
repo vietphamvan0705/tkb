@@ -7156,3 +7156,11 @@ tr:hover .proc-cell-actions,
   border-color: #fca5a5;
   color: #991b1b;
 }
+
+/* Chống rớt 1 chữ lẻ xuống dòng cuối ở tiêu đề, nhãn và đoạn mô tả */
+h1, h2, h3, h4, summary, label, .hero-title, .audit-health-title {
+  text-wrap: balance;
+}
+p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
+  text-wrap: pretty;
+}
