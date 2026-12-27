@@ -269,6 +269,10 @@
         overflow: hidden !important;
         box-sizing: border-box !important;
       }
+      body.in-iframe header {
+        position: relative !important;
+        top: auto !important;
+      }
       .header-inner {
         width: 100% !important;
         max-width: 100% !important;
@@ -648,7 +652,8 @@
         text-align: center !important;
       }
       main {
-        padding: 8px 8px 28px !important;
+        padding: 10px 8px 28px !important;
+        scroll-padding-top: 12px !important;
         width: 100% !important;
         max-width: 100vw !important;
         overflow-x: hidden !important;
@@ -666,7 +671,7 @@
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
       }
-      .board-card { padding: 5px !important; margin-bottom: 6px !important; box-shadow: none !important; }
+      .board-card { padding: 6px 5px 5px !important; margin-top: 2px !important; margin-bottom: 6px !important; box-shadow: none !important; }
       .cal-board { gap: 3px !important; }
       .cal-head-row,
       .cal-row {
