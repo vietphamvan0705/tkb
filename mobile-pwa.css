@@ -3703,11 +3703,12 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: flex-start !important;
     align-items: center !important;
   }
-  /* Khi đã có phiên TKB: gộp gọn thành 2 hàng (Hàng 1: Logo + Chọn TKB; Hàng 2: 4 nút kính mờ) */
+  /* Khi đã có phiên TKB: Hàng 1 gồm Logo + Ô chọn TKB (tự co giãn) + nút Tổng hợp cùng 1 hàng */
   .topbar.mp-has-session .brand {
     flex: 0 0 34px !important;
     width: 34px !important;
     gap: 0 !important;
+    order: 1 !important;
   }
   .topbar.mp-has-session .brand-info {
     display: none !important;
@@ -3718,8 +3719,43 @@ body.mp-kb-open #pmvPresetWrap {
   .topbar.mp-has-session .sess-topbar-wrap {
     order: 2 !important;
     width: auto !important;
-    flex: 1 1 calc(100% - 44px) !important;
+    flex: 1 1 0% !important;
     min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .topbar.mp-has-session .sess-topbar-select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  @media (max-width: 350px) {
+    .topbar.mp-has-session {
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+      gap: 5px 5px !important;
+    }
+    .topbar-mr-btn {
+      padding: 4px 7px !important;
+      font-size: 11px !important;
+    }
+  }
+  .topbar-mr-btn {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+    height: 32px !important;
+    padding: 4px 9px !important;
+    font-size: 11.5px !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    border-radius: 999px !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  .topbar:not(.mp-has-session) .topbar-mr-btn {
+    order: 2 !important;
+    width: auto !important;
   }
   .topbar-actions {
     display: none !important;
@@ -3795,6 +3831,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .topbar-center #btnCloudSyncTop {
     order: 4 !important;
+    flex: 1 1 calc(100% - 50px) !important;
   }
   .file-status-pill {
     display: none !important;

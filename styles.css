@@ -2474,11 +2474,33 @@ details.acc-card[open] summary {
 .sess-topbar-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
-  max-width: 100%;
-  flex: 0 1 auto;
+  gap: 6px;
+  min-width: 130px;
+  max-width: 340px;
+  flex: 1 1 200px;
   overflow: hidden;
+}
+
+.topbar-mr-btn {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  box-sizing: border-box;
+}
+.topbar-mr-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .sess-topbar-label {
@@ -2490,9 +2512,10 @@ details.acc-card[open] summary {
 }
 
 .sess-topbar-select {
-  max-width: 210px;
+  max-width: 100%;
   min-width: 0;
   width: 100%;
+  flex: 1 1 auto;
   padding: 4px 8px;
   border-radius: 9px;
   border: 1px solid #facc15;
