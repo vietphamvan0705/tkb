@@ -1616,36 +1616,41 @@
     style.id = 'subLogPortalCss';
     style.textContent = `
       .sl-backdrop {
-        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54); z-index: 9920;
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 9920;
         display: flex; align-items: center; justify-content: center; padding: 12px;
+        overscroll-behavior: none; touch-action: none;
       }
       .sl-panel {
-        width: min(1020px, 100%); max-height: min(90vh, 840px);
+        width: min(1020px, 100%); max-height: min(92vh, 860px);
         background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px;
         box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
         display: flex; flex-direction: column; overflow: hidden;
+        touch-action: auto;
       }
       .sl-head {
-        padding: 12px 15px; background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff;
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 9px 12px; background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
       }
-      .sl-head strong { font-size: 15px; font-weight: 700; display: block; }
-      .sl-head-sub { font-size: 11.5px; opacity: 0.9; display: block; margin-top: 2px; }
-      .sl-head-acts { display: flex; gap: 6px; flex-shrink: 0; }
+      .sl-head strong { font-size: 14px; font-weight: 700; display: block; line-height: 1.2; }
+      .sl-head-sub { font-size: 10.6px; opacity: 0.9; display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72vw; }
+      .sl-head-acts { display: flex; gap: 5px; flex-shrink: 0; }
       .sl-icon-btn {
-        width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.4);
+        width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.4);
         background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700; cursor: pointer;
       }
       .sl-tabs {
-        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
-        padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+        padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
       }
       .sl-tab {
-        min-height: 36px; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5e1;
-        background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        min-height: 30px; padding: 4px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #334155; font-size: 11.8px; font-weight: 700; cursor: pointer;
       }
       .sl-tab.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
-      .sl-body { padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+      .sl-body {
+        padding: 8px 10px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+      }
       .sl-toolbar { display: flex; flex-direction: column; gap: 7px; width: 100%; }
       .sl-wk-nav {
         display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%;
@@ -1664,13 +1669,13 @@
         background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #1e3a8a; color: #ffffff;
         box-shadow: 0 2px 7px rgba(29, 78, 216, 0.28);
       }
-      .sl-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .sl-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .sl-kpi {
-        padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
-        display: flex; flex-direction: column; gap: 2px;
+        padding: 5px 9px; border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc;
+        display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px;
       }
-      .sl-kpi span { font-size: 11.5px; color: #475569; font-weight: 600; }
-      .sl-kpi strong { font-size: 18px; font-weight: 700; }
+      .sl-kpi span { font-size: 11px; color: #475569; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sl-kpi strong { font-size: 15px; font-weight: 700; flex-shrink: 0; }
       .sl-kpi.is-blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
       .sl-kpi.is-teal { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
       .sl-kpi.is-violet { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
@@ -1681,8 +1686,8 @@
         flex: 1 1 0; min-width: max-content; justify-content: center; text-align: center; white-space: nowrap;
       }
       .sl-input {
-        width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 9px;
-        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 13.5px;
+        width: 100%; min-height: 32px; padding: 4px 9px; border-radius: 8px;
+        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 13px;
       }
       .sl-table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
       .sl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -1753,8 +1758,9 @@
         .sl-date-pair { grid-template-columns: 1fr; gap: 6px; }
         .sl-scope-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
         .sl-pill-btn { padding: 5px 2px; font-size: 11px; }
-        .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-        .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 6px 6px; font-size: 12px; }
+        .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+        .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 5px 6px; font-size: 11.8px; }
+        .sl-actions-bar > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .sl-table-wrap { display: none; }
         .sl-cards-wrap { display: flex; }
         .sl-input { font-size: 16px; }
@@ -1764,9 +1770,16 @@
     document.head.appendChild(style);
   }
 
+  let _slPrevHtmlOv = '';
+  let _slPrevBodyOv = '';
+  let _slEscHandler = null;
+
   function closeModal() {
     if (st.modalEl) { st.modalEl.remove(); st.modalEl = null; }
     if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
+    if (_slEscHandler) { document.removeEventListener('keydown', _slEscHandler); _slEscHandler = null; }
+    document.documentElement.style.overflow = _slPrevHtmlOv;
+    document.body.style.overflow = _slPrevBodyOv;
   }
 
   function openModal(initialTab) {
@@ -1801,8 +1814,22 @@
     `;
     document.body.appendChild(backdrop);
     st.modalEl = backdrop;
+    _slPrevHtmlOv = document.documentElement.style.overflow || '';
+    _slPrevBodyOv = document.body.style.overflow || '';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    _slEscHandler = (e) => {
+      if (e.key === 'Escape') {
+        if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
+        else closeModal();
+      }
+    };
+    document.addEventListener('keydown', _slEscHandler);
 
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+    // Không tự đóng khi click vùng tối — chỉ đóng bằng nút X hoặc phím ESC
+    backdrop.addEventListener('touchmove', (e) => {
+      if (e.target === backdrop) e.preventDefault();
+    }, { passive: false });
     backdrop.querySelector('#btnSlClose')?.addEventListener('click', closeModal);
     backdrop.querySelector('#btnSlRefresh')?.addEventListener('click', () => refreshData({ force: true }));
     backdrop.querySelectorAll('.sl-tab').forEach((b) => {
