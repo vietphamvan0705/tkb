@@ -5586,13 +5586,16 @@ body.mp-kb-open #pmvPresetWrap {
   #virtualLocationsModal .modal-card-lg,
   #unusualNamesModal .modal-card-lg,
   .cloud-sync-modal {
-    width: calc(100vw - 16px) !important;
-    max-width: calc(100vw - 16px) !important;
+    width: 100% !important;
+    max-width: calc(100vw - 12px) !important;
     min-width: 0 !important;
     max-height: 90dvh !important;
     overflow-y: auto !important;
     border-radius: 14px !important;
     box-sizing: border-box !important;
+  }
+  .cloud-sync-backdrop {
+    padding: 6px !important;
   }
 
   /* Bảng cuộn ngang mượt, không phá khung trang */
