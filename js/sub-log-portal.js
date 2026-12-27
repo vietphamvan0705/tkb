@@ -1298,8 +1298,8 @@
           <button type="button" class="sl-pill-btn" id="btnSlSumThisMon">Tháng này</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumSem">Học kỳ</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumAll">Tất cả</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="background:#0f766e;border-color:#0f766e;">📊 Xuất Excel 2 Sheet</button>
         </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="width:100%;justify-content:center;background:#0f766e;border-color:#0f766e;">📊 Xuất Excel 2 Sheet</button>
       </div>
       ${tableHtml}
     `;
@@ -1734,8 +1734,9 @@
       .sl-link-box { padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; color: #1e40af; word-break: break-all; }
       .sl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; }
       .sl-sum-bar { display: flex; flex-direction: column; gap: 8px; }
-      .sl-date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .sl-date-pair label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; }
+      .sl-date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+      .sl-date-pair label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; min-width: 0; }
+      .sl-date-pair input { min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box; }
       .mp-web-sublog-top-btn {
         flex-shrink: 0; background: rgba(255,255,255,0.2) !important; color: #ffffff !important;
         border: 1.5px solid rgba(255,255,255,0.55) !important; font-weight: 700 !important;
@@ -1748,6 +1749,11 @@
         .sl-panel { max-height: 94vh; border-radius: 14px; }
         .sl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .sl-filter-row { grid-template-columns: 1fr; }
+        .sl-date-pair { grid-template-columns: 1fr; gap: 6px; }
+        .sl-scope-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .sl-pill-btn { padding: 5px 2px; font-size: 11px; }
+        .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 6px 6px; font-size: 12px; }
         .sl-table-wrap { display: none; }
         .sl-cards-wrap { display: flex; }
         .sl-input { font-size: 16px; }
