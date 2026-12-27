@@ -779,8 +779,8 @@
 .duty-list-row.subj-tech .duty-cell-subj { color: #0e7490; }
 .duty-list-row.subj-act  { background: #f0fdfa; border-color: #5eead4; border-left-color: #0d9488; }
 .duty-list-row.subj-act  .duty-cell-subj { color: #0f766e; }
-.duty-list-row.subj-ontn { background: #fffbeb; border-color: #fbbf24; border-left-color: #d97706; }
-.duty-list-row.subj-ontn .duty-cell-subj { color: #b45309; }
+.duty-list-row.subj-ontn { background: #f5f3ff; border-color: #c4b5fd; border-left-color: #7c3aed; }
+.duty-list-row.subj-ontn .duty-cell-subj { color: #5b21b6; }
 .duty-list-row.is-changed {
   box-shadow: inset 0 0 0 1px #0284c7;
 }
@@ -924,8 +924,8 @@
 .duty-cell.subj-tech .duty-cell-subj { color: #0e7490; }
 .duty-cell.subj-act  { background: #f0fdfa; border-color: #5eead4; border-left-color: #0d9488; }
 .duty-cell.subj-act  .duty-cell-subj { color: #0f766e; }
-.duty-cell.subj-ontn { background: #fffbeb; border-color: #fbbf24; border-left-color: #d97706; }
-.duty-cell.subj-ontn .duty-cell-subj { color: #b45309; }
+.duty-cell.subj-ontn { background: #f5f3ff; border-color: #c4b5fd; border-left-color: #7c3aed; }
+.duty-cell.subj-ontn .duty-cell-subj { color: #5b21b6; }
 .duty-cell.is-changed {
   box-shadow: inset 0 0 0 1px #0284c7;
 }
@@ -1349,8 +1349,8 @@
     border-color: #bfdbfe;
   }
   .thc-card.thc-exam-card {
-    background: #fffbeb;
-    border-color: #fde68a;
+    background: #fff1f2;
+    border-color: #fecdd3;
   }
   .thc-card.thc-tmr-box {
     background: #f5f7ff;
@@ -1855,9 +1855,9 @@
     opacity: 0.85;
     padding-left: 11px;
   }
-  /* Khung thẻ riêng: Lịch thi sắp tới trên Tab Hôm nay */
+  /* Khung thẻ riêng: Lịch thi sắp tới trên Tab Hôm nay (Rose dịu) */
   .thc-sec-head.is-exam {
-    background: linear-gradient(135deg, #b45309, #d97706);
+    background: linear-gradient(135deg, #be123c, #e11d48);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -1870,7 +1870,7 @@
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.96);
-    color: #92400e;
+    color: #9f1239;
     font-size: 11.5px;
     font-weight: 700;
     font-family: inherit;
@@ -2557,9 +2557,9 @@
     box-sizing: border-box;
   }
   .thc-my-pin-btn {
-    border: 1px solid #f59e0b;
-    background: #fffbeb;
-    color: #92400e;
+    border: 1px solid #5eead4;
+    background: #f0fdfa;
+    color: #0f766e;
     font-size: 11.5px;
     font-weight: 700;
     min-height: 36px;
@@ -2878,9 +2878,9 @@
   .thc-cell.is-busy.subj-act  .thc-cell-cls { color: #134e4a; }
   .thc-cell.is-busy.subj-act  .thc-cell-subj { color: #0f766e; }
 
-  .thc-cell.is-busy.subj-ontn { background: #fef3c7; border-color: #fbbf24; border-left-color: #d97706; }
-  .thc-cell.is-busy.subj-ontn .thc-cell-cls { color: #78350f; }
-  .thc-cell.is-busy.subj-ontn .thc-cell-subj { color: #b45309; }
+  .thc-cell.is-busy.subj-ontn { background: #f5f3ff; border-color: #c4b5fd; border-left-color: #7c3aed; }
+  .thc-cell.is-busy.subj-ontn .thc-cell-cls { color: #4c1d95; }
+  .thc-cell.is-busy.subj-ontn .thc-cell-subj { color: #5b21b6; }
 
   /* Trạng thái giờ thực tế: vẫn rõ chữ, nổi bật tiết đang dạy & sắp tới */
   .thc-cell.is-busy.st-past {
