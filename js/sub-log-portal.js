@@ -1653,10 +1653,16 @@
       .sl-scope-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; width: 100%; }
       .sl-pill-btn {
         flex: 1 1 0; min-width: 0; padding: 5px 8px; border-radius: 999px; border: 1px solid #cbd5e1;
-        background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+        background: #ffffff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
         text-align: center; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.08s, box-shadow 0.14s;
       }
-      .sl-pill-btn.active { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+      .sl-pill-btn:active { transform: scale(0.97); }
+      .sl-pill-btn:hover:not(.active) { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+      .sl-pill-btn.active {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #1e3a8a; color: #ffffff;
+        box-shadow: 0 2px 7px rgba(29, 78, 216, 0.28);
+      }
       .sl-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
       .sl-kpi {
         padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
