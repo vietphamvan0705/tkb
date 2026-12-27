@@ -2309,18 +2309,102 @@
       ? `${shortNames[0]} &amp; ${shortNames[1]}`
       : `${shortNames[0]}, ${shortNames[1]} (+${shortNames.length - 2})`;
 
+    const getDateForDowInCurrentWeek = (d) => {
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const curDow = base.getDay();
+      const monOffset = curDow === 0 ? 1 : (1 - curDow); // CN -> sang tuần kế tiếp
+      return new Date(base.getFullYear(), base.getMonth(), base.getDate() + monOffset + (d - 1));
+    };
+
+    const parseTimeRangeMins = (raw) => {
+      const s = String(raw || '');
+      const matches = s.match(/(\d{1,2}):(\d{2})/g);
+      if (!matches || !matches.length) return null;
+      const toM = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+      const st = toM(matches[0]);
+      const en = matches.length >= 2 ? toM(matches[1]) : (st + 90);
+      return en > st ? { st, en } : { st, en: st + 90 };
+    };
+
+    const markBusyRange = (busyS, busyC, sessionLabel, timeRange) => {
+      const sNorm = stripVi(sessionLabel || '');
+      const wantS = !sNorm || sNorm.includes('sang') || sNorm.includes('ca ngay');
+      const wantC = !sNorm || sNorm.includes('chieu') || sNorm.includes('ca ngay');
+      if (timeRange) {
+        for (let p = 1; p <= 5; p++) {
+          const m = getPeriodStartEndMins(false, p);
+          if (m && m.start < timeRange.en && m.end > timeRange.st) busyS.add(p);
+          const a = getPeriodStartEndMins(true, p);
+          if (a && a.start < timeRange.en && a.end > timeRange.st) busyC.add(p);
+        }
+      } else {
+        if (wantS) for (let p = 1; p <= 5; p++) busyS.add(p);
+        if (wantC) for (let p = 1; p <= 5; p++) busyC.add(p);
+      }
+    };
+
+    let obsLogsCache = [];
+    try {
+      const rawObs = localStorage.getItem('fet_observation_log_v1');
+      if (rawObs) obsLogsCache = JSON.parse(rawObs) || [];
+    } catch (_) {}
+
+    let anyExcludedExam = false;
+    let anyExcludedObs = false;
+
     const calcCommonForDay = (d) => {
       const busyS = new Set();
       const busyC = new Set();
       const subOpt = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
+      const targetDt = viewMode === 'tomorrow'
+        ? new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 1)
+        : (viewMode === 'today' ? new Date() : getDateForDowInCurrentWeek(d));
+      const targetTs = new Date(targetDt.getFullYear(), targetDt.getMonth(), targetDt.getDate()).getTime();
+
       teaPins.forEach((k) => {
+        const info = resolveTeacherEntry(ctx, k);
         const sch = buildTeacherDaySchedule(ctx, k, d, null, 'future', subOpt);
         (sch.sang || []).forEach((it) => busyS.add(it.pNum));
         (sch.chieu || []).forEach((it) => busyC.add(it.pNum));
+
+        // Trừ lịch coi thi (Phòng thi GT1/GT2 & Giám sát hành lang)
+        const exList = collectPersonalUpcomingExams([k]).filter((ex) => ex.dTs === targetTs);
+        if (exList.length) {
+          anyExcludedExam = true;
+          exList.forEach((ex) => {
+            markBusyRange(busyS, busyC, ex.session, parseTimeRangeMins(ex.timeLabel));
+          });
+        }
+
+        // Trừ lịch đi dự giờ / được dự giờ
+        if (Array.isArray(obsLogsCache) && obsLogsCache.length) {
+          obsLogsCache.forEach((lg) => {
+            if (!lg || !matchDayLabelWithDow(lg.dayLabel, d)) return;
+            const hitTarget = lg.targetName && namesMatchTeacher(lg.targetName, info);
+            const hitObs = Array.isArray(lg.observers) && lg.observers.some((o) => namesMatchTeacher(o, info));
+            if (!hitTarget && !hitObs) return;
+            const pMatch = String(lg.periodLabel || lg.period || '').match(/(\d+)/);
+            const pNum = pMatch ? Number(pMatch[1]) : 0;
+            const sNorm = stripVi(lg.sessLabel || lg.session || '');
+            if (pNum >= 1 && pNum <= 5) {
+              anyExcludedObs = true;
+              if (sNorm.includes('chieu')) busyC.add(pNum);
+              else busyS.add(pNum);
+            }
+          });
+        }
       });
       const freeS = [1, 2, 3, 4, 5].filter((p) => !busyS.has(p));
       const freeC = [1, 2, 3, 4, 5].filter((p) => !busyC.has(p));
       return { freeS, freeC };
+    };
+
+    const buildExcludedNote = () => {
+      const parts = [];
+      if (anyExcludedExam) parts.push('coi thi');
+      if (anyExcludedObs) parts.push('dự giờ');
+      return parts.length ? `<div class="thc-cf-note" style="font-size:11px;color:#64748b;margin-top:4px;">Đã trừ giờ bận: ${parts.join(', ')}</div>` : '';
     };
 
     if (viewMode === 'week') {
@@ -2343,6 +2427,7 @@
       return `<div class="thc-common-free-box is-week">
         <div class="thc-cf-head">🤝 Giờ rảnh chung (${pairLabel})</div>
         <div class="thc-cf-week-list">${rows.join('')}</div>
+        ${buildExcludedNote()}
       </div>`;
     }
 
@@ -2362,6 +2447,7 @@
     return `<div class="thc-common-free-box">
       <div class="thc-cf-head">🤝 Rảnh chung (${pairLabel})</div>
       <div class="thc-cf-pills">${bodyHtml}</div>
+      ${buildExcludedNote()}
     </div>`;
   }
 
