@@ -1645,13 +1645,16 @@
       }
       .sl-tab.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
       .sl-body { padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-      .sl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-      .sl-wk-nav { display: flex; align-items: center; gap: 8px; }
-      .sl-wk-title { font-size: 13.5px; color: #1e3a8a; }
-      .sl-scope-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .sl-toolbar { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+      .sl-wk-nav {
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%;
+      }
+      .sl-wk-title { font-size: 13.5px; color: #1e3a8a; text-align: center; }
+      .sl-scope-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; width: 100%; }
       .sl-pill-btn {
-        padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc;
-        color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+        flex: 1 1 0; min-width: 0; padding: 5px 8px; border-radius: 999px; border: 1px solid #cbd5e1;
+        background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+        text-align: center; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
       }
       .sl-pill-btn.active { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
       .sl-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1666,7 +1669,10 @@
       .sl-kpi.is-violet { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
       .sl-kpi.is-rose { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
       .sl-filter-row { display: grid; grid-template-columns: 220px 1fr; gap: 8px; }
-      .sl-actions-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+      .sl-actions-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; width: 100%; }
+      .sl-actions-bar > .btn {
+        flex: 1 1 0; min-width: max-content; justify-content: center; text-align: center; white-space: nowrap;
+      }
       .sl-input {
         width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 9px;
         border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 13.5px;
