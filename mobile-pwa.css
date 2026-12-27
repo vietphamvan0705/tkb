@@ -1213,12 +1213,15 @@
     to { opacity: 1; transform: translateX(0); }
   }
   .thc-sec-head.is-todo {
-    background: linear-gradient(135deg, #2d62c4, #3b7be6);
+    background: linear-gradient(135deg, #0f766e, #14b8a6);
     border-bottom-color: transparent;
     border-left: none;
   }
   .thc-sec-head.is-todo .thc-sec-title {
     color: #ffffff;
+  }
+  .thc-sec-head.is-todo .thc-link-pill {
+    color: #0f766e;
   }
   .thc-sec-head .thc-link-pill {
     background: rgba(255, 255, 255, 0.94);
@@ -1332,20 +1335,45 @@
     color: #ffffff;
     box-sizing: border-box;
   }
+  /* Phân tách màu nền từng khung lớn rõ ràng, dịu mắt, viền 1px solid đồng đều */
+  .thc-card.thc-my-box {
+    background: #f0f7ff;
+    border-color: #bfdbfe;
+  }
+  .thc-card.thc-todo-card {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+  }
+  .thc-card.thc-ops-card {
+    background: #f4f8ff;
+    border-color: #bfdbfe;
+  }
+  .thc-card.thc-exam-card {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .thc-card.thc-tmr-box {
+    background: #f5f7ff;
+    border-color: #c7d2fe;
+  }
+  .thc-card.thc-wkcheck-card {
+    background: #f0fdf4;
+    border-color: #a7f3d0;
+  }
   .thc-sec-head.is-personal {
-    background: linear-gradient(135deg, #2d62c4, #3b7be6);
+    background: linear-gradient(135deg, #1d4ed8, #3b82f6);
   }
   .thc-sec-head.is-personal .thc-sec-title {
     color: #ffffff;
   }
   .thc-sec-head.is-school {
-    background: linear-gradient(135deg, #2d62c4, #3b7be6);
+    background: linear-gradient(135deg, #1e40af, #2563eb);
   }
   .thc-sec-head.is-school .thc-sec-title {
     color: #ffffff;
   }
   .thc-sec-head.is-tomorrow {
-    background: linear-gradient(135deg, #4357c9, #5b6ee1);
+    background: linear-gradient(135deg, #4338ca, #6366f1);
   }
   .thc-sec-head.is-tomorrow .thc-sec-title {
     color: #ffffff;
@@ -1798,28 +1826,38 @@
     border-color: #ddd6fe;
     color: #5b21b6;
   }
+  .thc-tmr-line.is-duty,
+  .thc-tmr-line.is-sub,
+  .thc-tmr-line.is-extra {
+    padding-left: 30px;
+    text-indent: -20px;
+  }
   .thc-abs-head {
     font-weight: 700;
     margin-bottom: 3px;
+    padding-left: 20px;
+    text-indent: -20px;
   }
   .thc-abs-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding-left: 4px;
+    padding-left: 20px;
   }
   .thc-abs-item {
     font-weight: 600;
     line-height: 1.38;
+    padding-left: 11px;
+    text-indent: -11px;
   }
   .thc-abs-more {
     font-size: 11px;
     opacity: 0.85;
-    padding-left: 8px;
+    padding-left: 11px;
   }
   /* Khung thẻ riêng: Lịch thi sắp tới trên Tab Hôm nay */
   .thc-sec-head.is-exam {
-    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    background: linear-gradient(135deg, #b45309, #d97706);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -1832,7 +1870,7 @@
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.96);
-    color: #3730a3;
+    color: #92400e;
     font-size: 11.5px;
     font-weight: 700;
     font-family: inherit;
