@@ -496,21 +496,85 @@
     });
   }
 
+  let _syncPillTimer = null;
+  function ensureSyncPill() {
+    if (!document.getElementById('tkbSyncPillCss')) {
+      const stEl = document.createElement('style');
+      stEl.id = 'tkbSyncPillCss';
+      stEl.textContent = `
+        .tkb-sync-pill {
+          position: fixed; left: 50%; bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+          transform: translateX(-50%); z-index: 9600; pointer-events: none;
+          display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+          padding: 4px 12px; border-radius: 999px; background: rgba(239, 246, 255, 0.96);
+          border: 1px solid #bfdbfe; color: #1e40af; font-size: 11.4px; font-weight: 700;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+        }
+        .tkb-sync-pill.is-ok { background: rgba(240, 253, 250, 0.97); border-color: #99f6e4; color: #0f766e; }
+        .tkb-sync-dot {
+          width: 7px; height: 7px; border-radius: 999px; background: #2563eb;
+          animation: tkbSyncPulse 1s ease-in-out infinite;
+        }
+        .tkb-sync-pill.is-ok .tkb-sync-dot { background: #0d9488; animation: none; }
+        @keyframes tkbSyncPulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+      `;
+      document.head.appendChild(stEl);
+    }
+    let pill = document.getElementById('tkbSyncPill');
+    if (!pill && document.body) {
+      pill = document.createElement('div');
+      pill.id = 'tkbSyncPill';
+      pill.className = 'tkb-sync-pill';
+      pill.style.display = 'none';
+      pill.innerHTML = '<span class="tkb-sync-dot"></span><span class="tkb-sync-txt">Đang cập nhật dữ liệu mới...</span>';
+      document.body.appendChild(pill);
+    }
+    return pill;
+  }
+
+  function showSyncPill(text, tone, autoHideMs) {
+    const pill = ensureSyncPill();
+    if (!pill) return;
+    if (_syncPillTimer) { clearTimeout(_syncPillTimer); _syncPillTimer = null; }
+    const txtEl = pill.querySelector('.tkb-sync-txt');
+    if (txtEl) txtEl.textContent = text;
+    pill.classList.toggle('is-ok', tone === 'ok');
+    pill.style.display = 'inline-flex';
+    if (autoHideMs > 0) {
+      _syncPillTimer = setTimeout(() => { pill.style.display = 'none'; }, autoHideMs);
+    }
+  }
+
+  function hideSyncPill() {
+    if (_syncPillTimer) { clearTimeout(_syncPillTimer); _syncPillTimer = null; }
+    const pill = document.getElementById('tkbSyncPill');
+    if (pill) pill.style.display = 'none';
+  }
+
   async function autoCheckCloudSilently(forceCheck) {
     const cfg = loadCfg();
     if (!cfg.url || !cfg.token || cfg.token.length < 6) return;
     const now = Date.now();
     if (!forceCheck && now - _lastAutoCheckAt < 60000) return;
     _lastAutoCheckAt = now;
+    if (forceCheck) showSyncPill('Đang cập nhật dữ liệu mới...', 'info', 0);
     try {
       const res = await callApi(cfg, { action: 'syncStatus' });
-      if (!res || !res.ok || !res.hasData) return;
+      if (!res || !res.ok || !res.hasData) {
+        if (forceCheck) hideSyncPill();
+        return;
+      }
       if (Number(res.version || 0) > Number(cfg.lastVersion || 0)) {
         _remoteNewMeta = res;
         setDotState('remoteNew', `Trên Cloud có bản mới v${res.version} — bấm để tải về`);
         showRemoteUpdateBanner(res);
+        if (forceCheck) showSyncPill(`⬇ Có dữ liệu mới (v${res.version}) trên Cloud`, 'info', 2200);
+      } else if (forceCheck) {
+        showSyncPill('✓ Đã cập nhật dữ liệu mới nhất', 'ok', 1500);
       }
-    } catch (_) {}
+    } catch (_) {
+      if (forceCheck) hideSyncPill();
+    }
   }
 
   function installDirtyListeners() {
