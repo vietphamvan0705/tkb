@@ -105,7 +105,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 9px 11px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   font-size: 13.5px;
   color: #0f172a;
@@ -169,7 +169,7 @@
   width: min(460px, calc(100vw - 24px));
   background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
   color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 14px;
   padding: 12px 14px;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.35);
@@ -225,7 +225,7 @@
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   font-weight: 700;
   width: 28px;
   height: 28px;
@@ -270,7 +270,7 @@
   gap: 8px;
 }
 .today-qbtn {
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
   font-size: 13px;
@@ -317,7 +317,7 @@
   position: absolute;
   box-sizing: border-box;
   background: rgba(37, 99, 235, 0.08);
-  border: 1.5px solid rgba(37, 99, 235, 0.55);
+  border: 1px solid rgba(37, 99, 235, 0.55);
   border-radius: 4px;
 }
 .tkb-ov-col-tag {
@@ -343,12 +343,12 @@
 }
 .tkb-ov-cell.is-live {
   background: rgba(239, 68, 68, 0.14);
-  border: 1.5px solid #dc2626;
+  border: 1px solid #dc2626;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
 }
 .tkb-ov-cell.is-next {
   background: rgba(16, 185, 129, 0.1);
-  border: 1.5px solid #059669;
+  border: 1px solid #059669;
 }
 
 /* ---- Hộp Tra cứu tức thời GV / Lớp đang ở đâu (Global Quick Search) ---- */
@@ -451,8 +451,8 @@
   padding: 0 2px;
 }
 .gqs-item {
-  border: 1.5px solid #cbd5e1;
-  border-left: 1.5px solid #64748b;
+  border: 1px solid #cbd5e1;
+  border-left: 1px solid #64748b;
   border-radius: 10px;
   padding: 8px 10px;
   background: #f8fafc;
@@ -551,7 +551,7 @@
   min-height: 36px !important;
   padding: 5px 8px !important;
   border-radius: 9px !important;
-  border: 1.5px solid #93c5fd !important;
+  border: 1px solid #93c5fd !important;
   background: #eff6ff !important;
   color: #1e3a8a !important;
   font-size: 12.5px !important;
@@ -789,7 +789,7 @@
   height: 20px;
   min-width: 20px;
   border-radius: 999px;
-  border: 1.5px solid #94a3b8;
+  border: 1px solid #94a3b8;
   background: #ffffff;
   color: #ffffff;
   font-size: 12px;
@@ -1111,7 +1111,7 @@
     width: 100%;
     padding: 4px;
     background: #ffffff;
-    border: 1.5px solid #cbd5e1;
+    border: 1px solid #cbd5e1;
     border-radius: 14px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     box-sizing: border-box;
@@ -1298,7 +1298,7 @@
   /* Thẻ phân khu trắng sắc nét nổi hẳn trên nền #e2e8f0, có dải tiêu đề đậm rõ */
   .thc-card {
     background: #ffffff;
-    border: 1.5px solid #b8d0f2;
+    border: 1px solid #b8d0f2;
     border-radius: 14px;
     padding: 0;
     overflow: hidden;
@@ -1575,8 +1575,8 @@
   /* Banner cảnh báo Lịch thi hôm nay / ngày mai (tự ẩn khi không có thi) */
   .thc-exam-box {
     background: #eef2ff;
-    border: 1.5px solid #a5b4fc;
-    border-left: 1.5px solid #4338ca;
+    border: 1px solid #a5b4fc;
+    border-left: 1px solid #4338ca;
     border-radius: 10px;
     padding: 7px 9px;
     display: flex;
@@ -1869,7 +1869,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     background: #e8f0fe;
-    border: 1.5px solid #bfd4f8;
+    border: 1px solid #bfd4f8;
     border-radius: 11px;
     padding: 3px;
     gap: 4px;
@@ -2032,7 +2032,7 @@
   .thc-common-free-box {
     margin-top: 6px;
     background: #ffffff;
-    border: 1.5px solid #b8d0f2;
+    border: 1px solid #b8d0f2;
     border-radius: 12px;
     padding: 0;
     overflow: hidden;
@@ -2205,7 +2205,7 @@
   .thc-todo-input {
     flex: 1 1 auto;
     min-width: 0;
-    border: 1.5px solid #6ee7b7;
+    border: 1px solid #6ee7b7;
     background: #ffffff;
     color: #0f172a;
     border-radius: 8px;
@@ -2342,7 +2342,7 @@
     color: #1e293b;
     background: #ffffff;
     border: 1px solid #ddd6fe;
-    border-left: 1.5px solid #7c3aed;
+    border-left: 1px solid #7c3aed;
     border-radius: 7px;
     padding: 5px 8px;
     line-height: 1.35;
@@ -2371,7 +2371,7 @@
     box-sizing: border-box;
   }
   .thc-my-pin-btn {
-    border: 1.5px solid #f59e0b;
+    border: 1px solid #f59e0b;
     background: #fffbeb;
     color: #92400e;
     font-size: 11.5px;
@@ -2435,7 +2435,7 @@
   }
   .thc-my-item {
     background: #ffffff;
-    border: 1.5px solid #b8d0f2;
+    border: 1px solid #b8d0f2;
     border-radius: 12px;
     padding: 0;
     overflow: hidden;
@@ -2609,7 +2609,7 @@
   }
   .thc-grid-row.is-today-row {
     background: #fffbeb;
-    border: 1.5px solid #f59e0b;
+    border: 1px solid #f59e0b;
     border-radius: 8px;
     padding: 2px;
     box-sizing: border-box;
@@ -2655,7 +2655,7 @@
   .thc-cell.is-busy {
     background: #dbeafe;
     border: 1px solid #93c5fd;
-    border-left: 1.5px solid #2563eb;
+    border-left: 1px solid #2563eb;
     color: #1e3a8a;
     cursor: pointer;
   }
@@ -2729,12 +2729,12 @@
     box-shadow: inset 0 0 0 1px #0284c7;
   }
   .thc-cell.is-busy.st-next {
-    border: 1.5px solid #2563eb !important;
+    border: 1px solid #2563eb !important;
     border-left-width: 3.5px !important;
   }
   .thc-cell.is-busy.st-now {
     background: #dc2626 !important;
-    border: 1.5px solid #991b1b !important;
+    border: 1px solid #991b1b !important;
     border-left: 3.5px solid #7f1d1d !important;
     color: #ffffff !important;
     opacity: 1 !important;
@@ -2905,7 +2905,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  border: 1.5px solid #c7d2fe;
+  border: 1px solid #c7d2fe;
   background: #f5f3ff;
   color: #4338ca;
   font-size: 12px;
@@ -3030,7 +3030,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .pmv-mode-btn,
 .pmv-tab-btn {
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
   border-radius: 10px;
@@ -3066,41 +3066,50 @@ body.mp-kb-open #pmvPresetWrap {
 .pmv-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 .pmv-slot-card {
   width: 100%;
   text-align: left;
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  border-left: 1.5px solid #6366f1;
+  border: 1px solid #b8d0f2;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 .pmv-slot-card.is-done {
-  border-left-color: #059669;
+  border-color: #99f6e4;
 }
 .pmv-slot-top {
   display: flex;
   align-items: center;
   gap: 7px;
+  padding: 8px 11px;
+  background: linear-gradient(135deg, #2d62c4, #3b7be6);
+  color: #ffffff;
+}
+.pmv-slot-card.is-done .pmv-slot-top {
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
 }
 .pmv-slot-idx {
   font-size: 11px;
   font-weight: 700;
-  color: #475569;
-  background: #f1f5f9;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.36);
   padding: 2px 7px;
   border-radius: 999px;
   flex-shrink: 0;
 }
 .pmv-slot-title {
   font-size: 13.5px;
-  color: #0f172a;
+  font-weight: 700;
+  color: #ffffff;
   flex: 1;
   min-width: 0;
   word-break: break-word;
@@ -3113,12 +3122,12 @@ body.mp-kb-open #pmvPresetWrap {
   flex-shrink: 0;
 }
 .pmv-badge.ok {
-  background: #ecfdf5;
+  background: rgba(255, 255, 255, 0.96);
   color: #065f46;
   border: 1px solid #6ee7b7;
 }
 .pmv-badge.wait {
-  background: #fffbeb;
+  background: rgba(255, 255, 255, 0.96);
   color: #92400e;
   border: 1px solid #fcd34d;
 }
@@ -3126,9 +3135,13 @@ body.mp-kb-open #pmvPresetWrap {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
+  padding: 9px 11px 8px;
   font-size: 12px;
-  color: #475569;
+  color: #334155;
   font-weight: 600;
+}
+.pmv-slot-card .pmv-shifts-box {
+  margin: 0 11px 10px;
 }
 .pmv-chip-gray {
   background: #f1f5f9;
@@ -3199,7 +3212,7 @@ body.mp-kb-open #pmvPresetWrap {
   width: 100%;
   box-sizing: border-box;
   padding: 9px 36px 9px 11px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 10px;
   font-size: 16px;
   font-weight: 600;
@@ -3232,7 +3245,7 @@ body.mp-kb-open #pmvPresetWrap {
   width: 100%;
   box-sizing: border-box;
   padding: 9px 11px;
-  border: 1.5px solid #6366f1;
+  border: 1px solid #6366f1;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
@@ -3267,7 +3280,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .pmv-tbl-wrap {
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -3281,7 +3294,7 @@ body.mp-kb-open #pmvPresetWrap {
   color: #312e81;
   font-weight: 700;
   padding: 8px 6px;
-  border-bottom: 1.5px solid #c7d2fe;
+  border-bottom: 1px solid #c7d2fe;
   text-align: left;
 }
 .pmv-tbl td {
@@ -3309,21 +3322,22 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .pmv-room-card {
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #bfdbfe;
   border-radius: 10px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-width: 0;
   box-sizing: border-box;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
 .pmv-room-head {
-  background: #eef2ff;
+  background: #dbeafe;
   color: #1e3a8a;
   font-size: 12px;
   font-weight: 700;
-  padding: 4px 8px;
-  border-bottom: 1px solid #c7d2fe;
+  padding: 5px 8px;
+  border-bottom: 1px solid #bfdbfe;
   letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -3386,7 +3400,7 @@ body.mp-kb-open #pmvPresetWrap {
   margin-top: 10px;
   padding: 10px 12px;
   background: #fffbeb;
-  border: 1.5px solid #fcd34d;
+  border: 1px solid #fcd34d;
   border-radius: 10px;
   font-size: 12.5px;
   color: #78350f;
@@ -3518,7 +3532,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 50% !important;
     padding: 1.5px !important;
     background: #ffffff !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
     box-shadow: 0 1px 5px rgba(15, 23, 42, 0.26) !important;
   }
   .brand-info p,
@@ -3586,7 +3600,7 @@ body.mp-kb-open #pmvPresetWrap {
     background-size: 13px 13px !important;
     -webkit-appearance: none !important;
     appearance: none !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
     border-radius: 999px !important;
     padding: 4px 28px 4px 12px !important;
     box-shadow: none !important;
@@ -3620,7 +3634,7 @@ body.mp-kb-open #pmvPresetWrap {
     min-width: 0 !important;
     color: #ffffff !important;
     background: rgba(255, 255, 255, 0.17) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
     border-radius: 999px !important;
     justify-content: center !important;
     align-items: center !important;
@@ -4421,8 +4435,8 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: space-between !important;
     gap: 4px 8px !important;
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-left: 1.5px solid #2563eb !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 1px solid #2563eb !important;
     border-radius: 10px !important;
     padding: 9px 11px !important;
     width: 100% !important;
@@ -4586,8 +4600,8 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 5px 8px !important;
     padding: 9px 11px !important;
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-left: 1.5px solid #2563eb !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 1px solid #2563eb !important;
     border-radius: 10px !important;
     box-sizing: border-box !important;
   }
@@ -4682,7 +4696,7 @@ body.mp-kb-open #pmvPresetWrap {
     height: auto !important;
     border-radius: 14px !important;
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     overflow: visible !important;
     padding-bottom: 0 !important;
   }
@@ -5143,7 +5157,7 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100% !important;
     min-height: 38px !important;
     padding: 7px 34px 7px 10px !important;
-    border: 1.5px solid #93c5fd !important;
+    border: 1px solid #93c5fd !important;
     border-radius: 8px !important;
     background: #ffffff !important;
     color: #0f172a !important;
@@ -5299,7 +5313,7 @@ body.mp-kb-open #pmvPresetWrap {
     z-index: 9440 !important;
     background: #fef3c7 !important;
     color: #92400e !important;
-    border-bottom: 1.5px solid #f59e0b !important;
+    border-bottom: 1px solid #f59e0b !important;
     padding: 5px 10px !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
@@ -5368,7 +5382,7 @@ body.mp-kb-open #pmvPresetWrap {
     top: calc(var(--mp-topbar-h, 96px) + 4px) !important;
     z-index: 60 !important;
     background: #ffffff !important;
-    border: 1.5px solid #60a5fa !important;
+    border: 1px solid #60a5fa !important;
     box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16) !important;
     padding: 8px 10px !important;
   }
@@ -5391,7 +5405,7 @@ body.mp-kb-open #pmvPresetWrap {
     width: 38px !important;
     height: 38px !important;
     border-radius: 999px !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
     background: rgba(30, 58, 138, 0.86) !important;
     color: #ffffff !important;
     font-size: 18px !important;
@@ -5669,7 +5683,7 @@ body.mp-kb-open #pmvPresetWrap {
     flex-shrink: 0;
   }
   .mp-mode-btn {
-    border: 1.5px solid #bfdbfe;
+    border: 1px solid #bfdbfe;
     background: #ffffff;
     color: #1e3a8a;
     border-radius: 10px;
@@ -5716,7 +5730,7 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100%;
     box-sizing: border-box;
     padding: 9px 12px;
-    border: 1.5px solid #cbd5e1;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     font-size: 16px;
     background: #ffffff;
@@ -5807,12 +5821,12 @@ body.mp-kb-open #pmvPresetWrap {
     text-align: center;
   }
   .mp-footer-clear {
-    border: 1.5px solid #fca5a5;
+    border: 1px solid #fca5a5;
     background: #fff1f2;
     color: #b91c1c;
   }
   .mp-footer-done {
-    border: 1.5px solid #1d4ed8;
+    border: 1px solid #1d4ed8;
     background: #1d4ed8;
     color: #ffffff;
   }
@@ -5884,23 +5898,23 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 6px 8px !important;
     width: 100% !important;
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 12px !important;
     padding: 10px 12px !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
     box-sizing: border-box !important;
   }
   #auditSecNoonRush tbody tr {
-    border-left: 1.5px solid #d97706 !important;
+    border-left: 1px solid #d97706 !important;
   }
   #auditSecHeavy tbody tr {
-    border-left: 1.5px solid #f97316 !important;
+    border-left: 1px solid #f97316 !important;
   }
   #auditSecConflicts tbody tr {
-    border-left: 1.5px solid #dc2626 !important;
+    border-left: 1px solid #dc2626 !important;
   }
   #auditSecGaps tbody tr {
-    border-left: 1.5px solid #2563eb !important;
+    border-left: 1px solid #2563eb !important;
   }
   #auditSecConflicts tbody td,
   #auditSecNoonRush tbody td,
@@ -6066,7 +6080,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 9px 11px !important;
     border-radius: 10px !important;
     background: #f1f5f9 !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     margin-bottom: 8px !important;
     cursor: pointer !important;
     user-select: none !important;
@@ -6176,7 +6190,7 @@ body.mp-kb-open #pmvPresetWrap {
     flex-direction: column !important;
     width: 100% !important;
     background: #ffffff !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 12px !important;
     padding: 10px 12px !important;
     gap: 6px !important;
@@ -6325,7 +6339,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 0 9px !important;
     border-radius: 999px !important;
     background: rgba(255, 255, 255, 0.17) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
     color: #ffffff !important;
     font-size: 11.5px !important;
     font-weight: 700 !important;
@@ -6346,7 +6360,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 0 !important;
     border-radius: 999px !important;
     background: rgba(255, 255, 255, 0.17) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
     color: #ffffff !important;
     font-size: 15px !important;
     font-weight: 700 !important;
@@ -6450,7 +6464,7 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 8px;
     padding: 11px 12px;
     border-radius: 12px;
-    border: 1.5px solid #bfdbfe !important;
+    border: 1px solid #bfdbfe !important;
     background: #f8fbff !important;
     color: #1e3a8a !important;
     font-size: 13px;
@@ -6711,7 +6725,7 @@ body.mp-kb-open #pmvPresetWrap {
     margin: 10px;
     padding: 12px 14px;
     background: #fffbeb;
-    border: 1.5px solid #fcd34d;
+    border: 1px solid #fcd34d;
     border-radius: 10px;
     color: #92400e;
     font-size: 13px;
@@ -6931,7 +6945,7 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100% !important;
     min-height: 38px !important;
     padding: 7px 10px !important;
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 10px !important;
     background: #ffffff !important;
     color: #0f172a !important;
@@ -7465,7 +7479,7 @@ body.mp-kb-open #pmvPresetWrap {
   flex-shrink: 0;
   background: rgba(245, 158, 11, 0.25) !important;
   color: #ffffff !important;
-  border: 1.5px solid rgba(253, 224, 71, 0.7) !important;
+  border: 1px solid rgba(253, 224, 71, 0.7) !important;
   font-weight: 700 !important;
   padding: 5px 10px !important;
   border-radius: 999px !important;
@@ -7548,7 +7562,7 @@ body.mp-kb-open #pmvPresetWrap {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   font-size: 14px;
@@ -7571,7 +7585,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 38px;
   padding: 6px 8px;
   border-radius: 10px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
   font-size: 12.5px;
@@ -7621,7 +7635,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 36px;
   padding: 5px 7px;
   border-radius: 9px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
   font-size: 12px;
@@ -7666,7 +7680,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 10px 12px;
   border-radius: 12px;
   background: #eff6ff;
-  border: 1.5px solid #bfdbfe;
+  border: 1px solid #bfdbfe;
   flex-wrap: wrap;
 }
 .mp-lv-lockbar.is-locked {
@@ -7693,7 +7707,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 38px;
   padding: 7px 10px;
   border-radius: 9px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
   font-size: 13px;
@@ -7713,7 +7727,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-item {
   background: #ffffff;
-  border: 1.5px solid #c3d3ea;
+  border: 1px solid #c3d3ea;
   border-radius: 13px;
   padding: 0;
   overflow: hidden;
@@ -8005,7 +8019,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 9px;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #1e293b;
   font-size: 12.5px;
@@ -8037,13 +8051,13 @@ body.mp-kb-open #pmvPresetWrap {
   font-weight: 700;
   color: #0f172a;
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   padding: 7px 10px;
 }
 .mp-lv-mx-wrap {
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -8057,7 +8071,7 @@ body.mp-kb-open #pmvPresetWrap {
   color: #1e3a8a;
   font-weight: 700;
   padding: 8px 8px;
-  border-bottom: 1.5px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
   text-align: left;
 }
 .mp-lv-mx-table td {
@@ -8102,7 +8116,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-fet-box {
   background: #ffffff;
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   border-radius: 12px;
   padding: 11px 12px;
   display: flex;
@@ -8152,14 +8166,23 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-set-card {
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #b8d0f2;
   border-radius: 12px;
   padding: 12px 13px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
 }
-.mp-lv-set-title { font-size: 14px; font-weight: 700; color: #1e3a8a; }
+.mp-lv-set-title {
+  margin: -12px -13px 2px;
+  padding: 9px 13px;
+  background: linear-gradient(135deg, #2d62c4, #3b7be6);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
 .mp-lv-set-desc { margin: 0; font-size: 12.5px; color: #475569; }
 .mp-lv-steps { margin: 0; padding-left: 18px; font-size: 12.5px; color: #1e293b; display: flex; flex-direction: column; gap: 5px; }
 .mp-lv-warn-box {
@@ -8249,7 +8272,7 @@ body.mp-kb-open #pmvPresetWrap {
   font-size: 13px;
   font-weight: 700;
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 12px;
 }
 
@@ -8485,7 +8508,7 @@ body.mp-kb-open #pmvPresetWrap {
   width: 30px !important;
   height: 30px !important;
   border-radius: 999px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
   background: rgba(255, 255, 255, 0.16) !important;
   color: #ffffff !important;
   font-size: 14px !important;
@@ -8568,7 +8591,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 38px !important;
   padding: 7px 12px !important;
   border-radius: 10px !important;
-  border: 1.5px solid #cbd5e1 !important;
+  border: 1px solid #cbd5e1 !important;
   background: #f8fafc !important;
   color: #0f172a !important;
   font-size: 13px !important;
@@ -8611,7 +8634,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 8px 11px;
   border-radius: 12px;
   background: linear-gradient(135deg, #fffbeb, #fef3c7);
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   color: #92400e;
   box-shadow: 0 2px 6px rgba(180, 83, 9, 0.08);
 }
@@ -8639,7 +8662,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 30px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1.5px solid #d97706;
+  border: 1px solid #d97706;
   background: #ffffff;
   color: #92400e;
   font-size: 11.5px;
@@ -8656,7 +8679,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 13px 12px;
   border-radius: 12px;
   background: #fffbeb;
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -8696,12 +8719,12 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .thc-fe-btn.is-primary {
   background: #1d4ed8;
-  border: 1.5px solid #1d4ed8;
+  border: 1px solid #1d4ed8;
   color: #ffffff;
 }
 .thc-fe-btn.is-soft {
   background: #ffffff;
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   color: #92400e;
 }
 .thc-week-eff-note {
@@ -8724,7 +8747,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 8px 11px;
   border-radius: 10px;
   background: linear-gradient(135deg, #fffbeb, #fef3c7);
-  border: 1.5px solid #f59e0b;
+  border: 1px solid #f59e0b;
   color: #92400e;
   font-size: 12.5px;
   line-height: 1.3;
@@ -8743,7 +8766,7 @@ body.mp-kb-open #pmvPresetWrap {
   min-height: 28px;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1.5px solid #d97706;
+  border: 1px solid #d97706;
   background: #ffffff;
   color: #92400e;
   font-size: 11.5px;
