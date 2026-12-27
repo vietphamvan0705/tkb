@@ -1367,9 +1367,13 @@
         nameCol.appendChild(subSpan);
       }
 
+      const effTtSide = item.timetable ? getOutputTimetable(item.timetable) : null;
+      const shownPeriods = (effTtSide && effTtSide.stats && typeof effTtSide.stats.totalPeriods === 'number')
+        ? effTtSide.stats.totalPeriods
+        : item.totalPeriods;
       const metaSpan = document.createElement('span');
       metaSpan.className = 'entity-meta';
-      metaSpan.textContent = `${item.totalPeriods} tiết`;
+      metaSpan.textContent = `${shownPeriods} tiết`;
 
       const metaShortSpan = document.createElement('span');
       metaShortSpan.className = 'entity-meta-short';
@@ -1781,11 +1785,12 @@
       els.previewCanvas,
       state.gridSpec,
       entity.timetable,
-      state.settings
+      Object.assign({}, state.settings, { showSubChangeTags: true })
     );
 
     applyCanvasZoom();
     renderTkbLiveOverlay();
+    syncQuickApplySubToggleUI();
     recordRecentEntity(state.selectedType, entity);
   }
 
@@ -4363,7 +4368,9 @@
     const entity = getSelectedEntityObj();
     if (!entity) return;
     try {
-      const blob = await window.CanvasRenderer.canvasToBlob(els.previewCanvas);
+      const off = document.createElement('canvas');
+      window.CanvasRenderer.renderTimetableToCanvas(off, state.gridSpec, entity.timetable, state.settings);
+      const blob = await window.CanvasRenderer.canvasToBlob(off);
       const fname = buildPngFilename(state.selectedType, entity, new Set());
       const res = await window.ZipExporter.triggerBlobDownload(blob, fname);
       if (res && res.cancelled) {
@@ -4384,7 +4391,9 @@
       return;
     }
     try {
-      const blob = await window.CanvasRenderer.canvasToBlob(els.previewCanvas);
+      const off = document.createElement('canvas');
+      window.CanvasRenderer.renderTimetableToCanvas(off, state.gridSpec, entity.timetable, state.settings);
+      const blob = await window.CanvasRenderer.canvasToBlob(off);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       showToast('Đã copy ảnh! Bạn có thể nhấn Ctrl+V vào Zalo hoặc Word.');
     } catch (err) {
@@ -15447,15 +15456,11 @@
           els.heroLanding.style.display = 'none';
           els.workspace.classList.add('active');
           setActiveMainNavTab('export');
+          syncQuickApplySubToggleUI();
           requestAnimationFrame(() => {
-            if (state.previewNeedsRender) {
-              state.previewNeedsRender = false;
-              renderCurrentPreview();
-            } else {
-              applyCanvasZoom();
-              renderTkbLiveOverlay();
-              renderRecentEntitiesBar();
-            }
+            renderEntitySidebar();
+            state.previewNeedsRender = false;
+            renderCurrentPreview();
           });
         } else if (tab === 'free') {
           closeInlineSendCenterIfOpen();
@@ -16534,8 +16539,143 @@
     });
   }
 
-  function getOutputTimetable(entityTimetable) {
-    return applyHidePeriodsToTimetable(entityTimetable);
+  const TAB2_APPLY_SUB_KEY = 'tkb_tab2_apply_sub_v1';
+
+  function isTab2ApplySubOverlayOn() {
+    try {
+      const v = localStorage.getItem(TAB2_APPLY_SUB_KEY);
+      if (v === '0') return false;
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function setTab2ApplySubOverlayOn(val) {
+    try { localStorage.setItem(TAB2_APPLY_SUB_KEY, val ? '1' : '0'); } catch (_) {}
+  }
+
+  function syncQuickApplySubToggleUI() {
+    const chk = document.getElementById('chkQuickApplySubOverlay');
+    const badge = document.getElementById('quickApplySubBadge');
+    const wrap = document.getElementById('quickApplySubWrap');
+    const on = isTab2ApplySubOverlayOn();
+    if (chk) chk.checked = on;
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const planCnt = (adjInfo && adjInfo.planCount) ? adjInfo.planCount : 0;
+    if (badge) {
+      badge.textContent = planCnt > 0 ? (on ? `(+${planCnt})` : `(${planCnt})`) : '';
+    }
+    if (wrap) {
+      wrap.style.background = (on && planCnt > 0) ? '#e0f2fe' : '#f8fafc';
+      wrap.style.borderColor = (on && planCnt > 0) ? '#38bdf8' : '#cbd5e1';
+      wrap.style.color = (on && planCnt > 0) ? '#0369a1' : '#475569';
+    }
+  }
+
+  function applySubstituteOverlayToTimetable(entityTimetable, renderOpts) {
+    if (!entityTimetable || !Array.isArray(entityTimetable.cells)) return entityTimetable;
+    if (!isTab2ApplySubOverlayOn()) return entityTimetable;
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    if (!adjInfo || !adjInfo.planCount) return entityTimetable;
+
+    const showTags = Boolean(renderOpts && renderOpts.showSubChangeTags);
+    const targetType = entityTimetable.targetType || 'class';
+    const targetName = entityTimetable.targetName || '';
+    const adjGrid = targetType === 'teacher'
+      ? (adjInfo.teacherCellsMap && adjInfo.teacherCellsMap.get(targetName))
+      : (adjInfo.classCellsMap && (adjInfo.classCellsMap.get(String(targetName || '').trim().toLowerCase()) || adjInfo.classCellsMap.get(String(entityTimetable.displayName || '').trim().toLowerCase())));
+    if (!Array.isArray(adjGrid)) return entityTimetable;
+
+    const shortTagFor = (tag) => {
+      if (!showTags) return '';
+      if (tag === 'Học bù') return '[Bù]';
+      if (tag === 'Dạy thay') return '[Thay]';
+      if (tag === 'Đổi giờ') return '[Đổi giờ]';
+      if (tag === 'Đổi buổi') return '[Đổi buổi]';
+      return tag ? `[${tag}]` : '';
+    };
+
+    let anyChanged = false;
+    let morningPeriods = 0;
+    let afternoonPeriods = 0;
+    const breakdownMap = new Map();
+
+    const newCells = entityTimetable.cells.map((sessRows, sIdx) =>
+      (sessRows || []).map((rowCols, rIdx) =>
+        (rowCols || []).map((origEntries, cIdx) => {
+          const origArr = Array.isArray(origEntries) ? origEntries : [];
+          const adjArr = (adjGrid[sIdx] && adjGrid[sIdx][rIdx] && Array.isArray(adjGrid[sIdx][rIdx][cIdx]))
+            ? adjGrid[sIdx][rIdx][cIdx]
+            : origArr;
+
+          const hasTag = adjArr.some((e) => e && e.changeTag);
+          const lenDiff = adjArr.length !== origArr.length;
+          let finalCell = origArr;
+
+          if (hasTag || lenDiff) {
+            anyChanged = true;
+            finalCell = adjArr.map((e) => {
+              const sTag = shortTagFor(e.changeTag);
+              const baseSubj = String(e.subject || '').trim();
+              const subjWithTag = sTag && !baseSubj.includes(sTag) ? `${baseSubj} ${sTag}`.trim() : baseSubj;
+              if (targetType === 'teacher') {
+                return {
+                  subject: subjWithTag,
+                  students: Array.isArray(e.students) ? e.students.slice() : [],
+                  room: e.room || ''
+                };
+              }
+              const dispTeachers = (Array.isArray(e.teachers) ? e.teachers : []).map((tn) =>
+                (typeof formatTeacherDisplayName === 'function' ? formatTeacherDisplayName(tn) : tn)
+              );
+              return {
+                subject: subjWithTag,
+                teachers: dispTeachers,
+                room: e.room || ''
+              };
+            });
+          }
+
+          if (finalCell.length > 0) {
+            if (targetType === 'teacher') {
+              finalCell.forEach((e) => {
+                if (sIdx === 0) morningPeriods++;
+                else afternoonPeriods++;
+                const clsText = (e.students && e.students.length) ? e.students.join(', ') : 'Chung';
+                const k = e.subject ? `${clsText} - ${e.subject}` : clsText;
+                breakdownMap.set(k, (breakdownMap.get(k) || 0) + 1);
+              });
+            } else {
+              if (sIdx === 0) morningPeriods++;
+              else afternoonPeriods++;
+              const k = (finalCell[0] && finalCell[0].subject) || 'Khác';
+              breakdownMap.set(k, (breakdownMap.get(k) || 0) + 1);
+            }
+          }
+          return finalCell;
+        })
+      )
+    );
+
+    if (!anyChanged) return entityTimetable;
+    const breakdownItems = Array.from(breakdownMap.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'vi'));
+
+    return Object.assign({}, entityTimetable, {
+      cells: newCells,
+      stats: {
+        totalPeriods: morningPeriods + afternoonPeriods,
+        morningPeriods,
+        afternoonPeriods,
+        breakdownItems
+      }
+    });
+  }
+
+  function getOutputTimetable(entityTimetable, renderOpts) {
+    return applyHidePeriodsToTimetable(applySubstituteOverlayToTimetable(entityTimetable, renderOpts));
   }
 
   function computeHidePeriodsSummary(cfgOverride) {
@@ -17004,13 +17144,26 @@
 
   window.TkbHidePeriodsFilter = {
     getConfig: getHidePeriodsConfig,
-    applyToTimetable: applyHidePeriodsToTimetable,
+    applyToTimetable: getOutputTimetable,
     getSummary: computeHidePeriodsSummary,
     openModal: openHidePeriodsModal,
     updateBadges: updateHidePeriodsBadges
   };
 
   document.addEventListener('DOMContentLoaded', async () => {
+    const chkSubOv = document.getElementById('chkQuickApplySubOverlay');
+    if (chkSubOv) {
+      chkSubOv.checked = isTab2ApplySubOverlayOn();
+      chkSubOv.addEventListener('change', () => {
+        setTab2ApplySubOverlayOn(chkSubOv.checked);
+        syncQuickApplySubToggleUI();
+        renderEntitySidebar();
+        renderCurrentPreview();
+        showToast(chkSubOv.checked
+          ? '🔄 Đã bật ghép Dạy thay / Học bù (Tab 5) lên TKB khi Xem / Xuất / Gửi!'
+          : '📋 Đã tắt ghép Tab 5 — đang hiển thị TKB gốc sạch.');
+      });
+    }
     const _readyTimer = setTimeout(() => document.body.classList.add('app-ready'), 350);
     cacheDom();
     syncSettingsToInputs();

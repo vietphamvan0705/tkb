@@ -3132,12 +3132,12 @@ function escapeHtml(str) {
     return { ok: true };
   }
 
-  async function sendDirectZalo({ phone, message, excelBase64, excelFilename, imageBase64 }) {
+  async function sendDirectZalo({ phone, message, excelBase64, excelFilename, imageBase64, autoSend: optAutoSend, delayMs: optDelayMs }) {
     const normPhone = normalizeZaloPhone(phone || '');
     if (!normPhone) throw new Error('Thiếu số Zalo');
     const openMethod = dom.cmbZaloOpenMethod ? dom.cmbZaloOpenMethod.value : 'zalouri';
-    const autoSend = !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked);
-    const delayMs = dom.numZaloDelayMs ? parseInt(dom.numZaloDelayMs.value, 10) || 2000 : 2000;
+    const autoSend = (typeof optAutoSend === 'boolean') ? optAutoSend : !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked);
+    const delayMs = (typeof optDelayMs === 'number' && optDelayMs >= 500) ? optDelayMs : (dom.numZaloDelayMs ? parseInt(dom.numZaloDelayMs.value, 10) || 2000 : 2000);
     const params = new URLSearchParams();
     params.set('phone', normPhone);
     params.set('message', String(message || ''));
@@ -3170,6 +3170,8 @@ function escapeHtml(str) {
     getContact,
     sendDirectEmail,
     sendDirectZalo,
+    getZaloAutoSend: () => !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked),
+    getZaloDelayMs: () => (dom.numZaloDelayMs ? (parseInt(dom.numZaloDelayMs.value, 10) || 2000) : 2000),
     refreshDirectory: () => modState.ctx && renderDirectoryPane(modState.ctx),
     refreshActiveView: () => {
       if (dom.sendCenterModal && dom.sendCenterModal.classList.contains('visible')) {

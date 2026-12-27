@@ -114,7 +114,7 @@
           <strong>🖼️ ${title || 'Lưu ảnh về điện thoại'}</strong>
           <button type="button" class="thc-pm-close" id="btnCloseMpSaveImg" aria-label="Đóng">✕</button>
         </div>
-        <div class="mp-save-img-tip">👆 <strong>Nhấn giữ trực tiếp vào ảnh bên dưới</strong> → chọn <strong>"Lưu vào Ảnh"</strong> (hoặc bấm nút Chia sẻ bên dưới).</div>
+        <div class="mp-save-img-tip"><strong>Nhấn giữ trực tiếp vào ảnh bên dưới</strong> → chọn <strong>"Lưu vào Ảnh"</strong> (hoặc bấm nút Chia sẻ bên dưới).</div>
         <div class="mp-save-img-stage">
           <img id="imgMpSavePreview" alt="${safeName}" />
         </div>
@@ -553,6 +553,7 @@
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
           <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
           <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>📝</span><span>Báo nghỉ GV (Tuần tới &amp; Sắp tới)</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item" data-mm-action="monthly-report"><span>📊</span>Tổng hợp tháng / HK</button>
           <button type="button" class="mm-item" data-mm-action="share-app"><span>🔗</span>Chia sẻ link ứng dụng</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
@@ -600,6 +601,12 @@
         }
         if (act === 'leave') {
           openLeaveManagerModal();
+          return;
+        }
+        if (act === 'monthly-report') {
+          if (global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
+            global.MonthlyReport.openModal();
+          }
           return;
         }
         if (act === 'share-app') {

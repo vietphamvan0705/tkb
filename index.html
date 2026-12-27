@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=650" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=650" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=650" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=650" />
-  <link rel="stylesheet" href="styles.css?v=650" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=650" />
+  <link rel="manifest" href="manifest.json?v=671" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=671" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=671" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=671" />
+  <link rel="stylesheet" href="styles.css?v=671" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=671" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -27,12 +27,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=650" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=671" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.650 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.671 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -49,7 +49,8 @@
       </div>
       <button type="button" class="btn btn-sm btn-soft" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">🔎 Tra cứu (Ctrl+K)</button>
       <button type="button" class="btn btn-sm btn-soft" id="btnQuickNotes" title="Sổ ghi chú &amp; nhắc việc giáo vụ theo tuần" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📌 Ghi chú</button>
-      <button type="button" class="btn btn-sm btn-soft" id="btnTopDailyBulletin" title="Mở Bản tin điều hành Hôm nay / Ngày mai (Ảnh Zalo &amp; Word A4)" style="flex-shrink: 0; background: rgba(15,118,110,0.85); color: #fff; border: 1.5px solid rgba(255,255,255,0.65); font-weight: 800; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📰 Bản tin ngày</button>
+      <button type="button" class="btn btn-sm btn-soft" id="btnTopDailyBulletin" title="Mở Bản tin điều hành Hôm nay / Ngày mai (Ảnh Zalo &amp; Word A4)" style="flex-shrink: 0; background: rgba(15,118,110,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.65); font-weight: 700; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📰 Bản tin ngày</button>
+      <button type="button" class="btn btn-sm btn-soft" id="btnTopMonthlyReport" onclick="window.MonthlyReport && window.MonthlyReport.openModal()" title="Bảng tổng hợp Báo nghỉ, Dạy thay, Coi thi, Dự giờ theo tháng / học kỳ (Xuất Excel 5 sheet)" style="flex-shrink: 0; background: rgba(30,64,175,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.65); font-weight: 700; padding: 5px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;">📊 Tổng hợp</button>
       <button type="button" class="btn btn-sm btn-soft" id="btnGlobalDownloads" title="Xem danh sách tệp đã tải xuống &amp; mở nhanh file/thư mục" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 800; padding: 4px 8px 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"><span>📥 Tải xuống</span><span id="globalDownloadsBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #10b981; color: #fff; font-size: 11px; font-weight: 900; line-height: 1;">0</span></button>
       <button type="button" class="btn btn-soft btn-sm" id="btnOpenSessionsModal" style="display: none !important;" title="Quản lý các phiên làm việc TKB theo tuần">
         Phiên TKB
@@ -181,7 +182,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=650" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=671" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1337,8 +1338,13 @@
           </select>
 
           <label id="quickHideVirtualWrap" title="Tích chọn để ẩn các tiết ảo khi xem và xuất ảnh / Excel / PDF / Zalo; bỏ tích để hiện lại toàn bộ tiết ảo" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; user-select: none;">
-            <span>👁️ Ẩn tiết ảo <span id="quickVirtualBadge" style="font-size: 11px; font-weight: 800; color: #059669;"></span></span>
+            <span>👁️ Ẩn tiết ảo <span id="quickVirtualBadge" style="font-size: 11px; font-weight: 700; color: #059669;"></span></span>
             <input type="checkbox" id="chkQuickHideVirtual" checked style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
+          </label>
+
+          <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 12px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none;">
+            <span>🔄 Kèm Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 11px; font-weight: 700; color: #0284c7;"></span></span>
+            <input type="checkbox" id="chkQuickApplySubOverlay" checked style="accent-color: #0284c7; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
           </label>
 
           <button type="button" class="btn btn-sm btn-soft" id="btnViewVirtualLocations" style="display: none; border-color: #cbd5e1; background: #f8fafc; color: #334155;" title="Xem bảng liệt kê chi tiết các tiết ảo đang nằm ở Thứ, Buổi, Tiết, Lớp, GV nào">
@@ -2948,23 +2954,24 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=650"></script>
-  <script src="js/sample-fet.js?v=650"></script>
-  <script src="js/canvas-renderer.js?v=650"></script>
-  <script src="js/zip-exporter.js?v=650"></script>
-  <script src="js/docx-helper.js?v=650"></script>
-  <script src="js/xlsx-helper.js?v=650"></script>
-  <script src="js/excel-tkb-importer.js?v=650"></script>
-  <script src="js/session-store.js?v=650"></script>
-  <script src="js/sender-assistant.js?v=650"></script>
-  <script src="js/tkb-bridge.js?v=650"></script>
-  <script src="js/to-chuyen-mon.js?v=650"></script>
-  <script src="js/proctoring.js?v=650"></script>
-  <script src="js/tkb-editor-fet.js?v=650"></script>
-  <script src="js/cloud-sync.js?v=650"></script>
-  <script src="js/today-summary.js?v=650"></script>
-  <script src="js/proc-mobile-view.js?v=650"></script>
-  <script src="js/mobile-pwa.js?v=650"></script>
-  <script src="js/app.js?v=650"></script>
+  <script src="js/fet-parser.js?v=671"></script>
+  <script src="js/sample-fet.js?v=671"></script>
+  <script src="js/canvas-renderer.js?v=671"></script>
+  <script src="js/zip-exporter.js?v=671"></script>
+  <script src="js/docx-helper.js?v=671"></script>
+  <script src="js/xlsx-helper.js?v=671"></script>
+  <script src="js/excel-tkb-importer.js?v=671"></script>
+  <script src="js/session-store.js?v=671"></script>
+  <script src="js/sender-assistant.js?v=671"></script>
+  <script src="js/tkb-bridge.js?v=671"></script>
+  <script src="js/to-chuyen-mon.js?v=671"></script>
+  <script src="js/proctoring.js?v=671"></script>
+  <script src="js/tkb-editor-fet.js?v=671"></script>
+  <script src="js/cloud-sync.js?v=671"></script>
+  <script src="js/monthly-report.js?v=671"></script>
+  <script src="js/today-summary.js?v=671"></script>
+  <script src="js/proc-mobile-view.js?v=671"></script>
+  <script src="js/mobile-pwa.js?v=671"></script>
+  <script src="js/app.js?v=671"></script>
 </body>
 </html>

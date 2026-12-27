@@ -501,11 +501,22 @@
         const callHtml = telNum
           ? `<a class="pmv-call-btn" href="tel:${escapeHtml(telNum)}" title="Gọi nhanh ${escapeHtml(h.teacher)} (${escapeHtml(telNum)})" aria-label="Gọi điện">📞</a>`
           : '';
+        const remindLines = [
+          '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
+          `• Giám thị: Thầy/Cô ${h.teacher}`,
+          `• Buổi thi: ${h.slot.subject || h.slot.name || 'Buổi thi'}${h.shiftLabel ? ` (${h.shiftLabel})` : ''}`,
+          h.slot.date ? `• Ngày: ${h.slot.date}${h.slot.session ? ` (${h.slot.session})` : ''}` : '',
+          tStr ? `• Giờ thi: ${tStr}` : '',
+          h.isHall ? '• Nhiệm vụ: Giám sát hành lang' : `• Phòng thi: ${h.room} (${h.role})`,
+          'Đề nghị Thầy/Cô có mặt trước giờ thi 15 phút. Trân trọng!'
+        ].filter(Boolean).join('\n');
+        const remindHtml = `<button type="button" class="pmv-remind-btn" data-pmv-remind="${escapeHtml(remindLines)}" title="Gửi tin nhắc coi thi cho ${escapeHtml(h.teacher)}" aria-label="Gửi tin nhắc">📤</button>`;
         return `
           <div class="pmv-slot-card rt-${h.rt.cls}" role="button" tabindex="0" data-pmv-jump-slot="${escapeHtml(h.slot.id)}">
             <div class="pmv-slot-top">
               <strong class="pmv-slot-title" data-pmv-open-tea="${escapeHtml(h.teacher)}">${escapeHtml(h.teacher)}</strong>
               <span class="pmv-slot-top-right">
+                ${remindHtml}
                 ${callHtml}
                 <span class="pmv-badge ${h.isHall ? 'wait' : 'ok'}">${h.isHall ? '🚶 Hành lang' : ('🏫 ' + escapeHtml(h.room) + ' • ' + escapeHtml(h.role))}</span>
               </span>
@@ -814,9 +825,24 @@
           const tagCls = idx === 0 ? 'g1' : (idx === 1 ? 'g2' : 'g3');
           return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span></div>`;
         }).join('');
+        const roomDisp = getDisplayRoomName(state, rk);
+        const shiftLbl = (hasPerShiftAsg && activeDef) ? `Ca ${_activeShiftIdx + 1}: ${activeDef.subject || ''}`.trim() : '';
+        const roomProctors = gts.map((g, i) => g ? `GT${i + 1}: ${String(g).trim()}` : '').filter(Boolean);
+        const roomRemindLines = [
+          '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
+          `• Phòng thi: ${roomDisp}`,
+          roomProctors.length ? `• Giám thị: ${roomProctors.join(' • ')}` : '',
+          `• Buổi thi: ${slot.subject || slot.name || 'Buổi thi'}${shiftLbl ? ` (${shiftLbl})` : ''}`,
+          slot.date ? `• Ngày: ${slot.date}${slot.session ? ` (${slot.session})` : ''}` : '',
+          timeStr ? `• Giờ thi: ${timeStr}` : '',
+          'Đề nghị các Thầy/Cô có mặt trước giờ thi 15 phút. Trân trọng!'
+        ].filter(Boolean).join('\n');
         return `
           <div class="pmv-room-card">
-            <div class="pmv-room-head">${escapeHtml(getDisplayRoomName(state, rk))}</div>
+            <div class="pmv-room-head">
+              <span>${escapeHtml(roomDisp)}</span>
+              ${roomProctors.length ? `<button type="button" class="pmv-room-remind-btn" data-pmv-remind="${escapeHtml(roomRemindLines)}" title="Gửi tin nhắc cho giám thị ${escapeHtml(roomDisp)}" aria-label="Gửi nhắc">📤</button>` : ''}
+            </div>
             <div class="pmv-room-body">${gtRowsHtml}</div>
           </div>
         `;
@@ -955,6 +981,16 @@
 
     contentWrap.querySelectorAll('.pmv-call-btn').forEach((a) => {
       a.addEventListener('click', (e) => e.stopPropagation());
+    });
+    contentWrap.querySelectorAll('[data-pmv-remind]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const msg = btn.getAttribute('data-pmv-remind') || '';
+        if (msg && global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+          global.TkbReminderShare.shareReminderText('Nhắc lịch coi thi', msg);
+        }
+      });
     });
     contentWrap.querySelectorAll('[data-pmv-open-tea]').forEach((el) => {
       el.addEventListener('click', (e) => {

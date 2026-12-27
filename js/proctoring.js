@@ -553,6 +553,68 @@
     };
   }
 
+  function doesTeacherTeachOntn(teacherObj, slot) {
+    if (!teacherObj) return false;
+    const isOntnText = (s) => /^on\s*tn|^on\s*thi/i.test(stripAccents(String(s || '')).trim());
+    const cached = (slot && slot.tkbSessionId && slot.tkbSessionId !== '__pending_tkb__' && tkbSessionCache.get(slot.tkbSessionId)) || null;
+    const rawCells = (cached && cached.teachersMap.get(teacherObj.name)) || teacherObj.rawCells;
+    if (Array.isArray(rawCells)) {
+      for (let sIdx = 0; sIdx < rawCells.length; sIdx++) {
+        const rows = rawCells[sIdx] || [];
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r] || [];
+          for (let d = 0; d < row.length; d++) {
+            const cell = row[d];
+            if (!Array.isArray(cell)) continue;
+            for (let eIdx = 0; eIdx < cell.length; eIdx++) {
+              const entry = cell[eIdx];
+              if (entry && entry.subject && isOntnText(entry.subject)) return true;
+            }
+          }
+        }
+      }
+    }
+    if (Array.isArray(teacherObj.subjects) && teacherObj.subjects.some(isOntnText)) return true;
+    return false;
+  }
+
+  function isSlotPreferSeniorOntn(slot) {
+    if (!slot) return false;
+    if (typeof slot.preferSeniorOntn === 'boolean') return slot.preferSeniorOntn;
+    if (Array.isArray(pState.examWaves) && pState.examWaves.length) {
+      const w = pState.examWaves.find((ew) =>
+        (slot.waveId && ew.id === slot.waveId) ||
+        (slot.waveName && ew.name && String(ew.name).trim() === String(slot.waveName).trim())
+      );
+      if (w && w.preferSeniorOntn) return true;
+    }
+    return false;
+  }
+
+  function isSlotIgnoreQuota(slot) {
+    if (!slot) return false;
+    if (typeof slot.ignoreQuota === 'boolean') return slot.ignoreQuota;
+    if (Array.isArray(pState.examWaves) && pState.examWaves.length) {
+      const w = pState.examWaves.find((ew) =>
+        (slot.waveId && ew.id === slot.waveId) ||
+        (slot.waveName && ew.name && String(ew.name).trim() === String(slot.waveName).trim())
+      );
+      if (w && w.ignoreQuota) return true;
+    }
+    return false;
+  }
+
+  function getSeniorOntnBonus(teacherObj, slot) {
+    if (!teacherObj || !isSlotPreferSeniorOntn(slot)) return 0;
+    const isNovice = Boolean(pState.teacherConstraintMap && pState.teacherConstraintMap[teacherObj.name] === 'novice');
+    const isSenior = !isNovice;
+    const isOntn = doesTeacherTeachOntn(teacherObj, slot);
+    if (isSenior && isOntn) return -38000;
+    if (isSenior) return -20000;
+    if (isOntn) return -12000;
+    return 15000;
+  }
+
   function entryMatchesExamGrades(entry, examGrades) {
     if (!examGrades || !examGrades.length) return false;
     const students = Array.isArray(entry && entry.students) ? entry.students : [];
@@ -1038,7 +1100,7 @@
     let wrongSessionCount = 0;
     let totalActiveSlots = 0;
     (pState.slots || []).forEach((s) => {
-      if (!s) return;
+      if (!s || isSlotIgnoreQuota(s)) return;
       if (pState.workMode === 'tkb' && s.tkbSessionId === '__pending_tkb__') return;
       totalActiveSlots++;
       const hardEx = getSlotHardExemptSet(s.id);
@@ -1067,8 +1129,21 @@
 
   function isSlotLocked(slotId) {
     if (!slotId || !pState.lockedCells) return false;
-    const prefix = `${slotId}|`;
-    return Object.keys(pState.lockedCells).some((k) => k.startsWith(prefix) && pState.lockedCells[k]);
+    const asg = pState.assignments && pState.assignments[slotId];
+    if (!asg) return false;
+    const roomsObj = asg.rooms || {};
+    const roomKeys = Object.keys(roomsObj);
+    let assignedRoomCells = 0;
+    let lockedRoomCells = 0;
+    roomKeys.forEach((rm) => {
+      const pr = Array.isArray(roomsObj[rm]) ? roomsObj[rm] : [];
+      pr.forEach((nm, p) => {
+        if (!nm) return;
+        assignedRoomCells++;
+        if (pState.lockedCells[lockKeyRoom(slotId, rm, p)]) lockedRoomCells++;
+      });
+    });
+    return assignedRoomCells > 0 && lockedRoomCells === assignedRoomCells;
   }
 
   function isSlotPoolCleared(slotId, enabledList) {
@@ -1088,7 +1163,7 @@
     let doneOutCount = 0;
     let wrongSessionCount = 0;
     let strictBlockedCount = 0;
-    const allSlots = pState.slots || [];
+    const allSlots = (pState.slots || []).filter((s) => s && !isSlotIgnoreQuota(s));
     allSlots.forEach((s) => {
       if (!s) return;
       if (getSlotHardExemptSet(s.id).has(teacherObj.name)) {
@@ -2752,7 +2827,7 @@
     const hasPreAllocStep = (pState.slots || []).some((s) => pState.slotBusyMap && Array.isArray(pState.slotBusyMap[s.id]) && pState.slotBusyMap[s.id].length > 0);
     const hasFixedHallStep = Object.keys(pState.fixedHallMap || {}).some((k) => Array.isArray(pState.fixedHallMap[k]) && pState.fixedHallMap[k].length > 0);
     const hasAssignedStep = Object.keys(pState.assignments || {}).length > 0;
-    const hasLocksStep = Object.keys(pState.lockedCells || {}).length > 0;
+    const hasFullLockedSlot = (pState.slots || []).some((s) => s && isSlotLocked(s.id));
     const setStepDone = (id, done) => {
       const b = $(id);
       if (b) b.classList.toggle('is-done', Boolean(done));
@@ -2760,8 +2835,8 @@
     setStepDone('btnProcPreAllocateSessions', hasPreAllocStep || hasAssignedStep);
     setStepDone('btnProcViewPreAllocated', hasFixedHallStep);
     setStepDone('btnProcAutoAssign', hasAssignedStep);
-    setStepDone('btnProcLockPastSlots', hasLocksStep);
-    setStepDone('btnProcLockByWave', hasLocksStep);
+    setStepDone('btnProcLockPastSlots', hasFullLockedSlot);
+    setStepDone('btnProcLockByWave', hasFullLockedSlot);
     const enabled = getEnabledTeachers();
     const el = $('procCapacityBanner');
     if (!el) return;
@@ -2769,12 +2844,14 @@
       ? pState.slots.map((s) => getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg))
       : [baseRooms.length * cfg.proctorsPerRoom + cfg.hallProctors];
     const perSlot = Math.max(...slotPerCounts);
-    const totalNeeded = pState.slots.reduce((acc, s) => acc + getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg), 0);
+    const totalNeeded = pState.slots.reduce((acc, s) => isSlotIgnoreQuota(s) ? acc : (acc + getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg)), 0);
+    const totalIgnoredNeeded = pState.slots.reduce((acc, s) => isSlotIgnoreQuota(s) ? (acc + getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg)) : acc, 0);
     const totalCap = enabled.reduce((acc, t) => acc + getTeacherMaxSessions(t.name, cfg.maxSessions), 0);
     const btnQuota = $('btnProcCalcQuota');
     if (btnQuota) {
+      const ignTxt = totalIgnoredNeeded > 0 ? ` (+${totalIgnoredNeeded} ngoài ĐM)` : '';
       btnQuota.textContent = totalNeeded > 0
-        ? `🎯 Tính Định mức (${totalCap}/${totalNeeded} ${totalCap >= totalNeeded ? '✓' : '⚠️'})`
+        ? `🎯 Tính Định mức (${totalCap}/${totalNeeded}${ignTxt} ${totalCap >= totalNeeded ? '✓' : '⚠️'})`
         : '🎯 Tính Định mức & Lũy kế';
       btnQuota.classList.toggle('is-alert', totalNeeded > 0 && totalCap < totalNeeded);
       btnQuota.classList.toggle('is-primary-amber', !(totalNeeded > 0 && totalCap < totalNeeded));
@@ -4912,7 +4989,6 @@
           if (chosenHall && enabledSet.has(chosenHall) && !usedInSlot.has(chosenHall)) {
             slotHall[h] = chosenHall;
             usedInSlot.add(chosenHall);
-            if (fixedVal) pState.lockedCells[lk] = true;
             recordAssign(chosenHall, '', -1, null, meta);
           } else {
             slotHall[h] = '';
@@ -4984,15 +5060,21 @@
               pool = pool.filter((t) => !evalMap.get(t.name).strictRoomBlocked);
               if (!pool.length) return null;
             } else if (!isRoomPos && slotAvoidRule.level !== 'strict') {
-              // Hành lang (không phải Cấm tuyệt đối): ƯU TIÊN đưa GV trùng môn/khối ra trực Hành lang TRƯỚC chức vụ
-              // để tránh dồn GV trùng môn vào phòng thi!
+              // Hành lang: chỉ đẩy GV trùng môn ra HL trước khi buổi đã chốt DS cố định (tránh dồn vào phòng) hoặc khi tắt ưu tiên HL
+              const hpModeChk = cfg.hallPriorityMode || (cfg.hallPriorityRole ? 'role' : 'off');
+              const isFixedPoolNow = slotBusySet.size > 0 && !fellOutsidePool;
               const isFreeTkbSlotH = (t) => (pState.workMode !== 'tkb') || (meta.ovCountMap.get(t.name) || 0) === 0;
-              const tierFreeSameH = pool.filter((t) => isFreeTkbSlotH(t) && evalMap.get(t.name).matched);
-              const tierBusySameH = pool.filter((t) => !isFreeTkbSlotH(t) && evalMap.get(t.name).matched);
-              if (tierFreeSameH.length) {
-                pool = tierFreeSameH;
-              } else if (tierBusySameH.length) {
-                pool = tierBusySameH;
+              if (isFixedPoolNow || hpModeChk === 'off') {
+                const tierFreeSameH = pool.filter((t) => isFreeTkbSlotH(t) && evalMap.get(t.name).matched);
+                const tierBusySameH = pool.filter((t) => !isFreeTkbSlotH(t) && evalMap.get(t.name).matched);
+                if (tierFreeSameH.length) {
+                  pool = tierFreeSameH;
+                } else if (tierBusySameH.length) {
+                  pool = tierBusySameH;
+                }
+              } else {
+                const tierFreeAnyH = pool.filter((t) => isFreeTkbSlotH(t));
+                if (tierFreeAnyH.length) pool = tierFreeAnyH;
               }
             } else {
               const isFreeTkbSlot = (t) => (pState.workMode !== 'tkb') || (meta.ovCountMap.get(t.name) || 0) === 0;
@@ -5016,14 +5098,15 @@
           const partnerObj = partnerName ? catalogMap.get(partnerName) : null;
           let bestT = null;
           let bestScore = Infinity;
+          const slotIgnoreQuota = isSlotIgnoreQuota(slot);
           for (let i = 0; i < pool.length; i++) {
             const t = pool[i];
             const cnt = totalCount.get(t.name) || 0;
             const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
             const rem = Math.max(0, maxAllowed - cnt);
-            const overBy = cnt >= maxAllowed ? (cnt - maxAllowed + 1) : 0;
+            const overBy = (!slotIgnoreQuota && cnt >= maxAllowed) ? (cnt - maxAllowed + 1) : 0;
             const overMax = overBy > 0 ? (80000 + (overBy - 1) * 45000 + getDeficitFlexAdjust(t)) : 0;
-            const ownClassPenalty = (cfg.avoidOwnClass && normRoom && t.classes && t.classes.has(normRoom)) ? 25000 : 0;
+            const ownClassPenalty = (cfg.avoidOwnClass && normRoom && t.classes && t.classes.has(normRoom)) ? 95000 : 0;
             const tkbInfo = meta.tkbBusyMap.get(t.name);
             const ovCnt = meta.ovCountMap.get(t.name) || 0;
             const tkbPenalty = (pState.workMode === 'tkb' && tkbInfo && tkbInfo.matched && tkbInfo.periodCount > 0)
@@ -5032,7 +5115,7 @@
             const dMap = daySessionsMap.get(t.name);
             const sSet = (meta.dateKey && dMap) ? dMap.get(meta.dateKey) : null;
             const sameDayBothPen = (cfg.avoidBothSessionsSameDay && sSet && sSet.size > 0 && !sSet.has(meta.sessKey)) ? 6500 : 0;
-            const sameDeptPenalty = (cfg.diffDeptPair && partnerObj && hasSameMainSubject(t, partnerObj)) ? 45000 : 0;
+            const sameDeptPenalty = (cfg.diffDeptPair && partnerObj && hasSameMainSubject(t, partnerObj)) ? 95000 : 0;
             const cMapAll = pState.teacherConstraintMap || {};
             const novicePairPenalty = (partnerName && cMapAll[t.name] === 'novice' && cMapAll[partnerName] === 'novice') ? 350000 : 0;
             const noviceSoloPenalty = (slotGtPer === 1 && roomName && cMapAll[t.name] === 'novice') ? 12000 : 0;
@@ -5044,23 +5127,26 @@
             const rmWeight = cfg.noRepeatRoom ? 500000 : 40;
             const prWeight = cfg.avoidPairRepeat ? 2500 : 0;
             const overSlotPenalty = overlapBusySet.has(t.name) ? 1000000 : 0;
-            const loadScore = cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 200) : (cnt * 1000);
+            const loadScore = slotIgnoreQuota
+              ? (cnt * 1500)
+              : (cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 200) : (cnt * 1000));
             const aff = cfg.prioritizeExamGrade ? meta.gradeAffinityMap.get(t.name) : null;
             const examGradeBonus = (aff && aff.teachesGrade)
               ? (aff.teachesCommonExamInGrade ? (-2600 - Math.min(aff.gradePeriods, 15) * 60) : (-1400 - Math.min(aff.gradePeriods, 15) * 30))
               : 0;
+            const seniorOntnBonus = getSeniorOntnBonus(t, slot);
             const cMapAllH = pState.teacherConstraintMap || {};
             const hpModeAll = cfg.hallPriorityMode || (cfg.hallPriorityRole ? 'role' : 'off');
             const hallRoleRankAll = getTeacherRoleRank(t.role);
             const hallRoleBonus = (rolePos === -1 && hpModeAll !== 'off')
               ? (hpModeAll === 'role_then_novice'
-                ? (-hallRoleRankAll * 22000 + (hallCountMap.get(t.name) || 0) * 900)
-                : (-hallRoleRankAll * 14000 + (hallCountMap.get(t.name) || 0) * 900))
+                ? (-hallRoleRankAll * 35000 + (hallCountMap.get(t.name) || 0) * 900)
+                : (-hallRoleRankAll * 26000 + (hallCountMap.get(t.name) || 0) * 900))
               : 0;
             const hallNoviceBonus = (rolePos === -1 && cMapAllH[t.name] === 'novice')
-              ? (hpModeAll === 'novice_then_role' ? -45000 : (hpModeAll === 'role_then_novice' ? -12000 : 0))
+              ? (hpModeAll === 'novice_then_role' ? -110000 : (hpModeAll === 'role_then_novice' ? -25000 : 0))
               : 0;
-            const sc = overSlotPenalty + overMax + ownClassPenalty + tkbPenalty + sameDayBothPen + loadScore + examGradeBonus + hallRoleBonus + hallNoviceBonus + sameDeptPenalty + novicePairPenalty + noviceSoloPenalty + noviceTiePenalty + prCnt * prWeight + roleCnt * 120 + rmCnt * rmWeight + lowLoadBonus + Math.random() * jitterScale;
+            const sc = overSlotPenalty + overMax + ownClassPenalty + tkbPenalty + sameDayBothPen + loadScore + examGradeBonus + seniorOntnBonus + hallRoleBonus + hallNoviceBonus + sameDeptPenalty + novicePairPenalty + noviceSoloPenalty + noviceTiePenalty + prCnt * prWeight + roleCnt * 120 + rmCnt * rmWeight + lowLoadBonus + Math.random() * jitterScale;
             if (sc < bestScore) {
               bestScore = sc;
               bestT = t;
@@ -5765,39 +5851,57 @@
       return;
     }
 
-    const isDenseMatrix = slotsToShow.length >= 7;
-    const headCols = slotsToShow.map((slot) => {
+    const orderedSlots = sortExamSlotsChronologically(slotsToShow);
+    const isDenseMatrix = orderedSlots.length >= 7;
+    const headCols = orderedSlots.map((slot) => {
       const sIdx = pState.slots.indexOf(slot);
       const et = getSlotExamTimes(slot, cfg);
       const di = parseExamDateInfo(slot.date);
       const shortDate = slot.date ? String(slot.date).replace(/\/\d{4}$/, '') : '';
       const dTxt = di.valid ? `${di.weekdayLabel.replace('Thứ ', 'T')} ${isDenseMatrix ? shortDate : slot.date}` : (isDenseMatrix ? shortDate : slot.date);
+      const ignTag = isSlotIgnoreQuota(slot) ? `<div style="font-size:9px;color:#6d28d9;font-weight:700;">Ngoài ĐM</div>` : '';
+      const pendTag = (pState.workMode === 'tkb' && slot.tkbSessionId === '__pending_tkb__') ? `<div style="font-size:9px;color:#b45309;font-weight:700;">⏳ Chờ TKB</div>` : '';
       return `<th style="padding:4px 2px;text-align:center;font-size:${isDenseMatrix ? '9.8px' : '11px'};line-height:1.25;overflow-wrap:break-word;word-break:break-word;" title="Buổi ${sIdx + 1}: ${esc(slot.date)} ${esc(slot.session)} — ${esc(slot.subject || '')}">
         <div><strong>B${sIdx + 1}</strong> • ${esc(dTxt)}</div>
-        <div style="color:#1e3a8a;font-weight:600;">${esc(et.startTime)} • ${esc(slot.subject)}</div>
+        <div style="color:#1e3a8a;font-weight:600;">${esc(et.startTime)} • ${esc(slot.subject)}</div>${ignTag}${pendTag}
       </th>`;
     }).join('');
 
     const rowsHtml = filteredTeachers.map((t, idx) => {
       let dutyCount = 0;
+      let quotaDutyCount = 0;
       const tdPad = isDenseMatrix ? 'padding:2px;' : 'padding:4px;';
       const mutedFont = isDenseMatrix ? '9.5px' : '11px';
       const pillFont = isDenseMatrix ? '9.5px' : '11px';
-      const cellsHtml = slotsToShow.map((slot) => {
+      const cellsHtml = orderedSlots.map((slot) => {
         const data = pState.assignments[slot.id];
         const busySet = new Set((pState.slotBusyMap && pState.slotBusyMap[slot.id]) || []);
         const tkbInfo = pState.workMode === 'tkb' ? getTeacherSlotTeachingCount(t, slot) : { matched: false, periodCount: 0 };
         const isOverlap = overlapTeacherSlotMap && overlapTeacherSlotMap.has(slot.id) && overlapTeacherSlotMap.get(slot.id).has(t.name);
+        const isPendingTkb = pState.workMode === 'tkb' && slot && slot.tkbSessionId === '__pending_tkb__';
 
         if (!data) {
+          if (isPendingTkb) {
+            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#b45309;background:#fffbeb;" title="Buổi này đang chờ TKB tuần sau">${isDenseMatrix ? '⏳ TKB' : '⏳ Chờ TKB'}</td>`;
+          }
           const isClearedSlot = isSlotPoolCleared(slot.id, enabled);
-          if (!isClearedSlot && busySet.has(t.name)) {
-            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">${isDenseMatrix ? 'Nghỉ' : 'Nghỉ / Bận'}</td>`;
+          const hasPool = !isClearedSlot && pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id]) && pState.slotBusyMap[slot.id].length > 0;
+          if (hasPool && !busySet.has(t.name)) {
+            dutyCount++;
+            if (!isSlotIgnoreQuota(slot)) quotaDutyCount++;
+            const fixedHallSet = new Set(getFixedHallForSlot(slot, cfg));
+            if (fixedHallSet.has(t.name)) {
+              return `<td style="${tdPad}text-align:center;font-size:${pillFont};font-weight:700;color:#92400e;background:#fef3c7;" title="Đã cố định Giám thị Hành lang (chưa xếp phòng)">🔒 HL</td>`;
+            }
+            return `<td style="${tdPad}text-align:center;font-size:${pillFont};font-weight:700;color:#15803d;background:#f0fdf4;" title="Đã phân bổ coi buổi này (chưa xếp phòng)">✓ Coi</td>`;
+          }
+          if (getSlotHardExemptSet(slot.id).has(t.name)) {
+            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">Nghỉ</td>`;
           }
           if (tkbInfo.matched && tkbInfo.periodCount > 0) {
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#fff7ed;">${isDenseMatrix ? `${tkbInfo.periodCount}t` : `Có ${tkbInfo.periodCount}t TKB`}</td>`;
           }
-          return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;">${isDenseMatrix ? '—' : 'Chưa xếp'}</td>`;
+          return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;">—</td>`;
         }
 
         const sRooms = getRoomsForSlot(slot);
@@ -5829,11 +5933,12 @@
             if (hit.length) seLabels.push(`${seTag}:${hit.join(',')}`);
           });
           if (!seLabels.length) {
-            if (busySet.has(t.name)) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">${isDenseMatrix ? 'Nghỉ' : 'Nghỉ / Bận'}</td>`;
+            if (getSlotHardExemptSet(slot.id).has(t.name)) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">Nghỉ</td>`;
             if (tkbInfo.matched && tkbInfo.periodCount > 0) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#fff7ed;">${isDenseMatrix ? `${tkbInfo.periodCount}t` : `Có ${tkbInfo.periodCount}t TKB`}</td>`;
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;">—</td>`;
           }
           dutyCount += 1;
+          if (!isSlotIgnoreQuota(slot)) quotaDutyCount += 1;
           const allTxt = seLabels.join(isDenseMatrix ? '\n' : ' • ');
           const bgM = isOverlap ? '#fef2f2' : '#f5f3ff';
           const fgM = isOverlap ? '#b91c1c' : '#5b21b6';
@@ -5856,8 +5961,8 @@
         }
 
         if (!roles.length) {
-          if (busySet.has(t.name)) {
-            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">${isDenseMatrix ? 'Nghỉ' : 'Nghỉ / Bận'}</td>`;
+          if (getSlotHardExemptSet(slot.id).has(t.name)) {
+            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">Nghỉ</td>`;
           }
           if (tkbInfo.matched && tkbInfo.periodCount > 0) {
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#fff7ed;">${isDenseMatrix ? `${tkbInfo.periodCount}t` : `Có ${tkbInfo.periodCount}t TKB`}</td>`;
@@ -5866,6 +5971,7 @@
         }
 
         dutyCount += roles.length;
+        if (!isSlotIgnoreQuota(slot)) quotaDutyCount += roles.length;
         const firstRole = roles[0];
         const dupInSlot = roles.length > 1;
         const subjEv = evaluateTeacherSubjectConflict(t, slot, cfg);
@@ -5886,16 +5992,21 @@
       }).join('');
 
       const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
-      const remAllowed = maxAllowed - dutyCount;
-      const overMax = dutyCount > maxAllowed;
-      const remBadge = overMax
-        ? `<div style="font-size:9px;font-weight:700;color:#dc2626;line-height:1.1;">+${Math.abs(remAllowed)}</div>`
-        : (remAllowed > 0 ? `<div style="font-size:9px;font-weight:700;color:#b45309;line-height:1.1;">còn ${remAllowed}</div>` : `<div style="font-size:9px;font-weight:700;color:#059669;line-height:1.1;">đủ</div>`);
+      const hasAnyQuotaInView = orderedSlots.some((sl) => !isSlotIgnoreQuota(sl));
+      const extraIgnMat = Math.max(0, dutyCount - quotaDutyCount);
+      const remAllowed = hasAnyQuotaInView ? (maxAllowed - quotaDutyCount) : 0;
+      const overMax = hasAnyQuotaInView && quotaDutyCount > maxAllowed;
+      const remBadge = !hasAnyQuotaInView
+        ? `<div style="font-size:9px;font-weight:700;color:#6d28d9;line-height:1.1;">ngoài ĐM</div>`
+        : (overMax
+          ? `<div style="font-size:9px;font-weight:700;color:#dc2626;line-height:1.1;">+${Math.abs(remAllowed)}</div>`
+          : (remAllowed > 0 ? `<div style="font-size:9px;font-weight:700;color:#b45309;line-height:1.1;">còn ${remAllowed}</div>` : `<div style="font-size:9px;font-weight:700;color:#059669;line-height:1.1;">đủ${extraIgnMat > 0 ? ` (+${extraIgnMat})` : ''}</div>`));
+      const countCellLabel = hasAnyQuotaInView ? `${quotaDutyCount}/${maxAllowed}` : `${dutyCount}b`;
       return `
         <tr>
           <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '11.5px'};">${idx + 1}</td>
           <td style="position:sticky;left:0;z-index:3;background:#fff;box-shadow:2px 0 0 #e2e8f0;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(t.displayName)}${t.dept ? ' • ' + esc(t.dept) : ''}"><strong style="font-size:${isDenseMatrix ? '11.5px' : '12.5px'};">${esc(t.name)}</strong><div style="font-size:${isDenseMatrix ? '9.5px' : '10.5px'};color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.dept || formatCleanMainSubjects(t.subjectsText || '') || '')}</div></td>
-          <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '12px'};font-weight:800;color:${overMax ? '#dc2626' : '#0f766e'};" title="Định mức: ${maxAllowed} • Đã coi: ${dutyCount} • Còn lại: ${remAllowed}">${dutyCount}/${maxAllowed}${remBadge}</td>
+          <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '12px'};font-weight:800;color:${overMax ? '#dc2626' : '#0f766e'};" title="Tổng coi: ${dutyCount}b • Tính ĐM: ${quotaDutyCount}/${maxAllowed}${extraIgnMat > 0 ? ` (+${extraIgnMat}b ngoài ĐM)` : ''}">${countCellLabel}${remBadge}</td>
           ${cellsHtml}
         </tr>
       `;
@@ -6697,12 +6808,13 @@
         <div class="proc-slot-card" style="margin-bottom:${useSplitView ? '0' : '14px'};border:1px solid ${dupTeachers.length ? '#fca5a5' : '#cbd5e1'};border-radius:10px;overflow:visible;">
           <div class="proc-slot-card-hdr" style="position:sticky;top:0;z-index:6;padding:8px 12px;background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%);border-bottom:1px solid #cbd5e1;border-radius:9px 9px 0 0;color:#1e3a8a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
             <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
-              <div style="font-weight:800;font-size:13.5px;color:#1e3a8a;">${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;">${esc(slot.waveName)}</span>` : ''}Buổi ${sIdx + 1}: ${esc(dateDisplay)} — ${esc(slot.session)}${isPendingSlotView ? ` <span style="font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:999px;margin-left:4px;">⏳ Chờ TKB</span>` : ''}</div>
+              <div style="font-weight:800;font-size:13.5px;color:#1e3a8a;">${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;">${esc(slot.waveName)}</span>` : ''}${isSlotIgnoreQuota(slot) ? `<span style="font-size:10.5px;background:#f3e8ff;color:#6d28d9;border:1px solid #d8b4fe;padding:1px 6px;border-radius:999px;margin-right:5px;">🚫 Ngoài ĐM</span>` : ''}Buổi ${sIdx + 1}: ${esc(dateDisplay)} — ${esc(slot.session)}${isPendingSlotView ? ` <span style="font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:999px;margin-left:4px;">⏳ Chờ TKB</span>` : ''}</div>
               <div style="font-size:11.5px;color:#475569;font-weight:600;">${esc(slot.subject || '(Chưa ghi môn)')} • ${esc(et.issueTime)}–${esc(et.collectTime)} • <strong>${rooms.length}p × ${slotGtPer} GT${slotHallCnt ? ` + ${slotHallCnt} HL` : ''}</strong>${tkbMatched ? ` • 🟢 ${freeTkbCount} GV trống TKB` : ''}</div>
             </div>
             <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:600;">
               ${modeSwitchHtml}
               <button type="button" class="btn btn-sm btn-soft proc-toggle-slot-gt" data-slot="${esc(slot.id)}" title="Đổi nhanh ca này giữa 1 GT/phòng và 2 GT/phòng" style="padding:3px 7px;font-size:11.5px;${hasCustomGt ? 'background:#eef2ff;border-color:#818cf8;color:#3730a3;font-weight:700;' : ''}">👤 ${slotGtPer}⇄${slotGtPer >= 2 ? 1 : 2}</button>
+              <button type="button" class="btn btn-sm btn-soft proc-toggle-senior-ontn" data-slot="${esc(slot.id)}" title="Bật/tắt ưu tiên GV cũ (không gắn nhãn GV mới) &amp; GV dạy Ôn thi TN (trống TKB) cho buổi này" style="padding:3px 7px;font-size:11.5px;${isSlotPreferSeniorOntn(slot) ? 'background:#ecfdf5;border-color:#10b981;color:#047857;font-weight:800;' : ''}">🎯 ${isSlotPreferSeniorOntn(slot) ? 'GV cũ+ÔnTN ✓' : 'GV cũ+ÔnTN'}</button>
               <button type="button" class="btn btn-sm btn-soft proc-slot-busy-btn" data-slot="${esc(slot.id)}" style="padding:3px 7px;font-size:11.5px;${slotBusyCnt ? 'background:#fef2f2;border-color:#fca5a5;color:#b91c1c;font-weight:700;' : ''}">👥 GV (${slotSelectedCnt})</button>
               ${isSlotAssigned ? `<button type="button" class="btn btn-sm btn-soft proc-lock-slot-btn" data-slot="${esc(slot.id)}" title="${allSlotLocked ? 'Mở khóa tất cả ô trong ca này' : 'Khóa cố định tất cả ô trong ca này'}" style="padding:3px 7px;font-size:11.5px;${allSlotLocked ? 'background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:700;' : ''}">${allSlotLocked ? '🔓 Mở' : '🔒 Khóa'}</button>` : ''}
               <button type="button" class="btn btn-sm btn-primary proc-assign-one-slot" data-slot="${esc(slot.id)}" style="padding:3px 10px;font-size:11.5px;background:#4f46e5;border-color:#4f46e5;font-weight:700;">🎲 ${isSlotAssigned ? 'Xếp lại' : 'Xếp phòng'}</button>
@@ -7013,6 +7125,21 @@
         if (global.showAppToast) global.showAppToast(allLocked ? '🔓 Đã mở khóa tất cả vị trí trong ca.' : '🔒 Đã khóa cố định tất cả vị trí trong ca.');
       });
     });
+    box.querySelectorAll('.proc-toggle-senior-ontn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slotObj = pState.slots.find((x) => x.id === btn.dataset.slot);
+        if (!slotObj) return;
+        const nextVal = !isSlotPreferSeniorOntn(slotObj);
+        slotObj.preferSeniorOntn = nextVal;
+        saveState();
+        renderScheduleAndFairness();
+        if (global.showAppToast) {
+          global.showAppToast(nextVal
+            ? '✓ Đã bật ưu tiên GV cũ & GV dạy ÔnTN (trống TKB) cho buổi này — bấm "🎲 Xếp lại" để áp dụng!'
+            : 'Đã tắt ưu tiên GV cũ & GV ÔnTN cho buổi này.');
+        }
+      });
+    });
     box.querySelectorAll('.proc-toggle-slot-gt').forEach((btn) => {
       btn.addEventListener('click', () => {
         const slotObj = pState.slots.find((x) => x.id === btn.dataset.slot);
@@ -7038,6 +7165,10 @@
     const rooms = getRoomsList();
     const enabled = getEnabledTeachers();
     const targetSlots = sortExamSlotsChronologically(Array.isArray(customSlots) ? customSlots : pState.slots);
+    const lblGt1 = cfg.moet2026 ? 'CBCT 1' : 'GT1';
+    const lblGt2 = cfg.moet2026 ? 'CBCT 2' : 'GT2';
+    const lblGt = cfg.moet2026 ? 'CBCT' : 'GT';
+    const lblHall = cfg.moet2026 ? 'CBGS' : 'Hành lang';
     const statsMap = new Map();
     enabled.forEach((t) => {
       statsMap.set(t.name, {
@@ -7068,7 +7199,7 @@
               st.total++;
               if (fixedHallSet.has(st.teacher.name)) {
                 st.hall++;
-                st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang (cố định)`);
+                st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${lblHall} (cố định)`);
               } else {
                 st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Coi buổi này (chưa xếp phòng)`);
               }
@@ -7092,19 +7223,19 @@
             if (pair[0] && statsMap.has(pair[0])) {
               const e = ensureEntry(pair[0]);
               e.gt1 = true;
-              e.labels.push(`${seLbl} ${rm}[${slotGtPer >= 2 ? 'GT1' : 'GT'}]`);
+              e.labels.push(`${seLbl} ${rm}[${slotGtPer >= 2 ? lblGt1 : lblGt}]`);
             }
             if (slotGtPer >= 2 && pair[1] && statsMap.has(pair[1])) {
               const e = ensureEntry(pair[1]);
               e.gt2 = true;
-              e.labels.push(`${seLbl} ${rm}[GT2]`);
+              e.labels.push(`${seLbl} ${rm}[${lblGt2}]`);
             }
           });
           (se.hall || []).slice(0, getHallCountForSlot(slot, cfg)).forEach((hn) => {
             if (hn && statsMap.has(hn)) {
               const e = ensureEntry(hn);
               e.hall = true;
-              e.labels.push(`${seLbl} Hành lang`);
+              e.labels.push(`${seLbl} ${lblHall}`);
             }
           });
         });
@@ -7124,19 +7255,19 @@
         if (pair[0] && statsMap.has(pair[0])) {
           const st = statsMap.get(pair[0]);
           st.total++; st.gt1++;
-          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [${slotGtPer >= 2 ? 'GT1' : 'GT'}]`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [${slotGtPer >= 2 ? lblGt1 : lblGt}]`);
         }
         if (slotGtPer >= 2 && pair[1] && statsMap.has(pair[1])) {
           const st = statsMap.get(pair[1]);
           st.total++; st.gt2++;
-          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [GT2]`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${rm} [${lblGt2}]`);
         }
       });
       (data.hall || []).slice(0, getHallCountForSlot(slot, cfg)).forEach((hn) => {
         if (hn && statsMap.has(hn)) {
           const st = statsMap.get(hn);
           st.total++; st.hall++;
-          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): Hành lang`);
+          st.details.push(`${gradePrefix}Buổi ${sIdx + 1} (${dateTxt} ${slot.session} - ${slot.subject}): ${lblHall}`);
         }
       });
     });
@@ -7321,16 +7452,25 @@
       box.innerHTML = '<div style="padding:14px;color:#64748b;font-size:13px;">Chưa có dữ liệu thống kê.</div>';
       return;
     }
+    const sortedSlots = sortExamSlotsChronologically(pState.slots || []);
+    const isDense = sortedSlots.length >= 9;
+    const quotaOnlySlots = sortedSlots.filter((s) => !isSlotIgnoreQuota(s));
+    const hasIgnoredQuotaSlots = quotaOnlySlots.length < sortedSlots.length;
+    const quotaStatsMap = hasIgnoredQuotaSlots
+      ? new Map(computeFairnessStats(quotaOnlySlots).map((s) => [s.teacher.name, s.total]))
+      : null;
+    const getQuotaTotal = (st) => (quotaStatsMap ? (quotaStatsMap.get(st.teacher.name) || 0) : st.total);
     const noLeaveMap = computeNoLeaveQuotaMap(stats, cfg);
 
-    const overList = stats.filter((s) => s.total > s.maxAllowed);
+    const overList = stats.filter((s) => getQuotaTotal(s) > s.maxAllowed);
     const searchQ = stripAccents(($('inpProcFairSearch') && $('inpProcFairSearch').value) || '');
     const filterMode = ($('selProcFairFilter') && $('selProcFairFilter').value) || 'all';
     const filteredStats = stats.filter((st) => {
-      if (filterMode === 'rem_desc' && !(st.total < st.maxAllowed)) return false;
-      if (filterMode === 'over' && !(st.total > st.maxAllowed)) return false;
+      const qTot = getQuotaTotal(st);
+      if (filterMode === 'rem_desc' && !(qTot < st.maxAllowed)) return false;
+      if (filterMode === 'over' && !(qTot > st.maxAllowed)) return false;
       if (filterMode === 'zero' && st.total !== 0) return false;
-      if (filterMode === 'ok' && !(st.total > 0 && st.total <= st.maxAllowed)) return false;
+      if (filterMode === 'ok' && !(qTot > 0 && qTot <= st.maxAllowed)) return false;
       if (searchQ) {
         const hay = stripAccents(`${st.teacher.displayName} ${st.teacher.dept} ${st.teacher.subjectsText}`);
         if (!hay.includes(searchQ)) return false;
@@ -7338,44 +7478,49 @@
       return true;
     });
     if (filterMode === 'rem_desc') {
-      filteredStats.sort((a, b) => (b.maxAllowed - b.total) - (a.maxAllowed - a.total) || a.teacher.displayName.localeCompare(b.teacher.displayName, 'vi'));
+      filteredStats.sort((a, b) => (b.maxAllowed - getQuotaTotal(b)) - (a.maxAllowed - getQuotaTotal(a)) || a.teacher.displayName.localeCompare(b.teacher.displayName, 'vi'));
     }
-    const slotColsHtml = pState.slots.map((slot, sIdx) => {
+    const slotColsHtml = sortedSlots.map((slot, sIdx) => {
       const di = parseExamDateInfo(slot.date);
       const shortDate = (slot.date || '').replace(/\/\d{4}$/, '');
       const sesShort = stripAccents(slot.session || '').includes('chieu') ? 'Chiều' : 'Sáng';
       const sub = di.valid ? `${di.weekdayLabel.replace('Thứ ', 'T')} ${shortDate} ${sesShort}` : `${shortDate} ${sesShort}`;
-      return `<th style="min-width:68px;text-align:center;">Buổi ${sIdx + 1}<br><span style="font-weight:500;font-size:10px;color:#475569;white-space:nowrap;">${esc(sub)}</span></th>`;
+      const ignBadge = isSlotIgnoreQuota(slot) ? `<br><span style="font-size:9px;color:#6d28d9;font-weight:700;">(Ngoài ĐM)</span>` : '';
+      return `<th style="min-width:${isDense ? '58px' : '68px'};padding:${isDense ? '5px 3px' : '6px 5px'};text-align:center;font-size:${isDense ? '10.5px' : '11.5px'};">Buổi ${sIdx + 1}<br><span style="font-weight:500;font-size:${isDense ? '9px' : '10px'};color:#475569;white-space:nowrap;">${esc(sub)}</span>${ignBadge}</th>`;
     }).join('');
 
     const rowsHtml = filteredStats.map((st, idx) => {
-      const rem = Math.max(0, st.maxAllowed - st.total);
-      const hardExCnt = (pState.slots || []).reduce((acc, sl) => acc + (getSlotHardExemptSet(sl.id).has(st.teacher.name) ? 1 : 0), 0);
-      let badge = `<span class="free-badge free-badge-green">✓ Đạt (${st.total}/${st.maxAllowed})</span>`;
-      if (st.total > st.maxAllowed) {
-        badge = `<span class="free-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">↑ Cao (${st.total}/${st.maxAllowed})</span>`;
-      } else if (st.total < st.maxAllowed) {
-        badge = `<span class="free-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">↓ Thấp (${st.total}/${st.maxAllowed})</span>`;
+      const qTot = getQuotaTotal(st);
+      const extraIgn = Math.max(0, st.total - qTot);
+      const extraTxt = extraIgn > 0 ? ` +${extraIgn} ngoài ĐM` : '';
+      const rem = Math.max(0, st.maxAllowed - qTot);
+      const hardExCnt = quotaOnlySlots.reduce((acc, sl) => acc + (getSlotHardExemptSet(sl.id).has(st.teacher.name) ? 1 : 0), 0);
+      let badge = `<span class="free-badge free-badge-green">✓ Đạt (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
+      if (qTot > st.maxAllowed) {
+        badge = `<span class="free-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">↑ Cao (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
+      } else if (qTot < st.maxAllowed) {
+        badge = `<span class="free-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">↓ Thấp (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
       }
-      const remBadge = st.total > st.maxAllowed
-        ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Cao +${st.total - st.maxAllowed}b</span>`
+      const remBadge = qTot > st.maxAllowed
+        ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Cao +${qTot - st.maxAllowed}b</span>`
         : (rem > 0
-            ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:${rem >= 2 ? '#fef3c7;color:#92400e;border:1px solid #fcd34d' : '#e0f2fe;color:#0369a1;border:1px solid #bae6fd'};">Thấp -${rem}b${hardExCnt > 0 ? ` • nghỉ ${hardExCnt}b` : ''}</span>`
-            : '<span style="color:#15803d;font-weight:700;font-size:11px;">Đạt chuẩn</span>');
+            ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:${rem >= 2 ? '#fef3c7;color:#92400e;border:1px solid #fcd34d' : '#e0f2fe;color:#0369a1;border:1px solid #bae6fd'};">Thấp -${rem}b${hardExCnt > 0 ? ` • nghỉ ${hardExCnt}b` : ''}</span>`
+            : `<span style="color:#15803d;font-weight:700;font-size:11px;">Đạt chuẩn${extraIgn > 0 ? ` (+${extraIgn})` : ''}</span>`);
       const isCustom = pState.teacherMaxMap && pState.teacherMaxMap[st.teacher.name] != null;
       const convPeriods = +(st.total * (cfg.periodsPerSession || 0)).toFixed(1);
-      const perSlotTds = pState.slots.map((slot) => {
+      const perSlotTds = sortedSlots.map((slot) => {
         const txt = getTeacherSlotCellLabel(st.teacher.name, slot, getRoomsForSlot(slot), cfg, st.teacher);
+        const tdPad = isDense ? 'padding:4px 3px;font-size:10px;' : 'font-size:11px;';
         if (txt === 'Có tiết buổi thi này') {
-          return '<td style="text-align:center;font-size:11px;color:#9a3412;background:#fff7ed;font-weight:600;" title="Có tiết buổi thi này">🟠 Có tiết</td>';
+          return `<td style="text-align:center;${tdPad}color:#9a3412;background:#fff7ed;font-weight:600;white-space:nowrap;" title="Có tiết buổi thi này">🟠 Có tiết</td>`;
         }
         if (txt === 'Nghỉ') {
-          return '<td style="text-align:center;font-size:11px;color:#64748b;background:#f8fafc;">Nghỉ</td>';
+          return `<td style="text-align:center;${tdPad}color:#64748b;background:#f8fafc;">Nghỉ</td>`;
         }
         if (txt === 'Coi buổi này') {
-          return '<td style="text-align:center;font-size:11px;color:#15803d;background:#f0fdf4;font-weight:700;" title="Coi buổi này">✓ Coi</td>';
+          return `<td style="text-align:center;${tdPad}color:#15803d;background:#f0fdf4;font-weight:700;white-space:nowrap;" title="Coi buổi này">✓ Coi</td>`;
         }
-        return `<td style="text-align:center;font-size:11px;${txt ? 'font-weight:700;color:#1e3a8a;background:#f8fafc;' : 'color:#94a3b8;'}">${esc(txt || '—')}</td>`;
+        return `<td style="text-align:center;${tdPad}white-space:nowrap;${txt ? 'font-weight:700;color:#1e3a8a;background:#f8fafc;' : 'color:#94a3b8;'}">${esc(txt || '—')}</td>`;
       }).join('');
       const noLeaveVal = noLeaveMap.has(st.teacher.name) ? noLeaveMap.get(st.teacher.name) : st.maxAllowed;
       const diffNoLeave = st.maxAllowed - noLeaveVal;
@@ -7384,29 +7529,28 @@
         : `Giả lập không ai nghỉ/miễn: ${noLeaveVal} buổi (hiện tại ${diffNoLeave > 0 ? `+${diffNoLeave}` : diffNoLeave} buổi)`;
       const noLeaveHtml = diffNoLeave === 0
         ? `<span style="color:#475569;font-weight:700;">${noLeaveVal}</span>`
-        : `<span style="color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:800;">${noLeaveVal}</span><div style="font-size:9.5px;color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${diffNoLeave > 0 ? `(${diffNoLeave > 0 ? '+' : ''}${diffNoLeave}b)` : `(${diffNoLeave}b)`}</div>`;
+        : `<span style="color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${noLeaveVal}</span><div style="font-size:9.5px;color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${diffNoLeave > 0 ? `+${diffNoLeave}b` : `${diffNoLeave}b`}</div>`;
       return `
         <tr>
-          <td style="text-align:center;">${idx + 1}</td>
-          <td title="${esc(st.teacher.displayName)}"><strong>${esc(st.teacher.name)}</strong>${st.teacher.dept ? `<br><span style="font-size:10.5px;color:#64748b;">${esc(st.teacher.dept)}</span>` : ''}</td>
-          <td style="text-align:center;font-weight:800;color:#1d4ed8;font-size:13px;">${st.total}</td>
+          <td style="text-align:center;position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e2e8f0;">${idx + 1}</td>
+          <td title="${esc(st.teacher.displayName)}" style="position:sticky;left:34px;z-index:2;background:#fff;border-right:1px solid #cbd5e1;padding:${isDense ? '4px 6px' : '5px 8px'};"><strong>${esc(st.teacher.name)}</strong>${st.teacher.dept ? `<br><span style="font-size:10px;color:#64748b;">${esc(st.teacher.dept)}</span>` : ''}</td>
+          <td style="text-align:center;font-weight:700;color:#1d4ed8;font-size:${isDense ? '12px' : '13px'};">${st.total}</td>
           ${perSlotTds}
           <td style="text-align:center;font-weight:700;color:#0f766e;">${convPeriods}</td>
-          <td style="text-align:center;font-size:11px;white-space:nowrap;">${st.gt1}/${st.gt2}/${st.hall}</td>
+          <td style="text-align:center;font-size:10.5px;white-space:nowrap;">${st.gt1}/${st.gt2}/${st.hall}</td>
           <td style="text-align:center;" title="${esc(noLeaveTip)}">${noLeaveHtml}</td>
-          <td style="text-align:center;">${badge}${isCustom ? ' <span title="Định mức riêng" style="font-size:10px;color:#b45309;">★</span>' : ''}<div style="margin-top:2px;">${remBadge}</div></td>
+          <td style="text-align:center;white-space:nowrap;">${badge}${isCustom ? ' <span title="Định mức riêng" style="font-size:10px;color:#b45309;">★</span>' : ''}<div style="margin-top:2px;">${remBadge}</div></td>
         </tr>
       `;
     }).join('');
 
+    const roleRatioLabel = cfg.moet2026 ? 'CBCT1/2/GS' : 'GT1/2/HL';
     box.innerHTML = `
-      ${overList.length ? `<div style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:12.5px;">⚠️ Cảnh báo: Có ${overList.length} giáo viên đang vượt quá định mức coi thi của mình: ${esc(overList.map((x) => `${x.teacher.displayName} (${x.total}/${x.maxAllowed})`).join(', '))}</div>` : ''}
-      <div>
-        <table class="free-tbl proc-fairness-tbl">
-          <thead><tr><th style="width:36px;">STT</th><th style="min-width:115px;">Họ tên</th><th style="width:52px;">Số buổi</th>${slotColsHtml}<th style="width:54px;">Quy đổi</th><th style="width:62px;">GT1/2/HL</th><th style="width:74px;" title="Giả lập định mức khi không có giáo viên nào nghỉ/miễn (Cách 2 — mô phỏng toàn trường)">Nếu không nghỉ</th><th style="width:98px;">Định mức (${cfg.maxSessions})</th></tr></thead>
-          <tbody>${rowsHtml || '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:12px;">Không có giáo viên khớp bộ lọc.</td></tr>'}</tbody>
-        </table>
-      </div>
+      ${overList.length ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:12px;">⚠️ Cảnh báo: Có ${overList.length} giáo viên đang vượt quá định mức coi thi của mình: ${esc(overList.map((x) => `${x.teacher.displayName} (${x.total}/${x.maxAllowed})`).join(', '))}</div>` : ''}
+      <table class="free-tbl proc-fairness-tbl" style="margin:0;width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;">
+        <thead><tr><th style="width:34px;min-width:34px;position:sticky;left:0;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #cbd5e1;">STT</th><th style="min-width:${isDense ? '106px' : '118px'};position:sticky;left:34px;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #94a3b8;">Họ tên</th><th style="width:${isDense ? '42px' : '50px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Số buổi</th>${slotColsHtml}<th style="width:${isDense ? '44px' : '52px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Quy đổi</th><th style="width:${isDense ? '58px' : '68px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">${roleRatioLabel}</th><th style="width:${isDense ? '64px' : '74px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;" title="Giả lập định mức khi không có giáo viên nào nghỉ/miễn (Cách 2 — mô phỏng toàn trường)">Nếu không nghỉ</th><th style="min-width:92px;text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Định mức (${cfg.maxSessions})</th></tr></thead>
+        <tbody>${rowsHtml || `<tr><td colspan="${sortedSlots.length + 7}" style="text-align:center;color:#64748b;padding:12px;">Không có giáo viên khớp bộ lọc.</td></tr>`}</tbody>
+      </table>
     `;
     box.querySelectorAll('.proc-fairness-pick-slot').forEach((btn) => {
       btn.addEventListener('click', () => openSlotBusyModal(btn.dataset.slot));
@@ -7495,17 +7639,28 @@
     });
 
     const stats = computeFairnessStats();
+    const quotaSlotsEx = (pState.slots || []).filter((s) => !isSlotIgnoreQuota(s));
+    const hasAnyQuotaEx = quotaSlotsEx.length > 0;
+    const hasIgnEx = quotaSlotsEx.length < (pState.slots || []).length;
+    const quotaStatsExMap = hasIgnEx
+      ? new Map(computeFairnessStats(quotaSlotsEx).map((s) => [s.teacher.name, s.total]))
+      : null;
     const noLeaveExcelMap = computeNoLeaveQuotaMap(stats, cfg);
     const s2 = [
       ['THỐNG KÊ CÔNG BẰNG & ĐỊNH MỨC COI THI'],
-      [`Định mức mặc định: ${cfg.maxSessions} buổi/GV • Quy đổi: ${cfg.periodsPerSession} tiết/buổi`],
+      [`Định mức mặc định: ${cfg.maxSessions} buổi/GV • Quy đổi: ${cfg.periodsPerSession} tiết/buổi${hasIgnEx ? ` • Có ${(pState.slots || []).length - quotaSlotsEx.length} buổi ngoài ĐM` : ''}`],
       ['STT', 'Giáo viên', 'Môn', 'Tổng buổi', 'Quy đổi (tiết)', 'Nếu không nghỉ', 'Tối đa', 'GT1', 'GT2', 'Hành lang', 'Trạng thái', 'Chi tiết lịch coi']
     ];
     stats.forEach((st, i) => {
-      const stTxt = st.total > st.maxAllowed ? `Vượt (${st.total}/${st.maxAllowed})` : `Đạt (${st.total}/${st.maxAllowed})`;
+      const qTot = quotaStatsExMap ? (quotaStatsExMap.get(st.teacher.name) || 0) : st.total;
+      const extraIgn = Math.max(0, st.total - qTot);
+      const extraTxt = extraIgn > 0 ? ` (+${extraIgn} ngoài ĐM)` : '';
+      const stTxt = !hasAnyQuotaEx
+        ? (st.total > 0 ? `Ngoài ĐM (${st.total}b)` : 'Ngoài ĐM')
+        : (qTot > st.maxAllowed ? `Vượt (${qTot}/${st.maxAllowed}${extraTxt})` : `Đạt (${qTot}/${st.maxAllowed}${extraTxt})`);
       const convP = +(st.total * (cfg.periodsPerSession || 0)).toFixed(1);
       const nlVal = noLeaveExcelMap.has(st.teacher.name) ? noLeaveExcelMap.get(st.teacher.name) : st.maxAllowed;
-      s2.push([i + 1, st.teacher.displayName, formatCleanMainSubjects(st.teacher.subjectsText || ''), st.total, convP, nlVal, st.maxAllowed, st.gt1, st.gt2, st.hall, stTxt, st.details.join(' • ')]);
+      s2.push([i + 1, st.teacher.displayName, formatCleanMainSubjects(st.teacher.subjectsText || ''), st.total, convP, hasAnyQuotaEx ? nlVal : '—', hasAnyQuotaEx ? st.maxAllowed : '—', st.gt1, st.gt2, st.hall, stTxt, st.details.join(' • ')]);
     });
 
     const slotHeaders = pState.slots.map((s, idx) => {
@@ -7685,7 +7840,7 @@
     const nameMap = new Map(getTeachersCatalog().map((t) => [t.name, t.displayName]));
     const disp = (k) => nameMap.get(k) || k || '—';
     const appSet = getAppBridgeState().settings || {};
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
 
     const scale = 2;
     const width = 980;
@@ -7996,7 +8151,7 @@
     const rooms = getRoomsList();
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
     const nameMap = new Map(getTeachersCatalog().map((t) => [t.name, t.displayName]));
     const disp = (k) => nameMap.get(k) || k || '';
 
@@ -8789,52 +8944,76 @@
     });
   }
 
+  function isSlotPastRealtime(slot, cfgInput) {
+    const cfg = cfgInput || getSettings();
+    const di = parseExamDateInfo(slot && slot.date);
+    if (!di.valid) return false;
+    const parts = di.formattedDate.split('/');
+    const dd = Number(parts[0]);
+    const mm = Number(parts[1]);
+    const yy = Number(parts[2]);
+    const et = getSlotExamTimes(slot, cfg);
+    const tStr = String(et.collectTime || et.endTime || '').trim();
+    const tm = tStr.match(/(\d{1,2})[:h](\d{2})/i);
+    const endH = tm ? Number(tm[1]) : (String(slot.session || '').toLowerCase().includes('chiều') ? 17 : 12);
+    const endM = tm ? Number(tm[2]) : (String(slot.session || '').toLowerCase().includes('chiều') ? 30 : 0);
+    const endDt = new Date(yy, mm - 1, dd, endH, endM, 0);
+    return endDt.getTime() < Date.now();
+  }
+
   function openNotifyProctors() {
     const exportScope = getExportScopeInfo();
-    const targetSlots = sortExamSlotsChronologically(exportScope.slots);
+    const allTargetSlots = sortExamSlotsChronologically(exportScope.slots);
     const cfg = Object.assign({}, getSettings(), {
       examTitle: getSettings().examTitle + (exportScope.label ? ` — ${exportScope.label}` : '')
     });
-    const stats = computeFairnessStats(targetSlots).filter((s) => s.total > 0);
     const sender = global.SenderAssistant;
     if (!sender) {
       if (global.showAppToast) global.showAppToast('Chưa sẵn sàng module gửi tin.');
       return;
     }
+    const pastSlotsCount = allTargetSlots.filter((s) => isSlotPastRealtime(s, cfg)).length;
+    const initAutoSend = (typeof sender.getZaloAutoSend === 'function') ? sender.getZaloAutoSend() : false;
+    const initDelayMs = (typeof sender.getZaloDelayMs === 'function') ? sender.getZaloDelayMs() : 2000;
+
     const catalog = getTeachersCatalog();
     const findTeacherByRawName = (raw) => {
       const q = stripAccents(raw);
       return catalog.find((t) => stripAccents(t.displayName) === q || stripAccents(t.name) === q)
         || catalog.find((t) => stripAccents(t.displayName).includes(q) || q.includes(stripAccents(t.displayName)));
     };
-    const councilEntries = [];
-    const seenCouncil = new Set();
-    [
-      [cfg.roleTitle1, cfg.boardLeader],
-      [cfg.roleTitle2, cfg.boardViceLeader],
-      [cfg.roleTitle3, cfg.boardSecretary],
-      [cfg.roleTitle4, cfg.boardInspector],
-      [cfg.roleTitle5, cfg.boardSupport]
-    ].forEach(([roleTitle, rawNames]) => {
-      String(rawNames || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).forEach((nm) => {
-        const matched = findTeacherByRawName(nm);
-        const key = matched ? matched.name : nm;
-        if (seenCouncil.has(`${roleTitle}|${key}`)) return;
-        seenCouncil.add(`${roleTitle}|${key}`);
-        councilEntries.push({
-          isCouncil: true,
-          roleTitle,
-          teacher: matched || { name: nm, displayName: nm },
-          total: targetSlots.length,
-          gt1: 0,
-          gt2: 0,
-          hall: 0,
-          details: [`Nhiệm vụ Hội đồng: ${roleTitle} (${exportScope.label || 'toàn kỳ thi'})`]
+    const buildCouncilEntries = (slotsRef) => {
+      const out = [];
+      const seenCouncil = new Set();
+      [
+        [cfg.roleTitle1, cfg.boardLeader],
+        [cfg.roleTitle2, cfg.boardViceLeader],
+        [cfg.roleTitle3, cfg.boardSecretary],
+        [cfg.roleTitle4, cfg.boardInspector],
+        [cfg.roleTitle5, cfg.boardSupport]
+      ].forEach(([roleTitle, rawNames]) => {
+        String(rawNames || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).forEach((nm) => {
+          const matched = findTeacherByRawName(nm);
+          const key = matched ? matched.name : nm;
+          if (seenCouncil.has(`${roleTitle}|${key}`)) return;
+          seenCouncil.add(`${roleTitle}|${key}`);
+          out.push({
+            isCouncil: true,
+            roleTitle,
+            teacher: matched || { name: nm, displayName: nm },
+            total: slotsRef.length,
+            gt1: 0,
+            gt2: 0,
+            hall: 0,
+            details: [`Nhiệm vụ Hội đồng: ${roleTitle} (${exportScope.label || 'toàn kỳ thi'})`]
+          });
         });
       });
-    });
+      return out;
+    };
 
-    const allRecipients = [...stats, ...councilEntries];
+    let targetSlots = allTargetSlots.slice();
+    let allRecipients = [...computeFairnessStats(targetSlots).filter((s) => s.total > 0), ...buildCouncilEntries(targetSlots)];
     if (!allRecipients.length) {
       if (global.showAppToast) global.showAppToast('Chưa có lịch coi thi hoặc thành viên Hội đồng nào để gửi!');
       return;
@@ -8845,110 +9024,307 @@
 
     const backdrop = document.createElement('div');
     backdrop.id = 'procNotifyModalBackdrop';
-    backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:10px;';
 
     const buildMsg = (st) => {
-      if (st.isCouncil) {
-        return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường trân trọng thông báo phân công nhiệm vụ trong kỳ thi "${cfg.examTitle}":\n- Chức danh: ${st.roleTitle}\n- Thời gian: ${targetSlots.map((s, i) => `Ca ${i + 1} (${s.date} ${s.session} ${s.time})`).join('; ')}\nTrân trọng!`;
-      }
+      if (!st) return '';
       const hideRooms = !!($('chkProcNotifyHideRooms') && $('chkProcNotifyHideRooms').checked);
-      if (hideRooms) {
-        const blindDetails = (st.details || []).map((d) => String(d).replace(/:\s*[^()]+(\([^)]*\))?$/, ': Bốc thăm phòng thi tại Hội đồng'));
-        return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường thông báo lịch triệu tập coi thi "${cfg.examTitle}" (chế độ bốc thăm kín phòng thi):\n- Tổng số ca: ${st.total} ca\n- Thời gian có mặt:\n  + ${blindDetails.join('\n  + ')}\n(Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề). Trân trọng!`;
+      const hideTime = !!($('chkProcNotifyHideTime') && $('chkProcNotifyHideTime').checked);
+      const subjMode = ($('selProcNotifySubjMode') && $('selProcNotifySubjMode').value) || 'full';
+      if (st.isCouncil) {
+        return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường trân trọng thông báo phân công nhiệm vụ trong kỳ thi "${cfg.examTitle}":\n- Chức danh: ${st.roleTitle}\n- Thời gian: ${targetSlots.map((s) => { const di = parseExamDateInfo(s.date); const dTxt = di.valid ? `${di.weekdayLabel} ${s.date}` : s.date; return `${dTxt} ${s.session}${hideTime ? '' : ` ${s.time}`}`; }).join('; ')}\nTrân trọng!`;
       }
-      return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường gửi lịch coi thi "${cfg.examTitle}":\n- Tổng số ca: ${st.total} ca (GT1: ${st.gt1}, GT2: ${st.gt2}, Hành lang: ${st.hall})\n- Chi tiết:\n  + ${st.details.join('\n  + ')}\nTrân trọng!`;
+      const stripBuoiFromDetail = (raw) => {
+        const s = String(raw);
+        const m = s.match(/Buổi\s+\d+\s*\(/i);
+        if (!m) return s;
+        const start = m.index;
+        const openEnd = start + m[0].length;
+        const sepIdx = s.lastIndexOf('): ');
+        if (sepIdx > openEnd) {
+          return `${s.slice(0, start)}${s.slice(openEnd, sepIdx)}${s.slice(sepIdx + 1)}`;
+        }
+        return s.replace(/Buổi\s+\d+\s*\(/i, '').replace(/\)\s*$/, '');
+      };
+      const formatSubjInDetail = (line) => {
+        if (subjMode === 'full') return line;
+        const colonIdx = line.lastIndexOf(': ');
+        const left = colonIdx !== -1 ? line.slice(0, colonIdx) : line;
+        const right = colonIdx !== -1 ? line.slice(colonIdx) : '';
+        const cleanedLeft = left.replace(/\s+-\s+.+$/, '');
+        if (subjMode === 'hide') {
+          return `${cleanedLeft.replace(/^\[[^\]]+\]\s*/, '')}${right}`;
+        }
+        return `${cleanedLeft}${right}`;
+      };
+      if (hideRooms) {
+        const blindDetails = (st.details || []).map((d) => {
+          const s = stripBuoiFromDetail(d);
+          const cutIdx = s.lastIndexOf(': ');
+          if (cutIdx !== -1) {
+            const rolePart = s.slice(cutIdx + 2);
+            const hasHall = /Hành lang|CBGS/i.test(rolePart);
+            const hallLbl = cfg.moet2026 ? 'CBGS' : 'Hành lang';
+            const left = formatSubjInDetail(s.slice(0, cutIdx));
+            return hasHall ? `${left} [${hallLbl}]` : left;
+          }
+          return formatSubjInDetail(s);
+        });
+        return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường thông báo lịch triệu tập coi thi "${cfg.examTitle}":\n- Tổng số buổi: ${st.total} buổi\n- Thời gian có mặt:\n  + ${blindDetails.join('\n  + ')}\n(Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề). Trân trọng!`;
+      }
+      const l1 = cfg.moet2026 ? 'CBCT 1' : 'GT1';
+      const l2 = cfg.moet2026 ? 'CBCT 2' : 'GT2';
+      const lh = cfg.moet2026 ? 'CBGS' : 'Hành lang';
+      const cleanDetails = (st.details || []).map((d) => formatSubjInDetail(stripBuoiFromDetail(d)));
+      return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường gửi lịch coi thi "${cfg.examTitle}":\n- Tổng số buổi: ${st.total} buổi (${l1}: ${st.gt1}, ${l2}: ${st.gt2}, ${lh}: ${st.hall})\n- Chi tiết:\n  + ${cleanDetails.join('\n  + ')}\nTrân trọng!`;
     };
 
-    const rowsHtml = allRecipients.map((st, idx) => {
-      const ct = sender.getContact('teacher', st.teacher.name) || {};
-      const hasEmail = Boolean(ct.email && ct.email.includes('@'));
-      const hasZalo = Boolean(ct.zalo && String(ct.zalo).trim());
-      const badge = st.isCouncil
-        ? `<span style="font-size:10.5px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-weight:700;margin-left:5px;">${esc(st.roleTitle)}</span>`
-        : '';
-      return `
-        <tr class="proc-notify-row" data-idx="${idx}" style="cursor:pointer;${idx === 0 ? 'background:#eff6ff;' : ''}" title="Bấm vào dòng này để xem trước tin nhắn gửi riêng">
-          <td style="text-align:center;"><input type="checkbox" class="proc-notify-chk" data-idx="${idx}" ${(hasEmail || hasZalo) ? 'checked' : ''} /></td>
-          <td><strong>${esc(st.teacher.displayName)}</strong>${badge}</td>
-          <td style="text-align:center;">${st.isCouncil ? 'Hội đồng' : `${st.total} ca`}</td>
-          <td style="font-size:11.5px;color:${hasEmail ? '#047857' : '#94a3b8'};">${hasEmail ? esc(ct.email) : 'Chưa có'}</td>
-          <td style="font-size:11.5px;color:${hasZalo ? '#1d4ed8' : '#94a3b8'};">${hasZalo ? esc(ct.zalo) : 'Chưa có'}</td>
-        </tr>
-      `;
-    }).join('');
+    const renderRecipientRowsHtml = () => {
+      if (!allRecipients.length) {
+        return '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:14px;">Không còn buổi thi nào khớp bộ lọc.</td></tr>';
+      }
+      return allRecipients.map((st, idx) => {
+        const ct = sender.getContact('teacher', st.teacher.name) || {};
+        const hasEmail = Boolean(ct.email && ct.email.includes('@'));
+        const hasZalo = Boolean(ct.zalo && String(ct.zalo).trim());
+        const badge = st.isCouncil
+          ? `<span style="font-size:10.5px;background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-weight:700;margin-left:5px;">${esc(st.roleTitle)}</span>`
+          : '';
+        return `
+          <tr class="proc-notify-row" data-idx="${idx}" data-search="${esc(stripAccents(`${st.teacher.displayName} ${st.teacher.name} ${ct.email || ''} ${ct.zalo || ''}`))}" style="cursor:pointer;${idx === 0 ? 'background:#eff6ff;' : ''}" title="Bấm vào dòng này để xem trước ảnh & tin nhắn gửi riêng">
+            <td style="text-align:center;"><input type="checkbox" class="proc-notify-chk" data-idx="${idx}" ${(hasEmail || hasZalo) ? 'checked' : ''} /></td>
+            <td><strong>${esc(st.teacher.displayName)}</strong>${badge}</td>
+            <td style="text-align:center;white-space:nowrap;">${st.isCouncil ? 'Hội đồng' : `${st.total} ca`}</td>
+            <td style="font-size:11px;color:${hasEmail ? '#047857' : '#94a3b8'};word-break:break-all;">${hasEmail ? esc(ct.email) : 'Chưa có'}</td>
+            <td style="font-size:11px;color:${hasZalo ? '#1d4ed8' : '#94a3b8'};white-space:nowrap;">${hasZalo ? esc(ct.zalo) : 'Chưa có'}</td>
+            <td class="proc-notify-row-st" data-idx="${idx}" style="text-align:center;font-size:11px;font-weight:700;color:#64748b;white-space:nowrap;">—</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    const delayOptions = [1500, 2000, 2500, 3500].map((ms) => `<option value="${ms}" ${Math.abs(initDelayMs - ms) < 300 ? 'selected' : ''}>${(ms / 1000).toFixed(1)}s</option>`).join('');
 
     backdrop.innerHTML = `
-      <div style="background:#fff;border-radius:14px;width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:space-between;">
-          <strong style="font-size:14.5px;">📤 Gửi Lịch Coi Thi cho Giáo Viên (Zalo PC / Email)</strong>
-          <button type="button" id="btnCloseProcNotify" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
+      <div style="background:#fff;border-radius:14px;width:min(1300px,97vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
+        <div style="padding:10px 16px;background:linear-gradient(90deg,#1d4ed8,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="font-size:14.5px;">💬 Gửi Lịch Coi Thi (Zalo PC / Email)</strong>
+            <span id="procNotifyScopeTop" style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;font-weight:600;">${esc(exportScope.label || 'Tất cả đợt thi')} • ${targetSlots.length}/${allTargetSlots.length} buổi</span>
+          </div>
+          <button type="button" id="btnCloseProcNotify" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700;">✕</button>
         </div>
-        <div style="padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;">
-            <strong style="font-size:12.5px;">Kênh gửi:</strong>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer;"><input type="radio" name="procNotifyChannel" value="email" checked /> 📧 Email trực tiếp</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;cursor:pointer;"><input type="radio" name="procNotifyChannel" value="zalo" /> 💬 Zalo PC</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;color:#047857;"><input type="checkbox" id="chkProcNotifyAttachExcel" /> 📎 Excel (.xlsx)</label>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;color:#0284c7;" title="Gửi kèm thẻ ảnh lịch coi thi riêng của từng giáo viên"><input type="checkbox" id="chkProcNotifyAttachPng" /> 🖼️ Ảnh lịch cá nhân (.png)</label>
-            <button type="button" class="btn btn-sm btn-soft" id="btnProcNotifyPreviewPng" style="padding:2px 8px;font-size:11.5px;font-weight:700;color:#0369a1;border-color:#7dd3fc;background:#e0f2fe;" title="Xem trước thẻ ảnh lịch coi thi cá nhân (.png) của GV đang chọn">👁️ Xem trước ảnh</button>
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;color:#7c3aed;" title="Chỉ báo ngày, giờ và buổi coi thi — ẩn tên phòng để bốc thăm trước giờ thi"><input type="checkbox" id="chkProcNotifyHideRooms" /> 🎫 Ẩn số phòng (Bốc thăm kín)</label>
-            <span id="procNotifyStatus" style="margin-left:auto;font-size:12px;font-weight:700;color:#2563eb;"></span>
+
+        <div style="padding:8px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:3px 8px;">
+            <strong style="font-size:12px;color:#334155;">Kênh:</strong>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#0f766e;"><input type="radio" name="procNotifyChannel" value="email" /> 📧 Email</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#1d4ed8;"><input type="radio" name="procNotifyChannel" value="zalo" checked /> 💬 Zalo PC</label>
           </div>
-          <div style="max-height:260px;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;">
-            <table class="free-tbl" style="margin:0;width:100%;font-size:12px;">
-              <thead><tr><th style="width:36px;"><input type="checkbox" id="chkProcNotifyAll" checked /></th><th>Giáo viên</th><th style="width:70px;">Số ca</th><th>Email</th><th>Zalo</th></tr></thead>
-              <tbody>${rowsHtml || '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:12px;">Không có giáo viên khớp bộ lọc.</td></tr>'}</tbody>
-            </table>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#0f766e;" title="Bật: gửi kèm lời nhắn chữ. Tắt: chỉ gửi ảnh thẻ / file Excel đính kèm."><input type="checkbox" id="chkProcNotifySendText" checked /> 💬 Kèm tin nhắn</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#047857;"><input type="checkbox" id="chkProcNotifyAttachExcel" /> 📎 Excel</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#0284c7;" title="Gửi kèm thẻ ảnh lịch coi thi riêng của từng giáo viên"><input type="checkbox" id="chkProcNotifyAttachPng" checked /> 🖼️ Ảnh thẻ (.png)</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#7c3aed;" title="Chỉ báo ngày, giờ và môn thi — bỏ cột phòng/bốc thăm để bốc thăm tại Hội đồng"><input type="checkbox" id="chkProcNotifyHideRooms" /> 🎫 Ẩn số phòng</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer;color:#475569;" title="Ẩn cột Giờ (Phát đề → Thu) trên thẻ ảnh cá nhân"><input type="checkbox" id="chkProcNotifyHideTime" /> 🕐 Ẩn giờ</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#334155;">📚 <select id="selProcNotifySubjMode" style="font-size:11.5px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:2px 5px;background:#fff;color:#0f172a;"><option value="full">Hiện môn &amp; khối</option><option value="grade">Chỉ ghi khối</option><option value="hide">Ẩn cột môn</option></select></label>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:${pastSlotsCount ? 'pointer' : 'not-allowed'};color:${pastSlotsCount ? '#b45309' : '#94a3b8'};" title="Tự động lọc bỏ các buổi thi đã kết thúc theo thời gian thực"><input type="checkbox" id="chkProcNotifyHidePast" ${pastSlotsCount ? '' : 'disabled'} /> ⏳ Ẩn buổi đã qua (${pastSlotsCount})</label>
+          <div id="procNotifyZaloOpts" style="display:inline-flex;align-items:center;gap:8px;margin-left:auto;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:3px 9px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#1e40af;cursor:pointer;" title="Bật: tự bấm Enter gửi ngay sau khi dán. Tắt: chỉ dán sẵn để bạn kiểm tra rồi tự bấm Enter."><input type="checkbox" id="chkProcNotifyAutoSend" ${initAutoSend ? 'checked' : ''} /> ⚡ Tự gửi Enter</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#334155;">Độ trễ: <select id="selProcNotifyDelay" style="font-size:11.5px;border:1px solid #cbd5e1;border-radius:5px;padding:1px 4px;background:#fff;">${delayOptions}</select></label>
           </div>
-          <div style="font-size:12px;color:#475569;background:#f0f9ff;padding:8px 10px;border-radius:8px;border:1px solid #bae6fd;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <strong id="procNotifyPreviewTitle">Xem trước tin nhắn gửi: ${allRecipients[0] ? esc(allRecipients[0].teacher.displayName) : ''}</strong>
-              <span style="font-size:11px;color:#0369a1;">(Bấm vào bất kỳ dòng GV nào ở trên để đổi người xem trước)</span>
+        </div>
+
+        <div id="procNotifyProgressWrap" style="display:none;height:4px;background:#e2e8f0;position:relative;">
+          <div id="procNotifyProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#059669);transition:width 0.2s ease;"></div>
+        </div>
+
+        <div style="padding:10px 14px;overflow-y:auto;display:flex;gap:12px;flex-wrap:wrap;flex:1;min-height:0;align-items:stretch;">
+          <div style="flex:1 1 540px;min-width:320px;display:flex;flex-direction:column;gap:8px;min-height:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <input type="text" id="inpProcNotifySearch" placeholder="🔍 Tìm nhanh GV / SĐT / Email..." style="flex:1;min-width:170px;padding:5px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12px;background:#fff;" />
+              <div style="display:flex;gap:5px;font-size:11px;font-weight:700;flex-wrap:wrap;">
+                <span id="procStatSelected" style="background:#e0f2fe;color:#0369a1;padding:3px 7px;border-radius:6px;">Chọn: 0</span>
+                <span id="procStatOk" style="background:#dcfce7;color:#166534;padding:3px 7px;border-radius:6px;">OK: 0</span>
+                <span id="procStatSkip" style="background:#fef3c7;color:#92400e;padding:3px 7px;border-radius:6px;">Thiếu: 0</span>
+                <span id="procStatErr" style="background:#fee2e2;color:#991b1b;padding:3px 7px;border-radius:6px;">Lỗi: 0</span>
+              </div>
             </div>
-            <pre id="procNotifyPreviewMsg" style="margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:11.5px;color:#0f172a;">${esc(buildMsg(allRecipients[0]))}</pre>
+            <div style="flex:1;min-height:260px;max-height:58vh;overflow-y:auto;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+              <table class="free-tbl" style="margin:0;width:100%;font-size:12px;">
+                <thead><tr><th style="width:34px;"><input type="checkbox" id="chkProcNotifyAll" checked /></th><th>Giáo viên</th><th style="width:66px;">Số ca</th><th>Email</th><th>Zalo</th><th style="width:92px;">Trạng thái</th></tr></thead>
+                <tbody id="procNotifyTbody">${renderRecipientRowsHtml()}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="flex:1 1 520px;min-width:320px;display:flex;flex-direction:column;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;max-height:66vh;overflow-y:auto;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong id="procNotifyPreviewTitle" style="font-size:12.5px;color:#1e3a8a;">Xem trước: ${allRecipients[0] ? esc(allRecipients[0].teacher.displayName) : ''}</strong>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcNotifyTestOne" style="padding:2px 8px;font-size:11.5px;font-weight:700;color:#0f766e;border-color:#99f6e4;background:#f0fdfa;" title="Gửi thử riêng cho giáo viên đang xem trước">🧪 Gửi thử 1 GV</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcNotifyPreviewPng" style="padding:2px 8px;font-size:11.5px;font-weight:700;color:#0369a1;border-color:#7dd3fc;background:#e0f2fe;" title="Phóng to thẻ ảnh lịch coi thi cá nhân (.png)">🔍 Phóng to</button>
+              </div>
+            </div>
+            <div id="procNotifyInlineImgWrap" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+              <img id="procNotifyInlineImg" alt="Xem trước thẻ ảnh cá nhân" style="max-width:100%;height:auto;border-radius:4px;display:block;margin:0 auto;" />
+            </div>
+            <div style="font-size:11.5px;color:#475569;background:#f0f9ff;padding:8px 10px;border-radius:8px;border:1px solid #bae6fd;">
+              <strong style="font-size:11.5px;color:#0369a1;">Nội dung tin nhắn kèm theo:</strong>
+              <pre id="procNotifyPreviewMsg" style="margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:11.5px;color:#0f172a;">${esc(buildMsg(allRecipients[0]))}</pre>
+            </div>
           </div>
         </div>
-        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
-          <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcNotify">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnRunProcNotify" style="background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:#2563eb;font-weight:800;">🚀 Bắt đầu gửi các mục đã chọn</button>
+
+        <div style="padding:9px 16px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc;flex-wrap:wrap;">
+          <span id="procNotifyStatus" style="font-size:12px;font-weight:700;color:#1e40af;">🛡️ Có khóa tiêu điểm & chống gửi nhầm Zalo PC. Khuyến nghị bấm “Gửi thử 1 GV” trước khi gửi hàng loạt.</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-sm btn-soft" id="btnStopProcNotify" style="display:none;color:#b91c1c;border-color:#fca5a5;background:#fef2f2;font-weight:700;">⏹️ Dừng gửi</button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcNotify">Đóng</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnRunProcNotify" style="background:linear-gradient(135deg,#2563eb,#0284c7);border-color:#2563eb;font-weight:700;">🚀 Bắt đầu gửi các mục đã chọn</button>
+          </div>
         </div>
       </div>
     `;
     document.body.appendChild(backdrop);
 
-    const close = () => backdrop.remove();
+    let cancelRequested = false;
+    let isSending = false;
+    const close = () => {
+      if (isSending) { cancelRequested = true; }
+      backdrop.remove();
+    };
     $('btnCloseProcNotify').addEventListener('click', close);
     $('btnCancelProcNotify').addEventListener('click', close);
+    $('btnStopProcNotify').addEventListener('click', () => {
+      cancelRequested = true;
+      const statusEl = $('procNotifyStatus');
+      if (statusEl) statusEl.textContent = '⏹️ Đang dừng sau mục hiện tại...';
+    });
+
+    const syncChannelUi = () => {
+      const chEl = backdrop.querySelector('input[name="procNotifyChannel"]:checked');
+      const isZalo = !chEl || chEl.value === 'zalo';
+      const zo = $('procNotifyZaloOpts');
+      if (zo) zo.style.display = isZalo ? 'inline-flex' : 'none';
+    };
+    backdrop.querySelectorAll('input[name="procNotifyChannel"]').forEach((r) => r.addEventListener('change', syncChannelUi));
+    syncChannelUi();
+
+    const updateSelectedCount = () => {
+      const cnt = backdrop.querySelectorAll('.proc-notify-chk:checked').length;
+      const el = $('procStatSelected');
+      if (el) el.textContent = `Chọn: ${cnt}`;
+    };
+    const applySearchFilter = () => {
+      const inp = $('inpProcNotifySearch');
+      const q = stripAccents(inp ? inp.value : '').trim();
+      backdrop.querySelectorAll('.proc-notify-row').forEach((tr) => {
+        const hay = tr.dataset.search || '';
+        tr.style.display = (!q || hay.includes(q)) ? '' : 'none';
+      });
+    };
     $('chkProcNotifyAll').addEventListener('change', (e) => {
-      backdrop.querySelectorAll('.proc-notify-chk').forEach((c) => { c.checked = e.target.checked; });
+      backdrop.querySelectorAll('.proc-notify-row').forEach((tr) => {
+        if (tr.style.display === 'none') return;
+        const c = tr.querySelector('.proc-notify-chk');
+        if (c) c.checked = e.target.checked;
+      });
+      updateSelectedCount();
+    });
+    const inpSearchNotify = $('inpProcNotifySearch');
+    if (inpSearchNotify) inpSearchNotify.addEventListener('input', applySearchFilter);
+
+    const getNotifyViewOpts = () => ({
+      hideTime: Boolean($('chkProcNotifyHideTime') && $('chkProcNotifyHideTime').checked),
+      subjMode: ($('selProcNotifySubjMode') && $('selProcNotifySubjMode').value) || 'full'
     });
     let previewIdx = 0;
     const refreshNotifyPreview = () => {
       const st = allRecipients[previewIdx] || allRecipients[0];
       const titleEl = $('procNotifyPreviewTitle');
       const pre = $('procNotifyPreviewMsg');
-      if (st && titleEl) titleEl.textContent = `Xem trước tin nhắn gửi: ${st.teacher.displayName}`;
-      if (st && pre) pre.textContent = buildMsg(st);
+      const imgEl = $('procNotifyInlineImg');
+      const imgWrap = $('procNotifyInlineImgWrap');
+      const wantSendText = Boolean($('chkProcNotifySendText') && $('chkProcNotifySendText').checked);
+      if (st && titleEl) titleEl.textContent = `Xem trước: ${st.teacher.displayName}`;
+      if (pre) {
+        if (!st) pre.textContent = 'Không có dữ liệu để xem trước.';
+        else if (!wantSendText) pre.textContent = '(Đang tắt “Kèm tin nhắn” — chỉ gửi ảnh thẻ / file đính kèm)';
+        else pre.textContent = buildMsg(st);
+        pre.style.color = wantSendText ? '#0f172a' : '#64748b';
+        pre.style.fontStyle = wantSendText ? 'normal' : 'italic';
+      }
+      if (imgEl && imgWrap) {
+        if (!st || st.isCouncil) {
+          imgWrap.style.display = 'none';
+        } else {
+          const hideRooms = Boolean($('chkProcNotifyHideRooms') && $('chkProcNotifyHideRooms').checked);
+          const c = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots, getNotifyViewOpts());
+          if (c) {
+            imgEl.src = c.toDataURL('image/png');
+            imgWrap.style.display = '';
+          } else {
+            imgWrap.style.display = 'none';
+          }
+        }
+      }
       backdrop.querySelectorAll('.proc-notify-row').forEach((tr) => {
         tr.style.background = Number(tr.dataset.idx) === previewIdx ? '#eff6ff' : '';
       });
     };
-    backdrop.querySelectorAll('.proc-notify-row').forEach((tr) => {
-      tr.addEventListener('click', (e) => {
-        if (e.target && e.target.tagName === 'INPUT') return;
-        previewIdx = Number(tr.dataset.idx) || 0;
-        refreshNotifyPreview();
+
+    const bindRowEvents = () => {
+      backdrop.querySelectorAll('.proc-notify-row').forEach((tr) => {
+        tr.addEventListener('click', (e) => {
+          if (e.target && e.target.tagName === 'INPUT') return;
+          previewIdx = Number(tr.dataset.idx) || 0;
+          refreshNotifyPreview();
+        });
       });
-    });
-    if ($('chkProcNotifyHideRooms')) {
-      $('chkProcNotifyHideRooms').addEventListener('change', refreshNotifyPreview);
-    }
+      backdrop.querySelectorAll('.proc-notify-chk').forEach((c) => {
+        c.addEventListener('change', updateSelectedCount);
+      });
+    };
+    bindRowEvents();
+    updateSelectedCount();
+    refreshNotifyPreview();
+
+    const rebuildForTimeFilter = () => {
+      const hidePast = Boolean($('chkProcNotifyHidePast') && $('chkProcNotifyHidePast').checked);
+      const prevTeacherName = allRecipients[previewIdx] && allRecipients[previewIdx].teacher
+        ? allRecipients[previewIdx].teacher.name
+        : '';
+      targetSlots = hidePast ? allTargetSlots.filter((s) => !isSlotPastRealtime(s, cfg)) : allTargetSlots.slice();
+      allRecipients = targetSlots.length
+        ? [...computeFairnessStats(targetSlots).filter((s) => s.total > 0), ...buildCouncilEntries(targetSlots)]
+        : [];
+      const tbody = $('procNotifyTbody');
+      if (tbody) tbody.innerHTML = renderRecipientRowsHtml();
+      const scopeTop = $('procNotifyScopeTop');
+      if (scopeTop) {
+        scopeTop.textContent = `${exportScope.label || 'Tất cả đợt thi'} • ${targetSlots.length}/${allTargetSlots.length} buổi${hidePast ? ' sắp tới' : ''}`;
+      }
+      const nextIdx = prevTeacherName ? allRecipients.findIndex((x) => x.teacher && x.teacher.name === prevTeacherName) : 0;
+      previewIdx = nextIdx >= 0 ? nextIdx : 0;
+      const chkAll = $('chkProcNotifyAll');
+      if (chkAll) chkAll.checked = allRecipients.length > 0;
+      bindRowEvents();
+      applySearchFilter();
+      updateSelectedCount();
+      refreshNotifyPreview();
+    };
+    if ($('chkProcNotifyHidePast')) $('chkProcNotifyHidePast').addEventListener('change', rebuildForTimeFilter);
+    if ($('chkProcNotifyHideRooms')) $('chkProcNotifyHideRooms').addEventListener('change', refreshNotifyPreview);
+    if ($('chkProcNotifyHideTime')) $('chkProcNotifyHideTime').addEventListener('change', refreshNotifyPreview);
+    if ($('selProcNotifySubjMode')) $('selProcNotifySubjMode').addEventListener('change', refreshNotifyPreview);
+    if ($('chkProcNotifySendText')) $('chkProcNotifySendText').addEventListener('change', refreshNotifyPreview);
+
     if ($('btnProcNotifyPreviewPng')) {
       $('btnProcNotifyPreviewPng').addEventListener('click', () => {
         const st = allRecipients[previewIdx] || allRecipients[0];
-        if (!st) return;
+        if (!st || st.isCouncil) return;
         const hideRooms = Boolean($('chkProcNotifyHideRooms') && $('chkProcNotifyHideRooms').checked);
-        const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms);
+        const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots, getNotifyViewOpts());
         if (!canvas) {
           if (global.showAppToast) global.showAppToast('Không tạo được thẻ ảnh xem trước!');
           return;
@@ -8957,7 +9333,7 @@
         const pv = document.createElement('div');
         pv.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:18px;';
         pv.innerHTML = `
-          <div style="background:#fff;border-radius:12px;max-width:min(960px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
+          <div style="background:#fff;border-radius:12px;max-width:min(1040px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
             <div style="padding:10px 14px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <strong style="font-size:13.5px;">🖼️ Thẻ ảnh lịch coi thi cá nhân — ${esc(st.teacher.displayName)}${hideRooms ? ' (Ẩn số phòng)' : ''}</strong>
               <button type="button" id="btnCloseProcPngPv" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700;">✕ Đóng</button>
@@ -8975,27 +9351,49 @@
       });
     }
 
-    $('btnRunProcNotify').addEventListener('click', async () => {
-      const chEl = backdrop.querySelector('input[name="procNotifyChannel"]:checked');
-      const channel = chEl ? chEl.value : 'email';
-      const selected = [];
-      backdrop.querySelectorAll('.proc-notify-chk:checked').forEach((c) => {
-        const st = allRecipients[Number(c.dataset.idx)];
-        if (st) selected.push(st);
-      });
-      if (!selected.length) {
+    const executeSendQueue = async (queue) => {
+      if (!queue.length) {
         if (global.showAppToast) global.showAppToast('Chưa chọn giáo viên nào!');
         return;
       }
+      const wantSendText = Boolean($('chkProcNotifySendText') && $('chkProcNotifySendText').checked);
+      const wantPersonalPng = Boolean($('chkProcNotifyAttachPng') && $('chkProcNotifyAttachPng').checked);
+      const wantAttachExcel = Boolean($('chkProcNotifyAttachExcel') && $('chkProcNotifyAttachExcel').checked);
+      if (!wantSendText && !wantPersonalPng && !wantAttachExcel) {
+        if (global.showAppToast) global.showAppToast('Hãy tích chọn ít nhất 1 nội dung gửi (Kèm tin nhắn, Ảnh thẻ hoặc Excel)!');
+        return;
+      }
+      const chEl = backdrop.querySelector('input[name="procNotifyChannel"]:checked');
+      const channel = chEl ? chEl.value : 'zalo';
+      const autoSendOpt = Boolean($('chkProcNotifyAutoSend') && $('chkProcNotifyAutoSend').checked);
+      const delayMsOpt = parseInt(($('selProcNotifyDelay') && $('selProcNotifyDelay').value) || '2000', 10) || 2000;
+      const setRowStatus = (idxVal, text, color) => {
+        const td = backdrop.querySelector(`.proc-notify-row-st[data-idx="${idxVal}"]`);
+        if (td) {
+          td.textContent = text;
+          td.style.color = color || '#64748b';
+        }
+      };
       const btnRun = $('btnRunProcNotify');
+      const btnTest = $('btnProcNotifyTestOne');
+      const btnStop = $('btnStopProcNotify');
       const statusEl = $('procNotifyStatus');
+      const progWrap = $('procNotifyProgressWrap');
+      const progBar = $('procNotifyProgressBar');
+      cancelRequested = false;
+      isSending = true;
       btnRun.disabled = true;
+      if (btnTest) btnTest.disabled = true;
+      if (btnStop) btnStop.style.display = 'inline-flex';
+      if (progWrap) progWrap.style.display = 'block';
+      if (progBar) progBar.style.width = '0%';
+
       let attBase64 = '';
       let attName = '';
-      if ($('chkProcNotifyAttachExcel') && $('chkProcNotifyAttachExcel').checked) {
+      if (wantAttachExcel) {
         const xlBlob = buildProctoringWorkbookBlob();
         if (xlBlob) {
-          attName = `Phan-Cong-Coi-Thi-${new Date().toISOString().slice(0, 10)}.xlsx`;
+          attName = `Phan-Cong-Coi-Thi${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.xlsx`;
           attBase64 = await new Promise((res) => {
             const fr = new FileReader();
             fr.onloadend = () => res(String(fr.result || ''));
@@ -9003,63 +9401,115 @@
           });
         }
       }
-      const wantPersonalPng = Boolean($('chkProcNotifyAttachPng') && $('chkProcNotifyAttachPng').checked);
       const hideRoomsSend = Boolean($('chkProcNotifyHideRooms') && $('chkProcNotifyHideRooms').checked);
+      const sendViewOpts = getNotifyViewOpts();
       let okCnt = 0;
       let skipCnt = 0;
       let errCnt = 0;
+      const failedItems = [];
 
-      for (let i = 0; i < selected.length; i++) {
-        const st = selected[i];
+      for (let i = 0; i < queue.length; i++) {
+        if (cancelRequested) break;
+        const { st, idx: rowIdx } = queue[i];
+        previewIdx = rowIdx;
+        refreshNotifyPreview();
         const ct = sender.getContact('teacher', st.teacher.name) || {};
-        const body = buildMsg(st);
+        const body = wantSendText ? buildMsg(st) : '';
         let teacherPngBase64 = '';
-        if (wantPersonalPng) {
+        if (wantPersonalPng && !st.isCouncil) {
           try {
-            const c = renderPersonalProctorCardCanvas(st, cfg, hideRoomsSend);
+            const c = renderPersonalProctorCardCanvas(st, cfg, hideRoomsSend, targetSlots, sendViewOpts);
             if (c) teacherPngBase64 = c.toDataURL('image/png');
           } catch (_) {}
         }
-        statusEl.textContent = `Đang gửi ${i + 1}/${selected.length}: ${st.teacher.displayName}...`;
+        statusEl.textContent = `Đang gửi ${i + 1}/${queue.length}: ${st.teacher.displayName}...`;
+        setRowStatus(rowIdx, '⏳ Đang gửi', '#2563eb');
         if (channel === 'email') {
-          if (!ct.email || !ct.email.includes('@')) { skipCnt++; continue; }
-          try {
-            const safeName = stripAccents(st.teacher.displayName || 'GV').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
-            const emailAttBase64 = attBase64 || teacherPngBase64 || undefined;
-            const emailAttName = attBase64 ? attName : (teacherPngBase64 ? `Lich-Coi-Thi-${safeName}-${new Date().toISOString().slice(0, 10)}.png` : undefined);
-            const emailMime = attBase64 ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : (teacherPngBase64 ? 'image/png' : undefined);
-            await sender.sendDirectEmail({
-              to: ct.email,
-              subject: `[Lịch coi thi] ${cfg.examTitle} — ${st.teacher.displayName}`,
-              body,
-              filename: emailAttName,
-              imageBase64: emailAttBase64,
-              mimeType: emailMime
-            });
-            okCnt++;
-          } catch (_) {
-            errCnt++;
+          if (!ct.email || !ct.email.includes('@')) { skipCnt++; setRowStatus(rowIdx, '⚠️ Thiếu Email', '#b45309'); }
+          else {
+            try {
+              const safeName = stripAccents(st.teacher.displayName || 'GV').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+              const emailAttBase64 = attBase64 || teacherPngBase64 || undefined;
+              const emailAttName = attBase64 ? attName : (teacherPngBase64 ? `Lich-Coi-Thi-${safeName}${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.png` : undefined);
+              const emailMime = attBase64 ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : (teacherPngBase64 ? 'image/png' : undefined);
+              await sender.sendDirectEmail({
+                to: ct.email,
+                subject: `[Lịch coi thi] ${cfg.examTitle} — ${st.teacher.displayName}`,
+                body,
+                filename: emailAttName,
+                imageBase64: emailAttBase64,
+                mimeType: emailMime
+              });
+              okCnt++;
+              setRowStatus(rowIdx, '✓ Đã gửi', '#047857');
+            } catch (err) {
+              errCnt++;
+              setRowStatus(rowIdx, '✗ Lỗi', '#b91c1c');
+              failedItems.push({ label: st.teacher.displayName, contact: ct.email, msg: (err && err.message) || 'Lỗi gửi Email' });
+            }
           }
         } else {
-          if (!ct.zalo || !String(ct.zalo).trim()) { skipCnt++; continue; }
-          try {
-            if (!sender.sendDirectZalo) throw new Error('Chưa hỗ trợ sendDirectZalo');
-            await sender.sendDirectZalo({
-              phone: ct.zalo,
-              message: body,
-              excelBase64: attBase64 || undefined,
-              excelFilename: attName || undefined,
-              imageBase64: teacherPngBase64 || undefined
-            });
-            okCnt++;
-          } catch (_) {
-            errCnt++;
+          if (!ct.zalo || !String(ct.zalo).trim()) { skipCnt++; setRowStatus(rowIdx, '⚠️ Thiếu SĐT', '#b45309'); }
+          else {
+            try {
+              if (!sender.sendDirectZalo) throw new Error('Chưa hỗ trợ sendDirectZalo');
+              await sender.sendDirectZalo({
+                phone: ct.zalo,
+                message: body,
+                excelBase64: attBase64 || undefined,
+                excelFilename: attName || undefined,
+                imageBase64: teacherPngBase64 || undefined,
+                autoSend: autoSendOpt,
+                delayMs: delayMsOpt
+              });
+              okCnt++;
+              setRowStatus(rowIdx, autoSendOpt ? '✓ Đã gửi' : '✓ Đã dán', '#047857');
+            } catch (err) {
+              errCnt++;
+              setRowStatus(rowIdx, '✗ Bị chặn/Lỗi', '#b91c1c');
+              failedItems.push({ label: st.teacher.displayName, contact: ct.zalo, msg: (err && err.message) || 'Lỗi gửi Zalo PC' });
+            }
           }
         }
+        if ($('procStatOk')) $('procStatOk').textContent = `OK: ${okCnt}`;
+        if ($('procStatSkip')) $('procStatSkip').textContent = `Thiếu: ${skipCnt}`;
+        if ($('procStatErr')) $('procStatErr').textContent = `Lỗi: ${errCnt}`;
+        if (progBar) progBar.style.width = `${Math.round(((i + 1) / queue.length) * 100)}%`;
       }
+
+      isSending = false;
       btnRun.disabled = false;
-      statusEl.textContent = `Hoàn tất: ${okCnt} gửi OK${skipCnt ? ` • ${skipCnt} thiếu địa chỉ` : ''}${errCnt ? ` • ${errCnt} lỗi` : ''}`;
+      if (btnTest) btnTest.disabled = false;
+      if (btnStop) btnStop.style.display = 'none';
+      const stoppedNote = cancelRequested ? ' (Đã dừng giữa chừng)' : '';
+      statusEl.textContent = `Hoàn tất${stoppedNote}: ${okCnt}/${queue.length} OK${skipCnt ? ` • ${skipCnt} thiếu địa chỉ` : ''}${errCnt ? ` • ${errCnt} lỗi/bị chặn` : ''}`;
       if (global.showAppToast) global.showAppToast(statusEl.textContent);
+      if (failedItems.length > 0 && typeof global.showAppAlert === 'function') {
+        const lines = failedItems.slice(0, 12).map((f) => `• ${f.label} (${f.contact}): ${f.msg}`);
+        if (failedItems.length > 12) lines.push(`... và ${failedItems.length - 12} mục khác.`);
+        global.showAppAlert(
+          `Đã gửi thành công ${okCnt}/${queue.length} mục.\n\nCó ${failedItems.length} mục được hệ thống tự chặn chống gửi nhầm hoặc gặp lỗi (chưa đánh dấu Đã gửi để bạn kiểm tra lại):\n\n${lines.join('\n')}`,
+          channel === 'zalo' ? '🛡️ Báo cáo chống gửi nhầm Zalo PC' : '⚠️ Báo cáo lỗi gửi Email',
+          'warn'
+        );
+      }
+    };
+
+    if ($('btnProcNotifyTestOne')) {
+      $('btnProcNotifyTestOne').addEventListener('click', () => {
+        const st = allRecipients[previewIdx] || allRecipients[0];
+        if (!st) return;
+        executeSendQueue([{ st, idx: previewIdx }]);
+      });
+    }
+    $('btnRunProcNotify').addEventListener('click', () => {
+      const selected = [];
+      backdrop.querySelectorAll('.proc-notify-chk:checked').forEach((c) => {
+        const idxVal = Number(c.dataset.idx);
+        const st = allRecipients[idxVal];
+        if (st) selected.push({ st, idx: idxVal });
+      });
+      executeSendQueue(selected);
     });
   }
 
@@ -12626,10 +13076,11 @@
         const subjEv = evaluateTeacherSubjectConflict(t, slot, cfg);
         if (subjEv.strictBlocked) return; // Cấm tuyệt đối -> không đưa vào danh sách coi buổi này
         const isFixedHl = fixedHallSet.has(t.name);
+        const slotIgnPre = isSlotIgnoreQuota(slot);
         const cnt = assignedCount.get(t.name) || 0;
         const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
         const rem = Math.max(0, maxAllowed - cnt);
-        const overBy = cnt >= maxAllowed ? (cnt - maxAllowed + 1) : 0;
+        const overBy = (!slotIgnPre && cnt >= maxAllowed) ? (cnt - maxAllowed + 1) : 0;
         const overMax = overBy > 0 ? (100000 + (overBy - 1) * 45000 + getDeficitFlexAdjust(t)) : 0;
         const tkb = getTeacherSlotTeachingCount(t, slot);
         const ovInfo = pState.workMode === 'tkb' ? getSlotOverlapPeriods(t, slot) : { matched: false, overlapPeriods: [] };
@@ -12660,13 +13111,16 @@
         const dMap = daySessionsPre.get(t.name);
         const sSet = (dKey && dMap) ? dMap.get(dKey) : null;
         const sameDayBothPen = (cfg.avoidBothSessionsSameDay && sSet && sSet.size > 0 && !sSet.has(sKey)) ? 6500 : 0;
-        const ratio = cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 10) : ((maxAllowed > 0 ? (cnt / maxAllowed) * 100 : 9999) + cnt * 10);
+        const ratio = slotIgnPre
+          ? (cnt * 1500)
+          : (cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 10) : ((maxAllowed > 0 ? (cnt / maxAllowed) * 100 : 9999) + cnt * 10));
         const aff = cfg.prioritizeExamGrade ? getTeacherExamGradeAffinity(t, slot) : null;
         const gradeBonus = (aff && aff.teachesGrade)
           ? (aff.teachesCommonExamInGrade ? (-1200 - Math.min(aff.gradePeriods, 15) * 25) : (-600 - Math.min(aff.gradePeriods, 15) * 15))
           : 0;
         const noviceTiePre = (pState.teacherConstraintMap && pState.teacherConstraintMap[t.name] === 'novice') ? 120 : 0;
-        scored.push({ t, score: tierBase + sameDayBothPen + ratio + gradeBonus + noviceTiePre + Math.random() * 0.5, tkb, subjEv, isTkbBusy, isZeroReserve: allowedReserve });
+        const seniorOntnPre = getSeniorOntnBonus(t, slot);
+        scored.push({ t, score: tierBase + sameDayBothPen + ratio + gradeBonus + seniorOntnPre + noviceTiePre + Math.random() * 0.5, tkb, subjEv, isTkbBusy, isZeroReserve: allowedReserve });
       });
       scored.sort((a, b) => a.score - b.score);
 
@@ -12901,12 +13355,13 @@
     slots.forEach((sl, idx) => {
       const shortD = sl.date ? String(sl.date).replace(/\/\d{4}$/, '') : '';
       const sessTxt = sl.session ? String(sl.session).trim() : '';
-      mHeader.push(`B${idx + 1}${sessTxt ? ` (${sessTxt})` : ''}\n${shortD}`);
+      mHeader.push(`B${idx + 1}${sessTxt ? ` (${sessTxt})` : ''}\n${shortD}${isSlotIgnoreQuota(sl) ? '\n[Ngoài ĐM]' : ''}`);
       mWidths.push(13.5);
     });
     mHeader.push('Định mức', 'Đã coi', 'Còn lại', 'Ghi chú');
-    mWidths.push(11, 10, 10, 18);
+    mWidths.push(11, 10, 10, 20);
 
+    const hasAnyQuotaPreEx = slots.some((sl) => !isSlotIgnoreQuota(sl));
     const mRows = [
       ['MA TRẬN PHÂN BỔ GIÁO VIÊN COI THI THEO BUỔI (CHƯA PHÂN PHÒNG)'],
       [`Kỳ thi: ${cfg.examTitle} • Tổng số buổi: ${slots.length} • Tổng GV tham gia: ${enabled.length} • Ngày xuất: ${dateNow}`],
@@ -12921,12 +13376,14 @@
     const slotFixedHalls = slots.map((sl) => new Set(getFixedHallForSlot(sl, cfg)));
     enabled.forEach((t, i) => {
       let tot = 0;
+      let quotaTot = 0;
       const cleanMarks = [];
       const marks = slotPools.map((set, sIdx) => {
         const isPend = pState.workMode === 'tkb' && slots[sIdx] && slots[sIdx].tkbSessionId === '__pending_tkb__';
         if (isPend) { cleanMarks.push('Chờ TKB'); return 'Chờ TKB'; }
         if (set.has(t.name)) {
           tot++;
+          if (slots[sIdx] && !isSlotIgnoreQuota(slots[sIdx])) quotaTot++;
           const lb = slotFixedHalls[sIdx].has(t.name) ? 'HL (cố định)' : 'Coi thi';
           cleanMarks.push(lb);
           return lb;
@@ -12941,13 +13398,20 @@
         return '';
       });
       const maxAllow = getTeacherMaxSessions(t.name, cfg.maxSessions);
-      const remAllow = maxAllow - tot;
-      const diff = tot - maxAllow;
+      const remAllow = hasAnyQuotaPreEx ? (maxAllow - quotaTot) : '';
+      const diff = quotaTot - maxAllow;
+      const extraIgnPre = Math.max(0, tot - quotaTot);
       const hasPending = slots.some((sl) => pState.workMode === 'tkb' && sl.tkbSessionId === '__pending_tkb__');
-      const note = hasPending ? `Đã xếp ${tot} (còn chờ TKB)` : (diff === 0 ? 'Đủ ĐM' : (diff > 0 ? `Vượt +${diff}` : `Thiếu ${Math.abs(diff)}`));
-      mRows.push([i + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), ...marks, maxAllow, tot, remAllow, note]);
+      const note = !hasAnyQuotaPreEx
+        ? (tot > 0 ? `Ngoài ĐM (${tot}b)` : 'Ngoài ĐM')
+        : (hasPending
+          ? `Đã xếp ${quotaTot} (còn chờ TKB)`
+          : (diff === 0
+            ? (extraIgnPre > 0 ? `Đủ ĐM (+${extraIgnPre} ngoài ĐM)` : 'Đủ ĐM')
+            : (diff > 0 ? `Vượt +${diff}` : `Thiếu ${Math.abs(diff)}`)));
+      mRows.push([i + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), ...marks, hasAnyQuotaPreEx ? maxAllow : '—', tot, remAllow, note]);
       if (tot > 0 || hasPending) {
-        mCleanRows.push([i + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), ...cleanMarks, maxAllow, tot, remAllow, note]);
+        mCleanRows.push([i + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), ...cleanMarks, hasAnyQuotaPreEx ? maxAllow : '—', tot, remAllow, note]);
       }
     });
     const sumMarks = slots.map((sl, idx) => {
@@ -13006,7 +13470,7 @@
     if (!slots.length) return;
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
     const thSt = 'border:0.5pt solid #334155;mso-border-alt:solid #334155 .5pt;background:#dbeafe;color:#1e3a8a;font-weight:bold;text-align:center;padding:2.5pt 3.5pt;font-size:9.5pt;';
     const tdSt = 'border:0.5pt solid #334155;mso-border-alt:solid #334155 .5pt;padding:1.4pt 4pt;height:13.8pt;vertical-align:middle;font-size:9.3pt;';
     const pages = slots.map((sl, sIdx) => {
@@ -13770,7 +14234,6 @@
       if (chosenHall && enabledSet.has(chosenHall) && !usedInSlot.has(chosenHall)) {
         slotHall[h] = chosenHall;
         usedInSlot.add(chosenHall);
-        if (fixedVal) pState.lockedCells[lk] = true;
         recordAssign(chosenHall, '', -1, null);
       } else {
         slotHall[h] = '';
@@ -14046,12 +14509,19 @@
             return !ovInfo.matched || ovInfo.overlapPeriods.length === 0;
           };
           if (rolePos === -1) {
-            const tierFreeSame = pool.filter((t) => isFreeTkbSlot(t) && evalMap.get(t.name).matched);
-            const tierFreeDiff = pool.filter((t) => isFreeTkbSlot(t) && !evalMap.get(t.name).matched);
-            const tierBusySame = pool.filter((t) => !isFreeTkbSlot(t) && evalMap.get(t.name).matched);
-            if (tierFreeSame.length) pool = tierFreeSame;
-            else if (tierFreeDiff.length) pool = tierFreeDiff;
-            else if (tierBusySame.length) pool = tierBusySame;
+            const hpModeSingleChk = cfg.hallPriorityMode || (cfg.hallPriorityRole ? 'role' : 'off');
+            const isFixedPoolSingle = slotBusySet.size > 0;
+            if (isFixedPoolSingle || hpModeSingleChk === 'off') {
+              const tierFreeSame = pool.filter((t) => isFreeTkbSlot(t) && evalMap.get(t.name).matched);
+              const tierFreeDiff = pool.filter((t) => isFreeTkbSlot(t) && !evalMap.get(t.name).matched);
+              const tierBusySame = pool.filter((t) => !isFreeTkbSlot(t) && evalMap.get(t.name).matched);
+              if (tierFreeSame.length) pool = tierFreeSame;
+              else if (tierFreeDiff.length) pool = tierFreeDiff;
+              else if (tierBusySame.length) pool = tierBusySame;
+            } else {
+              const tierFreeAnySingle = pool.filter((t) => isFreeTkbSlot(t));
+              if (tierFreeAnySingle.length) pool = tierFreeAnySingle;
+            }
           } else {
             const tierFreeDiff = pool.filter((t) => isFreeTkbSlot(t) && !evalMap.get(t.name).matched);
             const tierFreeSame = pool.filter((t) => isFreeTkbSlot(t) && evalMap.get(t.name).matched);
@@ -14065,21 +14535,22 @@
       const normRoom = roomName ? stripAccents(roomName) : '';
       const partnerObj = partnerName ? catalogMap.get(partnerName) : null;
       const cMapSingle = pState.teacherConstraintMap || {};
+      const slotIgnoreQuotaSingle = isSlotIgnoreQuota(slot);
       pool.sort((a, b) => {
         const score = (t) => {
           const cnt = totalCount.get(t.name) || 0;
           const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
           const rem = Math.max(0, maxAllowed - cnt);
-          const overBy = cnt >= maxAllowed ? (cnt - maxAllowed + 1) : 0;
+          const overBy = (!slotIgnoreQuotaSingle && cnt >= maxAllowed) ? (cnt - maxAllowed + 1) : 0;
           const overMax = overBy > 0 ? (80000 + (overBy - 1) * 45000) : 0;
-          const ownClassPenalty = (cfg.avoidOwnClass && normRoom && t.classes && t.classes.has(normRoom)) ? 25000 : 0;
+          const ownClassPenalty = (cfg.avoidOwnClass && normRoom && t.classes && t.classes.has(normRoom)) ? 95000 : 0;
           const tkb = getTeacherSlotTeachingCount(t, slot);
           const ovInfo = pState.workMode === 'tkb' ? getSlotOverlapPeriods(t, slot) : { overlapPeriods: [] };
           const tkbPenalty = (pState.workMode === 'tkb' && tkb.matched && tkb.periodCount > 0)
             ? (ovInfo.overlapPeriods.length === 0 ? 4000 : (20000 + ovInfo.overlapPeriods.length * 3000))
             : 0;
           const sameDayBothPen = (cfg.avoidBothSessionsSameDay && otherSessionSameDaySet.has(t.name)) ? 6500 : 0;
-          const sameDeptPenalty = (cfg.diffDeptPair && partnerObj && hasSameMainSubject(t, partnerObj)) ? 45000 : 0;
+          const sameDeptPenalty = (cfg.diffDeptPair && partnerObj && hasSameMainSubject(t, partnerObj)) ? 95000 : 0;
           const novicePairPenalty = (partnerName && cMapSingle[t.name] === 'novice' && cMapSingle[partnerName] === 'novice') ? 350000 : 0;
           const noviceSoloPenaltySingle = (slotGtPer === 1 && roomName && cMapSingle[t.name] === 'novice') ? 12000 : 0;
           const noviceTiePenaltySingle = cMapSingle[t.name] === 'novice' ? 200 : 0;
@@ -14089,22 +14560,25 @@
           const prCnt = (cfg.avoidPairRepeat && partnerName) ? (pairHistory.get(pairKey(t.name, partnerName)) || 0) : 0;
           const rmWeight = cfg.noRepeatRoom ? 500000 : 40;
           const prWeight = cfg.avoidPairRepeat ? 2500 : 0;
-          const loadScore = cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 200) : (cnt * 1000);
+          const loadScore = slotIgnoreQuotaSingle
+            ? (cnt * 1500)
+            : (cfg.prioritizeRemaining ? (-rem * 5000 + cnt * 200) : (cnt * 1000));
           const aff = cfg.prioritizeExamGrade ? getTeacherExamGradeAffinity(t, slot) : null;
           const examGradeBonus = (aff && aff.teachesGrade)
             ? (aff.teachesCommonExamInGrade ? (-2600 - Math.min(aff.gradePeriods, 15) * 60) : (-1400 - Math.min(aff.gradePeriods, 15) * 30))
             : 0;
+          const seniorOntnBonusSingle = getSeniorOntnBonus(t, slot);
           const hpModeS = cfg.hallPriorityMode || (cfg.hallPriorityRole ? 'role' : 'off');
           const hallRoleRankS = getTeacherRoleRank(t.role);
           const hallRoleBonus = (rolePos === -1 && hpModeS !== 'off')
             ? (hpModeS === 'role_then_novice'
-              ? (-hallRoleRankS * 22000 + (hallCountSingle.get(t.name) || 0) * 900)
-              : (-hallRoleRankS * 14000 + (hallCountSingle.get(t.name) || 0) * 900))
+              ? (-hallRoleRankS * 35000 + (hallCountSingle.get(t.name) || 0) * 900)
+              : (-hallRoleRankS * 26000 + (hallCountSingle.get(t.name) || 0) * 900))
             : 0;
           const hallNoviceBonusSingle = (rolePos === -1 && cMapSingle[t.name] === 'novice')
-            ? (hpModeS === 'novice_then_role' ? -45000 : (hpModeS === 'role_then_novice' ? -12000 : 0))
+            ? (hpModeS === 'novice_then_role' ? -110000 : (hpModeS === 'role_then_novice' ? -25000 : 0))
             : 0;
-          return overMax + ownClassPenalty + tkbPenalty + sameDayBothPen + loadScore + examGradeBonus + hallRoleBonus + hallNoviceBonusSingle + sameDeptPenalty + novicePairPenalty + noviceSoloPenaltySingle + noviceTiePenaltySingle + prCnt * prWeight + roleCnt * 120 + rmCnt * rmWeight + lowLoadBonusSingle;
+          return overMax + ownClassPenalty + tkbPenalty + sameDayBothPen + loadScore + examGradeBonus + seniorOntnBonusSingle + hallRoleBonus + hallNoviceBonusSingle + sameDeptPenalty + novicePairPenalty + noviceSoloPenaltySingle + noviceTiePenaltySingle + prCnt * prWeight + roleCnt * 120 + rmCnt * rmWeight + lowLoadBonusSingle;
         };
         const diff = score(a) - score(b);
         return diff !== 0 ? diff : Math.random() - 0.5;
@@ -14199,7 +14673,7 @@
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
 
     const pages = pState.slots.map((slot, sIdx) => {
       const di = parseExamDateInfo(slot.date);
@@ -14297,8 +14771,21 @@
       if (global.showAppToast) global.showAppToast('Chưa có dữ liệu buổi thi hoặc giáo viên để xuất ma trận!');
       return;
     }
-    const waveFilter = $('selProcSchedWaveFilter') ? $('selProcSchedWaveFilter').value : '';
-    const activeSlots = sortExamSlotsChronologically(waveFilter ? slots.filter((s) => (s.waveName || 'Đợt 1') === waveFilter) : slots);
+    const waveSelEl = $('selProcSchedWaveFilter');
+    const waveFilter = waveSelEl ? waveSelEl.value : '';
+    const waveFilterLabel = (waveSelEl && waveFilter && waveSelEl.selectedIndex >= 0)
+      ? (waveSelEl.options[waveSelEl.selectedIndex].textContent || waveFilter).replace(/^📌\s*/, '').trim()
+      : '';
+    const activeSlots = sortExamSlotsChronologically(
+      waveFilter
+        ? slots.filter((s) => s.waveId === waveFilter || (s.waveName || 'Đợt 1') === waveFilter)
+        : slots
+    );
+    if (!activeSlots.length) {
+      if (global.showAppToast) global.showAppToast('Không tìm thấy buổi thi nào thuộc đợt đang lọc để xuất ma trận!');
+      return;
+    }
+    const hasAnyQuotaSlots = activeSlots.some((sl) => !isSlotIgnoreQuota(sl));
     const hdr = [
       'STT',
       'Giáo viên',
@@ -14309,48 +14796,69 @@
       ...activeSlots.map((sl) => {
         const sIdx = slots.indexOf(sl);
         const shortD = sl.date ? String(sl.date).replace(/\/\d{4}$/, '') : '';
-        return `B${sIdx + 1} (${shortD} ${sl.session || ''})`;
+        return `B${sIdx + 1} (${shortD} ${sl.session || ''})${isSlotIgnoreQuota(sl) ? ' [Ngoài ĐM]' : ''}`;
       }),
       'Ghi chú'
     ];
     const rows = [
       [`MA TRẬN PHÂN CÔNG COI THI (GIÁO VIÊN × BUỔI THI) — ${(cfg.examTitle || '').toUpperCase()}`],
-      [`Xuất lúc: ${new Date().toLocaleString('vi-VN')} • Tổng: ${enabled.length} GV • ${activeSlots.length} buổi${waveFilter ? ` • ${waveFilter}` : ''}`],
+      [`Xuất lúc: ${new Date().toLocaleString('vi-VN')} • Tổng: ${enabled.length} GV • ${activeSlots.length} buổi${waveFilterLabel ? ` • ${waveFilterLabel}` : ''}`],
       hdr
     ];
     enabled.forEach((t, idx) => {
       let dutyCount = 0;
+      let quotaDutyCount = 0;
       const cellVals = activeSlots.map((sl) => {
         const data = pState.assignments && pState.assignments[sl.id];
         const busySet = new Set((pState.slotBusyMap && pState.slotBusyMap[sl.id]) || []);
         if (!data) {
+          const isPendEx = pState.workMode === 'tkb' && sl && sl.tkbSessionId === '__pending_tkb__';
+          if (isPendEx) return '⏳ Chờ TKB';
           const isClearedSlot = isSlotPoolCleared(sl.id, enabled);
-          if (!isClearedSlot && busySet.has(t.name)) return 'Nghỉ / Bận';
-          if (isClearedSlot && getSlotHardExemptSet(sl.id).has(t.name)) return 'Nghỉ';
+          const hasPoolEx = !isClearedSlot && pState.slotBusyMap && Array.isArray(pState.slotBusyMap[sl.id]) && pState.slotBusyMap[sl.id].length > 0;
+          if (hasPoolEx && !busySet.has(t.name)) {
+            dutyCount++;
+            if (!isSlotIgnoreQuota(sl)) quotaDutyCount++;
+            const fixedHallSet = new Set(getFixedHallForSlot(sl, cfg));
+            return fixedHallSet.has(t.name) ? '🔒 Hành lang' : '✓ Coi buổi này';
+          }
+          if (getSlotHardExemptSet(sl.id).has(t.name)) return 'Nghỉ';
           if (pState.workMode === 'tkb') {
             const tkb = getTeacherSlotTeachingCount(t, sl);
             if (tkb && tkb.matched && tkb.periodCount > 0) return `Có ${tkb.periodCount}t TKB`;
           }
-          return 'Chưa xếp';
+          return '—';
         }
         const lbl = typeof getTeacherSlotCellLabel === 'function' ? getTeacherSlotCellLabel(t.name, sl, getRoomsForSlot(sl), cfg, t) : '';
         const isOffLbl = !lbl || lbl === 'Nghỉ' || lbl === 'Có tiết buổi thi này' || lbl === '⏳ Chờ TKB';
-        if (!isOffLbl) { dutyCount++; return lbl; }
+        if (!isOffLbl) {
+          dutyCount++;
+          if (!isSlotIgnoreQuota(sl)) quotaDutyCount++;
+          return lbl;
+        }
         if (lbl) return lbl;
         if (busySet.has(t.name)) return 'Nghỉ / Bận';
         return '—';
       });
       const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
-      const remAllowed = maxAllowed - dutyCount;
+      const remAllowed = hasAnyQuotaSlots ? (maxAllowed - quotaDutyCount) : '';
       const hasPending = activeSlots.some((sl) => pState.workMode === 'tkb' && sl.tkbSessionId === '__pending_tkb__');
-      const note = hasPending ? `Còn chờ TKB` : (dutyCount === maxAllowed ? 'Đủ ĐM' : (dutyCount > maxAllowed ? `Vượt +${dutyCount - maxAllowed}` : `Thiếu ${maxAllowed - dutyCount}`));
-      rows.push([idx + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), maxAllowed, dutyCount, remAllowed, ...cellVals, note]);
+      const extraIgnCnt = Math.max(0, dutyCount - quotaDutyCount);
+      const note = !hasAnyQuotaSlots
+        ? (dutyCount > 0 ? `Ngoài ĐM (${dutyCount}b)` : 'Ngoài ĐM')
+        : (hasPending
+          ? 'Còn chờ TKB'
+          : (quotaDutyCount === maxAllowed
+            ? (extraIgnCnt > 0 ? `Đủ ĐM (+${extraIgnCnt} ngoài ĐM)` : 'Đủ ĐM')
+            : (quotaDutyCount > maxAllowed ? `Vượt +${quotaDutyCount - maxAllowed}` : `Thiếu ${maxAllowed - quotaDutyCount}`)));
+      rows.push([idx + 1, t.displayName, formatCleanMainSubjects(t.subjectsText || ''), hasAnyQuotaSlots ? maxAllowed : '—', dutyCount, remAllowed, ...cellVals, note]);
     });
-    const colWidths = [6, 22, 18, 11, 9, 10, ...activeSlots.map(() => 18), 15];
+    const colWidths = [6, 22, 18, 11, 9, 10, ...activeSlots.map(() => 18), 18];
     const wb = global.ExcelTkbImporter.createWorkbook([
       { name: 'MaTranGV', rows, opts: { styled: true, headerRowIdx: 2, colWidths } }
     ]);
-    await global.ZipExporter.triggerBlobDownload(wb, `Ma-Tran-GV-Coi-Thi-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const waveSlug = waveFilterLabel ? `-${stripAccents(waveFilterLabel).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '')}` : '';
+    await global.ZipExporter.triggerBlobDownload(wb, `Ma-Tran-GV-Coi-Thi${waveSlug}-${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 
   function openChangeLogModal() {
@@ -14802,7 +15310,8 @@
       if (novicePairsFound.length) issues.push(`Buổi ${sIdx + 1}: 🆕 Ghép chung 2 GV mới (${novicePairsFound.join(', ')}).`);
     });
 
-    const overList = computeFairnessStats().filter((st) => st.total > st.maxAllowed);
+    const quotaSlotsForAudit = (pState.slots || []).filter((s) => !isSlotIgnoreQuota(s));
+    const overList = computeFairnessStats(quotaSlotsForAudit).filter((st) => st.total > st.maxAllowed);
     if (overList.length) {
       issues.push(`Vượt định mức (${overList.length} GV): ${overList.map((x) => `${x.teacher.displayName} (${x.total}/${x.maxAllowed})`).join(', ')}.`);
     }
@@ -15337,7 +15846,7 @@
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
 
     const rowsData = [];
     enabled.forEach((t) => {
@@ -15763,7 +16272,9 @@
       return;
     }
     const cfg = getSettings();
-    const stats = computeFairnessStats();
+    const quotaSlots = (pState.slots || []).filter((s) => !isSlotIgnoreQuota(s));
+    const ignoredSlotsCnt = (pState.slots || []).length - quotaSlots.length;
+    const stats = computeFairnessStats(quotaSlots);
     if (!stats.length) {
       if (global.showAppAlert) global.showAppAlert('Chưa có giáo viên nào đang chọn tham gia coi thi.', 'Thông báo', 'info');
       return;
@@ -15784,9 +16295,10 @@
     });
     const dateNow = new Date().toLocaleDateString('vi-VN');
     const dateIso = new Date().toISOString().slice(0, 10);
+    const ignNote = ignoredSlotsCnt > 0 ? ` • Không tính ${ignoredSlotsCnt} buổi ngoài định mức` : '';
     const rows = [
       ['DANH SÁCH ĐỊNH MỨC, SỐ BUỔI ĐÃ COI & CÒN LẠI (XẾP GIẢM DẦN THEO CÒN LẠI)'],
-      [`Kỳ thi: ${cfg.examTitle} • Tổng GV tham gia: ${sorted.length} • Ngày xuất: ${dateNow}`],
+      [`Kỳ thi: ${cfg.examTitle} • Tổng GV tham gia: ${sorted.length}${ignNote} • Ngày xuất: ${dateNow}`],
       ['STT', 'Họ và tên', 'Môn chính', 'Điều kiện riêng', 'Định mức', 'Đã coi', 'Còn lại', 'Trần còn lại', 'Trạng thái', 'Chi tiết buổi đã coi']
     ];
     let sumMax = 0;
@@ -15794,7 +16306,7 @@
     let sumRem = 0;
     sorted.forEach((st, i) => {
       const rem = st.maxAllowed - st.total;
-      const av = getTeacherQuotaAvailability(st.teacher, cfg, pState.slots.length);
+      const av = getTeacherQuotaAvailability(st.teacher, cfg, quotaSlots.length);
       const remCap = (av && av.availCap !== null) ? Math.max(0, av.availCap - st.total) : Math.max(0, rem);
       sumMax += st.maxAllowed;
       sumDone += st.total;
@@ -15940,7 +16452,9 @@
     const exclSet = new Set(pState.excludedTeachers || []);
     const councilSet = getCouncilMatchedTeacherNames(cfg);
     const slots = pState.slots || [];
-    const stats = computeFairnessStats();
+    const quotaSlotsRev = slots.filter((s) => !isSlotIgnoreQuota(s));
+    const ignoredSlotsRevCnt = slots.length - quotaSlotsRev.length;
+    const stats = computeFairnessStats(quotaSlotsRev);
     const statsByName = new Map(stats.map((st) => [st.teacher.name, st]));
     const dateNow = new Date().toLocaleDateString('vi-VN');
     const usedNames = new Set();
@@ -15965,7 +16479,7 @@
       const ruleTxtBase = !rule.active
         ? 'Tắt'
         : `${rule.level === 'strict' ? 'Cấm tuyệt đối' : 'Hạn chế tối đa'} (${scopeTxt})${rule.customSubjects ? ` [${rule.customSubjects.join(', ')}]` : ''}`;
-      const ruleTxt = sl.proctorMode === 'by_sub_exam' ? `${ruleTxtBase} • [Coi theo ca]` : ruleTxtBase;
+      const ruleTxt = (sl.proctorMode === 'by_sub_exam' ? `${ruleTxtBase} • [Coi theo ca]` : ruleTxtBase) + (isSlotIgnoreQuota(sl) ? ' • [Ngoài ĐM]' : '');
       slotRows.push([
         idx + 1,
         sl.waveName || 'Đợt 1',
@@ -16017,7 +16531,7 @@
     // 3. GV tham gia & Định mức
     const quotaRows = [
       ['DANH SÁCH GIÁO VIÊN THAM GIA, ĐỊNH MỨC & KẾT QUẢ XẾP COI THI'],
-      [`Kỳ thi: ${cfg.examTitle} • Định mức chung: ${cfg.maxSessions} buổi • Ngày xuất: ${dateNow}`],
+      [`Kỳ thi: ${cfg.examTitle} • Định mức chung: ${cfg.maxSessions} buổi${ignoredSlotsRevCnt > 0 ? ` • Không tính ${ignoredSlotsRevCnt} buổi ngoài ĐM` : ''} • Ngày xuất: ${dateNow}`],
       ['STT', 'Họ và tên', 'Môn dạy', 'Trạng thái', 'Điều kiện riêng', 'Định mức tối đa', 'GT1', 'GT2', 'Hành lang', 'Tổng đã xếp', 'Chênh lệch (Còn thiếu / Vượt)']
     ];
     const constraintLabels = {
@@ -16080,7 +16594,7 @@
     const enabled = getEnabledTeachers();
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
     const badges = [];
 
     const pushCouncil = (roleTitle, rawNames) => {
@@ -16303,7 +16817,7 @@
       const mode = Number($('selGradingMode') && $('selGradingMode').value) === 1 ? 1 : 2;
       const appSet = getAppBridgeState().settings || {};
       const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-      const schoolName = appSet.school || 'TRƯỜNG THPT';
+      const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
       const nameMap = new Map(catalog.map((t) => [t.name, t.displayName]));
       const disp = (k) => nameMap.get(k) || k || '';
       const trs = bagRows.map((r, i) => `
@@ -16331,24 +16845,39 @@
     });
   }
 
-  function renderPersonalProctorCardCanvas(st, cfg, hideRooms, customSlots) {
-    const appSet = getAppBridgeState().settings || {};
-    const schoolName = (appSet.school || 'TRƯỜNG THPT').toUpperCase();
+  function renderPersonalProctorCardCanvas(st, cfg, hideRooms, customSlots, viewOpts) {
+    const vo = viewOpts || {};
+    const hideTime = Boolean(vo.hideTime);
+    const subjMode = vo.subjMode || 'full'; // 'full' | 'grade' | 'hide'
     const duties = [];
     const targetSlots = sortExamSlotsChronologically(Array.isArray(customSlots) ? customSlots : pState.slots);
+    const hallRoleName = cfg.moet2026 ? 'CBGS' : 'Hành lang';
     targetSlots.forEach((slot, sIdx) => {
       const data = pState.assignments[slot.id];
       const et = getSlotExamTimes(slot, cfg);
+      const di = parseExamDateInfo(slot.date);
+      const dateStr = di.valid ? di.formattedDate : String(slot.date || '');
+      const weekday = di.valid ? di.weekdayLabel : `Buổi ${sIdx + 1}`;
+      const sessionTxt = String(slot.session || '');
       const gradeTxt = getSlotGradeLabel(slot);
-      const subjWithGrade = gradeTxt && gradeTxt !== 'Chung' ? `[${gradeTxt}] ${slot.subject || ''}` : (slot.subject || '');
+      const subjWithGrade = subjMode === 'grade'
+        ? (gradeTxt || 'Chung')
+        : (gradeTxt && gradeTxt !== 'Chung' ? `[${gradeTxt}] ${slot.subject || ''}` : (slot.subject || ''));
       if (!data) {
-        if (pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id]) && !pState.slotBusyMap[slot.id].includes(st.teacher.name)) {
+        const isPendingTkb = pState.workMode === 'tkb' && slot && slot.tkbSessionId === '__pending_tkb__';
+        if (!isPendingTkb && pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id]) && !pState.slotBusyMap[slot.id].includes(st.teacher.name)) {
+          const fixedHallSet = new Set(getFixedHallForSlot(slot, cfg));
+          const isFixedH = fixedHallSet.has(st.teacher.name);
           duties.push({
-            ca: `Buổi ${sIdx + 1}`,
-            date: `${slot.date} (${slot.session})`,
+            dateKey: dateStr,
+            weekday,
+            dateStr,
+            session: sessionTxt,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: subjWithGrade,
-            role: 'Coi buổi này (chưa xếp phòng)'
+            subject: (hideRooms && isFixedH) ? `${subjWithGrade} [${hallRoleName} cố định]` : subjWithGrade,
+            role: isFixedH
+              ? (cfg.moet2026 ? 'Cán bộ giám sát (cố định)' : 'Hành lang (cố định)')
+              : 'Coi buổi này (chưa xếp phòng)'
           });
         }
         return;
@@ -16358,6 +16887,7 @@
       const sHallLim = getHallCountForSlot(slot, cfg);
       if (Array.isArray(data.subExams) && data.subExams.length >= 2) {
         const subParts = [];
+        const hallSubs = [];
         data.subExams.forEach((se, k) => {
           const seRoles = [];
           sRooms.forEach((rm) => {
@@ -16370,7 +16900,10 @@
             }
           });
           for (let h = 0; h < sHallLim; h++) {
-            if ((se.hall || [])[h] === st.teacher.name) seRoles.push(cfg.moet2026 ? 'CBGS' : 'Hành lang');
+            if ((se.hall || [])[h] === st.teacher.name) {
+              seRoles.push(hallRoleName);
+              hallSubs.push(`C${k + 1}: ${hallRoleName}`);
+            }
           }
           if (seRoles.length) {
             subParts.push(`C${k + 1}: ${seRoles.join(', ')}`);
@@ -16378,16 +16911,19 @@
         });
         if (subParts.length) {
           duties.push({
-            ca: `Buổi ${sIdx + 1}`,
-            date: `${slot.date} (${slot.session})`,
+            dateKey: dateStr,
+            weekday,
+            dateStr,
+            session: sessionTxt,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: subjWithGrade,
+            subject: (hideRooms && hallSubs.length) ? `${subjWithGrade} [${hallSubs.join(', ')}]` : subjWithGrade,
             role: subParts.join(' • ')
           });
         }
         return;
       }
       const roles = [];
+      let isHallOnly = false;
       sRooms.forEach((rm) => {
         const pair = (data.rooms && data.rooms[rm]) || [];
         for (let p = 0; p < sGtPer; p++) {
@@ -16398,26 +16934,61 @@
         }
       });
       for (let h = 0; h < sHallLim; h++) {
-        if ((data.hall || [])[h] === st.teacher.name) roles.push(cfg.moet2026 ? 'Cán bộ giám sát' : 'Hành lang / Dự phòng');
+        if ((data.hall || [])[h] === st.teacher.name) {
+          roles.push(cfg.moet2026 ? 'Cán bộ giám sát' : 'Hành lang / Dự phòng');
+          isHallOnly = true;
+        }
       }
       if (roles.length) {
         duties.push({
-          ca: `Buổi ${sIdx + 1}`,
-          date: `${slot.date} (${slot.session})`,
+          dateKey: dateStr,
+          weekday,
+          dateStr,
+          session: sessionTxt,
           time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-          subject: subjWithGrade,
+          subject: (hideRooms && isHallOnly) ? `${subjWithGrade} [${hallRoleName}]` : subjWithGrade,
           role: roles.join(', ')
         });
       }
     });
 
-    const W = 1060;
-    const baseRowH = 48;
-    const lineH = 20;
-    const headerH = 165;
-    const tableHeadH = 44;
-    const footerH = 58;
-    const colsX = [24, 108, 285, 455, 700, W - 24];
+    // Dựng cấu trúc cột động theo tùy chọn ẩn/hiện
+    const colsDef = [
+      { key: 'date', label: 'Thứ, ngày', w: 132, align: 'center' },
+      { key: 'session', label: 'Buổi', w: 88, align: 'center' }
+    ];
+    if (!hideTime) colsDef.push({ key: 'time', label: 'Giờ (Phát đề → Thu)', w: 168, align: 'center' });
+    if (subjMode !== 'hide') {
+      colsDef.push({
+        key: 'subject',
+        label: subjMode === 'grade' ? 'Khối' : 'Môn thi',
+        w: subjMode === 'grade' ? 120 : (hideRooms ? 430 : 276),
+        align: subjMode === 'grade' ? 'center' : 'left'
+      });
+    }
+    if (!hideRooms) colsDef.push({ key: 'role', label: 'Phòng / Vai trò', w: 316, align: 'left' });
+
+    const padX = 24;
+    const rawTotalW = colsDef.reduce((acc, c) => acc + c.w, 0);
+    const minInnerW = 540;
+    const extraW = Math.max(0, minInnerW - rawTotalW);
+    if (extraW > 0) {
+      const per = extraW / colsDef.length;
+      colsDef.forEach((c) => { c.w = Math.round(c.w + per); });
+    }
+    const W = padX * 2 + colsDef.reduce((acc, c) => acc + c.w, 0);
+    const colsX = [padX];
+    colsDef.forEach((c) => colsX.push(colsX[colsX.length - 1] + c.w));
+    const colIdxByKey = {};
+    colsDef.forEach((c, idx) => { colIdxByKey[c.key] = idx; });
+
+    const baseRowH = 52;
+    const lineH = 21;
+    const bannerH = 62;
+    const infoBarH = 52;
+    const headerH = bannerH + infoBarH;
+    const tableHeadH = 42;
+    const footerH = 50;
 
     const measureCanvas = document.createElement('canvas');
     const mCtx = measureCanvas.getContext('2d');
@@ -16443,14 +17014,42 @@
     };
 
     const rowLayouts = duties.map((d) => {
-      const subjLines = wrapLines(d.subject, colsX[4] - colsX[3] - 18, '600 13.5px "Segoe UI", Arial, sans-serif');
-      const roleLines = wrapLines(d.role, colsX[5] - colsX[4] - 18, 'bold 14px "Segoe UI", Arial, sans-serif');
+      const subjIdx = colIdxByKey.subject;
+      const roleIdx = colIdxByKey.role;
+      const subjLines = subjIdx !== undefined
+        ? wrapLines(d.subject, colsDef[subjIdx].w - 24, '600 14.5px "Segoe UI", Arial, sans-serif')
+        : [];
+      const roleLines = roleIdx !== undefined
+        ? wrapLines(d.role, colsDef[roleIdx].w - 22, 'bold 14.5px "Segoe UI", Arial, sans-serif')
+        : [];
       const maxL = Math.max(1, subjLines.length, roleLines.length);
       const h = Math.max(baseRowH, maxL * lineH + 22);
       return { d, subjLines, roleLines, h };
     });
+
+    // Gom nhóm các dòng liên tiếp cùng Thứ, ngày để gộp ô cột 1 & tô nền xen kẽ theo ngày
+    const dayGroups = [];
+    for (let i = 0; i < rowLayouts.length; ) {
+      const key = rowLayouts[i].d.dateKey;
+      let j = i + 1;
+      let totalH = rowLayouts[i].h;
+      while (j < rowLayouts.length && rowLayouts[j].d.dateKey === key) {
+        totalH += rowLayouts[j].h;
+        j++;
+      }
+      dayGroups.push({ start: i, end: j, totalH, d: rowLayouts[i].d });
+      i = j;
+    }
+
     const bodyH = rowLayouts.length ? rowLayouts.reduce((acc, x) => acc + x.h, 0) : baseRowH;
-    const H = headerH + tableHeadH + bodyH + footerH;
+    const footerFont = 'italic 13px "Segoe UI", Arial, sans-serif';
+    const footerText = hideRooms
+      ? 'Lưu ý: Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề. Thầy/Cô vui lòng có mặt đúng giờ.'
+      : 'Lưu ý: Thầy/Cô vui lòng có mặt tại phòng Hội đồng đúng giờ theo lịch coi thi.';
+    const footerLines = wrapLines(footerText, W - padX * 2, footerFont);
+    const footerLineH = 19;
+    const dynFooterH = Math.max(footerH, footerLines.length * footerLineH + 26);
+    const H = headerH + tableHeadH + bodyH + dynFooterH;
     const canvas = document.createElement('canvas');
     canvas.width = W * 2;
     canvas.height = H * 2;
@@ -16461,93 +17060,184 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
-    // Top banner
-    const grad = ctx.createLinearGradient(0, 0, W, 110);
+    // Top banner (gọn: bỏ tên trường & tên kì thi)
+    const grad = ctx.createLinearGradient(0, 0, W, bannerH);
     grad.addColorStop(0, '#1e3a8a');
     grad.addColorStop(1, '#2563eb');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, 108);
+    ctx.fillRect(0, 0, W, bannerH);
 
-    ctx.fillStyle = '#bfdbfe';
-    ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(schoolName, 28, 30);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('PHIẾU LỊCH COI THI CÁ NHÂN', 28, 64);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(cfg.examTitle || '', 28, 90);
+    ctx.font = 'bold 23px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('PHIẾU LỊCH COI THI CÁ NHÂN', 24, 40);
 
     // Teacher info bar
     ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 108, W, 57);
+    ctx.fillRect(0, bannerH, W, infoBarH);
     ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, 165); ctx.lineTo(W, 165); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, headerH); ctx.lineTo(W, headerH); ctx.stroke();
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 20px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(`Giáo viên: ${st.teacher.displayName}`, 28, 144);
+    ctx.font = 'bold 19px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`Giáo viên: ${st.teacher.displayName}`, 24, bannerH + 33);
     ctx.fillStyle = '#047857';
     ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`Tổng số ca: ${duties.length} buổi`, W - 28, 144);
+    ctx.fillText(`Tổng số buổi: ${duties.length} buổi`, W - 24, bannerH + 33);
     ctx.textAlign = 'left';
 
     // Table header
-    const headers = ['Ca', 'Ngày & Buổi', 'Giờ (Phát đề → Thu)', 'Môn thi', 'Phòng / Vai trò'];
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(24, headerH + 8, W - 48, tableHeadH - 8);
+    const thY = headerH + 8;
+    const thH = tableHeadH - 8;
+    ctx.fillStyle = '#e0e7ff';
+    ctx.fillRect(padX, thY, W - padX * 2, thH);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
     ctx.fillStyle = '#1e3a8a';
     ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-    headers.forEach((h, i) => ctx.fillText(h, colsX[i] + 10, headerH + 32));
-
-    // Rows (tự động xuống dòng & giãn chiều cao, không cắt chữ)
-    let curY = headerH + tableHeadH;
-    rowLayouts.forEach(({ d, subjLines, roleLines, h }, idx) => {
-      const y = curY;
-      ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
-      ctx.fillRect(24, y, W - 48, h);
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.strokeRect(24, y, W - 48, h);
-
-      const midY = y + h / 2 + 5;
-      ctx.fillStyle = '#1e3a8a';
-      ctx.font = 'bold 14.5px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(d.ca, colsX[0] + 10, midY);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '600 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(d.date, colsX[1] + 10, midY);
-      ctx.fillStyle = '#b45309';
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(d.time, colsX[2] + 10, midY);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '600 13.5px "Segoe UI", Arial, sans-serif';
-      const subjStartY = y + (h - subjLines.length * lineH) / 2 + 15;
-      subjLines.forEach((ln, li) => ctx.fillText(ln, colsX[3] + 10, subjStartY + li * lineH));
-
-      ctx.fillStyle = '#047857';
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-      const roleStartY = y + (h - roleLines.length * lineH) / 2 + 15;
-      roleLines.forEach((ln, li) => ctx.fillText(ln, colsX[4] + 10, roleStartY + li * lineH));
-      curY += h;
+    colsDef.forEach((col, i) => {
+      ctx.strokeRect(colsX[i], thY, col.w, thH);
+      if (col.align === 'center') {
+        ctx.textAlign = 'center';
+        ctx.fillText(col.label, colsX[i] + col.w / 2, thY + thH / 2 + 5);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText(col.label, colsX[i] + 14, thY + thH / 2 + 5);
+      }
     });
+    ctx.textAlign = 'left';
 
-    // Footer
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'italic 13px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('Lưu ý: Thầy/Cô vui lòng có mặt tại phòng Hội đồng đúng giờ theo lịch coi thi.', 28, H - 22);
+    // Rows (gộp ô Thứ/ngày khi trùng ngày, vẽ động theo colsDef)
+    let curY = headerH + tableHeadH;
+    if (!rowLayouts.length) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(padX, curY, W - padX * 2, baseRowH);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(padX, curY, W - padX * 2, baseRowH);
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'italic 14.5px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Không có buổi coi thi sắp tới.', W / 2, curY + 30);
+      ctx.textAlign = 'left';
+      curY += baseRowH;
+    } else {
+      dayGroups.forEach((grp, gIdx) => {
+        const grpStartY = curY;
+        const grpBg = gIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillStyle = grpBg;
+        ctx.fillRect(colsX[0], grpStartY, W - padX * 2, grp.totalH);
+
+        for (let rIdx = grp.start; rIdx < grp.end; rIdx++) {
+          const { d, subjLines, roleLines, h } = rowLayouts[rIdx];
+          const y = curY;
+          const midY = y + h / 2 + 5;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          for (let ci = 1; ci < colsDef.length; ci++) {
+            ctx.strokeRect(colsX[ci], y, colsDef[ci].w, h);
+          }
+
+          // Buổi
+          const sessI = colIdxByKey.session;
+          if (sessI !== undefined) {
+            const isAfternoon = String(d.session || '').toLowerCase().includes('chiều');
+            ctx.textAlign = 'center';
+            ctx.fillStyle = isAfternoon ? '#b45309' : '#0369a1';
+            ctx.font = 'bold 14.5px "Segoe UI", Arial, sans-serif';
+            ctx.fillText(d.session || '—', colsX[sessI] + colsDef[sessI].w / 2, midY);
+          }
+
+          // Giờ
+          const timeI = colIdxByKey.time;
+          if (timeI !== undefined) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 14.5px "Segoe UI", Arial, sans-serif';
+            ctx.fillText(d.time, colsX[timeI] + colsDef[timeI].w / 2, midY);
+          }
+
+          // Môn / Khối
+          const subjI = colIdxByKey.subject;
+          if (subjI !== undefined) {
+            ctx.fillStyle = subjMode === 'grade' ? '#1e3a8a' : '#0f172a';
+            ctx.font = subjMode === 'grade'
+              ? 'bold 14.5px "Segoe UI", Arial, sans-serif'
+              : '600 14.5px "Segoe UI", Arial, sans-serif';
+            const subjStartY = y + (h - subjLines.length * lineH) / 2 + 15;
+            if (subjMode === 'grade') {
+              ctx.textAlign = 'center';
+              subjLines.forEach((ln, li) => ctx.fillText(ln, colsX[subjI] + colsDef[subjI].w / 2, subjStartY + li * lineH));
+            } else {
+              ctx.textAlign = 'left';
+              subjLines.forEach((ln, li) => ctx.fillText(ln, colsX[subjI] + 14, subjStartY + li * lineH));
+            }
+          }
+
+          // Phòng / Vai trò
+          const roleI = colIdxByKey.role;
+          if (roleI !== undefined) {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#047857';
+            ctx.font = 'bold 14.5px "Segoe UI", Arial, sans-serif';
+            const roleStartY = y + (h - roleLines.length * lineH) / 2 + 15;
+            roleLines.forEach((ln, li) => ctx.fillText(ln, colsX[roleI] + 12, roleStartY + li * lineH));
+          }
+          ctx.textAlign = 'left';
+          curY += h;
+        }
+
+        // Ô gộp cột 1 (Thứ, ngày)
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(colsX[0], grpStartY, colsDef[0].w, grp.totalH);
+        const cx = colsX[0] + colsDef[0].w / 2;
+        const cy = grpStartY + grp.totalH / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 14.5px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(grp.d.weekday, cx, cy - 4);
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(grp.d.dateStr, cx, cy + 15);
+        ctx.textAlign = 'left';
+
+        if (gIdx < dayGroups.length - 1) {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(colsX[0], grpStartY + grp.totalH);
+          ctx.lineTo(W - padX, grpStartY + grp.totalH);
+          ctx.stroke();
+        }
+      });
+    }
+
+    // Viền ngoài bảng đậm sắc nét
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(padX, thY, W - padX * 2, curY - thY);
+
+    // Footer (tự xuống dòng theo chiều rộng thẻ, không bao giờ tràn lề)
+    ctx.fillStyle = '#475569';
+    ctx.font = footerFont;
+    ctx.textAlign = 'left';
+    const footerStartY = curY + 24;
+    footerLines.forEach((ln, li) => {
+      ctx.fillText(ln, padX, footerStartY + li * footerLineH);
+    });
     return canvas;
   }
 
   function openPersonalProctorCardsModal() {
     const exportScope = getExportScopeInfo();
-    const targetSlots = exportScope.slots;
+    const allTargetSlots = sortExamSlotsChronologically(exportScope.slots);
     const cfg = Object.assign({}, getSettings(), {
       examTitle: getSettings().examTitle + (exportScope.label ? ` — ${exportScope.label}` : '')
     });
-    const stats = computeFairnessStats(targetSlots).filter((s) => s.total > 0);
+    const pastSlotsCount = allTargetSlots.filter((s) => isSlotPastRealtime(s, cfg)).length;
+    let targetSlots = allTargetSlots.slice();
+    let stats = computeFairnessStats(targetSlots).filter((s) => s.total > 0);
     if (!stats.length) {
       if (global.showAppAlert) global.showAppAlert(`Chưa có lịch phân công coi thi${exportScope.label ? ` cho ${exportScope.label}` : ''} để tạo thẻ ảnh cá nhân.`, 'Thông báo', 'info');
       return;
@@ -16559,7 +17249,7 @@
     backdrop.id = 'procPersonalCardsBackdrop';
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
-      <div style="background:#fff;border-radius:14px;width:min(820px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.35);">
+      <div style="background:#fff;border-radius:14px;width:min(880px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.35);">
         <div style="padding:12px 16px;background:linear-gradient(90deg,#0369a1,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:15px;">🪪 Thẻ ảnh Lịch coi thi cá nhân (.PNG sắc nét gửi Zalo)</strong>
           <button type="button" id="btnClosePersonalCards" style="background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;">✕</button>
@@ -16567,68 +17257,94 @@
         <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f0f9ff;border:1px solid #bae6fd;padding:8px 10px;border-radius:8px;">
             <strong style="font-size:12px;color:#0369a1;">Xem thẻ GV:</strong>
-            <select id="selPersonalCardTea" class="sc-filter-select" style="flex:1;min-width:210px;padding:5px 8px;font-size:12.5px;font-weight:700;">
+            <select id="selPersonalCardTea" class="sc-filter-select" style="flex:1;min-width:190px;padding:5px 8px;font-size:12.5px;font-weight:700;">
               ${stats.map((s, i) => `<option value="${i}">${esc(s.teacher.displayName)} (${s.total} ca)</option>`).join('')}
             </select>
-            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#6d28d9;cursor:pointer;"><input type="checkbox" id="chkPersonalCardBlind" style="accent-color:#7c3aed;" /> 🎫 Ẩn số phòng (bốc thăm)</label>
-            <button type="button" class="btn btn-sm btn-primary" id="btnDownloadOnePersonalCard" style="background:#0284c7;border-color:#0284c7;font-weight:700;">⬇️ Tải ảnh GV này (.png)</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#6d28d9;cursor:pointer;"><input type="checkbox" id="chkPersonalCardBlind" style="accent-color:#7c3aed;" /> 🎫 Ẩn số phòng</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;"><input type="checkbox" id="chkPersonalCardHideTime" /> 🕐 Ẩn giờ</label>
+            <select id="selPersonalCardSubjMode" style="font-size:11.5px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:3px 6px;background:#fff;color:#0f172a;"><option value="full">Hiện môn &amp; khối</option><option value="grade">Chỉ ghi khối</option><option value="hide">Ẩn cột môn</option></select>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:${pastSlotsCount ? '#b45309' : '#94a3b8'};cursor:${pastSlotsCount ? 'pointer' : 'not-allowed'};"><input type="checkbox" id="chkPersonalCardHidePast" ${pastSlotsCount ? '' : 'disabled'} /> ⏳ Ẩn buổi đã qua (${pastSlotsCount})</label>
+            <button type="button" class="btn btn-sm btn-primary" id="btnDownloadOnePersonalCard" style="background:#0284c7;border-color:#0284c7;font-weight:700;">⬇️ Tải ảnh (.png)</button>
           </div>
           <div id="procPersonalCardPreview" style="text-align:center;background:#e2e8f0;padding:12px;border-radius:10px;overflow:auto;"></div>
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;flex-wrap:wrap;">
-          <span style="font-size:12px;color:#475569;">Tổng cộng: <strong>${stats.length}</strong> thẻ giáo viên</span>
+          <span id="lblPersonalCardsCount" style="font-size:12px;color:#475569;">Tổng cộng: <strong>${stats.length}</strong> thẻ giáo viên</span>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelPersonalCards">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnDownloadAllPersonalCardsZip" style="background:#059669;border-color:#059669;font-weight:800;">📦 Tải trọn bộ ${stats.length} ảnh (.ZIP)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnDownloadAllPersonalCardsZip" style="background:#059669;border-color:#059669;font-weight:700;">📦 Tải trọn bộ ${stats.length} ảnh (.ZIP)</button>
           </div>
         </div>
       </div>
     `;
     document.body.appendChild(backdrop);
 
+    const getCardViewOpts = () => ({
+      hideTime: !!($('chkPersonalCardHideTime') && $('chkPersonalCardHideTime').checked),
+      subjMode: ($('selPersonalCardSubjMode') && $('selPersonalCardSubjMode').value) || 'full'
+    });
     const renderPreview = () => {
       const idx = Number($('selPersonalCardTea') && $('selPersonalCardTea').value) || 0;
       const hideRooms = !!($('chkPersonalCardBlind') && $('chkPersonalCardBlind').checked);
-      const st = stats[idx];
-      if (!st) return;
-      const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots);
       const prevBox = $('procPersonalCardPreview');
+      const st = stats[idx];
+      if (!st) {
+        if (prevBox) prevBox.innerHTML = '<div style="padding:20px;color:#64748b;font-style:italic;">Không có buổi coi thi sắp tới.</div>';
+        return;
+      }
+      const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots, getCardViewOpts());
       if (prevBox) {
         prevBox.innerHTML = `<img src="${canvas.toDataURL('image/png')}" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,0.18);" />`;
       }
     };
+    const rebuildCardsFilter = () => {
+      const hidePast = !!($('chkPersonalCardHidePast') && $('chkPersonalCardHidePast').checked);
+      targetSlots = hidePast ? allTargetSlots.filter((s) => !isSlotPastRealtime(s, cfg)) : allTargetSlots.slice();
+      stats = targetSlots.length ? computeFairnessStats(targetSlots).filter((s) => s.total > 0) : [];
+      const sel = $('selPersonalCardTea');
+      if (sel) sel.innerHTML = stats.map((s, i) => `<option value="${i}">${esc(s.teacher.displayName)} (${s.total} ca)</option>`).join('');
+      const cntLbl = $('lblPersonalCardsCount');
+      if (cntLbl) cntLbl.innerHTML = `Tổng cộng: <strong>${stats.length}</strong> thẻ giáo viên`;
+      const btnAll = $('btnDownloadAllPersonalCardsZip');
+      if (btnAll) { btnAll.textContent = `📦 Tải trọn bộ ${stats.length} ảnh (.ZIP)`; btnAll.disabled = !stats.length; }
+      renderPreview();
+    };
     renderPreview();
     $('selPersonalCardTea')?.addEventListener('change', renderPreview);
     $('chkPersonalCardBlind')?.addEventListener('change', renderPreview);
+    $('chkPersonalCardHideTime')?.addEventListener('change', renderPreview);
+    $('selPersonalCardSubjMode')?.addEventListener('change', renderPreview);
+    $('chkPersonalCardHidePast')?.addEventListener('change', rebuildCardsFilter);
 
     $('btnDownloadOnePersonalCard')?.addEventListener('click', async () => {
       const idx = Number($('selPersonalCardTea') && $('selPersonalCardTea').value) || 0;
       const hideRooms = !!($('chkPersonalCardBlind') && $('chkPersonalCardBlind').checked);
       const st = stats[idx];
       if (!st) return;
-      const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots);
+      const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots, getCardViewOpts());
       const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
-      const scopeSlug = exportScope.label ? `-${stripAccents(exportScope.label).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '')}` : '';
-      const fname = `Lich-Coi-Thi-${stripAccents(st.teacher.displayName).replace(/\s+/g, '_')}${scopeSlug}.png`;
+      const safeName = stripAccents(st.teacher.displayName).replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const fname = `Lich-Coi-Thi-${safeName}${getExportFileWaveSlug()}.png`;
       await global.ZipExporter.triggerBlobDownload(blob, fname);
     });
 
     $('btnDownloadAllPersonalCardsZip')?.addEventListener('click', async () => {
       const hideRooms = !!($('chkPersonalCardBlind') && $('chkPersonalCardBlind').checked);
+      const viewOpts = getCardViewOpts();
       const btn = $('btnDownloadAllPersonalCardsZip');
       if (btn) { btn.disabled = true; btn.textContent = 'Đang nén ZIP...'; }
       const files = [];
       for (let i = 0; i < stats.length; i++) {
         const st = stats[i];
-        const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots);
+        const canvas = renderPersonalProctorCardCanvas(st, cfg, hideRooms, targetSlots, viewOpts);
         const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
         const ab = await blob.arrayBuffer();
-        const fname = `${String(i + 1).padStart(2, '0')}_${stripAccents(st.teacher.displayName).replace(/\s+/g, '_')}.png`;
+        const safeName = stripAccents(st.teacher.displayName).replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const fname = `${String(i + 1).padStart(2, '0')}-${safeName}.png`;
         files.push({ name: fname, data: new Uint8Array(ab) });
       }
-      const scopeSlug = exportScope.label ? `-${stripAccents(exportScope.label).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '')}` : '';
       const zipBlob = global.ZipExporter.buildZip(files);
-      await global.ZipExporter.triggerBlobDownload(zipBlob, `The-Lich-Coi-Thi-Ca-Nhan${scopeSlug}-${new Date().toISOString().slice(0, 10)}.zip`);
+      await global.ZipExporter.triggerBlobDownload(zipBlob, `The-Lich-Coi-Thi-Ca-Nhan${getExportFileWaveSlug()}-${new Date().toISOString().slice(0, 10)}.zip`);
       if (btn) { btn.disabled = false; btn.textContent = `📦 Tải trọn bộ ${stats.length} ảnh (.ZIP)`; }
     });
 
@@ -16646,7 +17362,7 @@
     const cfg = getSettings();
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
 
     const buildRowsForSlots = (slotList) => slotList.map((s, i) => {
       const di = parseExamDateInfo(s.date);
@@ -16857,7 +17573,7 @@
     const catalogMap = new Map(enabled.map((t) => [t.name, t]));
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
     const now = new Date();
     const dateLine = `ngày ${String(now.getDate()).padStart(2, '0')} tháng ${String(now.getMonth() + 1).padStart(2, '0')} năm ${now.getFullYear()}`;
 
@@ -17808,7 +18524,7 @@
     const rooms = getRoomsList();
     const appSet = getAppBridgeState().settings || {};
     const deptName = appSet.department || 'SỞ GD&ĐT PHÚ THỌ';
-    const schoolName = appSet.school || 'TRƯỜNG THPT';
+    const schoolName = appSet.school || 'TRƯỜNG THPT SÁNG SƠN';
     const nameMap = new Map(getTeachersCatalog().map((t) => [t.name, t.displayName]));
     const disp = (k) => nameMap.get(k) || k || '';
 
@@ -18368,12 +19084,15 @@
     repairExamWavesFromSlots();
     let totalSlots = 0;
     let totalTurns = 0;
+    let ignoredTurns = 0;
     pState.examWaves.forEach((w) => {
       const s = Math.max(0, Number(w.slots) || 0);
       totalSlots += s;
-      totalTurns += getWaveTurns(w).turns;
+      const wt = getWaveTurns(w).turns;
+      if (w.ignoreQuota) ignoredTurns += wt;
+      else totalTurns += wt;
     });
-    return { totalSlots, totalTurns };
+    return { totalSlots, totalTurns, ignoredTurns };
   }
 
   function renderExamWavesPlanner() {
@@ -18561,6 +19280,14 @@
                   ${isCustomRoomMode
                     ? `<span style="font-size:11px;font-weight:700;color:#0369a1;">Đặt tên theo danh sách tùy chỉnh bên dưới</span>`
                     : `<span style="font-size:11px;font-weight:700;color:#0369a1;">Dải phòng: ${esc((w.roomPrefix || 'P.'))}${String(Math.max(1, Number(w.startRoom) || 1)).padStart(2, '0')} → ${esc((w.roomPrefix || 'P.'))}${String(Math.max(1, Number(w.startRoom) || 1) + Math.max(1, Number(w.rooms) || 1) - 1).padStart(2, '0')}</span>`}
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:${w.preferSeniorOntn ? '#047857' : '#475569'};background:${w.preferSeniorOntn ? '#ecfdf5' : '#fff'};border:1px solid ${w.preferSeniorOntn ? '#6ee7b7' : '#cbd5e1'};padding:2px 8px;border-radius:6px;cursor:pointer;" title="Khi phân bổ buổi &amp; xếp phòng đợt này: ưu tiên lấy GV cũ (không gắn nhãn GV mới) và GV có dạy Ôn thi TN (trống TKB)">
+                    <input type="checkbox" class="proc-wave-senior-ontn" data-idx="${i}" ${w.preferSeniorOntn ? 'checked' : ''} style="accent-color:#059669;margin:0;" />
+                    🎯 Ưu tiên GV cũ &amp; ÔnTN
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:${w.ignoreQuota ? '#6d28d9' : '#475569'};background:${w.ignoreQuota ? '#f3e8ff' : '#fff'};border:1px solid ${w.ignoreQuota ? '#c4b5fd' : '#cbd5e1'};padding:2px 8px;border-radius:6px;cursor:pointer;" title="Đợt này không cộng vào tổng định mức kỳ thi và không bị ràng buộc / phạt vượt định mức của các đợt trước">
+                    <input type="checkbox" class="proc-wave-ignore-quota" data-idx="${i}" ${w.ignoreQuota ? 'checked' : ''} style="accent-color:#7c3aed;margin:0;" />
+                    🚫 Không tính định mức
+                  </label>
                   <button type="button" class="btn btn-sm btn-soft proc-wave-toggle-slots" data-idx="${i}" style="padding:2px 9px;font-size:11px;color:#4338ca;border-color:#c7d2fe;background:#eef2ff;font-weight:700;">⋮ Nhập số phòng, GT/phòng &amp; hành lang riêng từng buổi</button>
                 </div>
                 `}
@@ -18583,6 +19310,51 @@
     if (defRoomsDetails) {
       defRoomsDetails.style.display = (Array.isArray(pState.examWaves) && pState.examWaves.length > 0) ? 'none' : '';
     }
+    wrap.querySelectorAll('.proc-wave-ignore-quota').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const idx = Number(chk.dataset.idx);
+        const w = pState.examWaves[idx];
+        if (!w) return;
+        w.ignoreQuota = chk.checked;
+        const wKey = w.id || String(idx);
+        (pState.slots || []).forEach((sl) => {
+          if ((sl.waveId && sl.waveId === wKey) || (sl.waveName && w.name && String(sl.waveName).trim() === String(w.name).trim())) {
+            sl.ignoreQuota = chk.checked;
+          }
+        });
+        saveState();
+        updateCapacityBanner();
+        renderExamWavesPlanner();
+        renderScheduleAndFairness();
+        if (global.showAppToast) {
+          global.showAppToast(chk.checked
+            ? `✓ Đã tách "${w.name || `Đợt ${idx + 1}`}" ra ngoài định mức kỳ thi (xếp phòng không bị phạt vượt định mức cũ)!`
+            : `Đã tính lại định mức cho "${w.name || `Đợt ${idx + 1}`}".`);
+        }
+      });
+    });
+    wrap.querySelectorAll('.proc-wave-senior-ontn').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const idx = Number(chk.dataset.idx);
+        const w = pState.examWaves[idx];
+        if (!w) return;
+        w.preferSeniorOntn = chk.checked;
+        const wKey = w.id || String(idx);
+        (pState.slots || []).forEach((sl) => {
+          if ((sl.waveId && sl.waveId === wKey) || (sl.waveName && w.name && String(sl.waveName).trim() === String(w.name).trim())) {
+            sl.preferSeniorOntn = chk.checked;
+          }
+        });
+        saveState();
+        renderExamWavesPlanner();
+        renderScheduleAndFairness();
+        if (global.showAppToast) {
+          global.showAppToast(chk.checked
+            ? `✓ Đã bật ưu tiên GV cũ & GV dạy ÔnTN (trống TKB) cho "${w.name || `Đợt ${idx + 1}`}"!`
+            : `Đã tắt ưu tiên GV cũ & ÔnTN cho "${w.name || `Đợt ${idx + 1}`}".`);
+        }
+      });
+    });
     wrap.querySelectorAll('.proc-wave-room-mode').forEach((sel) => {
       sel.addEventListener('change', () => {
         const idx = Number(sel.dataset.idx);
@@ -19170,7 +19942,7 @@
     const enabledSet = new Set(enabled.map((t) => t.name));
     const rooms = getRoomsList();
     const perSlotNeeded = rooms.length * cfg.proctorsPerRoom + cfg.hallProctors;
-    const curSlotsTotalNeeded = pState.slots.reduce((acc, s) => acc + getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg), 0);
+    const curSlotsTotalNeeded = pState.slots.reduce((acc, s) => isSlotIgnoreQuota(s) ? acc : (acc + getRoomsForSlot(s).length * getProctorsPerRoomForSlot(s, cfg) + getHallCountForSlot(s, cfg)), 0);
     const wavesTotals = computeExamWavesTotals();
     const defaultTotalNeeded = (typeof overrideTargetT === 'number' && overrideTargetT > 0)
       ? overrideTargetT

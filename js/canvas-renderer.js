@@ -885,7 +885,7 @@
       && global.TkbHidePeriodsFilter
       && typeof global.TkbHidePeriodsFilter.applyToTimetable === 'function'
     ) {
-      entityTimetable = global.TkbHidePeriodsFilter.applyToTimetable(entityTimetable);
+      entityTimetable = global.TkbHidePeriodsFilter.applyToTimetable(entityTimetable, userOpts);
     }
     const opts = Object.assign(
       {

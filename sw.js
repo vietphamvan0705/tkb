@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v138';
+const CACHE_NAME = 'tkb-allinone-pwa-v139';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const CORE_ASSETS = [
   './js/excel-tkb-importer.js',
   './js/fet-parser.js',
   './js/mobile-pwa.js',
+  './js/monthly-report.js',
   './js/proc-mobile-view.js',
   './js/proctoring.js',
   './js/sample-fet.js',

@@ -330,12 +330,178 @@
       }
       const sessOrder = act && act.session === 'Chiều' ? 1 : 0;
       const periodOrder = act && act.period ? Number(act.period) : (act && act.a && act.a.period ? Number(act.a.period) : 0);
-      todayItems.push({ summary, sessOrder, periodOrder, type: (act && act.type) || 'other' });
+      todayItems.push({
+        summary,
+        sessOrder,
+        periodOrder,
+        type: (act && act.type) || 'other',
+        toTeacher: (act && act.toTeacher) || '',
+        fromTeacher: (act && act.fromTeacher) || '',
+        className: (act && act.className) || '',
+        subject: (act && act.subject) || '',
+        session: (act && act.session) || '',
+        period: (act && act.period) || ''
+      });
     });
     todayItems.sort((a, b) => (a.sessOrder - b.sessOrder) || (a.periodOrder - b.periodOrder));
 
     const todayAbsences = absences.filter((ab) => ab && matchDay(ab.day));
     return { todayKey, items: todayItems, absences: todayAbsences, totalAllWeek: plan.length, sourceLabel };
+  }
+
+  // ==================== BẢNG KIỂM CHỐT TKB CUỐI TUẦN (4 BƯỚC 1 CHẠM) ====================
+  const WEEKEND_CHECK_STORAGE_KEY = 'tkb_weekend_checklist_v1';
+  let _wkChecklistManualToggle = null; // null = auto (mở T6 >=13h..CN, thu gọn T2..T6 sáng)
+
+  function getCurrentWeekKey(now) {
+    const dt = now instanceof Date ? now : new Date();
+    const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const dow = d.getDay();
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (dow === 0 ? 6 : dow - 1));
+    return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+  }
+
+  function isWeekendFinalizeWindow(now) {
+    const dt = now instanceof Date ? now : new Date();
+    const dow = dt.getDay(); // 0=CN, 5=T6, 6=T7
+    if (dow === 0 || dow === 6) return true;
+    if (dow === 5) return dt.getHours() >= 13;
+    return false;
+  }
+
+  function loadWeekendChecklistManual() {
+    try {
+      const all = JSON.parse(localStorage.getItem(WEEKEND_CHECK_STORAGE_KEY) || '{}') || {};
+      const wk = getCurrentWeekKey();
+      return (all[wk] && typeof all[wk] === 'object') ? all[wk] : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function toggleWeekendChecklistManual(stepKey) {
+    try {
+      const all = JSON.parse(localStorage.getItem(WEEKEND_CHECK_STORAGE_KEY) || '{}') || {};
+      const wk = getCurrentWeekKey();
+      if (!all[wk] || typeof all[wk] !== 'object') all[wk] = {};
+      all[wk][stepKey] = !all[wk][stepKey];
+      localStorage.setItem(WEEKEND_CHECK_STORAGE_KEY, JSON.stringify(all));
+    } catch (_) {}
+  }
+
+  function buildWeekendChecklistHtml() {
+    const now = new Date();
+    const manual = loadWeekendChecklistManual();
+    const isAutoOpen = isWeekendFinalizeWindow(now);
+    const isExpanded = _wkChecklistManualToggle !== null ? _wkChecklistManualToggle : isAutoOpen;
+
+    // Step 1: Báo nghỉ tuần tới
+    const lvSum = (global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function')
+      ? global.LeavePlanner.getSummary()
+      : null;
+    const lvPending = lvSum ? (lvSum.pendingCount || 0) : 0;
+    const lvNext = lvSum ? (lvSum.nextWeekTeachers || 0) : 0;
+    const s1Done = manual.s1 !== undefined ? !!manual.s1 : (lvPending === 0);
+    const s1Desc = lvPending > 0
+      ? `${lvPending} đơn chờ xử lý (${lvNext} GV tuần tới)`
+      : (lvNext > 0 ? `Đã rà soát ${lvNext} GV báo nghỉ tuần tới` : 'Không có đơn chờ xử lý');
+
+    // Step 2: Sức khỏe TKB
+    const scoreEl = document.querySelector('.audit-health-score');
+    const scoreTxt = scoreEl ? (scoreEl.textContent || '').trim() : '';
+    const scoreNum = scoreTxt ? parseInt(scoreTxt, 10) : NaN;
+    const s2Done = manual.s2 !== undefined ? !!manual.s2 : (!isNaN(scoreNum) && scoreNum >= 85);
+    const s2Desc = !isNaN(scoreNum)
+      ? `Điểm hiện tại: ${scoreNum}/100${scoreNum >= 85 ? ' (Sẵn sàng)' : ' (Nên kiểm tra thêm)'}`
+      : 'Mở Kiểm tra TKB để chấm điểm';
+
+    // Step 3: Đồng bộ Cloud
+    let cloudDirty = false;
+    let lastSyncText = '';
+    try {
+      const dot = document.getElementById('cloudSyncDot');
+      if (dot && (dot.classList.contains('is-dirty') || dot.classList.contains('is-warn'))) cloudDirty = true;
+      const cfg = JSON.parse(localStorage.getItem('tkb_cloud_sync_cfg_v1') || '{}');
+      if (cfg && cfg.lastPushAt) {
+        const d = new Date(Number(cfg.lastPushAt));
+        if (!isNaN(d.getTime())) {
+          lastSyncText = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+      }
+    } catch (_) {}
+    const s3Done = manual.s3 !== undefined ? !!manual.s3 : (!cloudDirty && !!lastSyncText);
+    const s3Desc = cloudDirty
+      ? 'Có thay đổi chưa đẩy lên Cloud'
+      : (lastSyncText ? `Đã đồng bộ lúc ${lastSyncText}` : 'Chưa đẩy bản mới lên Cloud');
+
+    // Step 4: Gửi TKB (Zalo / Email)
+    const s4Done = !!manual.s4;
+    const s4Desc = s4Done ? 'Đã đánh dấu hoàn tất gửi tuần tới' : 'Xuất ảnh Zalo hoặc gửi Email TKB';
+
+    const steps = [
+      { key: 's1', done: s1Done, title: '1. Rà soát đơn báo nghỉ tuần tới', desc: s1Desc, action: 'leave', btn: 'Mở ›' },
+      { key: 's2', done: s2Done, title: '2. Kiểm tra Sức khỏe TKB', desc: s2Desc, action: 'audit', btn: 'Chấm ›' },
+      { key: 's3', done: s3Done, title: '3. Đẩy đồng bộ Cloud', desc: s3Desc, action: 'cloud', btn: 'Đẩy ›' },
+      { key: 's4', done: s4Done, title: '4. Gửi TKB Zalo / Email', desc: s4Desc, action: 'send', btn: 'Gửi ›' }
+    ];
+    const doneCount = steps.filter((s) => s.done).length;
+    const allDone = doneCount === 4;
+
+    if (!isExpanded) {
+      return `
+        <div class="thc-card thc-wkcheck-card is-collapsed" id="thcWeekendChecklistCard">
+          <button type="button" class="thc-wkcheck-bar" id="btnThcWkToggle">
+            <span class="thc-wkcheck-bar-left">⚡ Chốt TKB cuối tuần <strong>(${doneCount}/4)</strong>${allDone ? ' ✅' : ''}</span>
+            <span class="thc-wkcheck-bar-right">Mở ▾</span>
+          </button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="thc-card thc-wkcheck-card" id="thcWeekendChecklistCard">
+        <div class="thc-sec-head is-wkcheck">
+          <span class="thc-sec-title">⚡ Chốt TKB cuối tuần (${doneCount}/4)</span>
+          <button type="button" class="thc-wkcheck-collapse-btn" id="btnThcWkToggle">Thu gọn ▴</button>
+        </div>
+        <div class="thc-wkcheck-list">
+          ${steps.map((st) => `
+            <div class="thc-wkcheck-row${st.done ? ' is-done' : ''}">
+              <button type="button" class="thc-wkcheck-tick" data-wk-toggle="${st.key}" aria-label="Đánh dấu bước ${st.key}">${st.done ? '✓' : ''}</button>
+              <div class="thc-wkcheck-info">
+                <div class="thc-wkcheck-title">${escapeHtml(st.title)}</div>
+                <div class="thc-wkcheck-desc">${escapeHtml(st.desc)}</div>
+              </div>
+              <button type="button" class="thc-link-pill${st.done ? '' : ' is-sub'}" data-wk-act="${st.action}">${st.btn}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildSubReminderMessage(items, dateLabel, targetTeacher) {
+    const cleanTea = String(targetTeacher || '').trim();
+    const matched = cleanTea
+      ? items.filter((it) => stripVi(it.toTeacher) === stripVi(cleanTea))
+      : items;
+    const list = matched.length ? matched : items.slice(0, 1);
+    const lines = [];
+    lines.push(`🏫 NHẮC LỊCH DẠY THAY — TRƯỜNG THPT SÁNG SƠN`);
+    if (cleanTea) lines.push(`• Giáo viên: Thầy/Cô ${cleanTea}`);
+    if (dateLabel) lines.push(`• Ngày: ${dateLabel}`);
+    list.forEach((it) => {
+      if (it.className && it.period) {
+        const kind = it.type === 'add' ? 'Dạy bù' : 'Dạy thay';
+        const subj = it.subject ? ` môn ${it.subject}` : '';
+        const from = it.fromTeacher ? ` (thay ${it.fromTeacher})` : '';
+        lines.push(`• ${it.session || ''} Tiết ${it.period} — Lớp ${it.className}${subj} (${kind}${from})`.trim());
+      } else {
+        lines.push(`• ${it.summary}`);
+      }
+    });
+    lines.push('Trân trọng cảm ơn Thầy/Cô!');
+    return lines.join('\n');
   }
 
   function countObsLogs() {
@@ -555,6 +721,7 @@
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:700;" id="btnTodayNotes">📌 Ghi chú tuần</button>
+        <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:700;" id="btnTodayMonthlyReport">📊 Tổng hợp tháng/HK</button>
       </div>
     `;
 
@@ -564,6 +731,12 @@
     body.querySelector('#btnTodayNotes').addEventListener('click', () => {
       close();
       document.getElementById('btnQuickNotes')?.click();
+    });
+    body.querySelector('#btnTodayMonthlyReport').addEventListener('click', () => {
+      close();
+      if (global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
+        global.MonthlyReport.openModal();
+      }
     });
   }
 
@@ -2470,6 +2643,7 @@
                 </div>
                 <div class="thc-tmr-actions">
                   <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân</button>
+                  ${tmr.dayChanges.length ? `<button type="button" class="thc-tmr-btn is-remind" id="btnThcTmrRemindSub">📤 Nhắc dạy thay</button>` : ''}
                   <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin mai ›</button>
                 </div>
               </div>
@@ -2656,7 +2830,7 @@
             </div>
           </div>
           ${absNote}
-          ${totalSubToday > 0 ? `<div class="thc-sub-list">${visibleSubs.map((it) => `<div class="thc-sub-item">${escapeHtml(it.summary)}</div>`).join('')}</div>` : ''}
+          ${totalSubToday > 0 ? `<div class="thc-sub-list">${visibleSubs.map((it, idx) => `<div class="thc-sub-item-row"><span class="thc-sub-item-txt">${escapeHtml(it.summary)}</span><button type="button" class="thc-remind-pill" data-thc-sub-remind="${idx}" title="Gửi tin nhắc dạy thay (Zalo / Chép)">📤 Nhắc</button></div>`).join('')}</div>` : ''}
         </div>`
       : `<div class="thc-ops-row thc-ops-inline">
           <div class="thc-duty-main">
@@ -2746,6 +2920,18 @@
       </button>
     `;
 
+    const weekendChecklistHtml = buildWeekendChecklistHtml();
+
+    const monthlyReportRowHtml = `
+      <div class="thc-ops-row thc-ops-inline">
+        <div class="thc-duty-main">
+          <span class="thc-ops-lbl-muted">📊 Tổng hợp tháng / học kỳ</span>
+          <span class="thc-duty-line3">Báo nghỉ, dạy thay, coi thi, dự giờ • Xuất Excel 5 sheet</span>
+        </div>
+        <button type="button" class="thc-link-pill" id="btnThcOpenMonthlyReport">Xem ›</button>
+      </div>
+    `;
+
     const schoolOpsCardHtml = `
       <div class="thc-card thc-ops-card">
         <div class="thc-sec-head is-school">
@@ -2756,6 +2942,7 @@
           ${dutyRowHtml}
           ${subRowHtml}
           ${leaveRowHtml}
+          ${monthlyReportRowHtml}
         </div>
       </div>
     `;
@@ -2766,7 +2953,7 @@
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
+      : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -2794,6 +2981,77 @@
     if (tmrBulBtn) {
       tmrBulBtn.addEventListener('click', () => openDailyBulletinModal(1));
     }
+    const tmrRemindBtn = card.querySelector('#btnThcTmrRemindSub');
+    if (tmrRemindBtn) {
+      tmrRemindBtn.addEventListener('click', () => {
+        const tmrData = collectDailyBulletinData(1);
+        const list = (tmrData && Array.isArray(tmrData.dayChanges)) ? tmrData.dayChanges : [];
+        if (!list.length) return;
+        const msg = [
+          `🏫 NHẮC LỊCH DẠY THAY NGÀY MAI (${tmrData.dayLabel}, ${tmrData.dateStr}) — TRƯỜNG THPT SÁNG SƠN`,
+          ...list.map((c) => `• ${String(c).replace(/^\s*[•\-]\s*/, '')}`),
+          'Trân trọng cảm ơn các Thầy/Cô!'
+        ].join('\n');
+        if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+          global.TkbReminderShare.shareReminderText('Nhắc lịch dạy thay ngày mai', msg);
+        }
+      });
+    }
+    card.querySelectorAll('[data-thc-sub-remind]').forEach((rBtn) => {
+      rBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(rBtn.getAttribute('data-thc-sub-remind'));
+        const item = visibleSubs[idx];
+        if (!item) return;
+        const dateLbl = `${slot.dayName}, ${slot.dateStr}`;
+        const msg = buildSubReminderMessage(todaySub.items, dateLbl, item.toTeacher);
+        if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+          global.TkbReminderShare.shareReminderText('Nhắc lịch dạy thay hôm nay', msg);
+        }
+      });
+    });
+    const openMonthlyBtn = card.querySelector('#btnThcOpenMonthlyReport');
+    if (openMonthlyBtn) {
+      openMonthlyBtn.addEventListener('click', () => {
+        if (global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
+          global.MonthlyReport.openModal();
+        }
+      });
+    }
+    const wkToggleBtn = card.querySelector('#btnThcWkToggle');
+    if (wkToggleBtn) {
+      wkToggleBtn.addEventListener('click', () => {
+        const curOpen = _wkChecklistManualToggle !== null ? _wkChecklistManualToggle : isWeekendFinalizeWindow(new Date());
+        _wkChecklistManualToggle = !curOpen;
+        renderHomeCard();
+      });
+    }
+    card.querySelectorAll('[data-wk-toggle]').forEach((tBtn) => {
+      tBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = tBtn.getAttribute('data-wk-toggle');
+        if (k) {
+          toggleWeekendChecklistManual(k);
+          renderHomeCard();
+        }
+      });
+    });
+    card.querySelectorAll('[data-wk-act]').forEach((aBtn) => {
+      aBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = aBtn.getAttribute('data-wk-act');
+        if (act === 'leave') {
+          if (global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') global.LeavePlanner.openModal();
+          else goTab('substitute');
+        } else if (act === 'audit') {
+          goTab('audit');
+        } else if (act === 'cloud') {
+          if (global.CloudSync && typeof global.CloudSync.openModal === 'function') global.CloudSync.openModal();
+        } else if (act === 'send') {
+          goTab(global.innerWidth <= 900 ? 'export' : 'email');
+        }
+      });
+    });
     const tmrSchedBtn = card.querySelector('#btnThcTmrMySched');
     if (tmrSchedBtn) {
       tmrSchedBtn.addEventListener('click', () => {
