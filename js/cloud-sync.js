@@ -284,6 +284,19 @@
         global.SessionStore.setActiveSessionId(bundle.activeSessionId || (bundle.sessions[0] && bundle.sessions[0].id) || '');
       }
     }
+
+    // 3) Tự động làm mới các giao diện đang mở sau khi kéo Cloud
+    try {
+      if (global.TodaySummary && typeof global.TodaySummary.refresh === 'function') {
+        global.TodaySummary.refresh();
+      }
+      if (global.ProcMobileView && typeof global.ProcMobileView.refresh === 'function') {
+        global.ProcMobileView.refresh();
+      }
+      if (document.getElementById('monthlyReportModal') && global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
+        global.MonthlyReport.openModal();
+      }
+    } catch (_) {}
   }
 
   let _modalEl = null;

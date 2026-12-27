@@ -499,30 +499,45 @@
       });
     } catch (_) {}
 
-    // 4. DỰ GIỜ (từ fet_observation_log_v1)
+    // 4. DỰ GIỜ (từ fet_observation_log_v1 — khớp schema thực tế targetName/targetKey + observers[]/observerKeys[])
     try {
       const obsArr = JSON.parse(localStorage.getItem('fet_observation_log_v1') || '[]');
       if (Array.isArray(obsArr)) {
         obsArr.forEach((o) => {
           if (!o) return;
-          const dt = parseFlexibleDate(o.date || o.obsDate || o.createdAt);
+          const dt = parseFlexibleDate(o.date || o.obsDate || o.createdAt || o.updatedAt);
           if (!inRange(dt)) return;
-          const observerRaw = o.observer || o.observerName || o.nguoiDuGio || '';
-          const hostRaw = o.teacher || o.hostTeacher || o.gvDuocDuGio || '';
-          const obsRow = observerRaw ? ensureRow(observerRaw) : null;
+          const hostRaw = o.targetName || o.targetKey || o.teacher || o.hostTeacher || o.gvDuocDuGio || '';
           const hostRow = hostRaw ? ensureRow(hostRaw) : null;
-          if (obsRow) obsRow.obsGiven += 1;
           if (hostRow) hostRow.obsReceived += 1;
+
+          let observersList = [];
+          if (Array.isArray(o.observers) && o.observers.length) observersList = o.observers;
+          else if (Array.isArray(o.observerKeys) && o.observerKeys.length) observersList = o.observerKeys;
+          else if (o.observer || o.observerName || o.nguoiDuGio) observersList = [o.observer || o.observerName || o.nguoiDuGio];
+
+          const resolvedObservers = [];
+          observersList.forEach((obsRaw) => {
+            const r = obsRaw ? ensureRow(obsRaw) : null;
+            if (r) {
+              r.obsGiven += 1;
+              resolvedObservers.push(r.fullName);
+            } else if (obsRaw) {
+              resolvedObservers.push(String(obsRaw));
+            }
+          });
+
+          const firstObsRow = observersList.length ? ensureRow(observersList[0]) : null;
           obsDetails.push({
             dateTs: dt.getTime(),
             dateStr: formatViDate(dt),
-            observer: obsRow ? obsRow.fullName : observerRaw,
+            observer: resolvedObservers.join(', '),
             hostTeacher: hostRow ? hostRow.fullName : hostRaw,
-            dept: (obsRow && obsRow.dept) || (hostRow && hostRow.dept) || '',
-            className: o.className || o.lop || '',
+            dept: (hostRow && hostRow.dept) || (firstObsRow && firstObsRow.dept) || '',
+            className: o.slotClasses || o.className || o.lop || '',
             subject: o.subject || o.mon || '',
-            session: o.session || '',
-            period: o.period ? `Tiết ${o.period}` : '',
+            session: o.sessLabel || o.session || '',
+            period: o.periodLabel || (o.period ? `Tiết ${o.period}` : ''),
             note: o.note || o.rating || ''
           });
         });

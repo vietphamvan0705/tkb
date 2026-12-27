@@ -389,6 +389,152 @@
     } catch (_) {}
   }
 
+  function collectPersonalUpcomingExams(pinnedList) {
+    const ctx = getActiveTimetableContext();
+    if (!Array.isArray(pinnedList) || !pinnedList.length) return [];
+    const teacherPins = pinnedList
+      .map((k) => parsePinKey(k))
+      .filter((p) => p && p.kind !== 'class' && p.code)
+      .map((p) => (ctx ? resolveTeacherEntry(ctx, p.code) : { code: p.code, displayName: p.code, fullName: p.code }));
+    if (!teacherPins.length) return [];
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const maxTs = todayStart + 14 * 86400000;
+    const seen = new Set();
+    const out = [];
+
+    const sessRank = (s) => {
+      const n = stripVi(s || '');
+      if (n.includes('sang')) return 0;
+      if (n.includes('chieu')) return 1;
+      if (n.includes('toi')) return 2;
+      return 3;
+    };
+    const timeRank = (t) => {
+      const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+      return m ? (Number(m[1]) * 60 + Number(m[2])) : 9999;
+    };
+
+    [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((k) => {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (!st || !Array.isArray(st.slots) || !st.assignments) return;
+        const renames = st.roomRenames || {};
+        st.slots.forEach((slot) => {
+          const d = parseExamDateYmd(slot && slot.date);
+          if (!d) return;
+          const dTs = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+          if (dTs < todayStart || dTs > maxTs) return;
+          const asg = st.assignments[slot.id];
+          if (!asg) return;
+          const dateVi = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+          const dowName = DAY_NAMES[d.getDay()] || '';
+
+          const pushMatch = (tInfo, roomLabel, roleLabel, shiftLabel, timeLabel) => {
+            const dedup = `${dTs}|${slot.session || ''}|${shiftLabel}|${roomLabel}|${stripVi(tInfo.displayName || tInfo.code)}`;
+            if (seen.has(dedup)) return;
+            seen.add(dedup);
+            out.push({
+              dTs,
+              sRank: sessRank(slot.session),
+              tRank: timeRank(timeLabel || slot.startTime),
+              teacherName: tInfo.displayName || tInfo.code,
+              dateVi,
+              dowName,
+              session: slot.session || '',
+              subject: shiftLabel || slot.subject || slot.name || 'Buổi thi',
+              timeLabel: timeLabel || (slot.startTime && slot.endTime ? `${slot.startTime}–${slot.endTime}` : (slot.startTime || '')),
+              roomLabel,
+              roleLabel
+            });
+          };
+
+          const scanBlock = (roomsObj, hallArr, shiftLabel, timeLabel) => {
+            if (roomsObj && typeof roomsObj === 'object') {
+              Object.keys(roomsObj).forEach((rk) => {
+                const arr = roomsObj[rk];
+                const list = Array.isArray(arr) ? arr : (arr && Array.isArray(arr.teachers) ? arr.teachers : []);
+                list.forEach((t, idx) => {
+                  const tStr = typeof t === 'string' ? t : (t && (t.name || t.teacher));
+                  teacherPins.forEach((info) => {
+                    if (namesMatchTeacher(tStr, info)) {
+                      pushMatch(info, renames[rk] || rk, `GT${idx + 1}`, shiftLabel, timeLabel);
+                    }
+                  });
+                });
+              });
+            }
+            if (Array.isArray(hallArr)) {
+              hallArr.forEach((t) => {
+                const tStr = typeof t === 'string' ? t : (t && (t.name || t.teacher));
+                teacherPins.forEach((info) => {
+                  if (namesMatchTeacher(tStr, info)) {
+                    pushMatch(info, 'Hành lang', 'Giám sát', shiftLabel, timeLabel);
+                  }
+                });
+              });
+            }
+          };
+
+          const asgSubs = Array.isArray(asg.subExams) ? asg.subExams : [];
+          const defSubs = Array.isArray(slot.subExams) ? slot.subExams : [];
+          if (asgSubs.some((se) => se && ((se.rooms && Object.keys(se.rooms).length > 0) || (Array.isArray(se.hall) && se.hall.length > 0)))) {
+            asgSubs.forEach((se, idx) => {
+              const def = defSubs[idx] || se || {};
+              const lbl = `Ca ${idx + 1}: ${def.subject || ('Môn ' + (idx + 1))}`;
+              const tLbl = (def.startTime && def.collectTime) ? `${def.startTime}–${def.collectTime}` : (def.startTime || '');
+              scanBlock(se && se.rooms, se && se.hall, lbl, tLbl);
+            });
+          } else {
+            scanBlock(asg.rooms, asg.hall, '', '');
+          }
+        });
+      } catch (_) {}
+    });
+
+    out.sort((a, b) => (a.dTs - b.dTs) || (a.sRank - b.sRank) || (a.tRank - b.tRank));
+    return out;
+  }
+
+  function buildPersonalExamsCardHtml(pinnedList) {
+    const exams = collectPersonalUpcomingExams(pinnedList);
+    if (!exams.length) return '';
+    return `
+      <div class="thc-card thc-pexam-card" id="thcPersonalExamsCard">
+        <div class="thc-sec-head is-pexam">
+          <span class="thc-sec-title">📝 Lịch coi thi của tôi (${exams.length} buổi)</span>
+          <button type="button" class="thc-link-pill" id="btnThcOpenPersonalExams">Phân phòng ›</button>
+        </div>
+        <div class="thc-pexam-list">
+          ${exams.slice(0, 8).map((ex, idx) => {
+            const remindMsg = [
+              '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
+              `• Giám thị: Thầy/Cô ${ex.teacherName}`,
+              `• Ngày: ${ex.dowName}, ${ex.dateVi}${ex.session ? ` (${ex.session})` : ''}`,
+              `• Buổi / Môn: ${ex.subject}`,
+              ex.timeLabel ? `• Giờ thi: ${ex.timeLabel}` : '',
+              ex.roomLabel === 'Hành lang' ? '• Nhiệm vụ: Giám sát hành lang' : `• Phòng thi: ${ex.roomLabel} (${ex.roleLabel})`,
+              'Có mặt trước giờ thi 15 phút.'
+            ].filter(Boolean).join('\n');
+            const roleTxt = ex.roomLabel === 'Hành lang' ? '🚶 Hành lang' : `🏫 ${ex.roomLabel} • ${ex.roleLabel}`;
+            return `
+              <div class="thc-pexam-item" data-thc-open-pexam="1">
+                <div class="thc-pexam-main">
+                  <div class="thc-pexam-top">${escapeHtml(ex.dowName)}, ${escapeHtml(ex.dateVi.slice(0, 5))}${ex.session ? ` • ${escapeHtml(ex.session)}` : ''}${ex.timeLabel ? ` (${escapeHtml(ex.timeLabel)})` : ''}</div>
+                  <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span>${escapeHtml(ex.subject)}${pinnedList.length > 1 ? ` • ${escapeHtml(compactShortTeacher(ex.teacherName))}` : ''}</div>
+                </div>
+                <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi">📤</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   function buildWeekendChecklistHtml() {
     const now = new Date();
     const manual = loadWeekendChecklistManual();
@@ -723,6 +869,9 @@
         <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:700;" id="btnTodayNotes">📌 Ghi chú tuần</button>
         <button type="button" class="btn btn-sm btn-soft" style="flex:1;justify-content:center;font-weight:700;" id="btnTodayMonthlyReport">📊 Tổng hợp tháng/HK</button>
       </div>
+      <div style="margin-top:10px;">
+        ${buildWeekendChecklistHtml()}
+      </div>
     `;
 
     body.querySelectorAll('[data-tq-tab]').forEach((b) => {
@@ -737,6 +886,42 @@
       if (global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
         global.MonthlyReport.openModal();
       }
+    });
+    const pcWkToggle = body.querySelector('#btnThcWkToggle');
+    if (pcWkToggle) {
+      pcWkToggle.addEventListener('click', () => {
+        const curOpen = _wkChecklistManualToggle !== null ? _wkChecklistManualToggle : isWeekendFinalizeWindow(new Date());
+        _wkChecklistManualToggle = !curOpen;
+        render();
+      });
+    }
+    body.querySelectorAll('[data-wk-toggle]').forEach((tBtn) => {
+      tBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = tBtn.getAttribute('data-wk-toggle');
+        if (k) {
+          toggleWeekendChecklistManual(k);
+          render();
+          try { renderHomeCard(); } catch (_) {}
+        }
+      });
+    });
+    body.querySelectorAll('[data-wk-act]').forEach((aBtn) => {
+      aBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = aBtn.getAttribute('data-wk-act');
+        close();
+        if (act === 'leave') {
+          if (global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') global.LeavePlanner.openModal();
+          else goTab('substitute');
+        } else if (act === 'audit') {
+          goTab('audit');
+        } else if (act === 'cloud') {
+          if (global.CloudSync && typeof global.CloudSync.openModal === 'function') global.CloudSync.openModal();
+        } else if (act === 'send') {
+          goTab(global.innerWidth <= 900 ? 'export' : 'email');
+        }
+      });
     });
   }
 
@@ -1838,9 +2023,22 @@
               }
             });
           };
+          const checkHallArr = (hallArr, shiftLabel) => {
+            if (!Array.isArray(hallArr)) return;
+            const hit = hallArr.some((t) => namesMatchTeacher(typeof t === 'string' ? t : (t && (t.name || t.teacher)), info));
+            if (hit) {
+              const msg = `🚶 Giám sát hành lang${shiftLabel ? ` (${shiftLabel})` : (slot.session ? ` (${slot.session})` : '')}`;
+              if (!examSeen.has(msg)) { examSeen.add(msg); alerts.push({ cls: 'is-exam', text: msg }); }
+            }
+          };
           checkRoomsObj(asg.rooms, '');
+          checkHallArr(asg.hall, '');
           if (Array.isArray(asg.subExams)) {
-            asg.subExams.forEach((se, idx) => checkRoomsObj(se && se.rooms, se && se.subject ? se.subject : `Ca ${idx + 1}`));
+            asg.subExams.forEach((se, idx) => {
+              const lbl = se && se.subject ? se.subject : `Ca ${idx + 1}`;
+              checkRoomsObj(se && se.rooms, lbl);
+              checkHallArr(se && se.hall, lbl);
+            });
           }
         });
       } catch (_) {}
@@ -2951,8 +3149,9 @@
       <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
     `;
 
+    const personalExamsHtml = buildPersonalExamsCardHtml(pinnedList);
     const paneBodyHtml = activeScope === 'personal'
-      ? `${mySchedHtml}${todoCardHtml}`
+      ? `${mySchedHtml}${personalExamsHtml}${todoCardHtml}`
       : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
@@ -3080,6 +3279,34 @@
         }
       });
     }
+    const openPersonalExamsBtn = card.querySelector('#btnThcOpenPersonalExams');
+    if (openPersonalExamsBtn) {
+      openPersonalExamsBtn.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('rooms');
+        } else {
+          goTab('proctoring');
+        }
+      });
+    }
+    card.querySelectorAll('[data-thc-open-pexam]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('rooms');
+        } else {
+          goTab('proctoring');
+        }
+      });
+    });
+    card.querySelectorAll('[data-thc-pexam-remind]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const msg = btn.getAttribute('data-thc-pexam-remind') || '';
+        if (msg && global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+          global.TkbReminderShare.shareReminderText('Nhắc lịch coi thi', msg);
+        }
+      });
+    });
     card.querySelectorAll('.thc-exam-item').forEach((exEl) => {
       exEl.addEventListener('click', () => {
         if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
