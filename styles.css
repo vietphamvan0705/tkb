@@ -101,6 +101,25 @@ body.app-ready {
   flex-shrink: 0;
 }
 
+.brand-logo.brand-logo-crest {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 2px;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 50%;
+}
+
 .brand-info {
   min-width: 0;
 }
@@ -113,7 +132,7 @@ body.app-ready {
 
 .brand-info h1 {
   font-size: 15.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #ffffff;
   white-space: nowrap;

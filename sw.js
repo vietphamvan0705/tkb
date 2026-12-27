@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v126';
+const CACHE_NAME = 'tkb-allinone-pwa-v127';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,11 @@ const CORE_ASSETS = [
   './styles.css',
   './mobile-pwa.css',
   './manifest.json',
+  './apple-touch-icon.png',
+  './icons/school-logo.png',
   './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './js/app.js',
   './js/canvas-renderer.js',
   './js/cloud-sync.js',

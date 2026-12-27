@@ -3512,6 +3512,15 @@ body.mp-kb-open #pmvPresetWrap {
     height: 32px !important;
     border-radius: 9px !important;
   }
+  .brand-logo.brand-logo-crest {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    padding: 1.5px !important;
+    background: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.26) !important;
+  }
   .brand-info p,
   #appVersionBrandTag {
     display: none !important;
@@ -3532,8 +3541,8 @@ body.mp-kb-open #pmvPresetWrap {
   }
   /* Khi đã có phiên TKB: gộp gọn thành 2 hàng (Hàng 1: Logo + Chọn TKB; Hàng 2: 4 nút kính mờ) */
   .topbar.mp-has-session .brand {
-    flex: 0 0 32px !important;
-    width: 32px !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
     gap: 0 !important;
   }
   .topbar.mp-has-session .brand-info {
@@ -3545,7 +3554,7 @@ body.mp-kb-open #pmvPresetWrap {
   .topbar.mp-has-session .sess-topbar-wrap {
     order: 2 !important;
     width: auto !important;
-    flex: 1 1 calc(100% - 42px) !important;
+    flex: 1 1 calc(100% - 44px) !important;
     min-width: 0 !important;
   }
   .topbar-actions {
