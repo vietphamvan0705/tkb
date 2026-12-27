@@ -465,7 +465,7 @@
       'btnViewVirtualLocations', 'virtualLocCountBadge',
       'btnViewUnusualNames', 'unusualNamesCountBadge',
       'btnOpenMergedEditor', 'mergedActivityCountBadge', 'btnOpenMergedEditorSettings',
-      'btnCopyClipboard', 'btnQuickSavePng', 'btnQuickSaveExcel', 'btnQuickPrintPdf', 'btnQuickExportSmasLbg',
+      'btnCopyClipboard', 'btnQuickSavePng', 'btnQuickSaveExcel', 'btnQuickPrintPdf', 'btnQuickExportSmasLbg', 'quickExportSmasWrap', 'btnQuickConfigSmasSub', 'btnConfigSmasSubSubjects',
       'btnExportWeeklyPackage',
       'btnExport6SheetsExcel', 'btnExportAllExcel', 'btnExportBatchExcelZip', 'btnExportClassesExcelZip', 'btnExportTeachersExcelZip', 'btnExportCheckedExcelZip',
       'btnExportMasterPosterPng', 'btnPrintAllPdf', 'btnPrintClassesPdf', 'btnPrintTeachersPdf', 'btnPrintCheckedPdf',
@@ -1782,7 +1782,9 @@
       els.singleExportSectionLabel.textContent =
         state.selectedType === 'class' ? 'Xuất riêng (Lớp đang xem)' : 'Xuất riêng (GV đang xem)';
     }
-    if (els.btnQuickExportSmasLbg) {
+    if (els.quickExportSmasWrap) {
+      els.quickExportSmasWrap.style.display = state.selectedType === 'teacher' ? 'grid' : 'none';
+    } else if (els.btnQuickExportSmasLbg) {
       els.btnQuickExportSmasLbg.style.display = state.selectedType === 'teacher' ? 'inline-flex' : 'none';
     }
 
@@ -11314,9 +11316,75 @@
       .trim();
   }
 
-  function mapSubjectToSmas(rawSubj, teacherObj, className) {
+  const SMAS_SUBJ_MAP_KEY = 'tkb_smas_subject_map_v1';
+
+  function loadSmasUserConfig() {
+    try {
+      const raw = localStorage.getItem(SMAS_SUBJ_MAP_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            map: parsed.map && typeof parsed.map === 'object' ? parsed.map : {},
+            customSubSubjects: Array.isArray(parsed.customSubSubjects) ? parsed.customSubSubjects.filter(Boolean) : []
+          };
+        }
+      }
+    } catch (_) {}
+    return { map: {}, customSubSubjects: [] };
+  }
+
+  function saveSmasUserConfig(cfg) {
+    try {
+      localStorage.setItem(SMAS_SUBJ_MAP_KEY, JSON.stringify({
+        map: cfg && cfg.map ? cfg.map : {},
+        customSubSubjects: Array.isArray(cfg && cfg.customSubSubjects) ? cfg.customSubSubjects : []
+      }));
+    } catch (_) {}
+  }
+
+  function getMergedSmasSubSubjectsList() {
+    const cfg = loadSmasUserConfig();
+    const out = SMAS_VALIDATOR_SUB_SUBJECTS.slice();
+    (cfg.customSubSubjects || []).forEach((s) => {
+      const t = String(s || '').trim();
+      if (t && !out.includes(t)) out.push(t);
+    });
+    return out;
+  }
+
+  function collectAllTkbSubjects() {
+    const set = new Set();
+    (state.teachersList || []).forEach((t) => {
+      const cells = (t && t.timetable && t.timetable.cells) || [];
+      cells.forEach((sRows) => {
+        (sRows || []).forEach((rCols) => {
+          (rCols || []).forEach((entries) => {
+            (entries || []).forEach((e) => {
+              const s = String((e && e.subject) || '').trim();
+              if (s) set.add(s);
+            });
+          });
+        });
+      });
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+  }
+
+  function mapSubjectToSmas(rawSubj, teacherObj, className, ignoreUserOverride) {
     const raw = String(rawSubj || '').trim();
     if (!raw) return { subject: '', subSubject: '' };
+    if (!ignoreUserOverride) {
+      const uCfg = loadSmasUserConfig();
+      const ov = uCfg.map && uCfg.map[raw];
+      if (ov && typeof ov === 'object') {
+        const autoFallback = mapSubjectToSmas(raw, teacherObj, className, true);
+        return {
+          subject: ov.subject != null && String(ov.subject).trim() !== '' ? String(ov.subject).trim() : autoFallback.subject,
+          subSubject: ov.subSubject != null ? String(ov.subSubject).trim() : autoFallback.subSubject
+        };
+      }
+    }
     const norm = normalizeKeySimple(raw);
     let subSubject = '';
     let base = norm;
@@ -11490,16 +11558,26 @@
     }
 
     const classList = (state.classesList || []).map((c) => String(c.displayName || c.name || '').trim()).filter(Boolean);
-    const valMax = Math.max(SMAS_VALIDATOR_SUBJECTS.length, SMAS_VALIDATOR_SUB_SUBJECTS.length, classList.length);
+    const mergedSubSubjects = getMergedSmasSubSubjectsList();
+    const valMax = Math.max(SMAS_VALIDATOR_SUBJECTS.length, mergedSubSubjects.length, classList.length);
     const validatorRows = [['Môn học', 'Phân môn', 'Lớp học', 'Tiết phân phối ct', 'Tên bài dạy']];
     for (let i = 0; i < valMax; i++) {
       validatorRows.push([
         SMAS_VALIDATOR_SUBJECTS[i] || '',
-        SMAS_VALIDATOR_SUB_SUBJECTS[i] || '',
+        mergedSubSubjects[i] || '',
         classList[i] || '',
         '',
         ''
       ]);
+    }
+    const dataValidations = [
+      { type: 'list', allowBlank: true, sqref: 'D7:D76', formula1: `validator!$A$2:$A$${Math.max(2, SMAS_VALIDATOR_SUBJECTS.length + 1)}` },
+      { type: 'list', allowBlank: true, sqref: 'E7:E76', formula1: `validator!$B$2:$B$${Math.max(2, mergedSubSubjects.length + 1)}` }
+    ];
+    if (classList.length > 0) {
+      dataValidations.push({
+        type: 'list', allowBlank: true, sqref: 'F7:F76', formula1: `validator!$C$2:$C$${classList.length + 1}`
+      });
     }
 
     return window.ExcelTkbImporter.createWorkbook([
@@ -11512,6 +11590,7 @@
           freezeRows: 6,
           minDataRowHt: 22,
           merges,
+          dataValidations,
           orientation: 'landscape',
           colWidths: [17, 7, 10, 21, 13, 10, 10, 26, 14, 8, 10, 8, 8, 15, 19, 11]
         }
@@ -11523,6 +11602,128 @@
         opts: { styled: false, colWidths: [28, 18, 12, 18, 18] }
       }
     ]);
+  }
+
+  function openSmasSubjectConfigModal() {
+    if (!state.fetData) {
+      showToast('Chưa nạp dữ liệu TKB để cấu hình Phân môn SMAS.', 'warn');
+      return;
+    }
+    const old = document.getElementById('smasSubjCfgBackdrop');
+    if (old) old.remove();
+
+    const subjects = collectAllTkbSubjects();
+    const uCfg = loadSmasUserConfig();
+    const subOptions = getMergedSmasSubSubjectsList();
+    const subjOptsHtml = (selVal) => {
+      const list = SMAS_VALIDATOR_SUBJECTS.includes(selVal) || !selVal
+        ? SMAS_VALIDATOR_SUBJECTS
+        : [selVal, ...SMAS_VALIDATOR_SUBJECTS];
+      return list.map((s) => `<option value="${escapeHtmlText(s)}"${s === selVal ? ' selected' : ''}>${escapeHtmlText(s)}</option>`).join('');
+    };
+    const subOptsHtml = (selVal) => {
+      const list = subOptions.includes(selVal) || !selVal ? subOptions : [selVal, ...subOptions];
+      return `<option value="">(Để trống)</option>` +
+        list.map((s) => `<option value="${escapeHtmlText(s)}"${s === selVal ? ' selected' : ''}>${escapeHtmlText(s)}</option>`).join('');
+    };
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'smasSubjCfgBackdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
+    const rowsHtml = subjects.map((raw) => {
+      const ov = uCfg.map && uCfg.map[raw];
+      const autoDef = mapSubjectToSmas(raw, null, '', true);
+      const curSubj = (ov && ov.subject != null && String(ov.subject).trim() !== '') ? ov.subject : autoDef.subject;
+      const curSub = (ov && ov.subSubject != null) ? ov.subSubject : autoDef.subSubject;
+      return `
+        <tr data-raw="${escapeHtmlText(raw)}">
+          <td style="padding:5px 8px;font-weight:700;color:#0f172a;">${escapeHtmlText(raw)}</td>
+          <td style="padding:4px 6px;"><select class="smas-cfg-subj" style="width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">${subjOptsHtml(curSubj)}</select></td>
+          <td style="padding:4px 6px;"><select class="smas-cfg-sub" style="width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;">${subOptsHtml(curSub)}</select></td>
+        </tr>
+      `;
+    }).join('');
+
+    backdrop.innerHTML = `
+      <div style="background:#fff;border-radius:14px;width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
+        <div style="padding:11px 16px;background:linear-gradient(90deg,#0369a1,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <strong style="font-size:14.5px;">⚙️ Cấu hình &amp; lưu Phân môn SMAS (Phiếu báo giảng)</strong>
+          <button type="button" id="btnCloseSmasCfg" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
+        </div>
+        <div style="padding:8px 14px;background:#f0f9ff;border-bottom:1px solid #bae6fd;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="inpSmasNewSub" placeholder="Thêm phân môn mới (nếu có)..." style="flex:1;min-width:190px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;" />
+          <button type="button" class="btn btn-sm btn-soft" id="btnAddSmasNewSub" style="padding:4px 10px;font-size:12px;font-weight:700;color:#0369a1;border-color:#7dd3fc;background:#fff;">➕ Thêm</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSmasFillChinh" style="padding:4px 10px;font-size:12px;font-weight:700;color:#047857;border-color:#86efac;background:#ecfdf5;">Điền “Chính” cho ô trống</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSmasResetCfg" style="padding:4px 10px;font-size:12px;font-weight:700;color:#b45309;border-color:#fcd34d;background:#fffbeb;">↺ Mặc định</button>
+        </div>
+        <div style="padding:10px 14px;overflow-y:auto;flex:1;">
+          <table class="free-tbl" style="margin:0;width:100%;font-size:12px;">
+            <thead>
+              <tr>
+                <th style="width:28%;">Môn trên TKB</th>
+                <th style="width:36%;">Môn SMAS (cột D)</th>
+                <th style="width:36%;">Phân môn SMAS (cột E)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Chưa có môn học nào trong TKB.</td></tr>'}</tbody>
+          </table>
+          <p style="margin:8px 2px 0;font-size:11.5px;color:#475569;">Lưu ý: Cấu hình được lưu tự động trên máy và áp dụng cho cả <strong>Tab 2 (Xem &amp; Xuất TKB)</strong> lẫn <strong>Tab 4 (Xuất toàn trường)</strong>. File Excel xuất ra có sẵn mũi tên chọn thả xuống từ sheet ẩn <code>validator</code>.</p>
+        </div>
+        <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-sm btn-soft" id="btnCancelSmasCfg">Đóng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveSmasCfg" style="background:#0284c7;border-color:#0284c7;font-weight:700;">💾 Lưu cấu hình Phân môn</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const close = () => backdrop.remove();
+    backdrop.querySelector('#btnCloseSmasCfg')?.addEventListener('click', close);
+    backdrop.querySelector('#btnCancelSmasCfg')?.addEventListener('click', close);
+    backdrop.querySelector('#btnSmasFillChinh')?.addEventListener('click', () => {
+      backdrop.querySelectorAll('.smas-cfg-sub').forEach((sel) => {
+        if (!sel.value) sel.value = 'Chính';
+      });
+    });
+    backdrop.querySelector('#btnSmasResetCfg')?.addEventListener('click', () => {
+      saveSmasUserConfig({ map: {}, customSubSubjects: [] });
+      showToast('↺ Đã đặt lại ánh xạ Môn / Phân môn SMAS về mặc định.');
+      openSmasSubjectConfigModal();
+    });
+    backdrop.querySelector('#btnAddSmasNewSub')?.addEventListener('click', () => {
+      const inp = backdrop.querySelector('#inpSmasNewSub');
+      const val = String((inp && inp.value) || '').trim();
+      if (!val) return;
+      const next = loadSmasUserConfig();
+      if (!SMAS_VALIDATOR_SUB_SUBJECTS.includes(val) && !next.customSubSubjects.includes(val)) {
+        next.customSubSubjects.push(val);
+        saveSmasUserConfig(next);
+      }
+      backdrop.querySelectorAll('.smas-cfg-sub').forEach((sel) => {
+        if (!Array.from(sel.options).some((o) => o.value === val)) {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          sel.appendChild(opt);
+        }
+      });
+      if (inp) inp.value = '';
+      showToast(`✓ Đã thêm phân môn "${val}" vào danh sách chọn!`);
+    });
+    backdrop.querySelector('#btnSaveSmasCfg')?.addEventListener('click', () => {
+      const next = loadSmasUserConfig();
+      const mapOut = {};
+      backdrop.querySelectorAll('tbody tr[data-raw]').forEach((tr) => {
+        const raw = tr.dataset.raw;
+        const sVal = tr.querySelector('.smas-cfg-subj')?.value || '';
+        const subVal = tr.querySelector('.smas-cfg-sub')?.value || '';
+        mapOut[raw] = { subject: sVal, subSubject: subVal };
+      });
+      next.map = mapOut;
+      saveSmasUserConfig(next);
+      showToast('✓ Đã lưu cấu hình Môn & Phân môn SMAS!');
+      close();
+    });
   }
 
   async function exportLichBaoGiangSmas() {
@@ -15419,6 +15620,8 @@
     if (inpLiveSearchEl) inpLiveSearchEl.addEventListener('input', renderLiveTeachingNow);
     if (els.btnExportLbgExcel) els.btnExportLbgExcel.addEventListener('click', () => exportLichBaoGiang('excel'));
     if (els.btnExportLbgSmas) els.btnExportLbgSmas.addEventListener('click', exportLichBaoGiangSmas);
+    if (els.btnConfigSmasSubSubjects) els.btnConfigSmasSubSubjects.addEventListener('click', openSmasSubjectConfigModal);
+    if (els.btnQuickConfigSmasSub) els.btnQuickConfigSmasSub.addEventListener('click', openSmasSubjectConfigModal);
     if (els.btnExportLbgWord) els.btnExportLbgWord.addEventListener('click', () => exportLichBaoGiang('word'));
     if (els.selRoomDay) els.selRoomDay.addEventListener('change', renderRoomLookup);
     if (els.selRoomSession) {

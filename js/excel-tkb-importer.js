@@ -340,6 +340,13 @@
         const lastCol = this.idxToCol(maxCols - 1);
         xml += `<mergeCells count="2"><mergeCell ref="A1:${lastCol}1"/><mergeCell ref="A2:${lastCol}2"/></mergeCells>`;
       }
+      if (o.dataValidations && o.dataValidations.length) {
+        xml += `<dataValidations count="${o.dataValidations.length}">` +
+          o.dataValidations.map((dv) =>
+            `<dataValidation type="${dv.type || 'list'}" allowBlank="${dv.allowBlank === false ? '0' : '1'}" showInputMessage="1" showErrorMessage="0" sqref="${this.escXml(dv.sqref)}"><formula1>${this.escXml(dv.formula1)}</formula1></dataValidation>`
+          ).join('') +
+          '</dataValidations>';
+      }
       if (styled) {
         const fitH = o.fitToHeight != null ? o.fitToHeight : 0;
         xml += `<printOptions horizontalCentered="1"${fitH === 1 ? ' verticalCentered="1"' : ''}/>`;

@@ -272,6 +272,9 @@
       body.in-iframe header {
         position: relative !important;
         top: auto !important;
+        z-index: 2 !important;
+        box-shadow: none !important;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.25) !important;
       }
       .header-inner {
         width: 100% !important;
@@ -652,6 +655,8 @@
         text-align: center !important;
       }
       main {
+        position: relative !important;
+        z-index: 1 !important;
         padding: 10px 8px 28px !important;
         scroll-padding-top: 12px !important;
         width: 100% !important;
