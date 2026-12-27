@@ -4609,6 +4609,105 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         if (cfg.url && cfg.token.length >= 6) refreshLeaveData({ silent: true });
       } catch (_) {}
     });
+
+    // Ngăn xếp lịch sử mục vừa xem + cử chỉ vuốt trái → phải (chuẩn iOS Back) trên điện thoại
+    (function setupMobileSwipeBack() {
+      const navHistory = [];
+      let lastKey = 'today';
+      let isPopping = false;
+
+      function currentTabKey() {
+        if (document.body.classList.contains('mp-exam-tab-active')) return 'exam';
+        const act = document.querySelector('.main-nav-tab.active');
+        const k = act ? act.dataset.mainTab : 'data';
+        return k === 'data' ? 'today' : k;
+      }
+
+      document.addEventListener('click', (e) => {
+        if (isPopping) return;
+        const btn = e.target && e.target.closest ? e.target.closest('.mbn-item, .main-nav-tab') : null;
+        if (!btn) return;
+        setTimeout(() => {
+          const next = currentTabKey();
+          if (next && next !== lastKey) {
+            navHistory.push(lastKey);
+            if (navHistory.length > 20) navHistory.shift();
+            lastKey = next;
+          }
+        }, 60);
+      }, true);
+
+      function isHorizScrollable(el) {
+        let cur = el;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          const tag = cur.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return true;
+          const cs = window.getComputedStyle(cur);
+          if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && cur.scrollWidth > cur.clientWidth + 4) return true;
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      function performMobileBack() {
+        // 1. Đóng các popup / sheet đang mở theo thứ tự trên xuống
+        const closePairs = [
+          ['#mpQuickTkbBackdrop.open', '#btnCloseQuickTkb'],
+          ['#mobileMoreSheet.open', '#btnCloseMobileMore'],
+          ['#mpLeaveBackdrop.open', '#btnCloseWebLeaveModal'],
+          ['#cloudSyncBackdrop.open', '#btnCloseCloudSync'],
+          ['.mp-select-backdrop.open', '.mp-select-close'],
+          ['.modal-backdrop.open', '.modal-close, [data-close-modal]']
+        ];
+        for (const [sel, closeSel] of closePairs) {
+          const el = document.querySelector(sel);
+          if (el) {
+            const cb = el.querySelector(closeSel);
+            if (cb) cb.click();
+            else el.classList.remove('open');
+            return;
+          }
+        }
+        // 2. Trong tab Lịch thi: nếu đang xem Phân phòng thì lùi về danh sách Buổi thi
+        if (document.body.classList.contains('mp-exam-tab-active')) {
+          const schedTab = document.querySelector('.pmv-tab[data-pmv-tab="schedule"]');
+          if (schedTab && !schedTab.classList.contains('active')) {
+            schedTab.click();
+            return;
+          }
+        }
+        // 3. Lùi về tab trước đó trong lịch sử
+        if (navHistory.length > 0) {
+          const prev = navHistory.pop();
+          isPopping = true;
+          lastKey = prev;
+          if (prev === 'exam' && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+            global.ProcMobileView.open('schedule');
+          } else {
+            switchMainTab(prev === 'today' ? 'data' : prev);
+          }
+          setTimeout(() => { isPopping = false; }, 120);
+        }
+      }
+
+      let sx = 0, sy = 0, st = 0, active = false;
+      document.addEventListener('touchstart', (e) => {
+        if (window.innerWidth > 900 || !e.touches || e.touches.length !== 1) { active = false; return; }
+        const t = e.touches[0];
+        if (t.clientX < 16 || isHorizScrollable(e.target)) { active = false; return; }
+        sx = t.clientX; sy = t.clientY; st = Date.now(); active = true;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!active || !e.changedTouches || !e.changedTouches.length) return;
+        active = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx;
+        const dy = Math.abs(t.clientY - sy);
+        const dt = Date.now() - st;
+        if (dx < 75 || dy > 55 || dx < dy * 1.6 || dt > 650) return;
+        performMobileBack();
+      }, { passive: true });
+    })();
   }
 
   if (document.readyState === 'loading') {
