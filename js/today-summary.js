@@ -3196,8 +3196,32 @@
         </div>`
       : '';
 
+    // Dòng tổng hợp Sổ Dạy thay / Đổi giờ qua Web (từ SubLogPortal)
+    const slSum = (global.SubLogPortal && typeof global.SubLogPortal.getSummary === 'function')
+      ? global.SubLogPortal.getSummary()
+      : null;
+    const slPending = slSum ? (slSum.pendingCount || 0) : 0;
+    const slToday = slSum ? (slSum.todayCount || 0) : 0;
+    let slSubText = 'Xem kê khai dạy thay / đổi giờ GV gửi qua Web';
+    if (slSum && (slSum.thisWeekCount > 0 || slToday > 0 || slPending > 0)) {
+      const parts = [];
+      if (slToday > 0) parts.push(`Hôm nay: ${slToday} tiết`);
+      if (slSum.thisWeekCount > 0) parts.push(`Tuần này: ${slSum.thisWeekCount} tiết`);
+      if (slPending > 0) parts.push(`${slPending} chưa duyệt`);
+      slSubText = parts.join(' • ');
+    }
+    const subLogRowHtml = slSum
+      ? `<div class="thc-ops-row thc-ops-inline ${slPending > 0 ? 'is-leave-pending' : ''}">
+          <div class="thc-duty-main">
+            <span class="${(slPending > 0 || slToday > 0) ? 'thc-ops-lbl is-sub' : 'thc-ops-lbl-muted'}">🔄 Sổ Dạy thay (Web)${slPending > 0 ? ` <strong>(${slPending} mới)</strong>` : ''}</span>
+            <span class="thc-duty-line3">${escapeHtml(slSubText)}</span>
+          </div>
+          <button type="button" class="thc-link-pill ${slPending > 0 ? 'is-sub' : ''}" id="btnThcOpenSubLog">Mở ›</button>
+        </div>`
+      : '';
+
     const alertCnt = actionAlertsHtml ? (actionAlertsHtml.match(/class="thc-alert-row/g) || []).length : 0;
-    const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0) + (lvPending > 0 ? 1 : 0);
+    const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0) + (lvPending > 0 ? 1 : 0) + (slPending > 0 ? 1 : 0);
 
     const personalBadgeHtml = personalTodayTotal > 0
       ? `<span class="thc-scope-badge is-personal">${personalTodayTotal} tiết</span>`
@@ -3273,6 +3297,7 @@
           ${dutyRowHtml}
           ${subRowHtml}
           ${leaveRowHtml}
+          ${subLogRowHtml}
           ${monthlyReportRowHtml}
         </div>
       </div>
@@ -3281,6 +3306,7 @@
     // Thanh thông báo thông minh: "Việc cần xử lý" (tự ẩn khi không có việc tồn)
     const pendingBarParts = [];
     if (lvPending > 0) pendingBarParts.push(`${lvPending} đơn báo nghỉ chờ duyệt`);
+    if (slPending > 0) pendingBarParts.push(`${slPending} tiết dạy thay chờ duyệt`);
     if (alertCnt > 0) pendingBarParts.push(`${alertCnt} cảnh báo TKB/coi thi`);
     const pendingSummaryBarHtml = pendingBarParts.length
       ? `<button type="button" class="thc-pending-bar" id="btnThcPendingBar">
@@ -3421,6 +3447,14 @@
       openLeaveBtn.addEventListener('click', () => {
         if (global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
           global.LeavePlanner.openModal();
+        }
+      });
+    }
+    const openSubLogBtn = card.querySelector('#btnThcOpenSubLog');
+    if (openSubLogBtn) {
+      openSubLogBtn.addEventListener('click', () => {
+        if (global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
+          global.SubLogPortal.openModal('list');
         }
       });
     }
@@ -3649,6 +3683,10 @@
           global.LeavePlanner.openModal('list', 'this');
           return;
         }
+        if (targetTab === 'sub-log-today' && global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
+          global.SubLogPortal.openModal('list');
+          return;
+        }
         if (targetTab === 'proctoring' && global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('schedule');
           return;
@@ -3722,6 +3760,10 @@
             const targetTab = ab.dataset.thcAlertTab;
             if (targetTab === 'leave-today' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
               global.LeavePlanner.openModal('list', 'this');
+              return;
+            }
+            if (targetTab === 'sub-log-today' && global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
+              global.SubLogPortal.openModal('list');
               return;
             }
             goTab(targetTab);
@@ -3899,6 +3941,23 @@
               text: `📝 ${pendingTodayTeas.size} GV báo nghỉ hôm nay qua link chờ xử lý`
             });
           }
+        }
+      }
+      // 3c. Kiểm tra tiết Sổ Dạy thay qua Web chưa duyệt / có tiết hôm nay
+      if (global.SubLogPortal && typeof global.SubLogPortal.getSummary === 'function') {
+        const sls = global.SubLogPortal.getSummary();
+        if (sls && sls.pendingCount > 0) {
+          items.push({
+            tab: 'sub-log-today',
+            tone: 'blue',
+            text: `🔄 ${sls.pendingCount} tiết dạy thay qua link chưa duyệt${sls.todayCount > 0 ? ` (${sls.todayCount} hôm nay)` : ''}`
+          });
+        } else if (sls && sls.todayCount > 0) {
+          items.push({
+            tab: 'sub-log-today',
+            tone: 'blue',
+            text: `🔄 ${sls.todayCount} tiết dạy thay hôm nay (Sổ Dạy thay)`
+          });
         }
       }
     } catch (_) {}

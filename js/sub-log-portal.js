@@ -1820,12 +1820,32 @@
     topCenter.appendChild(btn);
   }
 
+  function getSummary() {
+    const td = todayIso();
+    const thisMon = mondayIso(td);
+    const thisSat = addDays(thisMon, 5);
+    const active = (st.entries || []).filter((e) => e && e.status !== 'cancelled');
+    const wk = active.filter((e) => e.date >= thisMon && e.date <= thisSat);
+    const todayItems = active.filter((e) => e.date === td);
+    const pending = active.filter((e) => e.status !== 'verified' && !e.appliedToTkb);
+    return {
+      totalCount: active.length,
+      thisWeekCount: wk.length,
+      todayCount: todayItems.length,
+      pendingCount: pending.length,
+      paidThisWeek: wk.filter((e) => e.category === 'paid_sub').length,
+      swapThisWeek: wk.filter((e) => e.category === 'swap_subject').length,
+      absThisWeek: wk.filter((e) => e.category === 'absent_only').length
+    };
+  }
+
   global.SubLogPortal = {
     openModal,
     closeModal,
     refresh: (opts) => refreshData(opts || { force: true }),
     buildPublicLink,
-    getEntries: () => st.entries.slice()
+    getEntries: () => st.entries.slice(),
+    getSummary
   };
 
   function boot() {
