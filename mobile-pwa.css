@@ -348,7 +348,7 @@
 }
 .tkb-ov-cell.is-next {
   background: rgba(16, 185, 129, 0.1);
-  border: 1.5px dashed #059669;
+  border: 1.5px solid #059669;
 }
 
 /* ---- Hộp Tra cứu tức thời GV / Lớp đang ở đâu (Global Quick Search) ---- */
@@ -998,7 +998,7 @@
 }
 .duty-cell-sep {
   border: none;
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px solid #cbd5e1;
   margin: 3px 0;
 }
 .duty-empty-grid {
@@ -2091,7 +2091,7 @@
     align-items: center;
     gap: 7px;
     padding: 5px 0;
-    border-bottom: 1px dashed #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
   }
   .thc-cf-week-row:last-child {
     border-bottom: none;
@@ -2857,7 +2857,7 @@
   flex-direction: column;
   gap: 4px;
   padding-top: 6px;
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px solid #cbd5e1;
 }
 .pmv-shifts-compact {
   margin-top: 6px;
@@ -6193,7 +6193,7 @@ body.mp-kb-open #pmvPresetWrap {
     max-width: 100% !important;
     padding: 3px 0 !important;
     border: none !important;
-    border-bottom: 1px dashed #e2e8f0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
     text-align: left !important;
     font-size: 12.5px !important;
     box-sizing: border-box !important;
@@ -7877,7 +7877,7 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .mp-lv-day-row {
   padding: 7px 0;
-  border-top: 1px dashed #cbd5e1;
+  border-top: 1px solid #cbd5e1;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -8211,7 +8211,7 @@ body.mp-kb-open #pmvPresetWrap {
   cursor: pointer;
 }
 .mp-lv-tg-details {
-  border: 1px dashed #cbd5e1;
+  border: 1px solid #cbd5e1;
   border-radius: 9px;
   padding: 7px 10px;
   background: #f8fafc;
@@ -8249,7 +8249,7 @@ body.mp-kb-open #pmvPresetWrap {
   font-size: 13px;
   font-weight: 700;
   background: #ffffff;
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px solid #cbd5e1;
   border-radius: 12px;
 }
 
@@ -8656,7 +8656,7 @@ body.mp-kb-open #pmvPresetWrap {
   padding: 13px 12px;
   border-radius: 12px;
   background: #fffbeb;
-  border: 1.5px dashed #f59e0b;
+  border: 1.5px solid #f59e0b;
   display: flex;
   flex-direction: column;
   gap: 7px;

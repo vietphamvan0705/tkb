@@ -553,6 +553,7 @@
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
           <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
           <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>📝</span><span>Báo nghỉ GV (Tuần tới &amp; Sắp tới)</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item" data-mm-action="share-app"><span>🔗</span>Chia sẻ link ứng dụng</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
       </div>
@@ -599,6 +600,27 @@
         }
         if (act === 'leave') {
           openLeaveManagerModal();
+          return;
+        }
+        if (act === 'share-app') {
+          const shareUrl = window.location.origin + window.location.pathname;
+          const shareTitle = 'TKB All-in-One — Trường THPT Sáng Sơn';
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: shareTitle, text: 'Ứng dụng quản lý TKB Trường THPT Sáng Sơn:', url: shareUrl });
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(shareUrl);
+            }
+            if (typeof global.showAppToast === 'function') global.showAppToast('🔗 Đã sao chép đường link ứng dụng!');
+          } catch (_) {
+            window.prompt('Sao chép đường link TKB All-in-One:', shareUrl);
+          }
           return;
         }
         if (act === 'quick-pull') {
