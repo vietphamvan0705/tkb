@@ -12,7 +12,7 @@
   const DEFAULT_PUBLIC_URL = 'https://vietphamvan0705.github.io/bao-nghi/day-thay.html';
   const EMBEDDED_SCRIPT_ID = 'AKfycbwP-_c3WjxQd6MQeqrg9PTYiMThgUXK20PXGMSDuY7crreNvj2euQUCtMdEUStU9mJw';
   const EMBEDDED_FORM_KEY = 'bn6dac3d0db55844c5';
-  const DAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const DAY_SHORT = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
   const DEFAULT_SUBJECTS = [
     'Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lý', 'Hóa học', 'Sinh học',
     'Lịch sử', 'Địa lý', 'KTPL', 'Tin học', 'Công nghệ', 'GDTC', 'GDQPAN', 'GDĐP', 'HĐTNHN'
@@ -889,7 +889,7 @@
       const pair = e.category === 'absent_only'
         ? `${e.absentDisplay || e.absentTeacher} (${e.absentSubject || '—'}) — Nghỉ dạy`
         : `${e.absentDisplay || e.absentTeacher} (${e.absentSubject || '—'}) → ${e.subDisplay || e.subTeacher} (${e.subSubject || '—'})`;
-      lines.push(`${idx + 1}. ${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} ${e.session} T${e.period} [${e.className}]: ${pair}${e.note ? ' (' + e.note + ')' : ''}`);
+      lines.push(`${idx + 1}. ${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} ${e.session} (tiết ${e.period}) [${e.className}]: ${pair}${e.note ? ' (' + e.note + ')' : ''}`);
     });
     return lines.join('\n');
   }
@@ -1017,7 +1017,7 @@
             : `<div><strong>Nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} (${esc(e.absentSubject || '—')})</div>`
               + `<div><strong>Thay:</strong> ${esc(e.subDisplay || e.subTeacher)} (${esc(e.subSubject || '—')})</div>`;
           return `<div class="sl-mcard">`
-            + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${esc(e.session)} T${e.period} • Lớp ${esc(e.className)}</span>${verTag}</div>`
+            + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${esc(e.session)} (tiết ${e.period}) • ${esc(e.className)}</span>${verTag}</div>`
             + `<div class="sl-mcard-body">${pair}`
             + `<div class="sl-mcard-meta" style="display:flex;flex-wrap:wrap;gap:4px;"><span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span>${lvTag}</div>`
             + (e.note ? `<div class="sl-note-sm">📝 ${esc(e.note)}</div>` : '')
