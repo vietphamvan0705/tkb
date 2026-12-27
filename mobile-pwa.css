@@ -1189,7 +1189,7 @@
     min-width: 0;
   }
   .thc-my-box.is-scope-pane {
-    border-top: 3.5px solid #d97706;
+    border-top: 1px solid #d97706;
   }
   .thc-scope-pane-wrap {
     display: flex;
@@ -1358,23 +1358,25 @@
     gap: 8px;
     box-sizing: border-box;
   }
-  /* Thẻ Điều hành trường hôm nay — đường kẻ phân tách rõ, đồng nhất tông xanh */
+  /* Thẻ Điều hành trường hôm nay — tách từng mục thành thẻ con bo tròn dễ đọc */
   .thc-ops-body {
-    padding: 2px 12px 6px;
+    padding: 9px 10px 10px;
     display: flex;
     flex-direction: column;
+    gap: 7px;
     box-sizing: border-box;
   }
   .thc-ops-row {
-    padding: 9px 0;
-    border-bottom: 1px solid #e2e8f0;
+    padding: 9px 10px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #f8fbff;
     display: flex;
     flex-direction: column;
     gap: 7px;
   }
   .thc-ops-row:last-child {
-    border-bottom: none;
-    padding-bottom: 5px;
+    padding-bottom: 9px;
   }
   .thc-ops-row.thc-ops-inline {
     flex-direction: row;
@@ -1745,21 +1747,44 @@
   .thc-tmr-lines {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 6px;
   }
   .thc-tmr-line {
     font-size: 12px;
     font-weight: 600;
-    color: #334155;
-    line-height: 1.38;
+    color: #1e293b;
+    line-height: 1.4;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid #dbeafe;
+    background: #f8fbff;
+  }
+  .thc-tmr-line.is-duty {
+    background: #f0f7ff;
+    border-color: #bfdbfe;
+    color: #1e3a8a;
+  }
+  .thc-tmr-line.is-sub {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    color: #115e59;
   }
   .thc-tmr-line.is-exam {
+    background: #fef2f2;
+    border-color: #fecaca;
     color: #b91c1c;
     font-weight: 700;
   }
   .thc-tmr-line.is-abs {
+    background: #fff7ed;
+    border-color: #fed7aa;
     color: #9a3412;
     font-weight: 700;
+  }
+  .thc-tmr-line.is-extra {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+    color: #5b21b6;
   }
   .thc-tmr-actions {
     display: grid;

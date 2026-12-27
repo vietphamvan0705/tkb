@@ -2438,7 +2438,7 @@
           if (tmr.dayObs && tmr.dayObs.length) extraParts.push(`🎯 ${tmr.dayObs.length} tiết dự giờ`);
           if (tmr.dayNotes && tmr.dayNotes.length) extraParts.push(`📌 ${tmr.dayNotes.length} việc nhắc`);
           const extraLine = extraParts.length
-            ? `<div class="thc-tmr-line">${escapeHtml(extraParts.join(' • '))}</div>`
+            ? `<div class="thc-tmr-line is-extra">${escapeHtml(extraParts.join(' • '))}</div>`
             : '';
           tomorrowPrepHtml = `
             <div class="thc-card thc-tmr-box" id="thcTomorrowPrepBox">
@@ -2447,9 +2447,9 @@
               </div>
               <div class="thc-sec-body">
                 <div class="thc-tmr-lines">
-                  <div class="thc-tmr-line">${dutyLine}</div>
+                  <div class="thc-tmr-line is-duty">${dutyLine}</div>
                   ${absLine}
-                  <div class="thc-tmr-line">${subLine}</div>
+                  <div class="thc-tmr-line is-sub">${subLine}</div>
                   ${examLines}
                   ${extraLine}
                 </div>
