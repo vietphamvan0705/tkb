@@ -2425,8 +2425,10 @@
             }
             return compactShortTeacher(line);
           };
+          const absItemsHtml = tmr.dayAbsences.slice(0, 6).map((item) => `<div class="thc-abs-item">• ${escapeHtml(fmtTmrAbs(item))}</div>`).join('');
+          const absMoreHtml = tmr.dayAbsences.length > 6 ? `<div class="thc-abs-more">+${tmr.dayAbsences.length - 6} GV khác</div>` : '';
           const absLine = tmr.dayAbsences.length
-            ? `<div class="thc-tmr-line is-abs">🗓️ Báo nghỉ (${tmr.dayAbsences.length}): ${escapeHtml(tmr.dayAbsences.slice(0, 4).map(fmtTmrAbs).join('; '))}${tmr.dayAbsences.length > 4 ? ` (+${tmr.dayAbsences.length - 4})` : ''}</div>`
+            ? `<div class="thc-tmr-line is-abs"><div class="thc-abs-head">🗓️ Báo nghỉ (${tmr.dayAbsences.length}):</div><div class="thc-abs-list">${absItemsHtml}${absMoreHtml}</div></div>`
             : '';
           const subLine = tmr.dayChanges.length
             ? `🔄 <strong>${tmr.dayChanges.length} tiết</strong> dạy thay / học bù / đổi lịch`
@@ -2618,7 +2620,7 @@
     const visibleSubs = _subExpanded ? todaySub.items : todaySub.items.slice(0, maxPreview);
     const hasMoreSubs = totalSubToday > maxPreview;
     const absNote = todaySub.absences.length
-      ? `<div class="thc-sub-abs">🗓️ Báo nghỉ (${todaySub.absences.length}): ${todaySub.absences.map((a) => escapeHtml(`${fmtHomeTea(a.teacher)} (${a.session || ''})`)).join(', ')}</div>`
+      ? `<div class="thc-sub-abs"><div class="thc-abs-head">🗓️ Báo nghỉ (${todaySub.absences.length}):</div><div class="thc-abs-list">${todaySub.absences.slice(0, 6).map((a) => `<div class="thc-abs-item">• ${escapeHtml(`${fmtHomeTea(a.teacher)}${a.session ? ` (${a.session})` : ''}`)}</div>`).join('')}${todaySub.absences.length > 6 ? `<div class="thc-abs-more">+${todaySub.absences.length - 6} GV khác</div>` : ''}</div></div>`
       : '';
     const subRowHtml = (totalSubToday > 0 || todaySub.absences.length > 0)
       ? `<div class="thc-ops-row">
