@@ -2042,19 +2042,20 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    background: #e8f0fe;
-    border: 1px solid #bfd4f8;
+    background: #dbeafe;
+    border: 1px solid #93c5fd;
     border-radius: 11px;
     padding: 3px;
     gap: 4px;
     box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.12);
   }
   .thc-day-btn {
     width: 100%;
-    min-height: 32px;
+    min-height: 33px;
     border: none;
-    background: transparent;
-    color: #334155;
+    background: rgba(255, 255, 255, 0.55);
+    color: #1e3a8a;
     font-size: 12.5px;
     font-weight: 700;
     padding: 5px 4px;
@@ -2066,10 +2067,10 @@
     transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
   }
   .thc-day-btn.active {
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.30);
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.34);
   }
   .thc-my-name-btn {
     border: none;
@@ -2228,7 +2229,16 @@
     line-height: 1.25;
   }
   .thc-common-free-box > .thc-cf-pills {
-    padding: 8px 10px 9px;
+    padding: 8px 10px 6px;
+  }
+  .thc-cf-note {
+    padding: 0 10px 9px;
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #0f766e;
+    line-height: 1.35;
+    border-top: none;
   }
   .thc-cf-pills {
     display: flex;

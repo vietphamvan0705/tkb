@@ -2404,7 +2404,7 @@
       const parts = [];
       if (anyExcludedExam) parts.push('coi thi');
       if (anyExcludedObs) parts.push('dự giờ');
-      return parts.length ? `<div class="thc-cf-note" style="font-size:11px;color:#64748b;margin-top:4px;">Đã trừ giờ bận: ${parts.join(', ')}</div>` : '';
+      return parts.length ? `<div class="thc-cf-note">Đã trừ giờ bận: ${parts.join(', ')}</div>` : '';
     };
 
     if (viewMode === 'week') {

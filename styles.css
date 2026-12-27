@@ -7806,8 +7806,16 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   text-indent: -22px;
 }
 .thc-my-exams-head > span {
-  padding-left: 19px;
-  text-indent: -19px;
+  padding-left: 0;
+  text-indent: 0;
+}
+.thc-cf-note {
+  padding: 0 10px 9px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f766e;
+  line-height: 1.35;
 }
 .thc-focus-txt {
   display: block;
