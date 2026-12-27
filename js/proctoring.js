@@ -3988,6 +3988,32 @@
     return preserveProcScroll(renderSlotsListCore);
   }
 
+  const PROC_SLOT_SORT_KEY = 'tkb_proc_slot_sort_mode_v1';
+
+  function getSlotDisplaySortMode() {
+    if (!pState.slotDisplaySortMode) {
+      let saved = 'time';
+      try { saved = localStorage.getItem(PROC_SLOT_SORT_KEY) || 'time'; } catch (_) {}
+      pState.slotDisplaySortMode = (saved === 'wave' || saved === 'time') ? saved : 'time';
+    }
+    return pState.slotDisplaySortMode;
+  }
+
+  function applySlotDisplaySort(slotsArr) {
+    const arr = Array.isArray(slotsArr) ? slotsArr : [];
+    return getSlotDisplaySortMode() === 'time' ? sortExamSlotsChronologically(arr) : arr.slice();
+  }
+
+  function syncSlotSortToggleBtnUI() {
+    const btn = $('btnProcToggleSlotSort');
+    if (!btn) return;
+    const isTime = getSlotDisplaySortMode() === 'time';
+    btn.textContent = isTime ? '📅 Theo thời gian' : '🗂️ Theo đợt';
+    btn.style.background = isTime ? '#eff6ff' : '#f8fafc';
+    btn.style.borderColor = isTime ? '#93c5fd' : '#cbd5e1';
+    btn.style.color = isTime ? '#1d4ed8' : '#334155';
+  }
+
   function renderSlotsListCore() {
     syncAddSlotWaveDropdown();
     updateBulkAvoidBySlotBtnBadge();
@@ -4031,11 +4057,14 @@
       : '';
 
     let lastWaveKeyRendered = null;
-    const rowsBodyHtml = pState.slots.map((s, idx) => {
+    const sortModeSlots = getSlotDisplaySortMode();
+    const displaySlotsList = applySlotDisplaySort(pState.slots);
+    const rowsBodyHtml = displaySlotsList.map((s) => {
+      const idx = pState.slots.indexOf(s);
       const wk = s.waveId || s.waveName || '__none__';
       if (activeWaveFilter && wk !== activeWaveFilter) return '';
       let waveDividerRow = '';
-      if (hasMultiWaves && wk !== lastWaveKeyRendered) {
+      if (sortModeSlots !== 'time' && hasMultiWaves && wk !== lastWaveKeyRendered) {
         lastWaveKeyRendered = wk;
         const g = waveGroupMap.get(wk);
         const wTitle = g && g.name ? g.name : 'Các buổi thi khác';
@@ -6162,7 +6191,8 @@
     }
 
     const onlyUnassigned = !!($('chkProcOnlyUnassigned') && $('chkProcOnlyUnassigned').checked);
-    const filteredSlots = pState.slots.filter((slot) => {
+    syncSlotSortToggleBtnUI();
+    const filteredSlots = applySlotDisplaySort(pState.slots).filter((slot) => {
       if (waveFilterId && slot.waveId !== waveFilterId) return false;
       if (onlyUnassigned && pState.assignments[slot.id]) {
         const sRooms = getRoomsForSlot(slot);
@@ -9688,6 +9718,17 @@
     if ($('inpProcSchedSearch')) $('inpProcSchedSearch').addEventListener('input', renderScheduleTable);
     if ($('selProcSchedWaveFilter')) $('selProcSchedWaveFilter').addEventListener('change', renderScheduleTable);
     if ($('chkProcOnlyUnassigned')) $('chkProcOnlyUnassigned').addEventListener('change', renderScheduleTable);
+    if ($('btnProcToggleSlotSort')) {
+      syncSlotSortToggleBtnUI();
+      $('btnProcToggleSlotSort').addEventListener('click', () => {
+        const nextMode = getSlotDisplaySortMode() === 'time' ? 'wave' : 'time';
+        pState.slotDisplaySortMode = nextMode;
+        try { localStorage.setItem(PROC_SLOT_SORT_KEY, nextMode); } catch (_) {}
+        syncSlotSortToggleBtnUI();
+        renderSlotsList();
+        renderScheduleTable();
+      });
+    }
     if ($('btnProcViewByRoom')) {
       $('btnProcViewByRoom').addEventListener('click', () => {
         pState.schedViewMode = 'room';

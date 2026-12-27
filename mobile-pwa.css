@@ -6873,6 +6873,17 @@ body.mp-kb-open #pmvPresetWrap {
     color: #9f1239 !important;
     justify-content: flex-start !important;
   }
+  .mm-item.mm-sublog-mgr {
+    order: 6 !important;
+    grid-column: 1 / -1 !important;
+    background: linear-gradient(135deg, #f0fdfa, #e6f7f5) !important;
+    border-color: #5eead4 !important;
+    color: #0f766e !important;
+    justify-content: flex-start !important;
+  }
+  .mm-sublog-badge {
+    background: #0f766e !important;
+  }
   .mm-leave-badge {
     margin-left: auto;
     min-width: 22px;
@@ -6886,7 +6897,8 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center;
     justify-content: center;
   }
-  .topbar-center #btnWebLeaveManagerTop {
+  .topbar-center #btnWebLeaveManagerTop,
+  .topbar-center #btnWebSubLogTop {
     display: none !important;
   }
   .mm-item.mm-install {

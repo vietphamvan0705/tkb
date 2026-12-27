@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v159';
+  const WEB_UI_VERSION = 'v160';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -563,6 +563,7 @@
           <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
           <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
           <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>📝</span><span>Báo nghỉ GV (Tuần tới &amp; Sắp tới)</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item mm-sublog-mgr" id="btnMoreSubLog" data-mm-action="sub-log"><span>🔄</span><span>Sổ Dạy thay &amp; Đổi giờ (GV kê khai)</span><span class="mm-leave-badge mm-sublog-badge" id="mmSubLogBadge" style="display:none;">0</span></button>
           <button type="button" class="mm-item" data-mm-action="monthly-report"><span>📊</span>Tổng hợp tháng / HK</button>
           <button type="button" class="mm-item" data-mm-action="hard-reload"><span>↻</span>Tải lại ứng dụng (F5)</button>
           <button type="button" class="mm-item" data-mm-action="share-app"><span>🔗</span>Chia sẻ link ứng dụng</button>
@@ -612,6 +613,12 @@
         }
         if (act === 'leave') {
           openLeaveManagerModal();
+          return;
+        }
+        if (act === 'sub-log') {
+          if (global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
+            global.SubLogPortal.openModal('list');
+          }
           return;
         }
         if (act === 'monthly-report') {
@@ -4767,6 +4774,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     openSelectPicker: openMobilePickerForSelect,
     openTkbZoomLightbox,
     openQuickTkbModal,
-    openLeaveManager: openLeaveManagerModal
+    openLeaveManager: openLeaveManagerModal,
+    saveOrShareBlob
   };
 })(window);

@@ -1,0 +1,1453 @@
+/**
+ * SubLogPortal — Quản lý Sổ Dạy thay / Đổi giờ / Nghỉ dạy do GV kê khai qua Web
+ * - Đồng bộ danh sách GV, Lớp, Môn & TKB tuần rút gọn lên Google Drive (qua Code.gs)
+ * - Xem/duyệt/sửa/xóa/khóa tuần theo từng tuần hoặc khoảng ngày
+ * - Tổng hợp số tiết theo từng GV & Xuất Excel đúng mẫu 10 cột của trường + Sheet Tổng hợp GV
+ */
+(function (global) {
+  'use strict';
+
+  const CACHE_KEY = 'sublog_cache_v1';
+  const DEFAULT_PUBLIC_URL = 'https://vietphamvan0705.github.io/bao-nghi/day-thay.html';
+  const EMBEDDED_SCRIPT_ID = 'AKfycbwP-_c3WjxQd6MQeqrg9PTYiMThgUXK20PXGMSDuY7crreNvj2euQUCtMdEUStU9mJw';
+  const EMBEDDED_FORM_KEY = 'bn6dac3d0db55844c5';
+  const DAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const DEFAULT_SUBJECTS = [
+    'Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lý', 'Hóa học', 'Sinh học',
+    'Lịch sử', 'Địa lý', 'KTPL', 'Tin học', 'Công nghệ', 'GDTC', 'GDQPAN', 'GDĐP', 'HĐTNHN'
+  ];
+
+  const st = {
+    loading: false,
+    loaded: false,
+    notConfigured: false,
+    unsupported: false,
+    lastError: '',
+    today: '',
+    formKey: '',
+    schoolName: 'Trường THPT Sáng Sơn',
+    publicFormUrl: DEFAULT_PUBLIC_URL,
+    note: 'Các đ/c GVBM có tiết dạy thay, đổi giờ, nghỉ dạy vui lòng kê khai ngay sau khi thực hiện.',
+    accepting: true,
+    lockedWeeks: {},
+    tkbMeta: { updatedAt: 0, sessionName: '', classCount: 0, subjectCount: 0, teacherWithSlotsCount: 0, slotCount: 0 },
+    teacherCount: 0,
+    teachersWithPhoneCount: 0,
+    entries: [],
+    activeTab: 'list',      // 'list' | 'summary' | 'settings'
+    weekMode: 'week',       // 'week' | 'all'
+    viewWeekMon: '',
+    catFilter: 'all',       // 'all' | 'paid_sub' | 'swap_subject' | 'absent_only'
+    searchQuery: '',
+    sumFrom: '',
+    sumTo: '',
+    modalEl: null,
+    editModalEl: null
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function stripVi(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function toIso(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseIso(iso) {
+    const p = String(iso || '').split('-');
+    if (p.length !== 3) return null;
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12, 0, 0);
+  }
+
+  function addDays(iso, delta) {
+    const d = parseIso(iso);
+    if (!d) return iso;
+    d.setDate(d.getDate() + delta);
+    return toIso(d);
+  }
+
+  function mondayIso(iso) {
+    const d = parseIso(iso);
+    if (!d) return iso;
+    const g = d.getDay();
+    d.setDate(d.getDate() + (g === 0 ? -6 : 1 - g));
+    return toIso(d);
+  }
+
+  function todayIso() {
+    return st.today || toIso(new Date());
+  }
+
+  function fmtDdMm(iso) {
+    const p = String(iso || '').split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}` : String(iso || '');
+  }
+
+  function fmtDdMmYyyy(iso) {
+    const p = String(iso || '').split('-');
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(iso || '');
+  }
+
+  function fmtTime(ms) {
+    if (!ms) return 'Chưa có';
+    const d = new Date(Number(ms));
+    if (isNaN(d.getTime())) return 'Chưa có';
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mi} ${fmtDdMmYyyy(toIso(d))}`;
+  }
+
+  function catLabel(cat) {
+    if (cat === 'absent_only') return 'Nghỉ dạy';
+    if (cat === 'swap_subject') return 'Thay môn / Đổi giờ';
+    return 'Công tác, nghỉ có chế độ tính giờ dạy';
+  }
+
+  function loadCloudCfg() {
+    if (global.CloudSync && typeof global.CloudSync.loadCfg === 'function') {
+      return global.CloudSync.loadCfg();
+    }
+    try {
+      const raw = localStorage.getItem('tkb_cloud_sync_cfg_v1');
+      const obj = raw ? JSON.parse(raw) : {};
+      return { url: String(obj.url || '').trim(), token: String(obj.token || '').trim() };
+    } catch (_) {
+      return { url: '', token: '' };
+    }
+  }
+
+  async function callAdminApi(bodyObj) {
+    const cfg = loadCloudCfg();
+    const url = String(cfg.url || '').trim();
+    const token = String(cfg.token || '').trim();
+    if (!url || !token || token.length < 6) {
+      const err = new Error('NOT_CONFIGURED');
+      err.code = 'NOT_CONFIGURED';
+      throw err;
+    }
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({}, bodyObj, { token })),
+      redirect: 'follow'
+    });
+    const txt = await resp.text();
+    let json = null;
+    try { json = JSON.parse(txt); } catch (_) {
+      throw new Error('Phản hồi từ Apps Script không hợp lệ.');
+    }
+    if (json && !json.ok && /Action không hợp lệ/i.test(String(json.error || ''))) {
+      const err = new Error('UNSUPPORTED_GAS');
+      err.code = 'UNSUPPORTED_GAS';
+      throw err;
+    }
+    if (!json || !json.ok) {
+      throw new Error((json && json.error) || 'Lỗi kết nối máy chủ Sổ Dạy thay.');
+    }
+    return json;
+  }
+
+  function saveCache() {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        today: st.today,
+        formKey: st.formKey,
+        schoolName: st.schoolName,
+        publicFormUrl: st.publicFormUrl,
+        note: st.note,
+        accepting: st.accepting,
+        lockedWeeks: st.lockedWeeks,
+        tkbMeta: st.tkbMeta,
+        teacherCount: st.teacherCount,
+        teachersWithPhoneCount: st.teachersWithPhoneCount,
+        entries: st.entries,
+        savedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return false;
+      st.today = d.today || '';
+      st.formKey = d.formKey || '';
+      st.schoolName = d.schoolName || 'Trường THPT Sáng Sơn';
+      st.publicFormUrl = d.publicFormUrl || DEFAULT_PUBLIC_URL;
+      st.note = d.note || st.note;
+      st.accepting = d.accepting !== false;
+      st.lockedWeeks = d.lockedWeeks || {};
+      if (d.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, d.tkbMeta);
+      st.teacherCount = Number(d.teacherCount) || 0;
+      st.teachersWithPhoneCount = Number(d.teachersWithPhoneCount) || 0;
+      st.entries = Array.isArray(d.entries) ? d.entries : [];
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildPublicLink() {
+    const cfg = loadCloudCfg();
+    const url = String(cfg.url || '').trim();
+    const fk = String(st.formKey || '').trim() || EMBEDDED_FORM_KEY;
+    let base = String(st.publicFormUrl || DEFAULT_PUBLIC_URL).trim() || DEFAULT_PUBLIC_URL;
+    const sep = base.includes('?') ? '&' : '?';
+    const m = url.match(/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec/i);
+    const scriptId = (m && m[1]) ? m[1] : '';
+    const isDefaultHost = base.replace(/\/+$/, '').toLowerCase() === DEFAULT_PUBLIC_URL.replace(/\/+$/, '').toLowerCase();
+    if (isDefaultHost && (!scriptId || scriptId === EMBEDDED_SCRIPT_ID)) {
+      if (fk === EMBEDDED_FORM_KEY) return base;
+      return `${base}${sep}k=${encodeURIComponent(fk)}`;
+    }
+    if (scriptId) return `${base}${sep}s=${encodeURIComponent(scriptId)}&k=${encodeURIComponent(fk)}`;
+    if (url) return `${base}${sep}api=${encodeURIComponent(url)}&k=${encodeURIComponent(fk)}`;
+    return base;
+  }
+
+  // ==================== TRÍCH XUẤT DANH BẠ + TKB RÚT GỌN TỪ TKB ALL-IN-ONE ====================
+  function findDayColIdx(gridSpec, dow) {
+    if (!gridSpec || !Array.isArray(gridSpec.columns)) return -1;
+    const cols = gridSpec.columns;
+    const reMap = {
+      1: /\b(hai|t2|mon|monday|thu\s*2)\b/,
+      2: /\b(ba|t3|tue|tuesday|thu\s*3)\b/,
+      3: /\b(tu|t4|wed|wednesday|thu\s*4)\b/,
+      4: /\b(nam|t5|thursday|thu\s*5)\b/,
+      5: /\b(sau|t6|fri|friday|thu\s*6)\b/,
+      6: /\b(bay|t7|sat|saturday|thu\s*7)\b/
+    };
+    for (let i = 0; i < cols.length; i++) {
+      const lbl = stripVi((cols[i] && (cols[i].label || cols[i].name)) || '');
+      if (!lbl) continue;
+      if (dow === 2 && /\bbay\b/.test(lbl)) continue;
+      if (dow === 4 && lbl === 'thu') return i;
+      if (reMap[dow] && reMap[dow].test(lbl)) return i;
+    }
+    return dow >= 1 && dow <= cols.length ? dow - 1 : -1;
+  }
+
+  function buildPhoneMapLocal() {
+    const map = new Map();
+    const addTel = (name, phone) => {
+      const k = stripVi(name);
+      const d = String(phone || '').replace(/\D+/g, '');
+      if (k && d.length >= 4 && !map.has(k)) map.set(k, d);
+    };
+    try {
+      const cRaw = localStorage.getItem('fet_contacts_v1') || localStorage.getItem('fet_teacher_contacts_v1') || '';
+      if (cRaw) {
+        const obj = JSON.parse(cRaw);
+        if (Array.isArray(obj)) {
+          obj.forEach((x) => addTel(x.name || x.teacher || x.displayName, x.phone || x.zalo || x.tel));
+        } else if (obj && typeof obj === 'object') {
+          Object.keys(obj).forEach((k) => {
+            const v = obj[k];
+            if (typeof v === 'string') addTel(k, v);
+            else if (v && typeof v === 'object') addTel(v.displayName || v.name || k, v.phone || v.zalo || v.tel);
+          });
+        }
+      }
+    } catch (_) {}
+    try {
+      const dirRaw = localStorage.getItem('fet_sender_directory_v1') || localStorage.getItem('fet_teacher_directory_v1') || '';
+      if (dirRaw) {
+        const arr = JSON.parse(dirRaw);
+        if (Array.isArray(arr)) {
+          arr.forEach((x) => addTel(x.name || x.displayName || x.rawName, x.phone || x.zalo || x.sdt));
+        }
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function buildRosterAndTkbPayload() {
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    const staffList = (global.ToChuyenMon && typeof global.ToChuyenMon.loadStaffList === 'function')
+      ? global.ToChuyenMon.loadStaffList() : [];
+    const phoneMap = buildPhoneMapLocal();
+
+    const findStaff = (rawName, dispName) => {
+      if (global.ToChuyenMon && typeof global.ToChuyenMon.findStaffForTeacher === 'function') {
+        try {
+          const hit = global.ToChuyenMon.findStaffForTeacher(rawName, dispName);
+          if (hit) return hit;
+        } catch (_) {}
+      }
+      const nr = stripVi(rawName);
+      const nd = stripVi(dispName);
+      return staffList.find((s) => stripVi(s.name) === nd || stripVi(s.name) === nr) || null;
+    };
+
+    const roster = [];
+    const seenTea = new Set();
+    const classesSet = new Set();
+    const subjectsSet = new Set();
+    const teacherSubjects = {};
+    const slots = {};
+
+    const addSubj = (teaName, subj) => {
+      const s = String(subj || '').trim();
+      if (!s) return;
+      subjectsSet.add(s);
+      if (!teaName) return;
+      if (!teacherSubjects[teaName]) teacherSubjects[teaName] = [];
+      if (!teacherSubjects[teaName].includes(s)) teacherSubjects[teaName].push(s);
+    };
+
+    const teachersList = (appSt && Array.isArray(appSt.teachersList)) ? appSt.teachersList : [];
+    const classesList = (appSt && Array.isArray(appSt.classesList)) ? appSt.classesList : [];
+    classesList.forEach((c) => {
+      const nm = String((c && c.name) || '').trim().toUpperCase();
+      if (nm) classesSet.add(nm);
+    });
+
+    const gridSpec = appSt && appSt.gridSpec;
+    const colToDow = {};
+    if (gridSpec && Array.isArray(gridSpec.columns)) {
+      for (let dow = 1; dow <= 6; dow++) {
+        const ci = findDayColIdx(gridSpec, dow);
+        if (ci >= 0) colToDow[ci] = dow + 1; // 2..7
+      }
+    }
+
+    teachersList.forEach((t) => {
+      if (!t || !t.name) return;
+      const nm = String(t.name).trim();
+      if (!nm || seenTea.has(nm)) return;
+      seenTea.add(nm);
+      const disp = String(t.displayName || nm).trim();
+      const staff = findStaff(nm, disp);
+      const tel = phoneMap.get(stripVi(nm)) || phoneMap.get(stripVi(disp)) || (staff ? phoneMap.get(stripVi(staff.name)) : '') || '';
+      roster.push({
+        name: nm,
+        displayName: disp,
+        dept: (staff && staff.dept) || '',
+        phoneLast4: tel.length >= 4 ? tel.slice(-4) : ''
+      });
+      if (staff && staff.subject) addSubj(nm, staff.subject);
+
+      // Trích tiết dạy gọn: [dow(2..7), 'S'|'C', period(1..5), className, subject]
+      if (gridSpec && t.timetable && t.timetable.cells) {
+        const teaSlots = [];
+        const seenSlot = new Set();
+        (gridSpec.sessions || []).forEach((sess, sIdx) => {
+          const isAft = stripVi(sess.key || sess.label || '').includes('chieu') || stripVi(sess.key || '').includes('afternoon') || sIdx === 1;
+          const sessCode = isAft ? 'C' : 'S';
+          (sess.rows || []).forEach((row, rIdx) => {
+            const pm = String((row && (row.label || row.name)) || (rIdx + 1)).match(/(\d+)/);
+            const pNum = pm ? Number(pm[1]) : (rIdx + 1);
+            if (pNum < 1 || pNum > 5) return;
+            const rowCells = (t.timetable.cells[sIdx] && t.timetable.cells[sIdx][rIdx]) || [];
+            for (let cIdx = 0; cIdx < rowCells.length; cIdx++) {
+              const dow = colToDow[cIdx] || (cIdx + 2);
+              if (dow < 2 || dow > 7) continue;
+              const arr = rowCells[cIdx];
+              if (!Array.isArray(arr) || !arr.length) continue;
+              arr.forEach((cell) => {
+                if (!cell) return;
+                const subj = String(cell.subject || cell.subjectName || '').trim();
+                const clsArr = Array.isArray(cell.students) && cell.students.length
+                  ? cell.students
+                  : (cell.className ? [cell.className] : []);
+                clsArr.forEach((rawCls) => {
+                  const cls = String(rawCls || '').trim().toUpperCase();
+                  if (!cls) return;
+                  classesSet.add(cls);
+                  if (subj) addSubj(nm, subj);
+                  const sk = `${dow}|${sessCode}|${pNum}|${cls}`;
+                  if (seenSlot.has(sk)) return;
+                  seenSlot.add(sk);
+                  teaSlots.push([dow, sessCode, pNum, cls, subj]);
+                });
+              });
+            }
+          });
+        });
+        if (teaSlots.length) slots[nm] = teaSlots;
+      }
+    });
+
+    if (!roster.length && staffList.length) {
+      staffList.forEach((s) => {
+        if (!s || !s.name) return;
+        const nm = String(s.name).trim();
+        if (!nm || seenTea.has(nm)) return;
+        seenTea.add(nm);
+        const tel = phoneMap.get(stripVi(nm)) || '';
+        roster.push({
+          name: nm,
+          displayName: nm,
+          dept: String(s.dept || '').trim(),
+          phoneLast4: tel.length >= 4 ? tel.slice(-4) : ''
+        });
+        if (s.subject) addSubj(nm, s.subject);
+      });
+    }
+
+    DEFAULT_SUBJECTS.forEach((s) => subjectsSet.add(s));
+    roster.sort((a, b) => a.displayName.localeCompare(b.displayName, 'vi'));
+    const classes = Array.from(classesSet).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    const subjects = Array.from(subjectsSet).sort((a, b) => a.localeCompare(b, 'vi'));
+
+    let sessionName = '';
+    try {
+      const sel = document.getElementById('selActiveSession');
+      if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+        sessionName = sel.selectedOptions[0].textContent.trim();
+      }
+    } catch (_) {}
+
+    return {
+      teachers: roster,
+      tkbSnapshot: {
+        sessionName,
+        classes,
+        subjects,
+        teacherSubjects,
+        slots
+      }
+    };
+  }
+
+  // ==================== TẢI DỮ LIỆU & BADGES ====================
+  function updateBadges() {
+    const thisMon = mondayIso(todayIso());
+    const wkCnt = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= thisMon).length;
+    const topB = document.getElementById('webSubLogTopBadge');
+    if (topB) {
+      topB.textContent = String(wkCnt);
+      topB.style.display = wkCnt > 0 ? 'inline-flex' : 'none';
+    }
+    const mmB = document.getElementById('mmSubLogBadge');
+    if (mmB) {
+      mmB.textContent = String(wkCnt);
+      mmB.style.display = wkCnt > 0 ? 'inline-flex' : 'none';
+    }
+  }
+
+  async function refreshData(opts) {
+    const options = opts || {};
+    if (st.loading && !options.force) return;
+    st.loading = true;
+    st.lastError = '';
+    st.notConfigured = false;
+    st.unsupported = false;
+    if (!options.silent && st.modalEl) renderModalBody();
+    try {
+      const res = await callAdminApi({ action: 'subLogAdminGet' });
+      st.today = res.today || toIso(new Date());
+      st.formKey = res.formKey || st.formKey;
+      st.schoolName = res.schoolName || st.schoolName;
+      st.publicFormUrl = res.publicFormUrl || DEFAULT_PUBLIC_URL;
+      st.note = typeof res.note === 'string' ? res.note : st.note;
+      st.accepting = res.accepting !== false;
+      st.lockedWeeks = res.lockedWeeks || {};
+      if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
+      st.teacherCount = Number(res.teacherCount) || 0;
+      st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
+      st.entries = Array.isArray(res.entries) ? res.entries : [];
+      st.loaded = true;
+      if (!st.viewWeekMon) st.viewWeekMon = mondayIso(st.today);
+      if (!st.sumFrom || !st.sumTo) {
+        st.sumFrom = mondayIso(st.today);
+        st.sumTo = addDays(st.sumFrom, 5);
+      }
+      saveCache();
+      updateBadges();
+      return { ok: true };
+    } catch (err) {
+      if (err && err.code === 'NOT_CONFIGURED') st.notConfigured = true;
+      else if (err && err.code === 'UNSUPPORTED_GAS') st.unsupported = true;
+      else st.lastError = (err && err.message) || String(err);
+      return { ok: false, error: st.lastError };
+    } finally {
+      st.loading = false;
+      if (!options.silent || st.modalEl) renderModalBody();
+    }
+  }
+
+  // ==================== XUẤT EXCEL CHUẨN 10 CỘT + TỔNG HỢP GV ====================
+  function computeTeacherSummary(entries) {
+    const map = new Map();
+    const ensure = (name, disp, dept) => {
+      const key = String(name || disp || '').trim();
+      if (!key) return null;
+      if (!map.has(key)) {
+        map.set(key, {
+          name: key,
+          displayName: disp || key,
+          dept: dept || '',
+          subPaid: 0,
+          subSwap: 0,
+          absPaid: 0,
+          absSwap: 0,
+          absOnly: 0
+        });
+      }
+      const r = map.get(key);
+      if (!r.dept && dept) r.dept = dept;
+      return r;
+    };
+
+    (entries || []).forEach((e) => {
+      if (!e || e.status === 'rejected') return;
+      const absRow = ensure(e.absentTeacher, e.absentDisplay, e.absentDept);
+      if (absRow) {
+        if (e.category === 'paid_sub') absRow.absPaid += 1;
+        else if (e.category === 'swap_subject') absRow.absSwap += 1;
+        else absRow.absOnly += 1;
+      }
+      if (e.category !== 'absent_only' && e.subTeacher) {
+        const subRow = ensure(e.subTeacher, e.subDisplay, e.subDept);
+        if (subRow) {
+          if (e.category === 'paid_sub') subRow.subPaid += 1;
+          else if (e.category === 'swap_subject') subRow.subSwap += 1;
+        }
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) =>
+      (b.subPaid - a.subPaid) || a.displayName.localeCompare(b.displayName, 'vi')
+    );
+  }
+
+  async function exportExcel(entries, rangeLabel, fileSuffix) {
+    if (!global.XlsxHelper || typeof global.XlsxHelper.buildMultiSheetXlsxBlob !== 'function') {
+      if (global.showAppAlert) global.showAppAlert('Thiếu mô-đun XlsxHelper để xuất Excel.', 'Xuất Excel', 'danger');
+      return;
+    }
+    const valid = (entries || []).filter((e) => e && e.status !== 'rejected').slice().sort((a, b) =>
+      String(a.date || '').localeCompare(String(b.date || ''))
+      || (a.session === b.session ? Number(a.period || 0) - Number(b.period || 0) : (a.session === 'Sáng' ? -1 : 1))
+    );
+    if (!valid.length) {
+      if (global.showAppToast) global.showAppToast('Chưa có tiết kê khai nào trong phạm vi đang chọn!');
+      return;
+    }
+
+    // Sheet 1: Đúng 10 cột mẫu nhà trường + tiêu đề hành chính chuẩn
+    const detailRows = [
+      ['SỞ GD&ĐT PHÚ THỌ', '', '', '', '', '', '', '', '', ''],
+      ['TRƯỜNG THPT SÁNG SƠN', '', '', '', '', '', '', '', '', ''],
+      ['TỔNG HỢP TIẾT DẠY THAY, ĐỔI GIỜ, NGHỈ DẠY', '', '', '', '', '', '', '', '', ''],
+      [rangeLabel, '', '', '', '', '', '', '', '', ''],
+      ['Ngày/tháng/năm', 'Thứ', 'Buổi', 'Tiết', 'Lớp', 'GV nghỉ dạy', 'Môn nghỉ', 'GV dạy thay', 'Môn thay', 'Ghi chú']
+    ];
+    valid.forEach((e) => {
+      const noteParts = [e.categoryLabel || catLabel(e.category)];
+      if (e.note) noteParts.push(e.note);
+      detailRows.push([
+        fmtDdMmYyyy(e.date),
+        Number(e.dow || 2),
+        e.session || 'Sáng',
+        Number(e.period || 1),
+        e.className || '',
+        e.absentDisplay || e.absentTeacher || '',
+        e.absentSubject || '',
+        e.category === 'absent_only' ? '' : (e.subDisplay || e.subTeacher || ''),
+        e.category === 'absent_only' ? '' : (e.subSubject || ''),
+        noteParts.join(' — ')
+      ]);
+    });
+
+    // Sheet 2: Tổng hợp theo GV (tính giờ dạy thay / đổi giờ / nghỉ dạy)
+    const sumList = computeTeacherSummary(valid);
+    const sumRows = [
+      ['SỞ GD&ĐT PHÚ THỌ', '', '', '', '', '', '', ''],
+      ['TRƯỜNG THPT SÁNG SƠN', '', '', '', '', '', '', ''],
+      ['BẢNG TỔNG HỢP SỐ TIẾT DẠY THAY, ĐỔI GIỜ THEO GIÁO VIÊN', '', '', '', '', '', '', ''],
+      [rangeLabel, '', '', '', '', '', '', ''],
+      ['STT', 'Họ và tên Giáo viên', 'Tổ CM', 'Dạy thay tính giờ', 'Đổi giờ / Thay môn (dạy)', 'Nghỉ chế độ (được thay)', 'Nghỉ đổi giờ', 'Nghỉ không người thay']
+    ];
+    let tSP = 0, tSS = 0, tAP = 0, tAS = 0, tAO = 0;
+    sumList.forEach((r, idx) => {
+      tSP += r.subPaid; tSS += r.subSwap; tAP += r.absPaid; tAS += r.absSwap; tAO += r.absOnly;
+      sumRows.push([idx + 1, r.displayName, r.dept || '', r.subPaid, r.subSwap, r.absPaid, r.absSwap, r.absOnly]);
+    });
+    sumRows.push(['', 'TỔNG CỘNG', `${sumList.length} GV`, tSP, tSS, tAP, tAS, tAO]);
+
+    const blob = global.XlsxHelper.buildMultiSheetXlsxBlob([
+      {
+        name: 'Chi tiet Day thay',
+        rows: detailRows,
+        headerRowIndex: 4,
+        agencyRows: [0, 1],
+        titleRows: [2],
+        subtitleRows: [3],
+        merges: ['A1:E1', 'A2:E2', 'A3:J3', 'A4:J4'],
+        colWidths: [15, 7, 9, 7, 9, 22, 13, 22, 13, 38]
+      },
+      {
+        name: 'Tong hop theo GV',
+        rows: sumRows,
+        headerRowIndex: 4,
+        totalRowIndex: sumRows.length - 1,
+        agencyRows: [0, 1],
+        titleRows: [2],
+        subtitleRows: [3],
+        merges: ['A1:D1', 'A2:D2', 'A3:H3', 'A4:H4'],
+        colWidths: [7, 25, 22, 16, 18, 18, 14, 18]
+      }
+    ]);
+
+    const cleanSuffix = String(fileSuffix || 'Tong hop').replace(/[\\/:*?"<>|_]+/g, '-').trim();
+    const fname = `Tong hop Day thay Doi gio ${cleanSuffix}.xlsx`;
+
+    if (global.MobilePWA && typeof global.MobilePWA.saveOrShareBlob === 'function') {
+      await global.MobilePWA.saveOrShareBlob(blob, fname, {
+        mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        title: 'Bảng tổng hợp Dạy thay & Đổi giờ'
+      });
+    } else {
+      const a = document.createElement('a');
+      const u = URL.createObjectURL(blob);
+      a.href = u; a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 1500);
+    }
+    if (global.showAppToast) global.showAppToast(`✅ Đã xuất file ${fname}`);
+  }
+
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        if (global.showAppToast) global.showAppToast(okMsg || '✅ Đã sao chép!');
+      }).catch(() => prompt('Sao chép nội dung:', txt));
+    } else {
+      prompt('Sao chép nội dung:', txt);
+    }
+  }
+
+  // ==================== FILTER & RENDER ====================
+  function getFilteredListEntries() {
+    const wkMon = st.viewWeekMon || mondayIso(todayIso());
+    const wkSat = addDays(wkMon, 5);
+    const q = stripVi(st.searchQuery);
+    return (st.entries || []).filter((e) => {
+      if (!e) return false;
+      if (st.weekMode === 'week' && (e.date < wkMon || e.date > wkSat)) return false;
+      if (st.catFilter !== 'all' && e.category !== st.catFilter) return false;
+      if (q) {
+        const hay = stripVi(`${e.absentDisplay || e.absentTeacher} ${e.subDisplay || e.subTeacher} ${e.className} ${e.absentSubject} ${e.subSubject} ${e.note}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) =>
+      String(a.date || '').localeCompare(String(b.date || ''))
+      || (a.session === b.session ? Number(a.period || 0) - Number(b.period || 0) : (a.session === 'Sáng' ? -1 : 1))
+    );
+  }
+
+  function buildZaloReport(entries, title) {
+    const valid = (entries || []).filter((e) => e && e.status !== 'rejected');
+    const paidCnt = valid.filter((e) => e.category === 'paid_sub').length;
+    const swapCnt = valid.filter((e) => e.category === 'swap_subject').length;
+    const absCnt = valid.filter((e) => e.category === 'absent_only').length;
+    const lines = [
+      `📋 TỔNG HỢP DẠY THAY / ĐỔI GIỜ (${title})`,
+      `• Tổng: ${valid.length} tiết (${paidCnt} tính giờ • ${swapCnt} đổi giờ/thay môn • ${absCnt} nghỉ dạy)`
+    ];
+    valid.forEach((e, idx) => {
+      const pair = e.category === 'absent_only'
+        ? `${e.absentDisplay || e.absentTeacher} (${e.absentSubject || '—'}) — Nghỉ dạy`
+        : `${e.absentDisplay || e.absentTeacher} (${e.absentSubject || '—'}) → ${e.subDisplay || e.subTeacher} (${e.subSubject || '—'})`;
+      lines.push(`${idx + 1}. ${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} ${e.session} T${e.period} [${e.className}]: ${pair}${e.note ? ' (' + e.note + ')' : ''}`);
+    });
+    return lines.join('\n');
+  }
+
+  function renderModalBody() {
+    if (!st.modalEl) return;
+    const body = st.modalEl.querySelector('#slModalBody');
+    if (!body) return;
+
+    st.modalEl.querySelectorAll('.sl-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.slTab === st.activeTab);
+    });
+
+    if (st.notConfigured) {
+      body.innerHTML = `<div class="sl-box is-warn"><strong>☁️ Chưa kết nối Google Apps Script</strong><p style="margin:6px 0 10px;">Hãy thiết lập URL &amp; mã bảo vệ trong mục <strong>☁️ Đồng bộ Cloud</strong> trước để dùng Sổ Dạy thay / Đổi giờ.</p><button type="button" class="btn btn-sm btn-primary" id="btnSlOpenCloud">☁️ Mở cài đặt Cloud</button></div>`;
+      body.querySelector('#btnSlOpenCloud')?.addEventListener('click', () => {
+        closeModal();
+        if (global.CloudSync) global.CloudSync.openModal();
+      });
+      return;
+    }
+
+    if (st.unsupported) {
+      body.innerHTML = `<div class="sl-box is-warn"><strong>🔄 Cần cập nhật Google Apps Script (Code.gs) 1 lần</strong>`
+        + `<p style="margin:6px 0;">Bản Apps Script hiện đang chạy trên Google của thầy chưa có chức năng <strong>Sổ Dạy thay / Đổi giờ</strong>.</p>`
+        + `<ol style="margin:6px 0 10px 18px;padding:0;line-height:1.55;">`
+        + `<li>Mở <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → mở dự án hiện có.</li>`
+        + `<li>Dán toàn bộ mã mới từ tệp <code>google-apps-script/Code.gs</code> (giữ nguyên mã <code>DEFAULT_SYNC_TOKEN</code>) → bấm Lưu.</li>`
+        + `<li>Chọn <strong>Triển khai → Quản lý bản triển khai → biểu tượng bút chì ✏️ → Phiên bản mới → Triển khai</strong> (giữ nguyên URL cũ).</li>`
+        + `</ol>`
+        + `<button type="button" class="btn btn-sm btn-primary" id="btnSlRetry">🔄 Kiểm tra lại sau khi cập nhật</button></div>`;
+      body.querySelector('#btnSlRetry')?.addEventListener('click', () => refreshData({ force: true }));
+      return;
+    }
+
+    if (st.loading && !st.loaded && !st.entries.length) {
+      body.innerHTML = '<div style="padding:28px;text-align:center;color:#475569;font-weight:600;">⏳ Đang tải Sổ Dạy thay &amp; Đổi giờ từ Google Drive...</div>';
+      return;
+    }
+
+    const errHtml = st.lastError ? `<div class="sl-box is-err" style="margin-bottom:10px;">⚠️ ${esc(st.lastError)}</div>` : '';
+    if (st.activeTab === 'list') {
+      body.innerHTML = errHtml + renderTabList();
+      wireTabList(body);
+    } else if (st.activeTab === 'summary') {
+      body.innerHTML = errHtml + renderTabSummary();
+      wireTabSummary(body);
+    } else {
+      body.innerHTML = errHtml + renderTabSettings();
+      wireTabSettings(body);
+    }
+  }
+
+  function renderTabList() {
+    const wkMon = st.viewWeekMon || mondayIso(todayIso());
+    const wkSat = addDays(wkMon, 5);
+    const isLocked = !!(st.lockedWeeks && st.lockedWeeks[wkMon]);
+    const list = getFilteredListEntries();
+    const active = list.filter((e) => e.status !== 'rejected');
+    const cPaid = active.filter((e) => e.category === 'paid_sub').length;
+    const cSwap = active.filter((e) => e.category === 'swap_subject').length;
+    const cAbs = active.filter((e) => e.category === 'absent_only').length;
+
+    const weekTitle = st.weekMode === 'all'
+      ? 'Tất cả các tuần'
+      : `Tuần ${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}${isLocked ? ' 🔒' : ''}`;
+
+    const rowsHtml = !list.length
+      ? '<div class="sl-empty">Chưa có tiết dạy thay / đổi giờ nào trong phạm vi này.</div>'
+      : `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
+        + `<th>Ngày</th><th>Thứ</th><th>Buổi</th><th>Tiết</th><th>Lớp</th>`
+        + `<th>GV nghỉ dạy</th><th>Môn</th><th>GV dạy thay</th><th>Môn</th><th>Loại &amp; Ghi chú</th><th>Thao tác</th>`
+        + `</tr></thead><tbody>`
+        + list.map((e) => {
+          const catCls = e.category === 'paid_sub' ? 'is-paid' : (e.category === 'swap_subject' ? 'is-swap' : 'is-abs');
+          const verTag = e.status === 'verified' ? '<span class="sl-pill is-ok">✓ Duyệt</span>' : '';
+          return `<tr class="${e.status === 'rejected' ? 'is-rej' : ''}">`
+            + `<td style="white-space:nowrap;">${fmtDdMm(e.date)}</td>`
+            + `<td style="text-align:center;">${e.dow || ''}</td>`
+            + `<td>${esc(e.session)}</td>`
+            + `<td style="text-align:center;font-weight:700;">${e.period}</td>`
+            + `<td style="font-weight:700;">${esc(e.className)}</td>`
+            + `<td>${esc(e.absentDisplay || e.absentTeacher)}</td>`
+            + `<td>${esc(e.absentSubject || '')}</td>`
+            + `<td>${e.category === 'absent_only' ? '—' : esc(e.subDisplay || e.subTeacher)}</td>`
+            + `<td>${e.category === 'absent_only' ? '—' : esc(e.subSubject || '')}</td>`
+            + `<td><span class="sl-pill ${catCls}">${esc(e.categoryLabel || catLabel(e.category))}</span> ${verTag}${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></td>`
+            + `<td style="white-space:nowrap;">`
+            + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}" title="${e.status === 'verified' ? 'Bỏ duyệt' : 'Duyệt tiết này'}">${e.status === 'verified' ? '↩️' : '✓'}</button>`
+            + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}" title="Sửa">✏️</button>`
+            + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}" title="Xóa">🗑️</button>`
+            + `</td></tr>`;
+        }).join('') + `</tbody></table></div>`
+        + `<div class="sl-cards-wrap">`
+        + list.map((e) => {
+          const catCls = e.category === 'paid_sub' ? 'is-paid' : (e.category === 'swap_subject' ? 'is-swap' : 'is-abs');
+          const verTag = e.status === 'verified' ? '<span class="sl-pill is-ok">✓ Đã duyệt</span>' : '<span class="sl-pill">Chờ duyệt</span>';
+          const pair = e.category === 'absent_only'
+            ? `<div><strong>GV nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} (${esc(e.absentSubject || '—')})</div>`
+            : `<div><strong>Nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} (${esc(e.absentSubject || '—')})</div>`
+              + `<div><strong>Thay:</strong> ${esc(e.subDisplay || e.subTeacher)} (${esc(e.subSubject || '—')})</div>`;
+          return `<div class="sl-mcard">`
+            + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${esc(e.session)} T${e.period} • Lớp ${esc(e.className)}</span>${verTag}</div>`
+            + `<div class="sl-mcard-body">${pair}`
+            + `<div class="sl-mcard-meta"><span class="sl-pill ${catCls}">${esc(e.categoryLabel || catLabel(e.category))}</span></div>`
+            + (e.note ? `<div class="sl-note-sm">📝 ${esc(e.note)}</div>` : '')
+            + `<div class="sl-mcard-foot"><span class="sl-by-sm">👤 ${esc(e.submittedByDisplay || e.submittedBy)}</span>`
+            + `<div style="display:flex;gap:6px;">`
+            + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}">${e.status === 'verified' ? 'Bỏ duyệt' : '✓ Duyệt'}</button>`
+            + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}">Sửa</button>`
+            + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}">Xóa</button>`
+            + `</div></div></div></div>`;
+        }).join('') + `</div>`;
+
+    return `
+      <div class="sl-toolbar">
+        <div class="sl-wk-nav">
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlPrevWk">‹ Trước</button>
+          <strong class="sl-wk-title">${esc(weekTitle)}</strong>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlNextWk">Sau ›</button>
+        </div>
+        <div class="sl-scope-pills">
+          <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === mondayIso(todayIso()) ? ' active' : ''}" id="btnSlThisWk">Tuần này</button>
+          <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === addDays(mondayIso(todayIso()), -7) ? ' active' : ''}" id="btnSlLastWk">Tuần trước</button>
+          <button type="button" class="sl-pill-btn${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tất cả</button>
+        </div>
+      </div>
+
+      <div class="sl-kpi-grid">
+        <div class="sl-kpi is-blue"><span>Tổng tiết</span><strong>${active.length}</strong></div>
+        <div class="sl-kpi is-teal"><span>Tính giờ dạy thay</span><strong>${cPaid}</strong></div>
+        <div class="sl-kpi is-violet"><span>Đổi giờ / Thay môn</span><strong>${cSwap}</strong></div>
+        <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
+      </div>
+
+      <div class="sl-filter-row">
+        <select id="selSlCatFilter" class="sl-input">
+          <option value="all"${st.catFilter === 'all' ? ' selected' : ''}>Tất cả loại</option>
+          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Công tác, tính giờ dạy</option>
+          <option value="swap_subject"${st.catFilter === 'swap_subject' ? ' selected' : ''}>Đổi giờ / Thay môn</option>
+          <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy (không thay)</option>
+        </select>
+        <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="🔍 Tìm GV, lớp, môn..." />
+      </div>
+
+      <div class="sl-actions-bar">
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">➕ Thêm tiết</button>
+        ${st.weekMode === 'week' ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlToggleLock">${isLocked ? '🔓 Mở khóa tuần' : '🔒 Khóa tuần này'}</button>` : ''}
+        <button type="button" class="btn btn-sm btn-soft" id="btnSlExportWk" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">📊 Xuất Excel</button>
+        <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyZalo">📋 Copy Zalo</button>
+      </div>
+
+      ${rowsHtml}
+    `;
+  }
+
+  function wireTabList(body) {
+    const wkMon = st.viewWeekMon || mondayIso(todayIso());
+    body.querySelector('#btnSlPrevWk')?.addEventListener('click', () => { st.weekMode = 'week'; st.viewWeekMon = addDays(wkMon, -7); renderModalBody(); });
+    body.querySelector('#btnSlNextWk')?.addEventListener('click', () => { st.weekMode = 'week'; st.viewWeekMon = addDays(wkMon, 7); renderModalBody(); });
+    body.querySelector('#btnSlThisWk')?.addEventListener('click', () => { st.weekMode = 'week'; st.viewWeekMon = mondayIso(todayIso()); renderModalBody(); });
+    body.querySelector('#btnSlLastWk')?.addEventListener('click', () => { st.weekMode = 'week'; st.viewWeekMon = addDays(mondayIso(todayIso()), -7); renderModalBody(); });
+    body.querySelector('#btnSlAllWk')?.addEventListener('click', () => { st.weekMode = 'all'; renderModalBody(); });
+    body.querySelector('#selSlCatFilter')?.addEventListener('change', (e) => { st.catFilter = e.target.value; renderModalBody(); });
+    body.querySelector('#inpSlSearch')?.addEventListener('input', (e) => {
+      st.searchQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      renderModalBody();
+      const inp = st.modalEl && st.modalEl.querySelector('#inpSlSearch');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+    });
+
+    body.querySelector('#btnSlAddEntry')?.addEventListener('click', () => openEntryEditor(null));
+    body.querySelector('#btnSlToggleLock')?.addEventListener('click', async () => {
+      const nextLock = !(st.lockedWeeks && st.lockedWeeks[wkMon]);
+      try {
+        const res = await callAdminApi({ action: 'subLogAdminLockWeek', weekStart: wkMon, locked: nextLock });
+        st.lockedWeeks = res.lockedWeeks || {};
+        saveCache();
+        if (global.showAppToast) global.showAppToast(nextLock ? '🔒 Đã khóa chốt sổ tuần này!' : '🔓 Đã mở khóa tuần này!');
+        renderModalBody();
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi khóa tuần', 'danger');
+      }
+    });
+    body.querySelector('#btnSlExportWk')?.addEventListener('click', () => {
+      const list = getFilteredListEntries();
+      const wkSat = addDays(wkMon, 5);
+      const lbl = st.weekMode === 'all' ? 'Tất cả dữ liệu đã kê khai' : `Từ ngày ${fmtDdMmYyyy(wkMon)} đến ngày ${fmtDdMmYyyy(wkSat)}`;
+      const suf = st.weekMode === 'all' ? 'Tat ca' : `Tuan ${fmtDdMm(wkMon).replace('/', '-')} den ${fmtDdMm(wkSat).replace('/', '-')}`;
+      exportExcel(list, lbl, suf);
+    });
+    body.querySelector('#btnSlCopyZalo')?.addEventListener('click', () => {
+      const list = getFilteredListEntries();
+      const wkSat = addDays(wkMon, 5);
+      const t = st.weekMode === 'all' ? 'Tất cả' : `Tuần ${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}`;
+      copyText(buildZaloReport(list, t), '✅ Đã copy báo cáo Zalo!');
+    });
+
+    body.querySelectorAll('[data-sl-verify]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.slVerify;
+        const item = st.entries.find((x) => x.id === id);
+        if (!item) return;
+        const nextSt = item.status === 'verified' ? 'recorded' : 'verified';
+        btn.disabled = true;
+        try {
+          const res = await callAdminApi({ action: 'subLogAdminSaveEntry', entry: Object.assign({}, item, { status: nextSt }) });
+          if (res.entry) Object.assign(item, res.entry);
+          saveCache();
+          renderModalBody();
+        } catch (err) {
+          if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi cập nhật trạng thái', 'danger');
+          btn.disabled = false;
+        }
+      });
+    });
+
+    body.querySelectorAll('[data-sl-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = st.entries.find((x) => x.id === btn.dataset.slEdit);
+        if (item) openEntryEditor(item);
+      });
+    });
+
+    body.querySelectorAll('[data-sl-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.slDel;
+        const ok = typeof global.showAppConfirm === 'function'
+          ? await global.showAppConfirm({ title: 'Xóa tiết kê khai', message: 'Bạn có chắc chắn muốn xóa dòng này khỏi Sổ Dạy thay?', confirmText: 'Xóa', tone: 'danger' })
+          : confirm('Xóa dòng này khỏi Sổ Dạy thay?');
+        if (!ok) return;
+        try {
+          await callAdminApi({ action: 'subLogAdminDeleteEntry', entryId: id });
+          st.entries = st.entries.filter((x) => x.id !== id);
+          saveCache();
+          updateBadges();
+          renderModalBody();
+          if (global.showAppToast) global.showAppToast('🗑️ Đã xóa dòng kê khai.');
+        } catch (err) {
+          if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi xóa dòng', 'danger');
+        }
+      });
+    });
+  }
+
+  function renderTabSummary() {
+    const fromIso = st.sumFrom || mondayIso(todayIso());
+    const toIsoVal = st.sumTo || addDays(fromIso, 5);
+    const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
+    const sumList = computeTeacherSummary(inRange);
+    let tSP = 0, tSS = 0, tAP = 0, tAS = 0, tAO = 0;
+    sumList.forEach((r) => { tSP += r.subPaid; tSS += r.subSwap; tAP += r.absPaid; tAS += r.absSwap; tAO += r.absOnly; });
+
+    const tableHtml = !sumList.length
+      ? '<div class="sl-empty">Chưa có dữ liệu trong khoảng ngày này.</div>'
+      : `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
+        + `<th>STT</th><th>Giáo viên</th><th>Tổ CM</th><th>Dạy thay tính giờ</th><th>Đổi giờ / Thay môn</th><th>Nghỉ chế độ</th><th>Nghỉ đổi giờ</th><th>Nghỉ không thay</th>`
+        + `</tr></thead><tbody>`
+        + sumList.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="font-weight:700;">${esc(r.displayName)}</td><td>${esc(r.dept || '')}</td>`
+          + `<td style="text-align:center;font-weight:700;color:#0f766e;">${r.subPaid}</td>`
+          + `<td style="text-align:center;color:#5b21b6;">${r.subSwap}</td>`
+          + `<td style="text-align:center;">${r.absPaid}</td>`
+          + `<td style="text-align:center;">${r.absSwap}</td>`
+          + `<td style="text-align:center;color:#be123c;">${r.absOnly}</td></tr>`).join('')
+        + `<tr style="background:#eff6ff;font-weight:700;"><td></td><td>TỔNG CỘNG (${sumList.length} GV)</td><td></td>`
+        + `<td style="text-align:center;color:#0f766e;">${tSP}</td><td style="text-align:center;color:#5b21b6;">${tSS}</td>`
+        + `<td style="text-align:center;">${tAP}</td><td style="text-align:center;">${tAS}</td><td style="text-align:center;color:#be123c;">${tAO}</td></tr>`
+        + `</tbody></table></div>`
+        + `<div class="sl-cards-wrap">`
+        + sumList.map((r) => `<div class="sl-mcard"><div class="sl-mcard-head is-paid"><span>${esc(r.displayName)}</span><span>${esc(r.dept || '')}</span></div>`
+          + `<div class="sl-mcard-body" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;">`
+          + `<div>Dạy thay tính giờ: <strong style="color:#0f766e;">${r.subPaid}</strong></div>`
+          + `<div>Đổi giờ (dạy): <strong style="color:#5b21b6;">${r.subSwap}</strong></div>`
+          + `<div>Nghỉ chế độ: <strong>${r.absPaid}</strong></div>`
+          + `<div>Nghỉ khác / trống: <strong style="color:#be123c;">${r.absSwap + r.absOnly}</strong></div>`
+          + `</div></div>`).join('') + `</div>`;
+
+    return `
+      <div class="sl-sum-bar">
+        <div class="sl-date-pair">
+          <label><span>Từ ngày</span><input type="date" id="inpSlSumFrom" class="sl-input" value="${esc(fromIso)}" /></label>
+          <label><span>Đến ngày</span><input type="date" id="inpSlSumTo" class="sl-input" value="${esc(toIsoVal)}" /></label>
+        </div>
+        <div class="sl-scope-pills">
+          <button type="button" class="sl-pill-btn" id="btnSlSumThisWk">Tuần này</button>
+          <button type="button" class="sl-pill-btn" id="btnSlSumThisMon">Tháng này</button>
+          <button type="button" class="sl-pill-btn" id="btnSlSumAll">Tất cả</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="background:#0f766e;border-color:#0f766e;">📊 Xuất Excel 2 Sheet</button>
+        </div>
+      </div>
+      ${tableHtml}
+    `;
+  }
+
+  function wireTabSummary(body) {
+    body.querySelector('#inpSlSumFrom')?.addEventListener('change', (e) => { st.sumFrom = e.target.value; renderModalBody(); });
+    body.querySelector('#inpSlSumTo')?.addEventListener('change', (e) => { st.sumTo = e.target.value; renderModalBody(); });
+    body.querySelector('#btnSlSumThisWk')?.addEventListener('click', () => {
+      st.sumFrom = mondayIso(todayIso());
+      st.sumTo = addDays(st.sumFrom, 5);
+      renderModalBody();
+    });
+    body.querySelector('#btnSlSumThisMon')?.addEventListener('click', () => {
+      const td = parseIso(todayIso()) || new Date();
+      st.sumFrom = toIso(new Date(td.getFullYear(), td.getMonth(), 1, 12));
+      st.sumTo = toIso(new Date(td.getFullYear(), td.getMonth() + 1, 0, 12));
+      renderModalBody();
+    });
+    body.querySelector('#btnSlSumAll')?.addEventListener('click', () => {
+      const dates = (st.entries || []).map((e) => e.date).filter(Boolean).sort();
+      st.sumFrom = dates[0] || mondayIso(todayIso());
+      st.sumTo = dates[dates.length - 1] || todayIso();
+      renderModalBody();
+    });
+    body.querySelector('#btnSlExportSum')?.addEventListener('click', () => {
+      const fromIso = st.sumFrom || mondayIso(todayIso());
+      const toIsoVal = st.sumTo || addDays(fromIso, 5);
+      const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
+      exportExcel(
+        inRange,
+        `Từ ngày ${fmtDdMmYyyy(fromIso)} đến ngày ${fmtDdMmYyyy(toIsoVal)}`,
+        `${fmtDdMm(fromIso).replace('/', '-')} den ${fmtDdMm(toIsoVal).replace('/', '-')}`
+      );
+    });
+  }
+
+  function renderTabSettings() {
+    const pubLink = buildPublicLink();
+    const tm = st.tkbMeta || {};
+    const tkbDesc = tm.slotCount > 0
+      ? `✅ Đã đồng bộ: <strong>${esc(tm.sessionName || 'TKB hiện hành')}</strong> • ${tm.classCount} lớp • ${tm.teacherWithSlotsCount} GV • ${tm.slotCount} tiết (${fmtTime(tm.updatedAt)})`
+      : '⚠️ Chưa đồng bộ TKB tuần lên Form — hãy bấm nút bên dưới để GV chọn tiết nhanh theo TKB.';
+
+    return `
+      <div class="sl-cfg-card">
+        <h4>🔗 Đường link gửi Giáo viên kê khai Dạy thay &amp; Đổi giờ</h4>
+        <div class="sl-link-box">${esc(pubLink)}</div>
+        <div class="sl-actions-bar">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSlCopyLink">📋 Copy link</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyInvite" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">💬 Copy tin nhắn mời Zalo</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlOpenLink">🌐 Mở thử</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:12px;color:#475569;">Đặt chung cùng Cổng Báo nghỉ GV — GV đã xác thực 4 số cuối SĐT ở Báo nghỉ có thể bấm chuyển sang Dạy thay ngay mà không cần nhập lại.</p>
+      </div>
+
+      <div class="sl-cfg-card">
+        <h4>⚡ Đồng bộ Danh sách GV, Lớp &amp; TKB tuần lên Form</h4>
+        <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT).</div>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">🔄 Đồng bộ GV, Lớp &amp; TKB tuần lên Form</button>
+      </div>
+
+      <div class="sl-cfg-card">
+        <h4>⚙️ Cài đặt biểu mẫu</h4>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="chkSlAccepting"${st.accepting ? ' checked' : ''} style="width:17px;height:17px;" />
+          <span>Đang mở tiếp nhận kê khai Dạy thay / Đổi giờ từ Giáo viên</span>
+        </label>
+        <div class="sl-field">
+          <label for="inpSlPublicUrl">Địa chỉ web Form Dạy thay (GitHub Pages)</label>
+          <input type="url" id="inpSlPublicUrl" class="sl-input" value="${esc(st.publicFormUrl || DEFAULT_PUBLIC_URL)}" />
+        </div>
+        <div class="sl-field">
+          <label for="inpSlNote">Thông báo hướng dẫn đầu trang cho GV</label>
+          <textarea id="inpSlNote" class="sl-input" rows="2">${esc(st.note || '')}</textarea>
+        </div>
+        <div class="sl-actions-bar" style="margin-top:8px;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSlSaveCfg">💾 Lưu cài đặt</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlPurgeOld" style="color:#be123c;border-color:#fecdd3;background:#fff1f2;">🧹 Dọn dữ liệu cũ (&gt; 180 ngày)</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireTabSettings(body) {
+    const link = buildPublicLink();
+    body.querySelector('#btnSlCopyLink')?.addEventListener('click', () => copyText(link, '✅ Đã copy link Dạy thay / Đổi giờ!'));
+    body.querySelector('#btnSlCopyInvite')?.addEventListener('click', () => {
+      const msg =
+        `📢 THÔNG BÁO KÊ KHAI TIẾT DẠY THAY, ĐỔI GIỜ, NGHỈ DẠY\n` +
+        `Kính gửi Quý Thầy/Cô ${st.schoolName},\n` +
+        `Thầy/Cô có tiết dạy thay (công tác/chế độ), đổi giờ hoặc nghỉ dạy vui lòng nhập ngay vào đường link dưới đây để nhà trường tổng hợp:\n` +
+        `${link}\n` +
+        `(Chọn tên + nhập 4 số cuối SĐT xác nhận → chọn ngày & tích chọn tiết từ TKB là xong.)`;
+      copyText(msg, '✅ Đã copy tin nhắn mời kèm link — dán thẳng vào nhóm Zalo!');
+    });
+    body.querySelector('#btnSlOpenLink')?.addEventListener('click', () => global.open(link, '_blank', 'noopener'));
+
+    body.querySelector('#btnSlSyncTkb')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const payload = buildRosterAndTkbPayload();
+      if (!payload.teachers.length) {
+        if (global.showAppAlert) global.showAppAlert('Chưa có danh sách Giáo viên trên máy. Hãy nạp TKB trước.', 'Đồng bộ lên Form', 'warning');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang đồng bộ lên Google Drive...';
+      try {
+        const res = await callAdminApi({
+          action: 'subLogAdminConfig',
+          teachers: payload.teachers,
+          tkbSnapshot: payload.tkbSnapshot
+        });
+        st.teacherCount = Number(res.teacherCount) || payload.teachers.length;
+        st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
+        if (res.formKey) st.formKey = res.formKey;
+        if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
+        saveCache();
+        if (global.showAppToast) global.showAppToast(`✅ Đã đồng bộ ${st.teacherCount} GV, ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB lên Form!`);
+        renderModalBody();
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');
+        btn.disabled = false;
+        btn.textContent = '🔄 Đồng bộ GV, Lớp & TKB tuần lên Form';
+      }
+    });
+
+    body.querySelector('#btnSlSaveCfg')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const accepting = !!body.querySelector('#chkSlAccepting')?.checked;
+      const publicFormUrl = (body.querySelector('#inpSlPublicUrl')?.value || '').trim() || DEFAULT_PUBLIC_URL;
+      const note = (body.querySelector('#inpSlNote')?.value || '').trim();
+      btn.disabled = true;
+      try {
+        const res = await callAdminApi({ action: 'subLogAdminConfig', accepting, publicFormUrl, note });
+        st.accepting = res.accepting !== false;
+        st.publicFormUrl = res.publicFormUrl || publicFormUrl;
+        st.note = res.note || '';
+        saveCache();
+        if (global.showAppToast) global.showAppToast('✅ Đã lưu cài đặt Sổ Dạy thay!');
+        renderModalBody();
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi lưu cài đặt', 'danger');
+        btn.disabled = false;
+      }
+    });
+
+    body.querySelector('#btnSlPurgeOld')?.addEventListener('click', async () => {
+      const ok = typeof global.showAppConfirm === 'function'
+        ? await global.showAppConfirm({ title: 'Dọn dữ liệu cũ', message: 'Xóa các dòng kê khai cũ hơn 180 ngày trên Google Drive?', confirmText: 'Dọn ngay' })
+        : confirm('Xóa các dòng kê khai cũ hơn 180 ngày?');
+      if (!ok) return;
+      try {
+        const res = await callAdminApi({ action: 'subLogAdminPurgeOld', keepDays: 180 });
+        if (global.showAppToast) global.showAppToast(`🧹 Đã dọn ${res.removed || 0} dòng cũ.`);
+        await refreshData({ force: true });
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi dọn dữ liệu', 'danger');
+      }
+    });
+  }
+
+  // ==================== POPUP THÊM / SỬA 1 DÒNG ====================
+  function openEntryEditor(existing) {
+    if (st.editModalEl) st.editModalEl.remove();
+    const snap = buildRosterAndTkbPayload();
+    const teaOpts = snap.teachers.map((t) => `<option value="${esc(t.name)}">${esc(t.displayName)}</option>`).join('');
+    const e = existing || {
+      id: '',
+      date: todayIso(),
+      session: 'Sáng',
+      period: 1,
+      className: (snap.tkbSnapshot.classes && snap.tkbSnapshot.classes[0]) || '',
+      absentTeacher: '',
+      absentSubject: '',
+      subTeacher: '',
+      subSubject: '',
+      category: 'paid_sub',
+      note: '',
+      status: 'recorded'
+    };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'sl-backdrop';
+    wrap.style.zIndex = '9960';
+    wrap.innerHTML = `
+      <div class="sl-panel" style="max-width:520px;max-height:88vh;" role="dialog" aria-modal="true">
+        <div class="sl-head">
+          <strong>${e.id ? '✏️ Sửa dòng kê khai' : '➕ Thêm tiết Dạy thay / Đổi giờ'}</strong>
+          <button type="button" class="sl-icon-btn" id="btnSlEdClose">✕</button>
+        </div>
+        <div class="sl-body" style="display:flex;flex-direction:column;gap:9px;">
+          <div style="display:grid;grid-template-columns:1.2fr 1fr 0.7fr 0.9fr;gap:7px;">
+            <label class="sl-field"><span>Ngày</span><input type="date" id="edSlDate" class="sl-input" value="${esc(e.date)}" /></label>
+            <label class="sl-field"><span>Buổi</span><select id="edSlSess" class="sl-input"><option value="Sáng"${e.session === 'Sáng' ? ' selected' : ''}>Sáng</option><option value="Chiều"${e.session === 'Chiều' ? ' selected' : ''}>Chiều</option></select></label>
+            <label class="sl-field"><span>Tiết</span><select id="edSlPer" class="sl-input">${[1,2,3,4,5].map((p) => `<option value="${p}"${Number(e.period) === p ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
+            <label class="sl-field"><span>Lớp</span><input type="text" id="edSlClass" class="sl-input" value="${esc(e.className)}" placeholder="11A4" /></label>
+          </div>
+          <label class="sl-field"><span>Loại</span>
+            <select id="edSlCat" class="sl-input">
+              <option value="paid_sub"${e.category === 'paid_sub' ? ' selected' : ''}>Công tác, nghỉ có chế độ tính giờ dạy</option>
+              <option value="swap_subject"${e.category === 'swap_subject' ? ' selected' : ''}>Thay môn / Đổi giờ</option>
+              <option value="absent_only"${e.category === 'absent_only' ? ' selected' : ''}>Nghỉ dạy (không có người thay)</option>
+            </select>
+          </label>
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+            <label class="sl-field"><span>GV nghỉ dạy</span><input list="dlSlTea" id="edSlAbsT" class="sl-input" value="${esc(e.absentTeacher)}" placeholder="Tên GV nghỉ..." /></label>
+            <label class="sl-field"><span>Môn nghỉ</span><input type="text" id="edSlAbsM" class="sl-input" value="${esc(e.absentSubject)}" placeholder="Môn..." /></label>
+          </div>
+          <div id="edSlSubRow" style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+            <label class="sl-field"><span>GV dạy thay</span><input list="dlSlTea" id="edSlSubT" class="sl-input" value="${esc(e.subTeacher)}" placeholder="Tên GV dạy thay..." /></label>
+            <label class="sl-field"><span>Môn thay</span><input type="text" id="edSlSubM" class="sl-input" value="${esc(e.subSubject)}" placeholder="Môn..." /></label>
+          </div>
+          <datalist id="dlSlTea">${teaOpts}</datalist>
+          <label class="sl-field"><span>Lý do / Ghi chú thêm</span><input type="text" id="edSlNote" class="sl-input" value="${esc(e.note)}" placeholder="VD: Đi tập huấn Sở..." /></label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+            <button type="button" class="btn btn-sm btn-soft" id="btnSlEdCancel">Hủy</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSlEdSave">💾 Lưu dòng này</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    st.editModalEl = wrap;
+
+    const closeEd = () => { wrap.remove(); st.editModalEl = null; };
+    const toggleSubRow = () => {
+      const isAbs = wrap.querySelector('#edSlCat').value === 'absent_only';
+      wrap.querySelector('#edSlSubRow').style.display = isAbs ? 'none' : 'grid';
+    };
+    toggleSubRow();
+    wrap.querySelector('#edSlCat').addEventListener('change', toggleSubRow);
+    wrap.querySelector('#btnSlEdClose').onclick = closeEd;
+    wrap.querySelector('#btnSlEdCancel').onclick = closeEd;
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) closeEd(); });
+    wrap.querySelector('#btnSlEdSave').onclick = async (ev) => {
+      const btn = ev.currentTarget;
+      const absName = (wrap.querySelector('#edSlAbsT').value || '').trim();
+      const subName = (wrap.querySelector('#edSlSubT').value || '').trim();
+      const findT = (nm) => snap.teachers.find((t) => t.name === nm || t.displayName === nm) || null;
+      const absRec = findT(absName);
+      const subRec = findT(subName);
+      const entryPayload = {
+        id: e.id || '',
+        date: wrap.querySelector('#edSlDate').value,
+        session: wrap.querySelector('#edSlSess').value,
+        period: Number(wrap.querySelector('#edSlPer').value),
+        className: (wrap.querySelector('#edSlClass').value || '').trim().toUpperCase(),
+        category: wrap.querySelector('#edSlCat').value,
+        absentTeacher: absRec ? absRec.name : absName,
+        absentDisplay: absRec ? absRec.displayName : absName,
+        absentDept: absRec ? absRec.dept : (e.absentDept || ''),
+        absentSubject: (wrap.querySelector('#edSlAbsM').value || '').trim(),
+        subTeacher: subRec ? subRec.name : subName,
+        subDisplay: subRec ? subRec.displayName : subName,
+        subDept: subRec ? subRec.dept : (e.subDept || ''),
+        subSubject: (wrap.querySelector('#edSlSubM').value || '').trim(),
+        note: (wrap.querySelector('#edSlNote').value || '').trim(),
+        status: e.status || 'recorded'
+      };
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang lưu...';
+      try {
+        const res = await callAdminApi({ action: 'subLogAdminSaveEntry', entry: entryPayload });
+        if (res.entry) {
+          const idx = st.entries.findIndex((x) => x.id === res.entry.id);
+          if (idx >= 0) st.entries[idx] = res.entry;
+          else st.entries.unshift(res.entry);
+        }
+        saveCache();
+        updateBadges();
+        closeEd();
+        renderModalBody();
+        if (global.showAppToast) global.showAppToast('✅ Đã lưu dòng kê khai!');
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi lưu dòng', 'danger');
+        btn.disabled = false;
+        btn.textContent = '💾 Lưu dòng này';
+      }
+    };
+  }
+
+  // ==================== MODAL SHELL & CSS ====================
+  function ensureStyles() {
+    if (document.getElementById('subLogPortalCss')) return;
+    const style = document.createElement('style');
+    style.id = 'subLogPortalCss';
+    style.textContent = `
+      .sl-backdrop {
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.54); z-index: 9920;
+        display: flex; align-items: center; justify-content: center; padding: 12px;
+      }
+      .sl-panel {
+        width: min(1020px, 100%); max-height: min(90vh, 840px);
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+        display: flex; flex-direction: column; overflow: hidden;
+      }
+      .sl-head {
+        padding: 12px 15px; background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .sl-head strong { font-size: 15px; font-weight: 700; display: block; }
+      .sl-head-sub { font-size: 11.5px; opacity: 0.9; display: block; margin-top: 2px; }
+      .sl-head-acts { display: flex; gap: 6px; flex-shrink: 0; }
+      .sl-icon-btn {
+        width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.4);
+        background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700; cursor: pointer;
+      }
+      .sl-tabs {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+        padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      }
+      .sl-tab {
+        min-height: 36px; padding: 6px 8px; border-radius: 9px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      }
+      .sl-tab.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+      .sl-body { padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+      .sl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+      .sl-wk-nav { display: flex; align-items: center; gap: 8px; }
+      .sl-wk-title { font-size: 13.5px; color: #1e3a8a; }
+      .sl-scope-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .sl-pill-btn {
+        padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc;
+        color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+      }
+      .sl-pill-btn.active { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+      .sl-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .sl-kpi {
+        padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
+        display: flex; flex-direction: column; gap: 2px;
+      }
+      .sl-kpi span { font-size: 11.5px; color: #475569; font-weight: 600; }
+      .sl-kpi strong { font-size: 18px; font-weight: 700; }
+      .sl-kpi.is-blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+      .sl-kpi.is-teal { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
+      .sl-kpi.is-violet { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+      .sl-kpi.is-rose { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+      .sl-filter-row { display: grid; grid-template-columns: 220px 1fr; gap: 8px; }
+      .sl-actions-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+      .sl-input {
+        width: 100%; min-height: 36px; padding: 6px 10px; border-radius: 9px;
+        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-family: inherit; font-size: 13.5px;
+      }
+      .sl-table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
+      .sl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .sl-table th {
+        background: #1e40af; color: #ffffff; padding: 8px 7px; text-align: left; font-weight: 700; white-space: nowrap;
+      }
+      .sl-table td { padding: 7px; border-top: 1px solid #e2e8f0; vertical-align: middle; }
+      .sl-table tr:nth-child(even) td { background: #f8fafc; }
+      .sl-pill {
+        display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      }
+      .sl-pill.is-paid { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
+      .sl-pill.is-swap { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+      .sl-pill.is-abs { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+      .sl-pill.is-ok { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+      .sl-note-sm { font-size: 11.5px; color: #334155; margin-top: 2px; }
+      .sl-by-sm { font-size: 11px; color: #64748b; }
+      .sl-act-btn {
+        padding: 3px 7px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff;
+        color: #1e293b; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-right: 3px;
+      }
+      .sl-act-btn.is-del { border-color: #fecdd3; color: #be123c; background: #fff1f2; }
+      .sl-cards-wrap { display: none; flex-direction: column; gap: 8px; }
+      .sl-mcard { border: 1px solid #cbd5e1; border-radius: 11px; overflow: hidden; background: #ffffff; }
+      .sl-mcard-head {
+        padding: 7px 10px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      }
+      .sl-mcard-head.is-paid { background: #e6f7f5; color: #0f766e; border-bottom: 1px solid #99f6e4; }
+      .sl-mcard-head.is-swap { background: #f3efff; color: #5b21b6; border-bottom: 1px solid #ddd6fe; }
+      .sl-mcard-head.is-abs { background: #fff1f2; color: #9f1239; border-bottom: 1px solid #fecdd3; }
+      .sl-mcard-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.8px; }
+      .sl-mcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid #f1f5f9; }
+      .sl-box { padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.45; }
+      .sl-box.is-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+      .sl-box.is-warn { background: #f5f3ff; border-color: #ddd6fe; color: #4c1d95; }
+      .sl-box.is-err { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+      .sl-empty { padding: 24px; text-align: center; color: #64748b; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+      .sl-cfg-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; background: #ffffff; display: flex; flex-direction: column; gap: 7px; }
+      .sl-cfg-card h4 { margin: 0; font-size: 13.5px; color: #1e3a8a; }
+      .sl-link-box { padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; color: #1e40af; word-break: break-all; }
+      .sl-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; }
+      .sl-sum-bar { display: flex; flex-direction: column; gap: 8px; }
+      .sl-date-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .sl-date-pair label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; }
+      .mp-web-sublog-top-btn {
+        flex-shrink: 0; background: rgba(255,255,255,0.2) !important; color: #ffffff !important;
+        border: 1.5px solid rgba(255,255,255,0.55) !important; font-weight: 700 !important;
+        padding: 5px 10px !important; border-radius: 999px !important; font-size: 12px !important;
+        white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+      }
+      .mp-web-sublog-top-btn:hover { background: rgba(255,255,255,0.3) !important; }
+      @media (max-width: 768px) {
+        .sl-backdrop { padding: 6px; }
+        .sl-panel { max-height: 94vh; border-radius: 14px; }
+        .sl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sl-filter-row { grid-template-columns: 1fr; }
+        .sl-table-wrap { display: none; }
+        .sl-cards-wrap { display: flex; }
+        .sl-input { font-size: 16px; }
+        .mp-web-sublog-top-btn { display: none !important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function closeModal() {
+    if (st.modalEl) { st.modalEl.remove(); st.modalEl = null; }
+    if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
+  }
+
+  function openModal(initialTab) {
+    ensureStyles();
+    if (initialTab) st.activeTab = initialTab;
+    closeModal();
+    loadCache();
+    if (!st.viewWeekMon) st.viewWeekMon = mondayIso(todayIso());
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'subLogPortalModal';
+    backdrop.className = 'sl-backdrop';
+    backdrop.innerHTML = `
+      <div class="sl-panel" role="dialog" aria-modal="true" aria-label="Sổ Dạy thay & Đổi giờ">
+        <div class="sl-head">
+          <div>
+            <strong>🔄 Sổ Dạy thay &amp; Đổi giờ (GV kê khai)</strong>
+            <span class="sl-head-sub">Tổng hợp từ link GV • Duyệt &amp; khóa tuần • Xuất Excel 10 cột + Theo GV</span>
+          </div>
+          <div class="sl-head-acts">
+            <button type="button" class="sl-icon-btn" id="btnSlRefresh" title="Tải mới từ Google Drive">🔄</button>
+            <button type="button" class="sl-icon-btn" id="btnSlClose" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+        <div class="sl-tabs">
+          <button type="button" class="sl-tab active" data-sl-tab="list">📋 Theo tuần</button>
+          <button type="button" class="sl-tab" data-sl-tab="summary">📊 Tổng hợp GV</button>
+          <button type="button" class="sl-tab" data-sl-tab="settings">🔗 Link &amp; TKB</button>
+        </div>
+        <div class="sl-body" id="slModalBody"></div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    st.modalEl = backdrop;
+
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+    backdrop.querySelector('#btnSlClose')?.addEventListener('click', closeModal);
+    backdrop.querySelector('#btnSlRefresh')?.addEventListener('click', () => refreshData({ force: true }));
+    backdrop.querySelectorAll('.sl-tab').forEach((b) => {
+      b.addEventListener('click', () => { st.activeTab = b.dataset.slTab; renderModalBody(); });
+    });
+
+    renderModalBody();
+    refreshData({ force: true });
+  }
+
+  function injectTopbarButton() {
+    ensureStyles();
+    const topCenter = document.querySelector('.topbar-center');
+    if (!topCenter || document.getElementById('btnWebSubLogTop')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnWebSubLogTop';
+    btn.className = 'btn btn-sm btn-soft mp-web-sublog-top-btn';
+    btn.title = 'Quản lý Sổ Dạy thay / Đổi giờ do GV kê khai qua Web';
+    btn.innerHTML = '<span>🔄 Sổ Dạy thay</span><span id="webSubLogTopBadge" class="mp-web-leave-badge" style="display:none;">0</span>';
+    btn.addEventListener('click', () => openModal('list'));
+    topCenter.appendChild(btn);
+  }
+
+  global.SubLogPortal = {
+    openModal,
+    closeModal,
+    refresh: (opts) => refreshData(opts || { force: true }),
+    buildPublicLink,
+    getEntries: () => st.entries.slice()
+  };
+
+  function boot() {
+    loadCache();
+    injectTopbarButton();
+    updateBadges();
+    setTimeout(() => {
+      const cfg = loadCloudCfg();
+      if (cfg.url && cfg.token && cfg.token.length >= 6) {
+        refreshData({ silent: true });
+      }
+    }, 3500);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(window);
