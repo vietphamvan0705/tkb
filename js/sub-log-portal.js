@@ -240,33 +240,33 @@
 
   function buildPhoneMapLocal() {
     const map = new Map();
+    const cleanNum = (v) => {
+      let d = String(v || '').replace(/\D+/g, '');
+      if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2);
+      return d;
+    };
     const addTel = (name, phone) => {
       const k = stripVi(name);
-      const d = String(phone || '').replace(/\D+/g, '');
+      const d = cleanNum(phone);
       if (k && d.length >= 4 && !map.has(k)) map.set(k, d);
     };
     try {
-      const cRaw = localStorage.getItem('fet_contacts_v1') || localStorage.getItem('fet_teacher_contacts_v1') || '';
-      if (cRaw) {
-        const obj = JSON.parse(cRaw);
-        if (Array.isArray(obj)) {
-          obj.forEach((x) => addTel(x.name || x.teacher || x.displayName, x.phone || x.zalo || x.tel));
-        } else if (obj && typeof obj === 'object') {
-          Object.keys(obj).forEach((k) => {
-            const v = obj[k];
-            if (typeof v === 'string') addTel(k, v);
-            else if (v && typeof v === 'object') addTel(v.displayName || v.name || k, v.phone || v.zalo || v.tel);
-          });
-        }
-      }
-    } catch (_) {}
-    try {
-      const dirRaw = localStorage.getItem('fet_sender_directory_v1') || localStorage.getItem('fet_teacher_directory_v1') || '';
-      if (dirRaw) {
-        const arr = JSON.parse(dirRaw);
-        if (Array.isArray(arr)) {
-          arr.forEach((x) => addTel(x.name || x.displayName || x.rawName, x.phone || x.zalo || x.sdt));
-        }
+      const raw = localStorage.getItem('fet_img_exporter_contacts_v1') || '';
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const tMap = Object.assign(
+          {},
+          (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {},
+          (parsed && parsed.teacher && typeof parsed.teacher === 'object') ? parsed.teacher : {}
+        );
+        Object.keys(tMap).forEach((k) => {
+          const rec = tMap[k];
+          const num = cleanNum(rec && (rec.zalo || rec.phone || rec.tel || rec.sdt));
+          if (num.length < 4) return;
+          addTel(k, num);
+          if (rec && rec.name) addTel(rec.name, num);
+          if (rec && rec.displayName) addTel(rec.displayName, num);
+        });
       }
     } catch (_) {}
     return map;
@@ -307,6 +307,22 @@
       if (!teacherSubjects[teaName].includes(s)) teacherSubjects[teaName].push(s);
     };
 
+    const lvRoster = (global.LeavePlanner && typeof global.LeavePlanner.buildRosterPayload === 'function')
+      ? global.LeavePlanner.buildRosterPayload() : [];
+    const lvPhoneByName = new Map();
+    const lvDeptByName = new Map();
+    lvRoster.forEach((r) => {
+      if (!r || !r.name) return;
+      if (r.phoneLast4) {
+        lvPhoneByName.set(stripVi(r.name), r.phoneLast4);
+        if (r.displayName) lvPhoneByName.set(stripVi(r.displayName), r.phoneLast4);
+      }
+      if (r.dept) {
+        lvDeptByName.set(stripVi(r.name), r.dept);
+        if (r.displayName) lvDeptByName.set(stripVi(r.displayName), r.dept);
+      }
+    });
+
     const teachersList = (appSt && Array.isArray(appSt.teachersList)) ? appSt.teachersList : [];
     const classesList = (appSt && Array.isArray(appSt.classesList)) ? appSt.classesList : [];
     classesList.forEach((c) => {
@@ -331,11 +347,12 @@
       const disp = String(t.displayName || nm).trim();
       const staff = findStaff(nm, disp);
       const tel = phoneMap.get(stripVi(nm)) || phoneMap.get(stripVi(disp)) || (staff ? phoneMap.get(stripVi(staff.name)) : '') || '';
+      const last4 = lvPhoneByName.get(stripVi(nm)) || lvPhoneByName.get(stripVi(disp)) || (tel.length >= 4 ? tel.slice(-4) : '');
       roster.push({
         name: nm,
         displayName: disp,
-        dept: (staff && staff.dept) || '',
-        phoneLast4: tel.length >= 4 ? tel.slice(-4) : ''
+        dept: lvDeptByName.get(stripVi(nm)) || (staff && staff.dept) || '',
+        phoneLast4: last4
       });
       if (staff && staff.subject) addSubj(nm, staff.subject);
 
@@ -1063,17 +1080,22 @@
       btn.disabled = true;
       btn.textContent = '⏳ Đang đồng bộ lên Google Drive...';
       try {
-        const res = await callAdminApi({
+        const withPhoneCnt = payload.teachers.filter((t) => t && t.phoneLast4 && t.phoneLast4.length === 4).length;
+        const apiBody = {
           action: 'subLogAdminConfig',
-          teachers: payload.teachers,
           tkbSnapshot: payload.tkbSnapshot
-        });
+        };
+        // Chỉ ghi cập nhật danh bạ GV lên Drive khi có SĐT hoặc trên Drive chưa từng có SĐT (tránh xóa nhầm 4 số cuối SĐT)
+        if (withPhoneCnt > 0 || st.teachersWithPhoneCount === 0) {
+          apiBody.teachers = payload.teachers;
+        }
+        const res = await callAdminApi(apiBody);
         st.teacherCount = Number(res.teacherCount) || payload.teachers.length;
         st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
         if (res.formKey) st.formKey = res.formKey;
         if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
         saveCache();
-        if (global.showAppToast) global.showAppToast(`✅ Đã đồng bộ ${st.teacherCount} GV, ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB lên Form!`);
+        if (global.showAppToast) global.showAppToast(`✅ Đã đồng bộ ${st.teacherCount} GV (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT), ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB!`);
         renderModalBody();
       } catch (err) {
         if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');

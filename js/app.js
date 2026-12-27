@@ -518,7 +518,7 @@
       'auditDutySection', 'selDutyDay', 'selDutySession', 'selDutyPeriod', 'selDutyGrade', 'btnDutyNow', 'btnExportDutyExcel', 'btnExportDutyWord', 'dutyResultContainer',
       'inpTeacherQuota', 'inpQuotaTtcm', 'inpQuotaTpcm', 'inpQuotaPht', 'inpQuotaHt',
       'btnSaveTeacherQuota', 'btnExportLoadExcel', 'teachingLoadContainer',
-      'selLbgTeacher', 'btnExportLbgExcel', 'btnExportLbgWord',
+      'selLbgTeacher', 'btnExportLbgExcel', 'btnExportLbgSmas', 'btnExportLbgWord',
       'selRoomDay', 'selRoomSession', 'selRoomPeriod', 'roomLookupResultContainer',
       'btnExportMasterTkbExcel', 'selExportDeptExcel', 'btnExportDeptTkbExcel',
       'chkDutyRealtime', 'dutyRealtimeClockBadge',
@@ -11192,6 +11192,304 @@
     return rows;
   }
 
+  const SMAS_VALIDATOR_SUBJECTS = [
+    'Âm nhạc', 'Anh CD', 'Anh văn TC', 'Bồi dưỡng Anh Văn', 'Bồi dưỡng Hóa', 'Bồi dưỡng Lí',
+    'Bồi dưỡng Sinh', 'Bồi dưỡng Sử', 'Bồi dưỡng Tin học', 'Bồi dưỡng toán', 'Bồi dưỡng Văn',
+    'Bồi dưỡng Địa', 'Chào cờ', 'Chuyên đề Sử', 'Chuyên đề Địa', 'Công Nghệ', 'Công nghệ - CN',
+    'Công nghệ - NN', 'Corel draw', 'GDCD', 'GDQP AN', 'Giáo dục KT & PL', 'Giáo dục pháp luật',
+    'Giáo dục thể chất', 'Giáo dục trí tuệ nhân tạo (AI)', 'Giáo dục địa phương', 'Hóa CD',
+    'Hóa học', 'Hóa TC', 'Hướng nghiệp', 'HĐ trải nghiệm, hướng nghiệp', 'KTCN', 'KTNN',
+    'Kỹ năng giao tiếp', 'Kỹ năng sống', 'Kỹ thuật chụp hình', 'Kỹ thuật điện', 'Làm vườn',
+    'Lí CD', 'Lí TC', 'Lịch sử', 'Marketing du lịch', 'Mĩ thuật', 'Môn khác', 'Môn tự chọn song ngữ',
+    'Nghề', 'Nghề PT', 'Nghề thú y', 'Nghiệp vụ bàn', 'Nghiệp vụ bar', 'Nghiệp vụ văn phòng',
+    'Ngoại ngữ 1', 'Ngoại ngữ 2', 'Ngữ Văn', 'Photoshop', 'PPXD thực đơn', 'SHCN', 'SHNG',
+    'Sinh CD', 'Sinh hoạt lớp', 'Sinh học', 'Sinh TC', 'Sử TC', 'Thể dục', 'Tiếng Anh',
+    'Tiếng Anh PĐ', 'Tiếng Anh TC', 'Tiếng Bana', 'Tiếng Chăm', 'Tiếng dân tộc', 'Tiếng Êđê',
+    'Tiếng H\'mong', 'Tiếng Hàn', 'Tiếng Jrai', 'Tiếng Khmer', 'Tiếng M\'nông', 'Tiếng Nga',
+    'Tiếng Nhật', 'Tiếng Pháp', 'Tiếng Pháp PĐ', 'Tiếng Trung', 'Tiếng Xê Đăng', 'Tiếng Đức',
+    'Tin CD', 'Tin học', 'Tin học TC', 'Toán', 'Toán Anh', 'Toán CD', 'Toán Pháp', 'Toán TC',
+    'Văn CD', 'Văn hóa Đọc', 'Văn TC', 'Vấn đề toàn cầu', 'Vật lí', 'Ý tưởng sáng tạo', 'Địa lí',
+    'Địa TC', 'Điện tử'
+  ];
+
+  const SMAS_VALIDATOR_SUB_SUBJECTS = [
+    'Chính', 'CĐHT Toán', 'CĐHT Sinh', 'CĐHT CNCN', 'CĐHT Văn', 'CĐHT Địa',
+    'CĐHT GDKTPL', 'CĐHT Sử', 'CĐHT Hóa', 'CĐHT CNNN', 'CĐHT Lí', 'Ôn TN'
+  ];
+
+  const SMAS_CN_CN_TEACHERS = new Set(['tran thi thu giang', 'giang', 'do thi phuong', 'd.phuong']);
+  const SMAS_CN_NN_TEACHERS = new Set(['pham duy tuan', 'tuan', 'ta anh duc', 'duc']);
+  const SMAS_CN_CN_CLASSES = new Set(['10A5', '10A7', '10A8', '10A9', '11A5', '11A7', '11A8', '12A5', '12A7', '12A8']);
+  const SMAS_CN_NN_CLASSES = new Set(['10A4', '10A6', '11A4', '11A6', '12A4', '12A6']);
+
+  function normalizeKeySimple(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function mapSubjectToSmas(rawSubj, teacherObj, className) {
+    const raw = String(rawSubj || '').trim();
+    if (!raw) return { subject: '', subSubject: '' };
+    const norm = normalizeKeySimple(raw);
+    let subSubject = '';
+    let base = norm;
+
+    if (/\b(on\s*tn|ontn|otn|on\s*tot\s*nghiep)\b/.test(base)) {
+      subSubject = 'Ôn TN';
+      base = base.replace(/\b(on\s*tn|ontn|otn|on\s*tot\s*nghiep)\b/g, ' ').replace(/[-–_/]+/g, ' ').trim();
+    } else if (/\b(cdht|chuyen\s*de|c\s*d\s*h\s*t)\b/.test(base) || /^cd\b/.test(base)) {
+      base = base.replace(/\b(cdht|chuyen\s*de|hoc\s*tap)\b/g, ' ').replace(/^cd\b/, ' ').replace(/[-–_/]+/g, ' ').trim();
+      subSubject = '__CD__';
+    }
+
+    const clsUp = String(className || '').trim().toUpperCase();
+    const tNameN = normalizeKeySimple(teacherObj ? (teacherObj.displayName || teacherObj.name) : '');
+    const tShortN = normalizeKeySimple(teacherObj ? teacherObj.name : '');
+
+    let subject = raw;
+    if (/^(toan|math)/.test(base) || base === 'toan') subject = 'Toán';
+    else if (/^(vat\s*li|vat\s*ly|li|ly)\b/.test(base)) subject = 'Vật lí';
+    else if (/^(hoa\s*hoc|hoa)\b/.test(base)) subject = 'Hóa học';
+    else if (/^(sinh\s*hoc|sinh)\b/.test(base)) subject = 'Sinh học';
+    else if (/^(ngu\s*van|van)\b/.test(base)) subject = 'Ngữ Văn';
+    else if (/^(lich\s*su|su)\b/.test(base)) subject = 'Lịch sử';
+    else if (/^(dia\s*li|dia\s*ly|dia)\b/.test(base)) subject = 'Địa lí';
+    else if (/^(tieng\s*anh|ngoai\s*ngu\s*1|ngoai\s*ngu|nn\s*1|nn1|anh|ta|eng)\b/.test(base)) subject = 'Ngoại ngữ 1';
+    else if (/^(tin\s*hoc|tin)\b/.test(base)) subject = 'Tin học';
+    else if (/^(gdkt|kt\s*pl|ktpl|giao\s*duc\s*kt|gdcd|kinh\s*te)/.test(base)) subject = 'Giáo dục KT & PL';
+    else if (/^(gdtc|the\s*duc|giao\s*duc\s*the\s*chat|td)\b/.test(base)) subject = 'Giáo dục thể chất';
+    else if (/^(gdqp|qp\s*an|qpan|quoc\s*phong)/.test(base)) subject = 'GDQP AN';
+    else if (/^(gddp|giao\s*duc\s*dia\s*phuong|dia\s*phuong)\b/.test(base)) subject = 'Giáo dục địa phương';
+    else if (/^(hdtn|tnhn|hd\s*trai\s*nghiem|trai\s*nghiem|huong\s*nghiep)/.test(base)) subject = 'HĐ trải nghiệm, hướng nghiệp';
+    else if (/^(chao\s*co|cc)\b/.test(base)) subject = 'Chào cờ';
+    else if (/^(shcn|shl|sinh\s*hoat\s*lop|sinh\s*hoat)\b/.test(base)) subject = 'Sinh hoạt lớp';
+    else if (/^(cn\s*cn|cong\s*nghe\s*cn|ktcn)\b/.test(base)) subject = 'Công nghệ - CN';
+    else if (/^(cn\s*nn|cong\s*nghe\s*nn|ktnn)\b/.test(base)) subject = 'Công nghệ - NN';
+    else if (/^(cong\s*nghe|cnghe|cn)\b/.test(base)) {
+      if (SMAS_CN_CN_TEACHERS.has(tNameN) || SMAS_CN_CN_TEACHERS.has(tShortN) || SMAS_CN_CN_CLASSES.has(clsUp)) {
+        subject = 'Công nghệ - CN';
+      } else if (SMAS_CN_NN_TEACHERS.has(tNameN) || SMAS_CN_NN_TEACHERS.has(tShortN) || SMAS_CN_NN_CLASSES.has(clsUp)) {
+        subject = 'Công nghệ - NN';
+      } else {
+        subject = 'Công Nghệ';
+      }
+    }
+
+    if (subSubject === '__CD__') {
+      const cdMap = {
+        'Toán': 'CĐHT Toán',
+        'Vật lí': 'CĐHT Lí',
+        'Hóa học': 'CĐHT Hóa',
+        'Sinh học': 'CĐHT Sinh',
+        'Ngữ Văn': 'CĐHT Văn',
+        'Lịch sử': 'CĐHT Sử',
+        'Địa lí': 'CĐHT Địa',
+        'Giáo dục KT & PL': 'CĐHT GDKTPL',
+        'Công nghệ - CN': 'CĐHT CNCN',
+        'Công nghệ - NN': 'CĐHT CNNN'
+      };
+      subSubject = cdMap[subject] || '';
+    }
+    return { subject, subSubject };
+  }
+
+  function buildSmasLbgWorkbookBlob(t, monday, adjInfo) {
+    const nm = t.displayName || t.name;
+    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+    const weekRangeTxt = `Từ ngày ${formatVnDate(monday)} đến ${formatVnDate(sunday)}`;
+    const tCells = getTeacherEffectiveCells(t, adjInfo);
+    const dayNamesVi = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+    const dayNamesEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    const rows = [
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Import_Lich_Bao_Giang', ''],
+      [{ v: 'PHIẾU BÁO GIẢNG', s: 1 }, '', '', '', '', '', '', '', '', '', '', '', '', '', 'c2730959-5c26-485f-e053-20893c0a03de', ''],
+      [{ v: weekRangeTxt, s: 5 }, '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      [{ v: `Giáo viên: ${nm}`, s: 8 }, '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      [
+        { v: 'Thứ ngày', s: 2 }, { v: 'Buổi', s: 2 }, { v: 'Tiết theo TKB', s: 2 },
+        { v: 'Môn *', s: 2 }, { v: 'Phân môn', s: 2 }, { v: 'Lớp *', s: 2 },
+        { v: 'Tiết PPCT *', s: 2 }, { v: 'Tên bài dạy', s: 2 },
+        { v: 'Đăng ký sử dụng thiết bị dạy học', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 },
+        { v: 'Ghi chú', s: 2 }, '', ''
+      ],
+      [
+        { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 },
+        { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 }, { v: '', s: 2 },
+        { v: 'Tên đồ dùng', s: 2 }, { v: 'Số lượng', s: 2 }, { v: 'Có ở phòng TB', s: 2 },
+        { v: 'Tự làm', s: 2 }, { v: 'Tại lớp', s: 2 }, { v: '', s: 2 }, '', ''
+      ]
+    ];
+
+    const merges = [
+      'A2:N2', 'A3:N3', 'A4:N4',
+      'A5:A6', 'B5:B6', 'C5:C6', 'D5:D6', 'E5:E6', 'F5:F6', 'G5:G6', 'H5:H6',
+      'I5:M5', 'N5:N6'
+    ];
+
+    const mapSessIdxByName = (wantAfternoon) => {
+      const sessions = (state.gridSpec && state.gridSpec.sessions) || [];
+      return sessions.findIndex((sess, sIdx) => {
+        const lbl = String((sess && (sess.key || sess.label || sess.title)) || '').toLowerCase();
+        if (wantAfternoon) return lbl.includes('afternoon') || lbl.includes('chiều') || lbl.includes('chieu');
+        return lbl.includes('morning') || lbl.includes('sáng') || lbl.includes('sang') || (!wantAfternoon && sIdx === 0 && !lbl.includes('afternoon'));
+      });
+    };
+    const morningSessIdx = mapSessIdxByName(false);
+    const afternoonSessIdx = mapSessIdxByName(true);
+
+    for (let dIdx = 0; dIdx < 7; dIdx++) {
+      const dt = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + dIdx);
+      const dtStr = formatVnDate(dt);
+      const startRowNum = 7 + dIdx * 10;
+      merges.push(`A${startRowNum}:A${startRowNum + 9}`);
+      merges.push(`B${startRowNum}:B${startRowNum + 4}`);
+      merges.push(`B${startRowNum + 5}:B${startRowNum + 9}`);
+
+      for (let sessOrder = 0; sessOrder < 2; sessOrder++) {
+        const sessLabel = sessOrder === 0 ? 'Sáng' : 'Chiều';
+        const srcSessIdx = sessOrder === 0 ? morningSessIdx : afternoonSessIdx;
+        for (let pIdx = 0; pIdx < 5; pIdx++) {
+          const isFirstDayRow = sessOrder === 0 && pIdx === 0;
+          const isFirstSessRow = pIdx === 0;
+          let subjOut = '';
+          let subSubjOut = '';
+          let clsOut = '';
+          let noteOut = '';
+
+          if (dIdx < (state.gridSpec.columns || []).length && srcSessIdx >= 0) {
+            const items = (tCells[srcSessIdx] && tCells[srcSessIdx][pIdx] && tCells[srcSessIdx][pIdx][dIdx]) || [];
+            if (items.length > 0) {
+              const firstIt = items[0];
+              const clsList = [];
+              const notesList = [];
+              items.forEach((it) => {
+                (it.students || []).forEach((cl) => {
+                  const sCl = String(cl || '').trim();
+                  if (sCl && !clsList.includes(sCl)) clsList.push(sCl);
+                });
+                if (it.changeTag && !notesList.includes(it.changeTag)) notesList.push(it.changeTag);
+              });
+              clsOut = clsList.join(', ');
+              const mapped = mapSubjectToSmas(firstIt.subject || '', t, clsList[0] || '');
+              subjOut = mapped.subject;
+              subSubjOut = mapped.subSubject;
+              noteOut = notesList.join(', ');
+            }
+          }
+
+          rows.push([
+            { v: isFirstDayRow ? `${dayNamesVi[dIdx]} \n (${dtStr})` : '', s: 4 },
+            { v: isFirstSessRow ? sessLabel : '', s: 4 },
+            { v: pIdx + 1, s: 3 },
+            { v: subjOut, s: 14 },
+            { v: subSubjOut, s: 3 },
+            { v: clsOut, s: 3 },
+            { v: '', s: 3 },
+            { v: '', s: 14 },
+            { v: '', s: 14 },
+            { v: '', s: 3 },
+            { v: '', s: 3 },
+            { v: '', s: 3 },
+            { v: '', s: 3 },
+            { v: noteOut, s: 14 },
+            dtStr,
+            dayNamesEn[dIdx]
+          ]);
+        }
+      }
+    }
+
+    const classList = (state.classesList || []).map((c) => String(c.displayName || c.name || '').trim()).filter(Boolean);
+    const valMax = Math.max(SMAS_VALIDATOR_SUBJECTS.length, SMAS_VALIDATOR_SUB_SUBJECTS.length, classList.length);
+    const validatorRows = [['Môn học', 'Phân môn', 'Lớp học', 'Tiết phân phối ct', 'Tên bài dạy']];
+    for (let i = 0; i < valMax; i++) {
+      validatorRows.push([
+        SMAS_VALIDATOR_SUBJECTS[i] || '',
+        SMAS_VALIDATOR_SUB_SUBJECTS[i] || '',
+        classList[i] || '',
+        '',
+        ''
+      ]);
+    }
+
+    return window.ExcelTkbImporter.createWorkbook([
+      {
+        name: 'Sheet1',
+        rows,
+        opts: {
+          styled: true,
+          rawGrid: true,
+          freezeRows: 6,
+          minDataRowHt: 22,
+          merges,
+          orientation: 'landscape',
+          colWidths: [17, 7, 10, 21, 13, 10, 10, 26, 14, 8, 10, 8, 8, 15, 19, 11]
+        }
+      },
+      {
+        name: 'validator',
+        hidden: true,
+        rows: validatorRows,
+        opts: { styled: false, colWidths: [28, 18, 12, 18, 18] }
+      }
+    ]);
+  }
+
+  async function exportLichBaoGiangSmas() {
+    if (!state.fetData || !state.gridSpec || !state.teachersList.length) {
+      showToast('Chưa có dữ liệu TKB để xuất Phiếu báo giảng SMAS.', 'error');
+      return;
+    }
+    if (!window.ExcelTkbImporter || !window.ExcelTkbImporter.createWorkbook) {
+      showToast('Chưa sẵn sàng mô-đun xuất Excel.', 'error');
+      return;
+    }
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const selVal = els.selLbgTeacher ? els.selLbgTeacher.value : '__ALL__';
+    const targets = selVal && selVal !== '__ALL__'
+      ? state.teachersList.filter((t) => t.name === selVal)
+      : state.teachersList;
+    if (!targets.length) {
+      showToast('Không tìm thấy giáo viên được chọn.', 'error');
+      return;
+    }
+    const monday = parseMondayDateFromEffective();
+    const dateTag = formatVnDate(monday).replace(/\//g, '-');
+    const cleanFilePart = (s) => String(s || '').replace(/[\\/:*?"<>|_]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+    if (targets.length === 1) {
+      const t = targets[0];
+      const blob = buildSmasLbgWorkbookBlob(t, monday, adjInfo);
+      const fname = `Phieu bao giang SMAS - ${cleanFilePart(t.displayName || t.name)} - ${dateTag}.xlsx`;
+      const dlRes = await window.ZipExporter.triggerBlobDownload(blob, fname);
+      if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
+        showToast(`✓ Đã xuất Phiếu báo giảng SMAS cho ${t.displayName || t.name}!`);
+      }
+      return;
+    }
+
+    const files = [];
+    for (let i = 0; i < targets.length; i++) {
+      const t = targets[i];
+      const blob = buildSmasLbgWorkbookBlob(t, monday, adjInfo);
+      const ab = await blob.arrayBuffer();
+      const fname = `${String(i + 1).padStart(2, '0')} - ${cleanFilePart(t.displayName || t.name)} - ${dateTag}.xlsx`;
+      files.push({ name: fname, data: new Uint8Array(ab) });
+    }
+    const zipBlob = window.ZipExporter.buildZip(files);
+    const dlRes = await window.ZipExporter.triggerBlobDownload(zipBlob, `Phieu bao giang SMAS - Toan truong - ${dateTag}.zip`);
+    if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
+      showToast(`✓ Đã xuất ZIP Phiếu báo giảng SMAS (${targets.length} GV)!`);
+    }
+  }
+
   async function exportLichBaoGiang(kind) {
     if (!state.fetData || !state.gridSpec || !state.teachersList.length) {
       showToast('Chưa có dữ liệu TKB để xuất Lịch báo giảng.', 'error');
@@ -15010,6 +15308,7 @@
     if (btnLiveNowEl) btnLiveNowEl.addEventListener('click', () => selectLiveTeachByClock(false));
     if (inpLiveSearchEl) inpLiveSearchEl.addEventListener('input', renderLiveTeachingNow);
     if (els.btnExportLbgExcel) els.btnExportLbgExcel.addEventListener('click', () => exportLichBaoGiang('excel'));
+    if (els.btnExportLbgSmas) els.btnExportLbgSmas.addEventListener('click', exportLichBaoGiangSmas);
     if (els.btnExportLbgWord) els.btnExportLbgWord.addEventListener('click', () => exportLichBaoGiang('word'));
     if (els.selRoomDay) els.selRoomDay.addEventListener('change', renderRoomLookup);
     if (els.selRoomSession) {
