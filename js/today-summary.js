@@ -499,17 +499,23 @@
     return out;
   }
 
-  function buildPersonalExamsCardHtml(pinnedList) {
-    const exams = collectPersonalUpcomingExams(pinnedList);
-    if (!exams.length) return '';
-    return `
-      <div class="thc-card thc-pexam-card" id="thcPersonalExamsCard">
-        <div class="thc-sec-head is-pexam">
-          <span class="thc-sec-title">📝 Lịch coi thi của tôi (${exams.length} buổi)</span>
-          <button type="button" class="thc-link-pill" id="btnThcOpenPersonalExams">Phân phòng ›</button>
+  function buildInlineTeacherExamsHtml(teacherCode, filterDateObj, titleLabel) {
+    if (!teacherCode) return { count: 0, html: '' };
+    let exams = collectPersonalUpcomingExams([teacherCode]);
+    if (filterDateObj instanceof Date && !isNaN(filterDateObj.getTime())) {
+      const targetTs = new Date(filterDateObj.getFullYear(), filterDateObj.getMonth(), filterDateObj.getDate()).getTime();
+      exams = exams.filter((ex) => ex.dTs === targetTs);
+    }
+    if (!exams.length) return { count: 0, html: '' };
+    const headTxt = titleLabel || `📝 Lịch coi thi (${exams.length} buổi)`;
+    const html = `
+      <div class="thc-my-exams-box">
+        <div class="thc-my-exams-head">
+          <span>${escapeHtml(headTxt)}</span>
+          <button type="button" class="thc-my-exams-link" data-thc-open-pexam="1">Phân phòng ›</button>
         </div>
-        <div class="thc-pexam-list">
-          ${exams.slice(0, 8).map((ex, idx) => {
+        <div class="thc-my-exams-list">
+          ${exams.slice(0, 6).map((ex) => {
             const remindMsg = [
               '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
               `• Giám thị: Thầy/Cô ${ex.teacherName}`,
@@ -520,11 +526,13 @@
               'Có mặt trước giờ thi 15 phút.'
             ].filter(Boolean).join('\n');
             const roleTxt = ex.roomLabel === 'Hành lang' ? '🚶 Hành lang' : `🏫 ${ex.roomLabel} • ${ex.roleLabel}`;
+            const datePart = filterDateObj ? (ex.session || '') : `${ex.dowName}, ${ex.dateVi.slice(0, 5)}${ex.session ? ` • ${ex.session}` : ''}`;
+            const topLine = [datePart, ex.timeLabel ? `(${ex.timeLabel})` : ''].filter(Boolean).join(' ');
             return `
               <div class="thc-pexam-item" data-thc-open-pexam="1">
                 <div class="thc-pexam-main">
-                  <div class="thc-pexam-top">${escapeHtml(ex.dowName)}, ${escapeHtml(ex.dateVi.slice(0, 5))}${ex.session ? ` • ${escapeHtml(ex.session)}` : ''}${ex.timeLabel ? ` (${escapeHtml(ex.timeLabel)})` : ''}</div>
-                  <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span>${escapeHtml(ex.subject)}${pinnedList.length > 1 ? ` • ${escapeHtml(compactShortTeacher(ex.teacherName))}` : ''}</div>
+                  <div class="thc-pexam-top">${escapeHtml(topLine || ex.subject)}</div>
+                  <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span>${escapeHtml(ex.subject)}</div>
                 </div>
                 <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi">📤</button>
               </div>
@@ -533,6 +541,11 @@
         </div>
       </div>
     `;
+    return { count: exams.length, html };
+  }
+
+  function buildPersonalExamsCardHtml() {
+    return '';
   }
 
   function buildWeekendChecklistHtml() {
@@ -2437,6 +2450,8 @@
           else if (doneWeek > 0) cntText = `${isCls ? 'Đã học' : 'Đã dạy'} ${doneWeek}/${totalWeek}t`;
           else cntText = `${totalWeek} tiết/tuần`;
         }
+        const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
+        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
         const headBtn = isCls
           ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
           : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>`;
@@ -2445,10 +2460,12 @@
             <div class="thc-my-item-head">
               ${headBtn}
               <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
+              ${examCntBadge}
               <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
             ${bodyHtml}
+            ${examBlk.html}
           </div>
         `;
       }).join('');
@@ -2466,7 +2483,29 @@
     const dow = targetDate.getDay();
     const dayPrefix = _schedViewMode === 'tomorrow' ? 'Ngày mai' : 'Hôm nay';
     if (dow === 0) {
-      return `${focusStripHtml}<div class="thc-my-empty">${dayPrefix} (Chủ Nhật) — không có tiết học chính khóa.</div>`;
+      const sunCards = pinnedList.map((pinKey) => {
+        const parsed = parsePinKey(pinKey);
+        const isCls = parsed.kind === 'class';
+        const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
+        const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
+        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+        const headBtn = isCls
+          ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
+          : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}">${escapeHtml(info.displayName)} ›</button>`;
+        return `
+          <div class="thc-my-item${isCls ? ' is-class-item' : ''}">
+            <div class="thc-my-item-head">
+              ${headBtn}
+              <span class="thc-my-cnt">Chủ Nhật</span>
+              ${examCntBadge}
+              <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
+            </div>
+            <div class="thc-my-none">${dayPrefix} (Chủ Nhật) — không có tiết học chính khóa.</div>
+            ${examBlk.html}
+          </div>
+        `;
+      }).join('');
+      return `${focusStripHtml}<div class="thc-my-list">${sunCards}</div>`;
     }
 
     const targetFuture = getFutureTkbInfo(targetDate);
@@ -2519,6 +2558,8 @@
       const dayNotesHtml = dayNotePills.length
         ? `<div class="thc-cls-notes-strip">${dayNotePills.join('')}</div>`
         : '';
+      const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(sch.code, targetDate, `📝 Coi thi ${dayPrefix.toLowerCase()}`);
+      const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
       const headBtn = isCls
         ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(sch.displayName)} ›</button>`
         : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(sch.displayName)} ›</button>`;
@@ -2527,11 +2568,13 @@
           <div class="thc-my-item-head">
             ${headBtn}
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
+            ${examCntBadge}
             <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
           ${alertsHtml}
           ${bodyHtml}
+          ${examBlk.html}
           ${dayNotesHtml}
         </div>
       `;
@@ -3149,9 +3192,8 @@
       <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
     `;
 
-    const personalExamsHtml = buildPersonalExamsCardHtml(pinnedList);
     const paneBodyHtml = activeScope === 'personal'
-      ? `${mySchedHtml}${personalExamsHtml}${todoCardHtml}`
+      ? `${mySchedHtml}${todoCardHtml}`
       : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
