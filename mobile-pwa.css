@@ -6780,48 +6780,80 @@ body.mp-kb-open #pmvPresetWrap {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
   }
   .mm-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 11px 12px;
-    border-radius: 12px;
+    gap: 7px;
+    padding: 10px 10px;
+    border-radius: 11px;
     border: 1px solid #bfdbfe !important;
     background: #f8fbff !important;
     color: #1e3a8a !important;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
     box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     min-height: 46px;
+    line-height: 1.25;
   }
   #btnMoreProcMobileView,
   #btnMoreTodaySummary,
-  .mm-item[data-mm-action="sync"],
   .mm-item[data-mm-action="notes"] {
     display: none !important;
   }
-  .mm-item[data-mm-action="search"] { order: 1 !important; }
-  .mm-item[data-mm-action="sessions"],
-  .mm-item[data-mm-tab="data"] { order: 2 !important; }
-  .mm-item[data-mm-tab="directory"] { order: 3 !important; }
-  .mm-item.mm-quick-pull,
-  .mm-item.mm-reload {
-    order: 4 !important;
+  /* 4 hàng 2 cột cân đối tuyệt đối (8 nút) + Báo nghỉ GV full chiều rộng + Cài app full chiều rộng */
+  .mm-item[data-mm-action="sync"] {
+    order: 1 !important;
+    display: flex !important;
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+    color: #1d4ed8 !important;
+  }
+  .mm-item.mm-quick-pull {
+    order: 1 !important;
     grid-column: auto !important;
     background: #ecfdf5 !important;
     border-color: #6ee7b7 !important;
     color: #065f46 !important;
     justify-content: flex-start;
   }
+  .mm-item[data-mm-action="search"] { order: 2 !important; }
+  .mm-item[data-mm-action="sessions"],
+  .mm-item[data-mm-tab="data"] { order: 2 !important; }
+  .mm-item[data-mm-action="monthly-report"] {
+    order: 3 !important;
+    background: #f5f3ff !important;
+    border-color: #c4b5fd !important;
+    color: #5b21b6 !important;
+  }
+  .mm-item[data-mm-tab="directory"] { order: 3 !important; }
+  .mm-item[data-mm-action="share-app"] {
+    order: 4 !important;
+    background: #f0fdfa !important;
+    border-color: #99f6e4 !important;
+    color: #0f766e !important;
+  }
+  .mm-item[data-mm-action="hard-reload"],
+  .mm-item.mm-reload {
+    order: 4 !important;
+    grid-column: auto !important;
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+    justify-content: flex-start;
+  }
   .mm-item.mm-leave-mgr {
     order: 5 !important;
-    grid-column: span 2 !important;
-    background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;
-    border-color: #f59e0b !important;
-    color: #92400e !important;
+    grid-column: 1 / -1 !important;
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6) !important;
+    border-color: #fda4af !important;
+    color: #9f1239 !important;
     justify-content: flex-start !important;
   }
   .mm-leave-badge {
