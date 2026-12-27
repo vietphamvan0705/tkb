@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v151';
+  const WEB_UI_VERSION = 'v152';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -564,6 +564,7 @@
           <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
           <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>📝</span><span>Báo nghỉ GV (Tuần tới &amp; Sắp tới)</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
           <button type="button" class="mm-item" data-mm-action="monthly-report"><span>📊</span>Tổng hợp tháng / HK</button>
+          <button type="button" class="mm-item" data-mm-action="hard-reload"><span>↻</span>Tải lại ứng dụng (F5)</button>
           <button type="button" class="mm-item" data-mm-action="share-app"><span>🔗</span>Chia sẻ link ứng dụng</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
         </div>
@@ -617,6 +618,10 @@
           if (global.MonthlyReport && typeof global.MonthlyReport.openModal === 'function') {
             global.MonthlyReport.openModal();
           }
+          return;
+        }
+        if (act === 'hard-reload') {
+          await forceHardReload();
           return;
         }
         if (act === 'share-app') {
@@ -3180,6 +3185,10 @@
     if (mobTopBadge) {
       mobTopBadge.textContent = String(n);
       mobTopBadge.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+    const moreTopBtn = document.getElementById('btnMobileMoreTop');
+    if (moreTopBtn) {
+      moreTopBtn.classList.toggle('has-leave-dot', n > 0);
     }
     if (global.TodaySummary && typeof global.TodaySummary.refresh === 'function') {
       try { global.TodaySummary.refresh(); } catch (_) {}
