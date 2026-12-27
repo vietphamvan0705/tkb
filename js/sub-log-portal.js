@@ -31,7 +31,8 @@
     note: 'Các đ/c GVBM có tiết dạy thay, đổi giờ, nghỉ dạy vui lòng kê khai ngay sau khi thực hiện.',
     accepting: true,
     lockedWeeks: {},
-    tkbMeta: { updatedAt: 0, sessionName: '', classCount: 0, subjectCount: 0, teacherWithSlotsCount: 0, slotCount: 0 },
+    tkbMeta: { updatedAt: 0, effectiveWeek: '', sessionName: '', classCount: 0, subjectCount: 0, teacherWithSlotsCount: 0, slotCount: 0 },
+    tkbHistoryMeta: [],
     teacherCount: 0,
     teachersWithPhoneCount: 0,
     entries: [],
@@ -190,6 +191,7 @@
         accepting: st.accepting,
         lockedWeeks: st.lockedWeeks,
         tkbMeta: st.tkbMeta,
+        tkbHistoryMeta: st.tkbHistoryMeta,
         teacherCount: st.teacherCount,
         teachersWithPhoneCount: st.teachersWithPhoneCount,
         entries: st.entries,
@@ -369,6 +371,7 @@
       st.accepting = d.accepting !== false;
       st.lockedWeeks = d.lockedWeeks || {};
       if (d.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, d.tkbMeta);
+      if (Array.isArray(d.tkbHistoryMeta)) st.tkbHistoryMeta = d.tkbHistoryMeta;
       st.teacherCount = Number(d.teacherCount) || 0;
       st.teachersWithPhoneCount = Number(d.teachersWithPhoneCount) || 0;
       st.entries = Array.isArray(d.entries) ? d.entries : [];
@@ -616,9 +619,18 @@
       }
     } catch (_) {}
 
+    let effectiveWeek = '';
+    const effM = String(sessionName || '').match(/(\d{2})\/(\d{2})\/(\d{4})|(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/);
+    if (effM) {
+      const effIso = effM[1] ? `${effM[3]}-${effM[2]}-${effM[1]}` : `${effM[4]}-${effM[5]}-${effM[6]}`;
+      effectiveWeek = mondayIso(effIso);
+    }
+    if (!effectiveWeek) effectiveWeek = mondayIso(todayIso());
+
     return {
       teachers: roster,
       tkbSnapshot: {
+        effectiveWeek,
         sessionName,
         classes,
         subjects,
@@ -662,6 +674,7 @@
       st.accepting = res.accepting !== false;
       st.lockedWeeks = res.lockedWeeks || {};
       if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
+      if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
       st.teacherCount = Number(res.teacherCount) || 0;
       st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
       st.entries = Array.isArray(res.entries) ? res.entries : [];
@@ -1340,8 +1353,14 @@
   function renderTabSettings() {
     const pubLink = buildPublicLink();
     const tm = st.tkbMeta || {};
+    const histList = Array.isArray(st.tkbHistoryMeta) ? st.tkbHistoryMeta : [];
+    const histHtml = histList.length
+      ? `<div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;"><div style="font-size:11.8px;font-weight:700;color:#1e3a8a;">📅 Các mốc TKB đang lưu theo tuần (${histList.length} bản):</div>`
+        + histList.map((h) => `<div style="font-size:11.8px;color:#334155;padding:3px 7px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;">• Từ <strong>${esc(fmtDdMmYyyy(h.effectiveWeek))}</strong>: ${esc(h.sessionName || 'TKB')} (${h.slotCount || 0} tiết)</div>`).join('')
+        + `</div>`
+      : '';
     const tkbDesc = tm.slotCount > 0
-      ? `✅ Đã đồng bộ: <strong>${esc(tm.sessionName || 'TKB hiện hành')}</strong> • ${tm.classCount} lớp • ${tm.teacherWithSlotsCount} GV • ${tm.slotCount} tiết (${fmtTime(tm.updatedAt)})`
+      ? `✅ Bản chính: <strong>${esc(tm.sessionName || 'TKB hiện hành')}</strong> • ${tm.classCount} lớp • ${tm.teacherWithSlotsCount} GV • ${tm.slotCount} tiết (${fmtTime(tm.updatedAt)})${histHtml}`
       : '⚠️ Chưa đồng bộ TKB tuần lên Form — hãy bấm nút bên dưới để GV chọn tiết nhanh theo TKB.';
 
     return `
@@ -1360,6 +1379,7 @@
         <h4>⚡ Đồng bộ Danh sách GV, Lớp &amp; TKB tuần lên Form</h4>
         <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT).</div>
         <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">🔄 Đồng bộ GV, Lớp &amp; TKB tuần lên Form</button>
+        <p style="margin:6px 0 0;font-size:11.8px;color:#475569;">Muốn bổ sung TKB các tuần trước: chỉ cần chọn phiên TKB cũ ở thanh chọn phía trên rồi bấm <strong>Đồng bộ</strong> — hệ thống tự lưu thêm đúng mốc tuần cũ (không ghi đè tuần mới).</p>
       </div>
 
       <div class="sl-cfg-card">
@@ -1422,6 +1442,7 @@
         st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
         if (res.formKey) st.formKey = res.formKey;
         if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
+        if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
         saveCache();
         if (global.showAppToast) global.showAppToast(`✅ Đã đồng bộ ${st.teacherCount} GV (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT), ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB!`);
         renderModalBody();
