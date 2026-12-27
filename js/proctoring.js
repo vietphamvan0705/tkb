@@ -672,11 +672,13 @@
     );
     const periods = [];
     const subOutPeriods = [];
+    const makeupPeriods = [];
     if (absentSession) {
       const totalRows = Math.max(sessRows.length, 5);
       for (let r = 0; r < totalRows; r++) periods.push(r + 1);
-      return { matched: true, periodCount: periods.length, periods, absentSession: true, subOutPeriods };
+      return { matched: true, periodCount: periods.length, periods, absentSession: true, subOutPeriods, makeupPeriods };
     }
+    const isMakeupEntry = (e) => Boolean(e && String(e.changeTag || '').toLowerCase().includes('bù'));
     for (let r = 0; r < sessRows.length; r++) {
       const isSubOut = Boolean(
         subAdj && teacherObj && subAdj.absentTeacherPeriods &&
@@ -689,12 +691,21 @@
       }
       const cell = (sessRows[r] && sessRows[r][idx.dayIdx]) || [];
       if (!Array.isArray(cell) || cell.length === 0) continue;
+      // Không lọc bỏ tiết Học bù theo khối thi vì đây là lịch dạy bù xếp tay cần cảnh báo rõ
       const activeEntries = examGrades.length
-        ? cell.filter((e) => !entryMatchesExamGrades(e, examGrades))
+        ? cell.filter((e) => isMakeupEntry(e) || !entryMatchesExamGrades(e, examGrades))
         : cell;
-      if (activeEntries.length > 0) periods.push(r + 1);
+      if (activeEntries.length > 0) {
+        periods.push(r + 1);
+        activeEntries.forEach((e) => {
+          if (isMakeupEntry(e)) {
+            const clsTxt = Array.isArray(e.students) ? e.students.join(', ') : String(e.students || '');
+            makeupPeriods.push({ period: r + 1, className: clsTxt, subject: String(e.subject || '') });
+          }
+        });
+      }
     }
-    return { matched: true, periodCount: periods.length, periods, absentSession: false, subOutPeriods };
+    return { matched: true, periodCount: periods.length, periods, absentSession: false, subOutPeriods, makeupPeriods };
   }
 
   function getSlotWorkWindow(slot, cfgInput) {
@@ -5932,18 +5943,22 @@
             }
             if (hit.length) seLabels.push(`${seTag}:${hit.join(',')}`);
           });
+          const mkListSe = (tkbInfo && Array.isArray(tkbInfo.makeupPeriods)) ? tkbInfo.makeupPeriods : [];
+          const hasMkSe = mkListSe.length > 0;
+          const mkTipSe = hasMkSe ? ` • 📚 Học bù: ${mkListSe.map((m) => `T${m.period}${m.className ? ` ${m.className}` : ''}`).join(', ')}` : '';
           if (!seLabels.length) {
             if (getSlotHardExemptSet(slot.id).has(t.name)) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">Nghỉ</td>`;
+            if (hasMkSe) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#ffedd5;font-weight:700;" title="${esc(`Học bù: ${mkListSe.map((m) => `T${m.period}${m.className ? ` ${m.className}` : ''}`).join(', ')}`)}">${isDenseMatrix ? `📚${tkbInfo.periodCount}t` : `📚 Học bù (${tkbInfo.periodCount}t)`}</td>`;
             if (tkbInfo.matched && tkbInfo.periodCount > 0) return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#fff7ed;">${isDenseMatrix ? `${tkbInfo.periodCount}t` : `Có ${tkbInfo.periodCount}t TKB`}</td>`;
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;">—</td>`;
           }
           dutyCount += 1;
           if (!isSlotIgnoreQuota(slot)) quotaDutyCount += 1;
           const allTxt = seLabels.join(isDenseMatrix ? '\n' : ' • ');
-          const bgM = isOverlap ? '#fef2f2' : '#f5f3ff';
-          const fgM = isOverlap ? '#b91c1c' : '#5b21b6';
-          const bdM = isOverlap ? '#fca5a5' : '#c4b5fd';
-          return `<td style="${tdPad}text-align:center;background:${bgM};"><div style="padding:2px 3px;font-size:${pillFont};line-height:1.2;font-weight:700;color:${fgM};border:1px solid ${bdM};border-radius:5px;background:#fff;white-space:pre-line;word-break:break-word;" title="${esc(seLabels.join(' • '))}">${esc(allTxt)}${isOverlap ? ' ⚠️' : ''}</div></td>`;
+          const bgM = isOverlap ? '#fef2f2' : (hasMkSe ? '#ffedd5' : '#f5f3ff');
+          const fgM = isOverlap ? '#b91c1c' : (hasMkSe ? '#9a3412' : '#5b21b6');
+          const bdM = isOverlap ? '#fca5a5' : (hasMkSe ? '#d97706' : '#c4b5fd');
+          return `<td style="${tdPad}text-align:center;background:${bgM};"><div style="padding:2px 3px;font-size:${pillFont};line-height:1.2;font-weight:700;color:${fgM};border:1px solid ${bdM};border-radius:5px;background:#fff;white-space:pre-line;word-break:break-word;" title="${esc(seLabels.join(' • ') + mkTipSe)}">${esc(allTxt)}${isOverlap ? ' ⚠️' : ''}${hasMkSe ? ' 📚' : ''}</div></td>`;
         }
         sRooms.forEach((rm) => {
           const pair = (data.rooms && data.rooms[rm]) || [];
@@ -5960,9 +5975,15 @@
           }
         }
 
+        const mkListRm = (tkbInfo && Array.isArray(tkbInfo.makeupPeriods)) ? tkbInfo.makeupPeriods : [];
+        const hasMkRm = mkListRm.length > 0;
+        const mkTipRm = hasMkRm ? `📚 Học bù: ${mkListRm.map((m) => `T${m.period}${m.className ? ` ${m.className}` : ''}`).join(', ')}` : '';
         if (!roles.length) {
           if (getSlotHardExemptSet(slot.id).has(t.name)) {
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#94a3b8;background:#f8fafc;">Nghỉ</td>`;
+          }
+          if (hasMkRm) {
+            return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#ffedd5;font-weight:700;" title="${esc(mkTipRm)}">${isDenseMatrix ? `📚${tkbInfo.periodCount}t` : `📚 Học bù (${tkbInfo.periodCount}t)`}</td>`;
           }
           if (tkbInfo.matched && tkbInfo.periodCount > 0) {
             return `<td style="${tdPad}text-align:center;font-size:${mutedFont};color:#9a3412;background:#fff7ed;">${isDenseMatrix ? `${tkbInfo.periodCount}t` : `Có ${tkbInfo.periodCount}t TKB`}</td>`;
@@ -5977,15 +5998,20 @@
         const subjEv = evaluateTeacherSubjectConflict(t, slot, cfg);
         const isStrictSubj = subjEv.strictBlocked;
         const isPreferSubj = subjEv.matched && !subjEv.strictBlocked;
-        const bg = (dupInSlot || isOverlap || isStrictSubj) ? '#fef2f2' : (isPreferSubj ? '#fffbeb' : (firstRole.kind === 'hall' ? '#fffbeb' : '#eff6ff'));
-        const fg = (dupInSlot || isOverlap || isStrictSubj) ? '#b91c1c' : (isPreferSubj ? '#92400e' : (firstRole.kind === 'hall' ? '#92400e' : '#1d4ed8'));
-        const bd = (dupInSlot || isOverlap || isStrictSubj) ? '#fca5a5' : (isPreferSubj ? '#f59e0b' : (firstRole.kind === 'hall' ? '#fcd34d' : '#bfdbfe'));
+        const bg = (dupInSlot || isOverlap || isStrictSubj) ? '#fef2f2' : (hasMkRm ? '#ffedd5' : (isPreferSubj ? '#fffbeb' : (firstRole.kind === 'hall' ? '#fffbeb' : '#eff6ff')));
+        const fg = (dupInSlot || isOverlap || isStrictSubj) ? '#b91c1c' : (hasMkRm ? '#9a3412' : (isPreferSubj ? '#92400e' : (firstRole.kind === 'hall' ? '#92400e' : '#1d4ed8')));
+        const bd = (dupInSlot || isOverlap || isStrictSubj) ? '#fca5a5' : (hasMkRm ? '#d97706' : (isPreferSubj ? '#f59e0b' : (firstRole.kind === 'hall' ? '#fcd34d' : '#bfdbfe')));
         const subjIcon = isStrictSubj ? ' ⛔' : (isPreferSubj ? ' ⚠️' : '');
-        const btnTip = subjEv.matched ? `${subjEv.reason} — Click để đổi nhanh vị trí này` : 'Click để đổi nhanh vị trí này';
+        const mkIcon = hasMkRm ? ' 📚' : '';
+        const btnTipParts = [];
+        if (subjEv.matched) btnTipParts.push(subjEv.reason);
+        if (mkTipRm) btnTipParts.push(mkTipRm);
+        btnTipParts.push('Click để đổi nhanh vị trí này');
+        const btnTip = btnTipParts.join(' — ');
         return `
           <td style="${tdPad}text-align:center;background:${bg};">
             <button type="button" class="btn btn-sm btn-ghost proc-quick-swap-btn" data-slot="${esc(slot.id)}" data-kind="${firstRole.kind}" data-room="${esc(firstRole.rm)}" data-pos="${firstRole.pos}" data-val="${esc(t.name)}" title="${esc(btnTip)}" style="width:100%;padding:2px 3px;font-size:${pillFont};line-height:1.2;font-weight:700;color:${fg};border:1px solid ${bd};border-radius:5px;background:#fff;white-space:normal;word-break:break-word;">
-              ${esc(roles.map((r) => r.label).join(', '))}${isOverlap ? ' ⚠️' : ''}${subjIcon}
+              ${esc(roles.map((r) => r.label).join(', '))}${isOverlap ? ' ⚠️' : ''}${subjIcon}${mkIcon}
             </button>
           </td>
         `;
@@ -6529,6 +6555,10 @@
           const tkbTag = (info && info.matched)
             ? (info.periodCount === 0 ? ' [Trống buổi]' : ` [Có ${info.periodCount}t]`)
             : '';
+          const mkList = (info && Array.isArray(info.makeupPeriods)) ? info.makeupPeriods : [];
+          const mkTag = mkList.length
+            ? ` [📚 Học bù: ${mkList.map((m) => `T${m.period}${m.className ? `-${m.className}` : ''}`).join(', ')}]`
+            : '';
           const subjEv = evaluateTeacherSubjectConflict(t, activeConflictSlot, cfg);
           const subjTag = subjEv.strictBlocked ? ' [⛔ Cấm môn]' : (subjEv.matched ? ' [⚠️ Trùng môn]' : '');
           const wlInfo = webLeaveMapForSlot.get(t.name);
@@ -6536,7 +6566,7 @@
           const posArr = slotPosMap.get(t.name) || [];
           const otherPos = posArr.find((p) => !(p.kind === curKind && p.rm === (curRm || '') && p.pos === curPos));
           const dupTag = otherPos ? ` [Đang ở ${otherPos.label}]` : '';
-          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + wlTag + tkbTag + subjTag + dupTag)}</option>`;
+          return `<option value="${esc(t.name)}" title="${esc(t.displayName)}"${t.name === selectedName ? ' selected' : ''}>${esc(t.name + wlTag + mkTag + tkbTag + subjTag + dupTag)}</option>`;
         }).join('');
 
       const dupTeachers = Array.from(slotCounts.entries())
@@ -6567,6 +6597,9 @@
           return 'padding:4px 6px;font-size:12px;border-color:#f59e0b;background:#fffbeb;color:#92400e;';
         }
         const tkb = tkbMap.get(tName);
+        if (tkb && Array.isArray(tkb.makeupPeriods) && tkb.makeupPeriods.length > 0) {
+          return 'padding:4px 6px;font-size:12px;border-color:#d97706;background:#ffedd5;color:#9a3412;font-weight:700;';
+        }
         if (cfg.tkbFreeMode !== 'off' && tkb && tkb.matched && tkb.periodCount > 0) {
           return 'padding:4px 6px;font-size:12px;border-color:#fb923c;background:#fff7ed;color:#9a3412;';
         }
@@ -8387,11 +8420,15 @@
               const rowStyleExtra = isHardExempt
                 ? 'opacity:0.6;background:#fef2f2;cursor:not-allowed;'
                 : (isAutoFilled ? 'background:#fffbeb;border:1px solid #fde68a;cursor:pointer;' : 'cursor:pointer;');
+              const mkModalList = (tkb && Array.isArray(tkb.makeupPeriods)) ? tkb.makeupPeriods : [];
+              const mkModalBadge = mkModalList.length
+                ? ` <span style="padding:1px 6px;border-radius:999px;background:#ffedd5;color:#9a3412;border:1px solid #d97706;font-size:10px;font-weight:700;" title="${esc(`Lịch Học bù: ${mkModalList.map((m) => `T${m.period}${m.className ? ` ${m.className}` : ''}${m.subject ? ` (${m.subject})` : ''}`).join(', ')}`)}">📚 Học bù: ${esc(mkModalList.map((m) => `T${m.period}${m.className ? `-${m.className}` : ''}`).join(', '))}</span>`
+                : '';
               return `
                 <label class="proc-sb-row" data-hard-exempt="${isHardExempt ? '1' : '0'}" data-free-tkb="${isFreeTkb ? '1' : '0'}" data-free-work="${isFreeWork ? '1' : '0'}" data-same-subj="${subjEv.matched ? '1' : '0'}" data-hay="${esc(stripAccents(t.displayName + ' ' + t.dept + ' ' + (subjEv.reason || '')))}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:6px;font-size:12.5px;${rowStyleExtra}">
                   <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <input type="checkbox" class="proc-sb-chk" value="${esc(t.name)}" ${isSelected ? 'checked' : ''} ${isHardExempt ? 'disabled' : ''} style="accent-color:#059669;" />
-                    <span><strong>${esc(t.displayName)}</strong>${exBadge}${fillBadge}${t.dept ? ` <span style="color:#64748b;font-size:11.5px;">(${esc(t.dept)})</span>` : ''}</span>
+                    <span><strong>${esc(t.displayName)}</strong>${exBadge}${fillBadge}${mkModalBadge}${t.dept ? ` <span style="color:#64748b;font-size:11.5px;">(${esc(t.dept)})</span>` : ''}</span>
                     ${subjBadge}
                   </span>
                   <span style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">${manualFillBtn}${tkbTag}</span>
@@ -9061,14 +9098,7 @@
         const blindDetails = (st.details || []).map((d) => {
           const s = stripBuoiFromDetail(d);
           const cutIdx = s.lastIndexOf(': ');
-          if (cutIdx !== -1) {
-            const rolePart = s.slice(cutIdx + 2);
-            const hasHall = /Hành lang|CBGS/i.test(rolePart);
-            const hallLbl = cfg.moet2026 ? 'CBGS' : 'Hành lang';
-            const left = formatSubjInDetail(s.slice(0, cutIdx));
-            return hasHall ? `${left} [${hallLbl}]` : left;
-          }
-          return formatSubjInDetail(s);
+          return formatSubjInDetail(cutIdx !== -1 ? s.slice(0, cutIdx) : s);
         });
         return `Kính gửi thầy/cô ${st.teacher.displayName},\nNhà trường thông báo lịch triệu tập coi thi "${cfg.examTitle}":\n- Tổng số buổi: ${st.total} buổi\n- Thời gian có mặt:\n  + ${blindDetails.join('\n  + ')}\n(Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề). Trân trọng!`;
       }
@@ -13084,8 +13114,10 @@
         const overMax = overBy > 0 ? (100000 + (overBy - 1) * 45000 + getDeficitFlexAdjust(t)) : 0;
         const tkb = getTeacherSlotTeachingCount(t, slot);
         const ovInfo = pState.workMode === 'tkb' ? getSlotOverlapPeriods(t, slot) : { matched: false, overlapPeriods: [] };
-        const hasRealOverlap = cfg.tkbFreeMode !== 'off' && ovInfo.matched && ovInfo.overlapPeriods.length > 0;
-        const hasOffHourTkb = cfg.tkbFreeMode !== 'off' && !hasRealOverlap && tkb.matched && tkb.periodCount > 0;
+        const allowMakeupInAuto = Boolean($('chkProcAllowMakeupInAuto') && $('chkProcAllowMakeupInAuto').checked);
+        const isMakeupOnly = Boolean(tkb && tkb.matched && Array.isArray(tkb.makeupPeriods) && tkb.makeupPeriods.length > 0 && tkb.periodCount === tkb.makeupPeriods.length);
+        const hasRealOverlap = cfg.tkbFreeMode !== 'off' && ovInfo.matched && ovInfo.overlapPeriods.length > 0 && !(allowMakeupInAuto && isMakeupOnly);
+        const hasOffHourTkb = cfg.tkbFreeMode !== 'off' && !hasRealOverlap && tkb.matched && tkb.periodCount > 0 && !(allowMakeupInAuto && isMakeupOnly);
         const isTkbBusy = hasRealOverlap;
         // 5 bậc ưu tiên cứng:
         // Bậc 0 (-5M): Đã cố định GT Hành lang buổi này
@@ -14546,7 +14578,9 @@
           const ownClassPenalty = (cfg.avoidOwnClass && normRoom && t.classes && t.classes.has(normRoom)) ? 95000 : 0;
           const tkb = getTeacherSlotTeachingCount(t, slot);
           const ovInfo = pState.workMode === 'tkb' ? getSlotOverlapPeriods(t, slot) : { overlapPeriods: [] };
-          const tkbPenalty = (pState.workMode === 'tkb' && tkb.matched && tkb.periodCount > 0)
+          const allowMakeupInAutoS = Boolean($('chkProcAllowMakeupInAuto') && $('chkProcAllowMakeupInAuto').checked);
+          const isMakeupOnlyS = Boolean(tkb && tkb.matched && Array.isArray(tkb.makeupPeriods) && tkb.makeupPeriods.length > 0 && tkb.periodCount === tkb.makeupPeriods.length);
+          const tkbPenalty = (pState.workMode === 'tkb' && tkb.matched && tkb.periodCount > 0 && !(allowMakeupInAutoS && isMakeupOnlyS))
             ? (ovInfo.overlapPeriods.length === 0 ? 4000 : (20000 + ovInfo.overlapPeriods.length * 3000))
             : 0;
           const sameDayBothPen = (cfg.avoidBothSessionsSameDay && otherSessionSameDaySet.has(t.name)) ? 6500 : 0;
@@ -15428,7 +15462,56 @@
       });
     });
 
-    return { issues, overlapTeacherSlotMap, pendingTkbCount, webLeaveConflictCount };
+    // Cảnh báo GV đang được phân công coi thi nhưng trùng tiết Học bù / Dạy bù
+    let makeupConflictCount = 0;
+    const sortedForMk = sortExamSlotsChronologically(pState.slots);
+    sortedForMk.forEach((slot, sIdx) => {
+      if (!slot || slot.tkbSessionId === '__pending_tkb__') return;
+      const data = pState.assignments[slot.id];
+      const mkHits = new Map();
+      const addMkHit = (tName, posLabel) => {
+        if (!tName) return;
+        const tObj = catalogMap.get(tName);
+        if (!tObj) return;
+        const info = getTeacherSlotTeachingCount(tObj, slot);
+        if (!info || !Array.isArray(info.makeupPeriods) || !info.makeupPeriods.length) return;
+        if (!mkHits.has(tName)) mkHits.set(tName, { pos: new Set(), mks: info.makeupPeriods });
+        mkHits.get(tName).pos.add(posLabel);
+      };
+      if (data) {
+        const sRooms = getRoomsForSlot(slot);
+        const sGtPer = getProctorsPerRoomForSlot(slot, cfg);
+        const sHallLim = getHallCountForSlot(slot, cfg);
+        if (Array.isArray(data.subExams) && data.subExams.length >= 2) {
+          data.subExams.forEach((se, k) => {
+            sRooms.forEach((rm) => {
+              const pair = (se.rooms && se.rooms[rm]) || [];
+              for (let p = 0; p < sGtPer; p++) addMkHit(pair[p], `C${k + 1}:${rm}`);
+            });
+            (se.hall || []).slice(0, sHallLim).forEach((hn) => addMkHit(hn, `C${k + 1}:HL`));
+          });
+        } else {
+          sRooms.forEach((rm) => {
+            const pair = (data.rooms && data.rooms[rm]) || [];
+            for (let p = 0; p < sGtPer; p++) addMkHit(pair[p], rm);
+          });
+          (data.hall || []).slice(0, sHallLim).forEach((hn) => addMkHit(hn, 'Hành lang'));
+        }
+      } else if (pState.slotBusyMap && Array.isArray(pState.slotBusyMap[slot.id])) {
+        const busySet = new Set(pState.slotBusyMap[slot.id]);
+        enabled.forEach((t) => {
+          if (!busySet.has(t.name)) addMkHit(t.name, 'DS phân bổ buổi');
+        });
+      }
+      mkHits.forEach(({ pos, mks }, tName) => {
+        const disp = catalogMap.get(tName) ? catalogMap.get(tName).displayName : tName;
+        const mkDesc = mks.map((m) => `T${m.period}${m.className ? ` ${m.className}` : ''}${m.subject ? ` (${m.subject})` : ''}`).join(', ');
+        issues.push(`📚 [Trùng Học bù] Buổi ${sIdx + 1} (${slot.date} ${slot.session}): ${disp} đang xếp ở ${Array.from(pos).join(', ')} nhưng có lịch Học bù: ${mkDesc}.`);
+        makeupConflictCount++;
+      });
+    });
+
+    return { issues, overlapTeacherSlotMap, pendingTkbCount, webLeaveConflictCount, makeupConflictCount };
   }
 
   function updateAuditBadge(issueCount) {
@@ -16874,7 +16957,7 @@
             dateStr,
             session: sessionTxt,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: (hideRooms && isFixedH) ? `${subjWithGrade} [${hallRoleName} cố định]` : subjWithGrade,
+            subject: subjWithGrade,
             role: isFixedH
               ? (cfg.moet2026 ? 'Cán bộ giám sát (cố định)' : 'Hành lang (cố định)')
               : 'Coi buổi này (chưa xếp phòng)'
@@ -16916,7 +16999,7 @@
             dateStr,
             session: sessionTxt,
             time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-            subject: (hideRooms && hallSubs.length) ? `${subjWithGrade} [${hallSubs.join(', ')}]` : subjWithGrade,
+            subject: subjWithGrade,
             role: subParts.join(' • ')
           });
         }
@@ -16946,7 +17029,7 @@
           dateStr,
           session: sessionTxt,
           time: `${et.issueTime || et.startTime} → ${et.collectTime || ''}`,
-          subject: (hideRooms && isHallOnly) ? `${subjWithGrade} [${hallRoleName}]` : subjWithGrade,
+          subject: subjWithGrade,
           role: roles.join(', ')
         });
       }
@@ -17043,10 +17126,16 @@
 
     const bodyH = rowLayouts.length ? rowLayouts.reduce((acc, x) => acc + x.h, 0) : baseRowH;
     const footerFont = 'italic 13px "Segoe UI", Arial, sans-serif';
-    const footerText = hideRooms
-      ? 'Lưu ý: Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề. Thầy/Cô vui lòng có mặt đúng giờ.'
-      : 'Lưu ý: Thầy/Cô vui lòng có mặt tại phòng Hội đồng đúng giờ theo lịch coi thi.';
-    const footerLines = wrapLines(footerText, W - padX * 2, footerFont);
+    const footerRawLines = hideRooms
+      ? [
+          'Lưu ý: Phòng thi cụ thể sẽ bốc thăm tại phòng Hội đồng trước giờ phát đề.',
+          'Thầy/Cô vui lòng có mặt đúng giờ.'
+        ]
+      : ['Lưu ý: Thầy/Cô vui lòng có mặt tại phòng Hội đồng đúng giờ theo lịch coi thi.'];
+    const footerLines = [];
+    footerRawLines.forEach((rawLn) => {
+      wrapLines(rawLn, W - padX * 2, footerFont).forEach((ln) => footerLines.push(ln));
+    });
     const footerLineH = 19;
     const dynFooterH = Math.max(footerH, footerLines.length * footerLineH + 26);
     const H = headerH + tableHeadH + bodyH + dynFooterH;

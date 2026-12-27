@@ -1119,6 +1119,8 @@
       if (els.auditDutySection) els.auditDutySection.style.display = 'none';
       if (els.substituteSection) els.substituteSection.style.display = 'none';
       if (els.proctoringSection) els.proctoringSection.style.display = 'none';
+      const repSecU = document.getElementById('reportsUtilitiesSection');
+      if (repSecU) repSecU.style.display = 'none';
       setActiveMainNavTab(state.fetData ? 'export' : 'data');
     }
     if (!state.fetData) {
@@ -15408,7 +15410,7 @@
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.mainTab;
-        if (tab !== 'data' && tab !== 'proctoring' && !state.fetData) {
+        if (tab !== 'data' && tab !== 'proctoring' && tab !== 'reports' && !state.fetData) {
           openQuickLoadTkbModal(() => {
             if (state.fetData) {
               btn.click();
@@ -15420,7 +15422,15 @@
         if (els.auditDutySection) els.auditDutySection.style.display = 'none';
         if (els.substituteSection) els.substituteSection.style.display = 'none';
         if (els.proctoringSection) els.proctoringSection.style.display = 'none';
-        if (tab === 'data') {
+        const repSec = document.getElementById('reportsUtilitiesSection');
+        if (repSec) repSec.style.display = 'none';
+        if (tab === 'reports') {
+          closeInlineSendCenterIfOpen();
+          els.heroLanding.style.display = 'none';
+          els.workspace.classList.remove('active');
+          if (repSec) repSec.style.display = 'block';
+          setActiveMainNavTab('reports');
+        } else if (tab === 'data') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'flex';
           els.workspace.classList.remove('active');

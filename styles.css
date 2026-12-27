@@ -2461,7 +2461,7 @@ details.acc-card[open] summary {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 5px;
   margin-left: auto;
   min-width: 0;
   flex: 1;
@@ -2474,32 +2474,37 @@ details.acc-card[open] summary {
 .sess-topbar-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
+  max-width: 100%;
   flex: 0 1 auto;
+  overflow: hidden;
 }
 
 .sess-topbar-label {
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   color: #fef08a;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sess-topbar-select {
-  max-width: 250px;
-  min-width: 130px;
-  padding: 5px 10px;
+  max-width: 210px;
+  min-width: 0;
+  width: 100%;
+  padding: 4px 8px;
   border-radius: 9px;
   border: 1px solid #facc15;
   background: #ffffff;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   color: #1e3a8a;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sess-topbar-select option {
@@ -7211,6 +7216,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   width: 100%;
   max-width: 980px;
   max-height: 90vh;
+  box-sizing: border-box;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 14px;
@@ -7258,8 +7265,11 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   flex-shrink: 0;
 }
 .mr-body {
+  width: 100%;
+  box-sizing: border-box;
   padding: 14px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -7269,6 +7279,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
 }
 .mr-preset-btn {
   padding: 6px 12px;
@@ -7279,6 +7291,9 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  box-sizing: border-box;
+  min-width: 0;
+  text-align: center;
 }
 .mr-preset-btn.active {
   background: #1d4ed8;
@@ -7295,11 +7310,16 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
 }
 .mr-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   font-size: 12px;
   font-weight: 700;
   color: #334155;
@@ -7307,6 +7327,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
 .mr-field input,
 .mr-field select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
   padding: 7px 9px;
   border: 1px solid #cbd5e1;
@@ -7314,6 +7336,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   background: #ffffff;
   color: #0f172a;
   font-size: 13px;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .mr-check-row {
   display: inline-flex;
@@ -7458,6 +7482,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
 
 /* ==================== BẢNG KIỂM CHỐT TKB CUỐI TUẦN & GỬI NHẮC 1 CHẠM ==================== */
 .thc-wkcheck-card {
+  width: 100%;
+  box-sizing: border-box;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   background: #ffffff;
@@ -7509,6 +7535,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   padding: 8px 10px;
 }
 .thc-wkcheck-row {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -7557,6 +7585,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   text-wrap: pretty;
 }
 .thc-sub-item-row {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7614,6 +7644,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
 
 /* ==================== THẺ LỊCH COI THI CÁ NHÂN TRONG TAB CÁ NHÂN ==================== */
 .thc-pexam-card {
+  width: 100%;
+  box-sizing: border-box;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   background: #ffffff;
@@ -7635,6 +7667,8 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   padding: 8px 10px;
 }
 .thc-pexam-item {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
