@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v145';
+  const WEB_UI_VERSION = 'v146';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -522,6 +522,16 @@
         await forceHardReload();
       });
       topCenter.appendChild(reloadBtn);
+    }
+    if (topCenter && !document.getElementById('btnMobileTopLeave')) {
+      const lvBtn = document.createElement('button');
+      lvBtn.type = 'button';
+      lvBtn.id = 'btnMobileTopLeave';
+      lvBtn.className = 'btn btn-sm btn-soft mp-leave-top-btn';
+      lvBtn.title = 'Xem & xử lý đơn báo nghỉ giáo viên';
+      lvBtn.innerHTML = '<span>📝 Báo nghỉ GV</span><span class="mp-leave-top-badge" id="btnMobileTopLeaveBadge" style="display:none;">0</span>';
+      lvBtn.addEventListener('click', openLeaveManagerModal);
+      topCenter.appendChild(lvBtn);
     }
     if (topCenter && !document.getElementById('btnMobileMoreTop')) {
       const moreBtn = document.createElement('button');
@@ -3165,6 +3175,11 @@
     if (topBadge) {
       topBadge.textContent = String(n);
       topBadge.style.display = n > 0 ? 'inline-flex' : 'none';
+    }
+    const mobTopBadge = document.getElementById('btnMobileTopLeaveBadge');
+    if (mobTopBadge) {
+      mobTopBadge.textContent = String(n);
+      mobTopBadge.style.display = n > 0 ? 'inline-flex' : 'none';
     }
     if (global.TodaySummary && typeof global.TodaySummary.refresh === 'function') {
       try { global.TodaySummary.refresh(); } catch (_) {}
