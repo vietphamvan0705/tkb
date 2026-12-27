@@ -2761,6 +2761,25 @@ body:not(.is-mobile-ui) .main-nav-tab {
   white-space: nowrap;
 }
 
+/* Lưới thẻ tab Báo cáo & Tiện ích: luôn chia đều (4x1 trên màn rộng, 2x2 trên laptop, 1 cột trên điện thoại) */
+.reports-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 1280px) {
+  .reports-cards-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .reports-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .main-nav-tabs::-webkit-scrollbar {
   display: none;
 }
