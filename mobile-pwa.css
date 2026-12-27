@@ -6948,6 +6948,32 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap !important;
     min-width: 0 !important;
   }
+  .studio-toolbar #quickApplySubWrap {
+    order: 4 !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 4px 10px !important;
+    border-radius: 9px !important;
+    font-size: 12px !important;
+    background: #f0f9ff !important;
+    border: 1px solid #93c5fd !important;
+    color: #0369a1 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .studio-toolbar #quickApplySubWrap > span {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
   .studio-toolbar #btnToggleTkbTodayHighlight {
     order: 3 !important;
     grid-column: span 2 !important;
