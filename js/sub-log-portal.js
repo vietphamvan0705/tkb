@@ -108,7 +108,7 @@
 
   function catLabel(cat) {
     if (cat === 'absent_only') return 'Nghỉ dạy';
-    if (cat === 'swap_subject') return 'Thay môn / Đổi giờ';
+    if (cat === 'swap_subject') return 'Thay môn';
     return 'Công tác, nghỉ có chế độ tính giờ dạy';
   }
 
@@ -536,8 +536,11 @@
       }
     });
 
-    return Array.from(map.values()).sort((a, b) =>
-      (b.subPaid - a.subPaid) || a.displayName.localeCompare(b.displayName, 'vi')
+    return Array.from(map.values()).map((r) => Object.assign({}, r, {
+      totalPayable: r.subPaid + r.subSwap,
+      absDeduct: r.absSwap + r.absOnly
+    })).sort((a, b) =>
+      (b.totalPayable - a.totalPayable) || (b.absDeduct - a.absDeduct) || a.displayName.localeCompare(b.displayName, 'vi')
     );
   }
 
@@ -564,7 +567,7 @@
       ['Ngày/tháng/năm', 'Thứ', 'Buổi', 'Tiết', 'Lớp', 'GV nghỉ dạy', 'Môn nghỉ', 'GV dạy thay', 'Môn thay', 'Ghi chú']
     ];
     valid.forEach((e) => {
-      const noteParts = [e.categoryLabel || catLabel(e.category)];
+      const noteParts = [catLabel(e.category)];
       if (e.note) noteParts.push(e.note);
       detailRows.push([
         fmtDdMmYyyy(e.date),
@@ -580,21 +583,21 @@
       ]);
     });
 
-    // Sheet 2: Tổng hợp theo GV (tính giờ dạy thay / đổi giờ / nghỉ dạy)
+    // Sheet 2: Tổng hợp theo GV (Tính giờ dạy thay = Cùng môn công tác + Thay môn; Trừ tiến độ = Bị thay môn khác + Nghỉ dạy)
     const sumList = computeTeacherSummary(valid);
     const sumRows = [
       ['SỞ GD&ĐT PHÚ THỌ', '', '', '', '', '', '', ''],
       ['TRƯỜNG THPT SÁNG SƠN', '', '', '', '', '', '', ''],
-      ['BẢNG TỔNG HỢP SỐ TIẾT DẠY THAY, ĐỔI GIỜ THEO GIÁO VIÊN', '', '', '', '', '', '', ''],
+      ['BẢNG TỔNG HỢP TIẾT DẠY THAY, THAY MÔN & TRỪ TIẾN ĐỘ THEO GIÁO VIÊN', '', '', '', '', '', '', ''],
       [rangeLabel, '', '', '', '', '', '', ''],
-      ['STT', 'Họ và tên Giáo viên', 'Tổ CM', 'Dạy thay tính giờ', 'Đổi giờ / Thay môn (dạy)', 'Nghỉ chế độ (được thay)', 'Nghỉ đổi giờ', 'Nghỉ không người thay']
+      ['STT', 'Họ và tên Giáo viên', 'Tổ CM', 'Dạy thay cùng môn', 'Dạy thay khác môn (Thay môn)', 'Tổng tiết tính giờ (+)', 'Nghỉ công tác / chế độ', 'Tiết trừ tiến độ (-)']
     ];
-    let tSP = 0, tSS = 0, tAP = 0, tAS = 0, tAO = 0;
+    let tSP = 0, tSS = 0, tPay = 0, tAP = 0, tDed = 0;
     sumList.forEach((r, idx) => {
-      tSP += r.subPaid; tSS += r.subSwap; tAP += r.absPaid; tAS += r.absSwap; tAO += r.absOnly;
-      sumRows.push([idx + 1, r.displayName, r.dept || '', r.subPaid, r.subSwap, r.absPaid, r.absSwap, r.absOnly]);
+      tSP += r.subPaid; tSS += r.subSwap; tPay += r.totalPayable; tAP += r.absPaid; tDed += r.absDeduct;
+      sumRows.push([idx + 1, r.displayName, r.dept || '', r.subPaid, r.subSwap, r.totalPayable, r.absPaid, r.absDeduct]);
     });
-    sumRows.push(['', 'TỔNG CỘNG', `${sumList.length} GV`, tSP, tSS, tAP, tAS, tAO]);
+    sumRows.push(['', 'TỔNG CỘNG', `${sumList.length} GV`, tSP, tSS, tPay, tAP, tDed]);
 
     const blob = global.XlsxHelper.buildMultiSheetXlsxBlob([
       {
@@ -768,7 +771,7 @@
             + `<td>${esc(e.absentSubject || '')}</td>`
             + `<td>${e.category === 'absent_only' ? '—' : esc(e.subDisplay || e.subTeacher)}</td>`
             + `<td>${e.category === 'absent_only' ? '—' : esc(e.subSubject || '')}</td>`
-            + `<td><span class="sl-pill ${catCls}">${esc(e.categoryLabel || catLabel(e.category))}</span> ${verTag}${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></td>`
+            + `<td><span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span> ${verTag}${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></td>`
             + `<td style="white-space:nowrap;">`
             + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}" title="${e.status === 'verified' ? 'Bỏ duyệt' : 'Duyệt tiết này'}">${e.status === 'verified' ? '↩️' : '✓'}</button>`
             + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}" title="Sửa">✏️</button>`
@@ -786,7 +789,7 @@
           return `<div class="sl-mcard">`
             + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${esc(e.session)} T${e.period} • Lớp ${esc(e.className)}</span>${verTag}</div>`
             + `<div class="sl-mcard-body">${pair}`
-            + `<div class="sl-mcard-meta"><span class="sl-pill ${catCls}">${esc(e.categoryLabel || catLabel(e.category))}</span></div>`
+            + `<div class="sl-mcard-meta"><span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span></div>`
             + (e.note ? `<div class="sl-note-sm">📝 ${esc(e.note)}</div>` : '')
             + `<div class="sl-mcard-foot"><span class="sl-by-sm">👤 ${esc(e.submittedByDisplay || e.submittedBy)}</span>`
             + `<div style="display:flex;gap:6px;">`
@@ -812,16 +815,16 @@
 
       <div class="sl-kpi-grid">
         <div class="sl-kpi is-blue"><span>Tổng tiết</span><strong>${active.length}</strong></div>
-        <div class="sl-kpi is-teal"><span>Tính giờ dạy thay</span><strong>${cPaid}</strong></div>
-        <div class="sl-kpi is-violet"><span>Đổi giờ / Thay môn</span><strong>${cSwap}</strong></div>
+        <div class="sl-kpi is-teal"><span>Cùng môn (công tác)</span><strong>${cPaid}</strong></div>
+        <div class="sl-kpi is-violet"><span>Thay môn (đổi giờ)</span><strong>${cSwap}</strong></div>
         <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
       </div>
 
       <div class="sl-filter-row">
         <select id="selSlCatFilter" class="sl-input">
           <option value="all"${st.catFilter === 'all' ? ' selected' : ''}>Tất cả loại</option>
-          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Công tác, tính giờ dạy</option>
-          <option value="swap_subject"${st.catFilter === 'swap_subject' ? ' selected' : ''}>Đổi giờ / Thay môn</option>
+          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Công tác, nghỉ có chế độ tính giờ dạy</option>
+          <option value="swap_subject"${st.catFilter === 'swap_subject' ? ' selected' : ''}>Thay môn</option>
           <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy (không thay)</option>
         </select>
         <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="🔍 Tìm GV, lớp, môn..." />
@@ -933,31 +936,30 @@
     const toIsoVal = st.sumTo || addDays(fromIso, 5);
     const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
     const sumList = computeTeacherSummary(inRange);
-    let tSP = 0, tSS = 0, tAP = 0, tAS = 0, tAO = 0;
-    sumList.forEach((r) => { tSP += r.subPaid; tSS += r.subSwap; tAP += r.absPaid; tAS += r.absSwap; tAO += r.absOnly; });
+    let tSP = 0, tSS = 0, tPay = 0, tAP = 0, tDed = 0;
+    sumList.forEach((r) => { tSP += r.subPaid; tSS += r.subSwap; tPay += r.totalPayable; tAP += r.absPaid; tDed += r.absDeduct; });
 
     const tableHtml = !sumList.length
       ? '<div class="sl-empty">Chưa có dữ liệu trong khoảng ngày này.</div>'
       : `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
-        + `<th>STT</th><th>Giáo viên</th><th>Tổ CM</th><th>Dạy thay tính giờ</th><th>Đổi giờ / Thay môn</th><th>Nghỉ chế độ</th><th>Nghỉ đổi giờ</th><th>Nghỉ không thay</th>`
+        + `<th>STT</th><th>Giáo viên</th><th>Tổ CM</th><th>Cùng môn</th><th>Thay môn</th><th>Tính giờ (+)</th><th>Nghỉ chế độ</th><th>Trừ tiến độ (-)</th>`
         + `</tr></thead><tbody>`
         + sumList.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="font-weight:700;">${esc(r.displayName)}</td><td>${esc(r.dept || '')}</td>`
-          + `<td style="text-align:center;font-weight:700;color:#0f766e;">${r.subPaid}</td>`
+          + `<td style="text-align:center;color:#0f766e;">${r.subPaid}</td>`
           + `<td style="text-align:center;color:#5b21b6;">${r.subSwap}</td>`
+          + `<td style="text-align:center;font-weight:700;color:#1e40af;background:#eff6ff;">+${r.totalPayable}</td>`
           + `<td style="text-align:center;">${r.absPaid}</td>`
-          + `<td style="text-align:center;">${r.absSwap}</td>`
-          + `<td style="text-align:center;color:#be123c;">${r.absOnly}</td></tr>`).join('')
+          + `<td style="text-align:center;font-weight:700;color:#be123c;">${r.absDeduct > 0 ? '-' + r.absDeduct : '0'}</td></tr>`).join('')
         + `<tr style="background:#eff6ff;font-weight:700;"><td></td><td>TỔNG CỘNG (${sumList.length} GV)</td><td></td>`
         + `<td style="text-align:center;color:#0f766e;">${tSP}</td><td style="text-align:center;color:#5b21b6;">${tSS}</td>`
-        + `<td style="text-align:center;">${tAP}</td><td style="text-align:center;">${tAS}</td><td style="text-align:center;color:#be123c;">${tAO}</td></tr>`
+        + `<td style="text-align:center;color:#1e40af;">+${tPay}</td><td style="text-align:center;">${tAP}</td><td style="text-align:center;color:#be123c;">${tDed > 0 ? '-' + tDed : '0'}</td></tr>`
         + `</tbody></table></div>`
         + `<div class="sl-cards-wrap">`
         + sumList.map((r) => `<div class="sl-mcard"><div class="sl-mcard-head is-paid"><span>${esc(r.displayName)}</span><span>${esc(r.dept || '')}</span></div>`
           + `<div class="sl-mcard-body" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;">`
-          + `<div>Dạy thay tính giờ: <strong style="color:#0f766e;">${r.subPaid}</strong></div>`
-          + `<div>Đổi giờ (dạy): <strong style="color:#5b21b6;">${r.subSwap}</strong></div>`
-          + `<div>Nghỉ chế độ: <strong>${r.absPaid}</strong></div>`
-          + `<div>Nghỉ khác / trống: <strong style="color:#be123c;">${r.absSwap + r.absOnly}</strong></div>`
+          + `<div>Tính giờ (+): <strong style="color:#1e40af;">+${r.totalPayable}</strong> <span style="color:#64748b;">(${r.subPaid} cùng / ${r.subSwap} thay)</span></div>`
+          + `<div>Trừ tiến độ (-): <strong style="color:#be123c;">${r.absDeduct > 0 ? '-' + r.absDeduct : '0'}</strong></div>`
+          + `<div>Nghỉ công tác/chế độ: <strong>${r.absPaid}</strong></div>`
           + `</div></div>`).join('') + `</div>`;
 
     return `

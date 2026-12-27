@@ -465,7 +465,7 @@
       'btnViewVirtualLocations', 'virtualLocCountBadge',
       'btnViewUnusualNames', 'unusualNamesCountBadge',
       'btnOpenMergedEditor', 'mergedActivityCountBadge', 'btnOpenMergedEditorSettings',
-      'btnCopyClipboard', 'btnQuickSavePng', 'btnQuickSaveExcel', 'btnQuickPrintPdf',
+      'btnCopyClipboard', 'btnQuickSavePng', 'btnQuickSaveExcel', 'btnQuickPrintPdf', 'btnQuickExportSmasLbg',
       'btnExportWeeklyPackage',
       'btnExport6SheetsExcel', 'btnExportAllExcel', 'btnExportBatchExcelZip', 'btnExportClassesExcelZip', 'btnExportTeachersExcelZip', 'btnExportCheckedExcelZip',
       'btnExportMasterPosterPng', 'btnPrintAllPdf', 'btnPrintClassesPdf', 'btnPrintTeachersPdf', 'btnPrintCheckedPdf',
@@ -1781,6 +1781,9 @@
     if (els.singleExportSectionLabel) {
       els.singleExportSectionLabel.textContent =
         state.selectedType === 'class' ? 'Xuất riêng (Lớp đang xem)' : 'Xuất riêng (GV đang xem)';
+    }
+    if (els.btnQuickExportSmasLbg) {
+      els.btnQuickExportSmasLbg.style.display = state.selectedType === 'teacher' ? 'inline-flex' : 'none';
     }
 
     window.CanvasRenderer.renderTimetableToCanvas(
@@ -14058,6 +14061,33 @@
     }
     if (els.btnQuickPrintPdf) {
       els.btnQuickPrintPdf.addEventListener('click', printCurrentPdf);
+    }
+    if (els.btnQuickExportSmasLbg) {
+      els.btnQuickExportSmasLbg.addEventListener('click', async () => {
+        if (state.selectedType !== 'teacher') {
+          showToast('Hãy chuyển sang danh sách Giáo viên để xuất Phiếu báo giảng SMAS.', 'warn');
+          return;
+        }
+        const entity = getSelectedEntityObj();
+        if (!entity) {
+          showToast('Chưa chọn giáo viên nào.', 'error');
+          return;
+        }
+        if (!window.ExcelTkbImporter || !window.ExcelTkbImporter.createWorkbook) {
+          showToast('Chưa sẵn sàng mô-đun xuất Excel.', 'error');
+          return;
+        }
+        const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+        const monday = parseMondayDateFromEffective();
+        const dateTag = formatVnDate(monday).replace(/\//g, '-');
+        const cleanFilePart = (s) => String(s || '').replace(/[\\/:*?"<>|_]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const blob = buildSmasLbgWorkbookBlob(entity, monday, adjInfo);
+        const fname = `Phieu bao giang SMAS - ${cleanFilePart(entity.displayName || entity.name)} - ${dateTag}.xlsx`;
+        const dlRes = await window.ZipExporter.triggerBlobDownload(blob, fname);
+        if (dlRes && !dlRes.cancelled && dlRes.ok !== false) {
+          showToast(`✓ Đã xuất Phiếu báo giảng SMAS cho ${entity.displayName || entity.name}!`);
+        }
+      });
     }
     if (els.btnExportWeeklyPackage) {
       els.btnExportWeeklyPackage.addEventListener('click', () => {
