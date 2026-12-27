@@ -6799,10 +6799,11 @@
       const rawStore = localStorage.getItem('tkb_tool_schedules_v2') || '';
       const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1') || '';
       const rawWebLeave = localStorage.getItem('tkb_web_leave_cache_v1') || '';
-      if (!rawStore && !rawWebLeave) return null;
-      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${state.settings.effectiveDate || ''}|${rawStore.length}|${rawDrafts.length}|${rawWebLeave.length}`;
+      const rawSubLogApplied = localStorage.getItem('tkb_sub_log_applied_v1') || '';
+      if (!rawStore && !rawWebLeave && !rawSubLogApplied) return null;
+      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${state.settings.effectiveDate || ''}|${rawStore.length}|${rawDrafts.length}|${rawWebLeave.length}|${rawSubLogApplied.length}`;
       const nowMs = Date.now();
-      if (_subAdjCache && _subAdjCache.key === cacheKey && _subAdjCache.rawStore === rawStore && _subAdjCache.rawDrafts === rawDrafts && _subAdjCache.rawWebLeave === rawWebLeave && (nowMs - _subAdjCache.ts) < 1500) {
+      if (_subAdjCache && _subAdjCache.key === cacheKey && _subAdjCache.rawStore === rawStore && _subAdjCache.rawDrafts === rawDrafts && _subAdjCache.rawWebLeave === rawWebLeave && _subAdjCache.rawSubLogApplied === rawSubLogApplied && (nowMs - _subAdjCache.ts) < 1500) {
         const cachedRes = _subAdjCache.result;
         if (!cachedRes) return null;
         return {
@@ -6866,7 +6867,7 @@
           if (saved && !Array.isArray(saved) && Array.isArray(saved.absences)) absencesList = saved.absences;
         }
       }
-      if (!plan.length && !absencesList.length && !rawWebLeave) return null;
+      if (!plan.length && !absencesList.length && !rawWebLeave && !rawSubLogApplied) return null;
 
       const dayKeys = ['HAI', 'BA', 'TƯ', 'NĂM', 'SÁU', 'BẢY'];
       const mapColToDayKey = (col, colIdx) => {
@@ -7140,6 +7141,70 @@
         }
       });
 
+      // Hợp nhất các tiết đã duyệt & áp lên TKB từ Sổ Dạy thay (SubLogPortal) khớp đúng tuần áp dụng
+      let subLogAppliedCount = 0;
+      if (rawSubLogApplied) {
+        try {
+          const slArr = JSON.parse(rawSubLogApplied);
+          const targetWeekIso2 = getDefaultAuditLeaveWeekIso();
+          const dowToDayKey = { 2: 'HAI', 3: 'BA', 4: 'TƯ', 5: 'NĂM', 6: 'SÁU', 7: 'BẢY' };
+          if (Array.isArray(slArr)) {
+            slArr.forEach((en) => {
+              if (!en || en.status === 'rejected') return;
+              const enWk = parseAnyDateToIso(en.weekStart) || getWeekMondayIsoFromDate(en.date);
+              if (targetWeekIso2 && enWk && enWk !== targetWeekIso2) return;
+              const dKey = dowToDayKey[Number(en.dow || 0)] || '';
+              const sLbl = en.session === 'Chiều' ? 'Chiều' : 'Sáng';
+              const pNum = Number(en.period || 0);
+              if (!dKey || pNum < 1 || pNum > 5 || !en.className) return;
+              const dI = dayKeyToIdx.get(dKey);
+              const sI = sessLblToIdx.get(sLbl);
+              const rI = pNum - 1;
+              const absT = resolveTeacherName(en.absentTeacher || en.absentDisplay || '');
+              if (en.category === 'absent_only') {
+                if (absT && dI != null && sI != null && rI >= 0) {
+                  absentTeacherPeriods.add(`${absT}||${dI}||${sI}||${rI}`);
+                  subLogAppliedCount++;
+                }
+                return;
+              }
+              const toT = resolveTeacherName(en.subTeacher || en.subDisplay || '');
+              if (!toT) return;
+              const isSwap = en.category === 'swap_subject';
+              const hit = records.find((x) => matchCls(x, en.className) && x.day === dKey && x.session === sLbl && x.period === pNum);
+              if (hit) {
+                const prevTeachers = hit.teachers.slice();
+                if (!isSwap && dI != null && sI != null && rI >= 0) {
+                  hit.teachers.forEach((oldT) => absentTeacherPeriods.add(`${oldT}||${dI}||${sI}||${rI}`));
+                }
+                if (isSwap && en.subSubject) hit.subject = en.subSubject;
+                hit.teachers = [toT];
+                hit.changeTag = isSwap ? 'Đổi môn' : 'Dạy thay';
+                hit.changeNote = isSwap
+                  ? `Đổi môn (từ ${prevTeachers.join(', ') || absT})`
+                  : `Thay ${prevTeachers.join(', ') || absT}`;
+                subLogAppliedCount++;
+              } else {
+                records.push({
+                  className: en.className,
+                  classKey: normalizeClsKey(en.className),
+                  origClassName: en.className,
+                  day: dKey,
+                  session: sLbl,
+                  period: pNum,
+                  subject: en.subSubject || en.absentSubject || 'Dạy thay',
+                  room: '',
+                  teachers: [toT],
+                  changeTag: isSwap ? 'Đổi môn' : 'Dạy thay',
+                  changeNote: isSwap ? `Đổi môn (từ ${absT})` : `Thay ${absT}`
+                });
+                subLogAppliedCount++;
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
       const teacherCellsMap = new Map();
       (state.teachersList || []).forEach((t) => {
         teacherCellsMap.set(t.name, state.gridSpec.sessions.map((sess) =>
@@ -7183,12 +7248,12 @@
           placedCount++;
         });
       });
-      if (!plan.length && !absentTeacherSlots.size && !absentTeacherPeriods.size) {
-        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: null };
+      if (!plan.length && !subLogAppliedCount && !absentTeacherSlots.size && !absentTeacherPeriods.size) {
+        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, rawSubLogApplied, ts: nowMs, result: null };
         return null;
       }
       if (placedCount === 0) {
-        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: null };
+        _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, rawSubLogApplied, ts: nowMs, result: null };
         return null;
       }
       const finalRes = {
@@ -7198,15 +7263,21 @@
         absentAllSlots: absentTeacherSlots,
         absentNonProcSlots,
         absentTeacherPeriods,
-        planCount: plan.length
+        planCount: plan.length + subLogAppliedCount
       };
-      _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, ts: nowMs, result: finalRes };
+      _subAdjCache = { key: cacheKey, rawStore, rawDrafts, rawWebLeave, rawSubLogApplied, ts: nowMs, result: finalRes };
       return finalRes;
     } catch (_) {
       return null;
     }
   }
   window.getSubstituteAdjustedTeacherCells = getSubstituteAdjustedTeacherCells;
+  window.addEventListener('tkb-sub-log-applied-changed', () => {
+    _subAdjCache = null;
+    try { syncQuickApplySubToggleUI(); } catch (_) {}
+    try { renderEntitySidebar(); } catch (_) {}
+    try { renderCurrentPreview(); } catch (_) {}
+  });
 
   function buildFreeTeacherTables(dayIdx, sessIdx, periodIdx, filterArg) {
     const sess = state.gridSpec.sessions[sessIdx] || state.gridSpec.sessions[0];
@@ -11140,6 +11211,13 @@
       const day = now.getDay();
       const diff = day === 0 ? 1 : (1 - day);
       d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+    } else {
+      // Đảm bảo luôn neo đúng về Thứ Hai của tuần chứa effectiveDate
+      const wd = d.getDay();
+      const diffToMon = wd === 0 ? -6 : (1 - wd);
+      if (diffToMon !== 0) {
+        d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+      }
     }
     return d;
   }
@@ -11306,7 +11384,9 @@
     const nm = t.displayName || t.name;
     const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
     const weekRangeTxt = `Từ ngày ${formatVnDate(monday)} đến ${formatVnDate(sunday)}`;
-    const tCells = getTeacherEffectiveCells(t, adjInfo);
+    // Đọc qua getOutputTimetable để khớp 100% với bảng TKB đang xem ở Tab 2 (đã ẩn tiết ảo, đúng tùy chọn Dạy thay/Bù & Ẩn tiết)
+    const outTt = (t && t.timetable) ? getOutputTimetable(t.timetable, { showSubChangeTags: false }) : null;
+    const tCells = (outTt && Array.isArray(outTt.cells)) ? outTt.cells : getTeacherEffectiveCells(t, adjInfo);
     const dayNamesVi = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
     const dayNamesEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
