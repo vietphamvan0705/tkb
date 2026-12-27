@@ -994,9 +994,10 @@
             + `<td>${esc(e.absentSubject || '')}</td>`
             + `<td>${e.category === 'absent_only' ? '—' : esc(e.subDisplay || e.subTeacher)}</td>`
             + `<td>${e.category === 'absent_only' ? '—' : esc(e.subSubject || '')}</td>`
-            + `<td><div style="display:flex;flex-wrap:wrap;gap:3px;">`
-            + `<span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span>${lvTag}${verTag}${tkbTag}`
-            + `</div>${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></td>`
+            + `<td><div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start;">`
+            + `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;"><span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span>${verTag}${tkbTag}</div>`
+            + `${lvTag}`
+            + `${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></div></td>`
             + `<td style="white-space:nowrap;">`
             + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}" title="${e.appliedToTkb ? 'Gỡ khỏi TKB tuần' : 'Duyệt & Áp thẳng lên TKB'}">${e.appliedToTkb ? '✓ TKB' : '⚡ TKB'}</button>`
             + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}" title="${e.status === 'verified' ? 'Bỏ duyệt' : 'Duyệt tiết này'}">${e.status === 'verified' ? '↩️' : '✓'}</button>`
@@ -1700,7 +1701,7 @@
       .sl-pill.is-ok { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
       .sl-pill.is-tkb { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
       .sl-pill.is-lv-ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-      .sl-pill.is-lv-muted { background: #f8fafc; border-color: #e2e8f0; color: #64748b; }
+      .sl-pill.is-lv-muted { background: transparent; border: none; color: #64748b; padding: 0; font-size: 11px; font-weight: 600; }
       .sl-pill.is-warn-pers { background: #fff1f2; border-color: #fda4af; color: #be123c; }
       .sl-act-btn.is-applied { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
       .sl-uncov-box { border: 1px solid #bfdbfe; border-radius: 11px; background: #f8fbff; overflow: hidden; }
