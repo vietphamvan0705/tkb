@@ -3866,7 +3866,41 @@
     }
   }
 
+  function preserveProcScroll(fn) {
+    const winX = global.scrollX || 0;
+    const winY = global.scrollY || 0;
+    const sels = ['#procScrollBody', '#proctoringSection', '#procSlotsList', '#procScheduleContainer', '.proc-split-left', '.proc-split-right', '.proc-slots-scroll-wrap'];
+    const saved = [];
+    sels.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (el && (el.scrollTop > 0 || el.scrollLeft > 0)) {
+          saved.push({ sel, top: el.scrollTop, left: el.scrollLeft });
+        }
+      });
+    });
+    const res = fn();
+    const restore = () => {
+      saved.forEach((item) => {
+        const el = document.querySelector(item.sel);
+        if (el) {
+          el.scrollTop = item.top;
+          el.scrollLeft = item.left;
+        }
+      });
+      if ((global.scrollY || 0) !== winY || (global.scrollX || 0) !== winX) {
+        global.scrollTo(winX, winY);
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
+    return res;
+  }
+
   function renderSlotsList() {
+    return preserveProcScroll(renderSlotsListCore);
+  }
+
+  function renderSlotsListCore() {
     syncAddSlotWaveDropdown();
     updateBulkAvoidBySlotBtnBadge();
     const box = $('procSlotsList');
@@ -5961,6 +5995,10 @@
   }
 
   function renderScheduleTable() {
+    return preserveProcScroll(renderScheduleTableCore);
+  }
+
+  function renderScheduleTableCore() {
     const box = $('procScheduleContainer');
     if (!box) return;
     renderVariantsBar(box);

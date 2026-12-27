@@ -8040,7 +8040,36 @@
     };
   }
 
+  function preserveAppScroll(fn) {
+    const winX = window.scrollX || 0;
+    const winY = window.scrollY || 0;
+    const panes = Array.from(document.querySelectorAll('.free-main-pane, #auditResultContainer, #dutyResultContainer, #weeklyDutyContainer')).map((el) => ({
+      el,
+      top: el.scrollTop,
+      left: el.scrollLeft
+    }));
+    const res = fn();
+    const restore = () => {
+      panes.forEach((p) => {
+        if (p.el && document.contains(p.el)) {
+          p.el.scrollTop = p.top;
+          p.el.scrollLeft = p.left;
+        }
+      });
+      if ((window.scrollY || 0) !== winY || (window.scrollX || 0) !== winX) {
+        window.scrollTo(winX, winY);
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
+    return res;
+  }
+
   function renderFreeTeachers() {
+    return preserveAppScroll(renderFreeTeachersCore);
+  }
+
+  function renderFreeTeachersCore() {
     if (!els.freeResultContainer) return;
     if (!state.fetData || !state.gridSpec || !state.teachersList.length) {
       renderEmptyTkbPrompt(els.freeResultContainer, 'Chưa có dữ liệu Thời khóa biểu (.fet hoặc Excel) để tra cứu Giáo viên không có tiết.');
@@ -9010,6 +9039,10 @@
   }
 
   function renderDutyTable() {
+    return preserveAppScroll(renderDutyTableCore);
+  }
+
+  function renderDutyTableCore() {
     if (!els.dutyResultContainer || !state.fetData || !state.gridSpec) return;
     const dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
@@ -11323,6 +11356,10 @@
   }
 
   function renderWeeklyDutyTable() {
+    return preserveAppScroll(renderWeeklyDutyTableCore);
+  }
+
+  function renderWeeklyDutyTableCore() {
     const box = document.getElementById('weeklyDutyContainer');
     if (!box) return;
     if (!state.fetData || !state.gridSpec || !state.teachersList.length) {
@@ -13085,6 +13122,10 @@
   }
 
   function renderAuditReport() {
+    return preserveAppScroll(renderAuditReportCore);
+  }
+
+  function renderAuditReportCore() {
     if (!els.auditResultContainer) return;
     const pedRes = renderPedagogyAudit() || { totalWarn: 0, sameDaySplitCount: 0, peBadSlotCount: 0, teaFiveStraightCount: 0 };
     const data = computeAuditData();

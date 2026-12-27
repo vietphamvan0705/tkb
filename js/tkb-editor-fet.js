@@ -1434,6 +1434,16 @@
     };
 
     const refreshPreviewsOnly = () => {
+      const scrollHost = backdrop.querySelector('[style*="overflow:auto"]') || backdrop;
+      const prevScrollTop = scrollHost ? scrollHost.scrollTop : 0;
+      refreshPreviewsOnlyCore();
+      if (scrollHost) {
+        scrollHost.scrollTop = prevScrollTop;
+        requestAnimationFrame(() => { scrollHost.scrollTop = prevScrollTop; });
+      }
+    };
+
+    const refreshPreviewsOnlyCore = () => {
       const ctx = getCtx();
       const cls = selClass.value;
       const colIdx = Number(selDay.value) || 0;

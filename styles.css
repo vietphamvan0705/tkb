@@ -7164,3 +7164,16 @@ h1, h2, h3, h4, summary, label, .hero-title, .audit-health-title {
 p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   text-wrap: pretty;
 }
+
+/* Chống giật cuộn (scroll-anchoring jump) khi các bảng dựng lại DOM */
+.proc-scroll-body,
+#procScheduleContainer,
+#procSlotsList,
+.proc-split-left,
+.proc-split-right,
+.free-main-pane,
+#auditResultContainer,
+#dutyResultContainer,
+#weeklyDutyContainer {
+  overflow-anchor: none;
+}

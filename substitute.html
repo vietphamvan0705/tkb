@@ -4135,7 +4135,35 @@
     // =========================================================
     // BOARD & DETAIL RENDERING
     // =========================================================
+    function preserveSubScroll(fn) {
+      const winX = window.scrollX || 0;
+      const winY = window.scrollY || 0;
+      const elsToKeep = [".left-col", ".right-col", "#timetable-grid", ".board-wrap"].map(sel => {
+        const el = document.querySelector(sel);
+        return el ? { el, top: el.scrollTop, left: el.scrollLeft } : null;
+      }).filter(Boolean);
+      const res = fn();
+      const restore = () => {
+        elsToKeep.forEach(item => {
+          if (item.el && document.contains(item.el)) {
+            item.el.scrollTop = item.top;
+            item.el.scrollLeft = item.left;
+          }
+        });
+        if ((window.scrollY || 0) !== winY || (window.scrollX || 0) !== winX) {
+          window.scrollTo(winX, winY);
+        }
+      };
+      restore();
+      requestAnimationFrame(restore);
+      return res;
+    }
+
     function renderBoard() {
+      return preserveSubScroll(renderBoardCore);
+    }
+
+    function renderBoardCore() {
       if (!simSchedule.length) {
         $("board-title").textContent = "Chưa có Thời khóa biểu";
         $("view-summary").textContent = "0 tiết";

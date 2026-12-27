@@ -1434,9 +1434,13 @@
           if (!slot) return;
           const d = parseExamDateYmd(slot.date);
           if (!d) return;
-          const isToday = sameCalendarDay(d, today);
-          const isTomorrow = sameCalendarDay(d, tomorrow);
-          if (!isToday && !isTomorrow) return;
+          const diffDays = Math.round((d.getTime() - today.getTime()) / 86400000);
+          if (diffDays < 0 || diffDays > 7) return;
+          const isToday = diffDays === 0;
+          const isTomorrow = diffDays === 1;
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dateLabel = `${dd}/${mm}/${d.getFullYear()}`;
           const sig = `${slot.date}|${slot.session || ''}|${slot.subject || slot.name || ''}`;
           if (seen.has(sig)) return;
           seen.add(sig);
@@ -1458,6 +1462,8 @@
             asg,
             isToday,
             isTomorrow,
+            dateTs: d.getTime(),
+            dateLabel,
             title: slot.subject || slot.name || 'Buổi thi',
             session: slot.session || '',
             timeRange,
@@ -1466,7 +1472,7 @@
         });
       } catch (_) {}
     });
-    out.sort((a, b) => (a.isToday === b.isToday ? 0 : (a.isToday ? -1 : 1)));
+    out.sort((a, b) => (a.dateTs || 0) - (b.dateTs || 0));
     return out;
   }
 
@@ -2466,20 +2472,31 @@
       }
     } catch (_) {}
 
-    // Lịch thi: chỉ hiện mục Hôm nay (hoặc Ngày mai khi chưa hiện thẻ Chuẩn bị Ngày mai để tránh lặp 2 lần)
-    const upcomingExams = getUpcomingExamSlots().filter((e) => e.isToday || !hasTomorrowPrep);
+    // Khung thẻ độc lập: Lịch thi sắp tới (7 ngày tới)
+    const upcomingExams = getUpcomingExamSlots();
     const hasTodayExam = upcomingExams.some((e) => e.isToday);
-    const examRowHtml = upcomingExams.length
-      ? `<div class="thc-ops-row thc-ops-exam ${hasTodayExam ? 'is-today' : ''}">
-          <div class="thc-ops-row-head">
-            <span class="thc-ops-lbl">${hasTodayExam ? '🔴 Lịch thi HÔM NAY' : '🗓️ Lịch thi NGÀY MAI'} (${upcomingExams.length} buổi)</span>
-            <button type="button" class="thc-link-pill is-exam" id="btnThcOpenExamRooms">Xem phòng ›</button>
+    const upcomingExamsCardHtml = upcomingExams.length
+      ? `<div class="thc-card thc-exam-card" id="thcUpcomingExamsCard">
+          <div class="thc-sec-head is-exam">
+            <span class="thc-sec-title">📝 Lịch thi sắp tới (${upcomingExams.length})</span>
+            <button type="button" class="thc-head-pill" id="btnThcOpenExamRooms">Xem phòng ›</button>
           </div>
-          <div class="thc-ops-exam-list">
-            ${upcomingExams.slice(0, 2).map((ex) => {
-              const meta = [ex.session, ex.timeRange, ex.roomCnt ? `${ex.roomCnt} phòng` : ''].filter(Boolean).join(' • ');
-              return `<div class="thc-ops-subline"><strong>${escapeHtml(ex.title)}</strong>${meta ? ` <span>(${escapeHtml(meta)})</span>` : ''}</div>`;
-            }).join('')}
+          <div class="thc-sec-body">
+            <div class="thc-exam-items">
+              ${upcomingExams.slice(0, 4).map((ex) => {
+                const dayTag = ex.isToday
+                  ? '<span class="thc-exam-day is-today">🔴 Hôm nay</span>'
+                  : (ex.isTomorrow
+                    ? '<span class="thc-exam-day is-tomorrow">🟡 Ngày mai</span>'
+                    : `<span class="thc-exam-day">📅 ${escapeHtml(ex.dateLabel)}</span>`);
+                const meta = [ex.session, ex.timeRange, ex.roomCnt ? `${ex.roomCnt} phòng` : ''].filter(Boolean).join(' • ');
+                return `<div class="thc-exam-item ${ex.isToday ? 'is-today' : ''}" role="button" tabindex="0">
+                  <div class="thc-exam-item-top">${dayTag}<strong class="thc-exam-item-title">${escapeHtml(ex.title)}</strong></div>
+                  ${meta ? `<div class="thc-exam-item-meta">${escapeHtml(meta)}</div>` : ''}
+                </div>`;
+              }).join('')}
+              ${upcomingExams.length > 4 ? `<div class="thc-abs-more">+${upcomingExams.length - 4} buổi thi khác — bấm Xem phòng ›</div>` : ''}
+            </div>
           </div>
         </div>`
       : '';
@@ -2729,7 +2746,6 @@
         </div>
         <div class="thc-ops-body">
           ${alertsRowHtml}
-          ${examRowHtml}
           ${dutyRowHtml}
           ${subRowHtml}
           ${leaveRowHtml}
@@ -2743,7 +2759,7 @@
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${schoolOpsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
+      : `${schoolSearchHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -2799,6 +2815,13 @@
         }
       });
     }
+    card.querySelectorAll('.thc-exam-item').forEach((exEl) => {
+      exEl.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('schedule');
+        }
+      });
+    });
     const liveDutyBtn = card.querySelector('#btnThcLiveDuty');
     if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => {
       if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openDutySlot === 'function') {
