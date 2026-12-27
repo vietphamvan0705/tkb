@@ -7809,3 +7809,13 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   padding-left: 19px;
   text-indent: -19px;
 }
+.thc-focus-txt {
+  display: block;
+  padding-left: 20px;
+  text-indent: -20px;
+}
+.thc-cls-note-pill {
+  padding-left: 26px !important;
+  text-indent: -19px !important;
+  text-align: left !important;
+}
