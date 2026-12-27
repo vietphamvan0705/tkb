@@ -485,7 +485,10 @@
       if (!s) return;
       const k = stripVi(s).replace(/[^a-z0-9\s]/g, '').trim();
       if (!k || k === 'cc' || k === 'chao co' || k === 'shl' || k === 'sinh hoat lop' || k === 'sh') return;
-      s = s.replace(/^(ôn\s+tập|ôn\s+tn|ôn|cđ|chuyên\s+đề|bồi\s+dưỡng|bd)\s+/i, '').trim();
+      s = s
+        .replace(/^(?:ôn\s*tập|ôn\s*thi|ôn\s*tn|chuyên\s*đề|bồi\s*dưỡng)\s*/i, '')
+        .replace(/^(?:ôn|cđ|bd)(?:\s+|(?=[A-ZĐÀ-Ỹ]))/i, '')
+        .trim();
       if (!s) return;
       subjectsSet.add(s);
       if (!teaName) return;
