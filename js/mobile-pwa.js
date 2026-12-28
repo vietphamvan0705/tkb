@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v210';
+  const WEB_UI_VERSION = 'v211';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -562,13 +562,7 @@
           <button type="button" class="mm-item" data-mm-action="search">Tra cứu GV / Lớp</button>
           <button type="button" class="mm-item" data-mm-tab="directory">Danh bạ &amp; Cài đặt</button>
           <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
-        </div>
-        <div class="mm-sub-row">
-          <button type="button" class="mm-sub-pill" data-mm-action="notes">Ghi chú</button>
-          <button type="button" class="mm-sub-pill" data-mm-tab="proctoring">Coi thi</button>
-          <button type="button" class="mm-sub-pill" data-mm-tab="email">Gửi Email</button>
-          <button type="button" class="mm-sub-pill" data-mm-action="share-app">Chia sẻ</button>
-          <button type="button" class="mm-sub-pill mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;">Cài App</button>
+          <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
       </div>
     `;

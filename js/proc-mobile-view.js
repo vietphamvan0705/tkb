@@ -377,9 +377,9 @@
     const visible = _showPastSlots ? indexed : indexed.filter((x) => x.rt.key !== 'past');
 
     const toggleBarHtml = pastCount > 0
-      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:8px;border-radius:10px;background:${_showPastSlots ? '#eff6ff' : '#f1f5f9'};border:1px solid ${_showPastSlots ? '#93c5fd' : '#cbd5e1'};font-size:12px;">`
-        + `<span style="color:#334155;font-weight:600;">${_showPastSlots ? `Đang hiện tất cả (gồm ${pastCount} buổi đã thi)` : `Đã ẩn ${pastCount} buổi đã thi`}</span>`
-        + `<button type="button" id="btnPmvTogglePast" style="padding:4px 10px;border-radius:999px;border:1px solid #2563eb;background:#ffffff;color:#1d4ed8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">${_showPastSlots ? 'Ẩn buổi đã thi' : 'Hiện tất cả'}</button>`
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;margin-bottom:6px;border-radius:8px;background:${_showPastSlots ? '#eff6ff' : '#f1f5f9'};border:1px solid ${_showPastSlots ? '#93c5fd' : '#cbd5e1'};font-size:11.5px;">`
+        + `<span style="color:#334155;font-weight:600;">${_showPastSlots ? `Đang hiện cả ${pastCount} buổi đã thi` : `Đã ẩn ${pastCount} buổi đã thi`}</span>`
+        + `<button type="button" id="btnPmvTogglePast" style="padding:3px 9px;border-radius:999px;border:1px solid #2563eb;background:#ffffff;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">${_showPastSlots ? 'Ẩn đã thi' : `+${pastCount} buổi cũ`}</button>`
         + `</div>`
       : '';
 

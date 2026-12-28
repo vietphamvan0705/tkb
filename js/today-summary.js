@@ -3045,14 +3045,18 @@
       }
     } catch (_) {}
 
-    // Khung thẻ độc lập: Lịch thi sắp tới (7 ngày tới)
+    // Khung thẻ độc lập: Lịch thi sắp tới (7 ngày tới — mặc định thu gọn 1 dòng)
     const upcomingExams = getUpcomingExamSlots();
     const hasTodayExam = upcomingExams.some((e) => e.isToday);
     const upcomingExamsCardHtml = upcomingExams.length
-      ? `<div class="thc-card thc-exam-card" id="thcUpcomingExamsCard">
+      ? (global.__thcExamExpanded
+        ? `<div class="thc-card thc-exam-card" id="thcUpcomingExamsCard">
           <div class="thc-sec-head is-exam">
             <span class="thc-sec-title">📝 Lịch thi sắp tới (${upcomingExams.length})</span>
-            <button type="button" class="thc-head-pill" id="btnThcOpenExamRooms">Xem phòng ›</button>
+            <div class="thc-inline-pills">
+              <button type="button" class="thc-head-pill" id="btnThcOpenExamRooms">Xem phòng ›</button>
+              <button type="button" class="thc-wkcheck-collapse-btn" id="btnThcExamToggle">Thu gọn ▴</button>
+            </div>
           </div>
           <div class="thc-sec-body">
             <div class="thc-exam-items">
@@ -3072,6 +3076,12 @@
             </div>
           </div>
         </div>`
+        : `<div class="thc-card thc-exam-card is-collapsed" id="thcUpcomingExamsCard">
+          <button type="button" class="thc-wkcheck-bar" id="btnThcExamToggle">
+            <span class="thc-wkcheck-bar-left">📝 Lịch thi sắp tới <strong>(${upcomingExams.length} buổi${hasTodayExam ? ' • Hôm nay' : ''})</strong></span>
+            <span class="thc-wkcheck-bar-right">Mở ▾</span>
+          </button>
+        </div>`)
       : '';
 
     // Trực ban tức thời (gọn 1 dòng phụ không lặp chữ, 2 nút cùng tông xanh)
@@ -3186,14 +3196,17 @@
           </label>
         `).join('')}</div>`
       : '';
+    const todoCardOpen = !!(global.__thcTodoCardExpanded || _todoAdding);
     const todoCardHtml = (pendingNotes.length > 0 || _todoAdding)
-      ? `<div class="thc-card thc-todo-card">
+      ? (todoCardOpen
+        ? `<div class="thc-card thc-todo-card" id="thcTodoCard">
           <div class="thc-sec-head is-todo">
             <span class="thc-sec-title">📌 Việc cần làm (${pendingNotes.length})</span>
             <div class="thc-inline-pills">
               ${hasMoreTodo ? `<button type="button" class="thc-link-pill" id="btnThcTodoToggle">${_todoExpanded ? 'Thu gọn ▴' : `Tất cả (${pendingNotes.length}) ▾`}</button>` : ''}
               <button type="button" class="thc-link-pill" id="btnThcTodoAdd">${_todoAdding ? 'Đóng' : '+ Thêm'}</button>
               <button type="button" class="thc-link-pill" id="btnThcTodoOpenAll">Sổ ›</button>
+              <button type="button" class="thc-wkcheck-collapse-btn" id="btnThcTodoCardToggle">Ẩn ▴</button>
             </div>
           </div>
           <div class="thc-sec-body">
@@ -3201,6 +3214,12 @@
             ${todoListHtml}
           </div>
         </div>`
+        : `<div class="thc-card thc-todo-card is-collapsed" id="thcTodoCard">
+          <button type="button" class="thc-wkcheck-bar" id="btnThcTodoCardToggle">
+            <span class="thc-wkcheck-bar-left">📌 Việc cần làm <strong>(${pendingNotes.length} việc)</strong></span>
+            <span class="thc-wkcheck-bar-right">Mở ▾</span>
+          </button>
+        </div>`)
       : '';
 
     // Dạy thay hôm nay (siêu gọn 1 dòng khi không có tiết, xổ gọn khi có biến động)
@@ -3524,6 +3543,21 @@
         if (global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
           global.SubLogPortal.openModal('list');
         }
+      });
+    }
+    const examToggleBtn = card.querySelector('#btnThcExamToggle');
+    if (examToggleBtn) {
+      examToggleBtn.addEventListener('click', () => {
+        global.__thcExamExpanded = !global.__thcExamExpanded;
+        renderHomeCard();
+      });
+    }
+    const todoCardToggleBtn = card.querySelector('#btnThcTodoCardToggle');
+    if (todoCardToggleBtn) {
+      todoCardToggleBtn.addEventListener('click', () => {
+        global.__thcTodoCardExpanded = !global.__thcTodoCardExpanded;
+        if (!global.__thcTodoCardExpanded) _todoAdding = false;
+        renderHomeCard();
       });
     }
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
