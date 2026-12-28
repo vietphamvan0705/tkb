@@ -1845,9 +1845,9 @@ function escapeHtml(str) {
       const bodyWrap = card.querySelector('#emailPrevMailBody');
       bodyWrap.innerHTML = `
         <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(15,23,42,0.05);">
-          <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:12px;line-height:1.35;">${safe(subject)}</div>
+          <div style="font-size:17px;font-weight:700;color:#0f172a;margin-bottom:12px;line-height:1.35;">${safe(subject)}</div>
           <div style="display:flex;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;margin-bottom:14px;">
-            <div style="width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${safe(avatarChar)}</div>
+            <div style="width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${safe(avatarChar)}</div>
             <div style="font-size:12.5px;line-height:1.5;color:#334155;min-width:0;">
               <div><strong style="color:#0f172a;">${safe(senderLabel)}</strong> <span style="color:#64748b;">&lt;${safe(senderAddr)}&gt;</span></div>
               <div>tới: <strong>${safe(contact.email || '(Chưa có email)')}</strong></div>

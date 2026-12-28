@@ -2625,7 +2625,7 @@
         <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#f0f9ff;padding:10px;border-radius:10px;border:1px solid #bae6fd;">
             <input type="file" id="inpTeachBalFile" accept=".xlsx,.csv,.json" style="display:none;" />
-            <button type="button" class="btn btn-sm btn-primary" id="btnPickTeachBalFile" style="background:#0284c7;border-color:#0284c7;font-weight:800;">📂 Chọn file Excel / CSV / JSON</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnPickTeachBalFile" style="background:#0284c7;border-color:#0284c7;font-weight:700;">📂 Chọn file Excel / CSV / JSON</button>
             <span id="teachBalFileStatus" style="font-size:12px;color:#0369a1;font-weight:700;">${curCount > 0 ? `Đang lưu lũy kế của ${curCount} GV` : 'Chưa nạp file lũy kế'}</span>
           </div>
           <div>
@@ -2639,7 +2639,7 @@
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" id="btnCancelTeachBal" class="btn btn-sm btn-soft" style="font-weight:700;">Đóng</button>
-            <button type="button" id="btnApplyTeachBalPaste" class="btn btn-sm btn-primary" style="background:#0f766e;border-color:#0f766e;font-weight:800;">✓ Áp dụng bảng dán</button>
+            <button type="button" id="btnApplyTeachBalPaste" class="btn btn-sm btn-primary" style="background:#0f766e;border-color:#0f766e;font-weight:700;">✓ Áp dụng bảng dán</button>
           </div>
         </div>
       </div>
@@ -2951,7 +2951,7 @@
 
     bar.innerHTML = `
       <span>🩺 <strong>Kiểm tra trước khi xếp:</strong> ${esc(summaryParts.join('  •  '))}</span>
-      ${hasWarn ? '<button type="button" class="btn btn-sm btn-soft" id="btnProcPreflightDetail" style="padding:2px 9px;font-size:11.5px;font-weight:800;background:#fff;border-color:currentColor;color:inherit;">🔎 Xem chi tiết nút thắt</button>' : ''}
+      ${hasWarn ? '<button type="button" class="btn btn-sm btn-soft" id="btnProcPreflightDetail" style="padding:2px 9px;font-size:11.5px;font-weight:700;background:#fff;border-color:currentColor;color:inherit;">🔎 Xem chi tiết nút thắt</button>' : ''}
     `;
     const btnDet = $('btnProcPreflightDetail');
     if (btnDet) {
@@ -3117,7 +3117,7 @@
       setShortageAlert(
         `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">` +
           `<div>⚠️ <strong>Thiếu ${totalNeeded - totalCap} lượt coi theo định mức:</strong> Cần <strong>${totalNeeded}</strong> lượt (${pState.slots.length} buổi), nhưng tổng định mức của ${enabled.length} GV hiện là <strong>${totalCap}</strong> lượt.</div>` +
-          `<button type="button" id="btnProcQuickRecalcQuota" class="btn btn-sm" style="padding:3px 10px;font-size:11.5px;font-weight:800;background:#dc2626;color:#fff;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;">🎯 Tính lại định mức</button>` +
+          `<button type="button" id="btnProcQuickRecalcQuota" class="btn btn-sm" style="padding:3px 10px;font-size:11.5px;font-weight:700;background:#dc2626;color:#fff;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;">🎯 Tính lại định mức</button>` +
         `</div>` +
         (slotBreakStr ? `<div style="margin-top:4px;font-size:11.5px;color:#7f1d1d;">Chi tiết từng buổi: <strong>${esc(slotBreakStr)} = ${totalNeeded}</strong> lượt</div>` : '') +
         `${sessionWarnHtml}${councilWarnHtml}`,
@@ -3156,7 +3156,7 @@
           <span>👩‍🏫 <strong>${enabled.length}</strong> GV tham gia</span>
           <span>🎯 Cần <strong>${totalNeeded}</strong> lượt / Định mức <strong>${totalCap}</strong> lượt</span>
         </span>
-        <span style="font-weight:800;color:${totalNeeded > totalCap ? '#b91c1c' : (perSessionShortages.length ? '#92400e' : '#166534')};">${esc(el.textContent)}</span>
+        <span style="font-weight:700;color:${totalNeeded > totalCap ? '#b91c1c' : (perSessionShortages.length ? '#92400e' : '#166534')};">${esc(el.textContent)}</span>
       `;
     }
     if (typeof renderExamWavesPlanner === 'function' && $('procWavesTableWrap')) renderExamWavesPlanner();
@@ -3197,7 +3197,7 @@
             💡 Khai báo nhiều ca môn nối tiếp trong <strong>cùng 1 buổi coi</strong> (vd: Ca 1 Toán, Ca 2 Tiếng Anh). Định mức luôn tính <strong>1 buổi coi</strong> cho mỗi GV có mặt hôm đó.
           </div>
           <div id="procSubExamModeBox" style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:9px;padding:9px 11px;margin-bottom:10px;font-size:12px;display:${items.length >= 2 ? 'block' : 'none'};">
-            <div style="font-weight:800;color:#5b21b6;margin-bottom:6px;">🔄 Phương án phân công coi thi cho buổi này:</div>
+            <div style="font-weight:700;color:#5b21b6;margin-bottom:6px;">🔄 Phương án phân công coi thi cho buổi này:</div>
             <div style="display:flex;flex-direction:column;gap:5px;">
               <label style="display:flex;align-items:flex-start;gap:7px;cursor:pointer;color:#1e293b;">
                 <input type="radio" name="procSubExamMode" value="whole_session"${curProctorMode === 'whole_session' ? ' checked' : ''} style="margin-top:2px;accent-color:#4f46e5;" />
@@ -3481,7 +3481,7 @@
       blocks.push(`
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;${gIdx > 0 ? 'margin-top:6px;padding-top:6px;border-top:1px dashed #fcd34d;' : ''}">
           <span>⚠️ Phát hiện <strong>${wArr.length} dòng trùng Ngày ${esc(first.date)} — Buổi ${esc(first.session)}</strong> (${esc(desc)}). Nên gộp thành <strong>1 buổi duy nhất</strong> để giữ 1 đội giám thị và tính đúng 1 buổi định mức!</span>
-          <button type="button" class="btn btn-sm btn-primary proc-merge-dup-slot" data-ids="${esc(idsAttr)}" style="background:#d97706;border-color:#b45309;font-size:11.5px;font-weight:800;white-space:nowrap;">🔗 Gộp thành 1 buổi</button>
+          <button type="button" class="btn btn-sm btn-primary proc-merge-dup-slot" data-ids="${esc(idsAttr)}" style="background:#d97706;border-color:#b45309;font-size:11.5px;font-weight:700;white-space:nowrap;">🔗 Gộp thành 1 buổi</button>
         </div>
       `);
     });
@@ -3568,15 +3568,15 @@
     if (rule.isOverride) {
       if (!rule.active) {
         label = '✏️ Riêng • Tắt tránh môn';
-        style = 'color:#475569;background:#f1f5f9;border:1.5px dashed #64748b;font-weight:800;';
+        style = 'color:#475569;background:#f1f5f9;border:1.5px dashed #64748b;font-weight:700;';
       } else if (rule.level === 'strict') {
         const subNote = rule.customSubjects ? ` (${rule.customSubjects.join(', ')})` : '';
         label = `✏️ Riêng • Cấm ${scopeTxt}${subNote}`;
-        style = 'color:#b91c1c;background:#fef2f2;border:1.5px solid #ef4444;font-weight:800;';
+        style = 'color:#b91c1c;background:#fef2f2;border:1.5px solid #ef4444;font-weight:700;';
       } else {
         const subNote = rule.customSubjects ? ` (${rule.customSubjects.join(', ')})` : '';
         label = `✏️ Riêng • Hạn chế ${scopeTxt}${subNote}`;
-        style = 'color:#92400e;background:#fffbeb;border:1.5px solid #f59e0b;font-weight:800;';
+        style = 'color:#92400e;background:#fffbeb;border:1.5px solid #f59e0b;font-weight:700;';
       }
     } else if (rule.active && rule.level === 'strict') {
       label = `🔗 Chung • Cấm ${scopeTxt}`;
@@ -3622,7 +3622,7 @@
             ${pState.workMode !== 'tkb' ? '<br><span style="color:#b45309;">ℹ️ Chế độ Độc lập không có TKB: "Môn + Khối" sẽ tự lùi về "Chỉ theo Môn".</span>' : ''}
           </div>
           <div>
-            <label style="display:block;font-weight:800;margin-bottom:4px;color:#1e3a8a;">1. Phạm vi tránh cho riêng buổi này:</label>
+            <label style="display:block;font-weight:700;margin-bottom:4px;color:#1e3a8a;">1. Phạm vi tránh cho riêng buổi này:</label>
             <select id="selSlotArMode" class="sc-filter-select" style="width:100%;padding:6px 9px;font-size:12.5px;font-weight:700;">
               <option value="inherit"${curMode === 'inherit' ? ' selected' : ''}>Theo mặc định chung (${esc(baseScopeLbl)})</option>
               <option value="subject_grade"${curMode === 'subject_grade' ? ' selected' : ''}>Theo cả Môn + Khối (khớp từng tiết trên TKB)</option>
@@ -3631,7 +3631,7 @@
             </select>
           </div>
           <div>
-            <label style="display:block;font-weight:800;margin-bottom:4px;color:#9a3412;">2. Mức độ áp dụng:</label>
+            <label style="display:block;font-weight:700;margin-bottom:4px;color:#9a3412;">2. Mức độ áp dụng:</label>
             <select id="selSlotArLevel" class="sc-filter-select" style="width:100%;padding:6px 9px;font-size:12.5px;font-weight:700;">
               <option value="inherit"${curLevel === 'inherit' ? ' selected' : ''}>Theo mặc định chung (${esc(baseLevelLbl)})</option>
               <option value="prefer"${curLevel === 'prefer' ? ' selected' : ''}>⚠️ Hạn chế tối đa (vét hết GV khác môn trước)</option>
@@ -3642,7 +3642,7 @@
           ${allSubjs.length >= 2 ? `
           <div style="padding:9px 11px;border-radius:9px;background:#f8fafc;border:1px solid #cbd5e1;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <div style="font-weight:800;color:#1e293b;">3. Chọn các môn cần tránh trong buổi ghép này (${allSubjs.length} môn):</div>
+              <div style="font-weight:700;color:#1e293b;">3. Chọn các môn cần tránh trong buổi ghép này (${allSubjs.length} môn):</div>
               <div style="display:inline-flex;gap:4px;">
                 <button type="button" id="btnSlotArSubjAll" class="btn btn-sm btn-ghost" style="padding:1px 7px;font-size:11px;color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff;">✓ Hết</button>
                 <button type="button" id="btnSlotArSubjNone" class="btn btn-sm btn-ghost" style="padding:1px 7px;font-size:11px;color:#64748b;border-color:#cbd5e1;">☐ Bỏ</button>
@@ -3659,17 +3659,17 @@
           </div>
           ` : ''}
           <div style="padding:9px 11px;border-radius:9px;background:#f0fdfa;border:1px solid #99f6e4;">
-            <div style="font-weight:800;color:#0f766e;margin-bottom:5px;">🎓 Khối áp dụng tránh trùng (tự nhận hoặc tích chọn):</div>
+            <div style="font-weight:700;color:#0f766e;margin-bottom:5px;">🎓 Khối áp dụng tránh trùng (tự nhận hoặc tích chọn):</div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
               ${['12', '11', '10'].map((g) => {
                 const initGrades = getSlotTargetGrades(slot);
                 const isChk = initGrades.includes(g);
-                return `<label style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid #5eead4;background:#fff;cursor:pointer;font-weight:800;font-size:12px;color:#0f766e;"><input type="checkbox" class="proc-ar-grade-chk" value="${g}"${isChk ? ' checked' : ''} /><span>Khối ${g}</span></label>`;
+                return `<label style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid #5eead4;background:#fff;cursor:pointer;font-weight:700;font-size:12px;color:#0f766e;"><input type="checkbox" class="proc-ar-grade-chk" value="${g}"${isChk ? ' checked' : ''} /><span>Khối ${g}</span></label>`;
               }).join('')}
             </div>
           </div>
           <div style="padding:9px 11px;border-radius:9px;background:#fff7ed;border:1px solid #fed7aa;display:flex;flex-direction:column;gap:6px;">
-            <div style="font-weight:800;color:#9a3412;font-size:12px;">✏️ Khai bổ sung / Ngoại lệ ngoài TKB (cách nhau dấu phẩy hoặc xuống dòng):</div>
+            <div style="font-weight:700;color:#9a3412;font-size:12px;">✏️ Khai bổ sung / Ngoại lệ ngoài TKB (cách nhau dấu phẩy hoặc xuống dòng):</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:#b91c1c;">
                 <span>➕ Cấm / Hạn chế thêm GV:</span>
@@ -3687,7 +3687,7 @@
           <button type="button" class="btn btn-sm btn-ghost" id="btnResetSlotAr" style="color:#64748b;">↺ Về mặc định chung</button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelSlotAr">Hủy</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveSlotAr" style="font-weight:800;">✓ Lưu quy tắc buổi</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveSlotAr" style="font-weight:700;">✓ Lưu quy tắc buổi</button>
           </div>
         </div>
       </div>
@@ -3874,14 +3874,14 @@
           </div>`
         : '';
       const waveKey = sl.waveId || sl.waveName || '';
-      const waveBadge = sl.waveName ? `<span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:800;margin-right:4px;">${esc(sl.waveName)}</span>` : '';
+      const waveBadge = sl.waveName ? `<span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:700;margin-right:4px;">${esc(sl.waveName)}</span>` : '';
       return `
         <tr data-slot-id="${esc(sl.id)}" data-wave-key="${esc(waveKey)}" style="border-bottom:1px solid #e2e8f0;">
           <td style="padding:7px 6px 7px 10px;vertical-align:top;width:30px;text-align:center;">
             <input type="checkbox" class="proc-bulk-ar-row-chk" data-slot-id="${esc(sl.id)}" checked style="accent-color:#2563eb;width:15px;height:15px;cursor:pointer;margin-top:2px;" title="Tích chọn buổi này để áp dụng nhanh" />
           </td>
           <td style="padding:7px 8px;vertical-align:top;">
-            <div style="font-weight:800;color:#0f172a;font-size:12.5px;">${waveBadge}Buổi ${idx + 1}: ${esc(sl.date || '')} (${esc(sl.session || '')})</div>
+            <div style="font-weight:700;color:#0f172a;font-size:12.5px;">${waveBadge}Buổi ${idx + 1}: ${esc(sl.date || '')} (${esc(sl.session || '')})</div>
             <div style="font-size:11.5px;color:#475569;margin-top:2px;">${esc(sl.subject || '(Chưa ghi môn)')}</div>
             ${subjTag}
           </td>
@@ -3906,7 +3906,7 @@
 
     const waveBtnsHtml = waves.length >= 2
       ? `<div style="padding:6px 14px;background:#eff6ff;border-bottom:1px solid #bfdbfe;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;">
-          <span style="font-weight:800;color:#1e3a8a;">Tích nhanh theo Đợt:</span>
+          <span style="font-weight:700;color:#1e3a8a;">Tích nhanh theo Đợt:</span>
           <button type="button" id="btnBulkArSelAll" class="btn btn-sm btn-ghost" style="padding:2px 8px;font-size:11px;font-weight:700;background:#fff;border-color:#93c5fd;color:#1d4ed8;">☑️ Tất cả (${pState.slots.length})</button>
           ${waves.map((w) => `<button type="button" class="btn btn-sm btn-ghost proc-bulk-ar-sel-wave" data-wave-key="${esc(w.key)}" style="padding:2px 8px;font-size:11px;font-weight:700;background:#fff;border-color:#93c5fd;color:#0369a1;">☑️ ${esc(w.name)} (${w.count})</button>`).join('')}
           <button type="button" id="btnBulkArSelNone" class="btn btn-sm btn-ghost" style="padding:2px 8px;font-size:11px;color:#64748b;background:#fff;">☐ Bỏ tích tất cả</button>
@@ -3927,7 +3927,7 @@
         </div>
         ${waveBtnsHtml}
         <div style="padding:8px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;">
-          <span id="lblBulkArSelectedCount" style="font-weight:800;color:#1e293b;">Áp dụng cho ${pState.slots.length}/${pState.slots.length} buổi đang tích:</span>
+          <span id="lblBulkArSelectedCount" style="font-weight:700;color:#1e293b;">Áp dụng cho ${pState.slots.length}/${pState.slots.length} buổi đang tích:</span>
           <button type="button" id="btnBulkArAllInherit" class="btn btn-sm btn-ghost" style="padding:3px 8px;font-size:11.5px;">↩️ Theo chung</button>
           <button type="button" id="btnBulkArAllPrefer" class="btn btn-sm btn-ghost" style="padding:3px 8px;font-size:11.5px;border-color:#fcd34d;color:#92400e;background:#fffbeb;">⚠️ Hạn chế (Môn+Khối)</button>
           <button type="button" id="btnBulkArAllStrict" class="btn btn-sm btn-ghost" style="padding:3px 8px;font-size:11.5px;border-color:#fca5a5;color:#b91c1c;background:#fef2f2;">⛔ Cấm tuyệt đối (Môn+Khối)</button>
@@ -3950,7 +3950,7 @@
         </div>
         <div style="padding:10px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:flex-end;gap:8px;">
           <button type="button" id="btnCancelBulkAr" class="btn btn-sm btn-ghost">Đóng</button>
-          <button type="button" id="btnSaveBulkAr" class="btn btn-sm btn-primary" style="font-weight:800;">✓ Lưu thiết lập từng buổi</button>
+          <button type="button" id="btnSaveBulkAr" class="btn btn-sm btn-primary" style="font-weight:700;">✓ Lưu thiết lập từng buổi</button>
         </div>
       </div>
     `;
@@ -4215,7 +4215,7 @@
     const activeWaveFilter = pState.slotsWaveFilter || '';
     const waveFilterBarHtml = hasMultiWaves
       ? `<div style="flex-shrink:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;">
-          <span style="font-weight:800;color:#475569;">Lọc theo đợt:</span>
+          <span style="font-weight:700;color:#475569;">Lọc theo đợt:</span>
           <button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="" style="padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;${!activeWaveFilter ? 'background:#1e3a8a;color:#fff;border-color:#1e3a8a;' : 'background:#fff;color:#334155;border:1px solid #cbd5e1;'}">Tất cả (${pState.slots.length} buổi)</button>
           ${waveGroups.filter((g) => g.key !== '__none__').map((g) => `<button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="${esc(g.key)}" style="padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;${activeWaveFilter === g.key ? 'background:#0284c7;color:#fff;border-color:#0284c7;' : 'background:#fff;color:#0369a1;border:1px solid #bae6fd;'}">${esc(g.name || g.key)} (${g.count} buổi • ${g.turns} lượt)</button>`).join('')}
         </div>`
@@ -4235,7 +4235,7 @@
         const wTitle = g && g.name ? g.name : 'Các buổi thi khác';
         waveDividerRow = `
           <tr style="background:linear-gradient(90deg,#e0f2fe 0%,#eff6ff 100%);">
-            <td colspan="5" style="padding:5px 8px;font-weight:800;font-size:11.5px;color:#0c4a6e;border-top:2px solid #7dd3fc;border-bottom:1px solid #bae6fd;">
+            <td colspan="5" style="padding:5px 8px;font-weight:700;font-size:11.5px;color:#0c4a6e;border-top:2px solid #7dd3fc;border-bottom:1px solid #bae6fd;">
               📅 ${esc(wTitle)} <span style="font-weight:700;color:#0369a1;margin-left:4px;">(${g ? g.count : 0} buổi • ${g ? g.turns : 0} lượt)</span>
             </td>
           </tr>
@@ -4264,7 +4264,7 @@
                 </div>
                 <div style="display:flex;gap:5px;align-items:center;">
                   <button type="button" class="btn btn-sm btn-soft proc-subexams-slot" data-id="${esc(s.id)}" style="padding:2px 7px;font-size:11px;color:#4338ca;background:#eef2ff;border-color:#a5b4fc;font-weight:700;">📋 ${et.hasSubExams ? `Sửa ${et.subExams.length} ca môn` : '+ Nhiều ca môn'}</button>
-                  <button type="button" class="btn btn-sm btn-primary proc-save-slot" data-id="${esc(s.id)}" style="padding:2px 9px;font-size:11.5px;font-weight:800;">✓ Lưu</button>
+                  <button type="button" class="btn btn-sm btn-primary proc-save-slot" data-id="${esc(s.id)}" style="padding:2px 9px;font-size:11.5px;font-weight:700;">✓ Lưu</button>
                   <button type="button" class="btn btn-sm btn-ghost proc-cancel-slot" style="padding:2px 7px;font-size:11.5px;">↩ Hủy</button>
                 </div>
               </div>
@@ -4293,8 +4293,8 @@
       }
       const di = parseExamDateInfo(s.date);
       const sessPill = s.session === 'Sáng'
-        ? '<span style="font-size:10px;font-weight:800;padding:0 4px;border-radius:4px;background:#fef3c7;color:#92400e;">Sáng</span>'
-        : '<span style="font-size:10px;font-weight:800;padding:0 4px;border-radius:4px;background:#e0e7ff;color:#3730a3;">Chiều</span>';
+        ? '<span style="font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;background:#fef3c7;color:#92400e;">Sáng</span>'
+        : '<span style="font-size:10px;font-weight:700;padding:0 4px;border-radius:4px;background:#e0e7ff;color:#3730a3;">Chiều</span>';
       const buoiDateHtml = `<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><strong style="color:#1e3a8a;">B${idx + 1}</strong> ${sessPill}</div><div style="font-size:11px;color:#334155;font-weight:600;">${di.valid ? esc(di.weekdayLabel) + ' ' : ''}${esc(s.date)}</div>`;
       const tkbProbe = enabled.length ? getTeacherSlotTeachingCount(enabled[0], s) : { matched: false };
       const slotRoomsArr = getRoomsForSlot(s);
@@ -4326,20 +4326,20 @@
         ? `<div style="font-size:10px;font-weight:700;color:#0369a1;white-space:nowrap;">${esc(slotRoomsArr[0])}–${esc(slotRoomsArr[slotRoomsArr.length - 1])}</div>`
         : '';
       const roomBadge = s.roomCount
-        ? `<span title="Số phòng đặt RIÊNG cho buổi này (${slotRoomsLen} phòng)" style="font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:0 4px;border-radius:4px;font-size:10.5px;">${slotRoomsLen}p*</span>`
+        ? `<span title="Số phòng đặt RIÊNG cho buổi này (${slotRoomsLen} phòng)" style="font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:0 4px;border-radius:4px;font-size:10.5px;">${slotRoomsLen}p*</span>`
         : `<span title="Số phòng theo cài đặt CHUNG/Đợt (${slotRoomsLen} phòng)" style="color:#475569;background:#f1f5f9;padding:0 4px;border-radius:4px;font-weight:700;font-size:10.5px;">${slotRoomsLen}p</span>`;
       const hasCustomGt = s.proctorsPerRoom != null && s.proctorsPerRoom !== '';
       const gtBadge = hasCustomGt
-        ? `<span title="GT/phòng đặt RIÊNG cho buổi này (${slotGtPer} GT/phòng)" style="font-weight:800;color:#4338ca;background:#e0e7ff;border:1px solid #a5b4fc;padding:0 4px;border-radius:4px;font-size:10.5px;">×${slotGtPer}*</span>`
+        ? `<span title="GT/phòng đặt RIÊNG cho buổi này (${slotGtPer} GT/phòng)" style="font-weight:700;color:#4338ca;background:#e0e7ff;border:1px solid #a5b4fc;padding:0 4px;border-radius:4px;font-size:10.5px;">×${slotGtPer}*</span>`
         : `<span title="GT/phòng theo cài đặt CHUNG/Đợt (${slotGtPer} GT/phòng)" style="color:#64748b;font-size:10.5px;">×${slotGtPer}</span>`;
       const hasCustomHall = s.hallCount != null && s.hallCount !== '';
       const hallBadge = hasCustomHall
-        ? `<span title="GT Hành lang đặt RIÊNG cho buổi này (${slotHallLen} người)" style="font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;padding:0 4px;border-radius:4px;font-size:10.5px;">+${slotHallLen}HL*</span>`
+        ? `<span title="GT Hành lang đặt RIÊNG cho buổi này (${slotHallLen} người)" style="font-weight:700;color:#0f766e;background:#ccfbf1;border:1px solid #5eead4;padding:0 4px;border-radius:4px;font-size:10.5px;">+${slotHallLen}HL*</span>`
         : `<span title="GT Hành lang theo cài đặt CHUNG/Đợt (${slotHallLen} người)" style="color:#64748b;font-size:10.5px;">+${slotHallLen}HL</span>`;
       const waveBadge = (!hasMultiWaves && s.waveName) ? `<span style="display:inline-block;font-size:10px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:0 4px;border-radius:4px;font-weight:700;margin-right:3px;">${esc(s.waveName)}</span>` : '';
       const actionBtnsHtml = `
         <div style="display:flex;flex-direction:column;gap:2px;align-items:center;">
-          <button type="button" class="btn btn-sm btn-ghost proc-subexams-slot" data-id="${esc(s.id)}" title="${et.hasSubExams ? `Đang có ${et.subExams.length} ca môn nối tiếp${s.proctorMode === 'by_sub_exam' ? ' (Coi theo ca — 1 DS cố định, cấm chéo)' : ''} — bấm để chỉnh sửa` : 'Thêm nhiều ca môn nối tiếp trong cùng buổi này'}" style="padding:1px 5px;font-size:10.5px;${et.hasSubExams ? (s.proctorMode === 'by_sub_exam' ? 'color:#6d28d9;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:5px;font-weight:800;' : 'color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:5px;font-weight:800;') : 'color:#475569;border:1px solid #e2e8f0;border-radius:5px;'}">${et.hasSubExams ? (s.proctorMode === 'by_sub_exam' ? `🔄 ${et.subExams.length}ca` : `📋 ${et.subExams.length}m`) : '📋 +Môn'}</button>
+          <button type="button" class="btn btn-sm btn-ghost proc-subexams-slot" data-id="${esc(s.id)}" title="${et.hasSubExams ? `Đang có ${et.subExams.length} ca môn nối tiếp${s.proctorMode === 'by_sub_exam' ? ' (Coi theo ca — 1 DS cố định, cấm chéo)' : ''} — bấm để chỉnh sửa` : 'Thêm nhiều ca môn nối tiếp trong cùng buổi này'}" style="padding:1px 5px;font-size:10.5px;${et.hasSubExams ? (s.proctorMode === 'by_sub_exam' ? 'color:#6d28d9;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:5px;font-weight:700;' : 'color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:5px;font-weight:700;') : 'color:#475569;border:1px solid #e2e8f0;border-radius:5px;'}">${et.hasSubExams ? (s.proctorMode === 'by_sub_exam' ? `🔄 ${et.subExams.length}ca` : `📋 ${et.subExams.length}m`) : '📋 +Môn'}</button>
           <span style="white-space:nowrap;">
             <button type="button" class="btn btn-sm btn-ghost proc-clone-slot" data-id="${esc(s.id)}" title="Nhân bản buổi thi" style="color:#0f766e;padding:1px 3px;font-size:11px;">⧉</button>
             <button type="button" class="btn btn-sm btn-ghost proc-edit-slot" data-id="${esc(s.id)}" title="Sửa buổi thi" style="color:#2563eb;padding:1px 3px;font-size:11px;">✏️</button>
@@ -4353,7 +4353,7 @@
         : `<div style="font-weight:700;color:#1e3a8a;font-size:11.5px;white-space:nowrap;">${esc(et.startTime)}–${esc(et.collectTime)} <span style="font-weight:600;color:#64748b;">(${esc(et.durationLabel || `${et.durationMins}p`)})</span></div>
            <div style="font-size:10px;color:#475569;white-space:nowrap;">Phát ${esc(et.issueTime)} • <span style="color:#0f766e;">${esc(w.workStart)}–${esc(w.workEnd)}</span></div>`;
       const subjCompactHtml = et.hasSubExams
-        ? `${waveBadge}${et.subExams.map((se, k) => `<div><span style="color:#1d4ed8;font-weight:800;font-size:11px;">C${k + 1}:</span> <strong style="font-size:11.5px;">${esc(se.subject)}</strong></div>`).join('')}${tkbTag}${avoidBadgeHtml}`
+        ? `${waveBadge}${et.subExams.map((se, k) => `<div><span style="color:#1d4ed8;font-weight:700;font-size:11px;">C${k + 1}:</span> <strong style="font-size:11.5px;">${esc(se.subject)}</strong></div>`).join('')}${tkbTag}${avoidBadgeHtml}`
         : `<div style="word-break:break-word;">${waveBadge}<strong style="font-size:12px;">${esc(s.subject)}</strong>${tkbTag}</div>${avoidBadgeHtml}`;
       const rowBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
       return waveDividerRow + `
@@ -4653,7 +4653,7 @@
         let statusTag = '<span style="color:#059669;font-weight:700;">✓ Sẵn sàng</span>';
         let disabledAttr = !curChecked ? 'disabled' : '';
         if (isHardEx) {
-          statusTag = '<span style="color:#b91c1c;font-weight:800;">🚫 Miễn/Nghỉ buổi này</span>';
+          statusTag = '<span style="color:#b91c1c;font-weight:700;">🚫 Miễn/Nghỉ buổi này</span>';
         } else if (pState.workMode === 'tkb' && s.tkbSessionId === '__pending_tkb__') {
           statusTag = '<span style="color:#64748b;font-weight:700;">⏳ Chờ TKB tuần sau</span>';
         } else if (pState.workMode === 'tkb' && tObj.rawCells) {
@@ -4686,14 +4686,14 @@
         <div style="background:#fff;border-radius:12px;width:min(620px,95vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
           <div style="padding:10px 15px;background:linear-gradient(90deg,#047857,#059669);color:#fff;display:flex;align-items:center;justify-content:space-between;">
             <strong style="font-size:13.5px;">🗓️ Trạng thái từng buổi — ${esc(tObj.displayName)}</strong>
-            <button type="button" id="btnCloseTeaSlotsQuickX" style="border:none;background:rgba(255,255,255,0.2);color:#fff;width:26px;height:26px;border-radius:7px;cursor:pointer;font-weight:800;">✕</button>
+            <button type="button" id="btnCloseTeaSlotsQuickX" style="border:none;background:rgba(255,255,255,0.2);color:#fff;width:26px;height:26px;border-radius:7px;cursor:pointer;font-weight:700;">✕</button>
           </div>
           <div style="padding:12px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
             <div style="font-size:11.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:6px 9px;">💡 Tích/bỏ ở đây để chọn nhanh cho lần xếp lịch hiện tại. Nếu GV nghỉ phép/miễn coi cố định, dùng nút <strong>🚫 DS bận / Miễn coi</strong>.</div>
             ${rowsHtml || '<div style="text-align:center;color:#64748b;padding:12px;">Chưa có buổi thi nào ở Bước 1.</div>'}
           </div>
           <div style="padding:9px 15px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-sm btn-primary" id="btnCloseTeaSlotsQuickOk" style="font-weight:800;padding:5px 14px;">✓ Xong</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCloseTeaSlotsQuickOk" style="font-weight:700;padding:5px 14px;">✓ Xong</button>
           </div>
         </div>
       `;
@@ -4769,16 +4769,16 @@
       const validInfo = checked && pState.slots.length > 0 ? getTeacherValidSessionsCount(t, cfg) : null;
       const pendingAdd = validInfo ? Math.max(0, totalExamSessionsForWarn - validInfo.totalActiveSlots) : 0;
       const quotaWarnHtml = (validInfo && validInfo.totalActiveSlots > 0 && effMax > (validInfo.valid + pendingAdd))
-        ? ` <span title="GV chỉ còn ${validInfo.valid + pendingAdd} buổi hợp lệ nhưng định mức đang đặt ${effMax} buổi!" style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:800;">⚠️ &lt;ĐM</span>`
+        ? ` <span title="GV chỉ còn ${validInfo.valid + pendingAdd} buổi hợp lệ nhưng định mức đang đặt ${effMax} buổi!" style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:700;">⚠️ &lt;ĐM</span>`
         : '';
       const roleB = getShortRoleBadge(t.role);
-      const roleTag = roleB ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:800;" title="${esc(t.role)}">${esc(roleB)}</span>` : '';
-      const bghTag = t.isBGH ? ' <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;">BGH</span>' : '';
-      const exTag = hardExemptCnt > 0 ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:10px;font-weight:800;" title="Miễn/Nghỉ ${hardExemptCnt} buổi đã có TKB">Nghỉ ${hardExemptCnt}b</span>` : '';
+      const roleTag = roleB ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:700;" title="${esc(t.role)}">${esc(roleB)}</span>` : '';
+      const bghTag = t.isBGH ? ' <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:700;">BGH</span>' : '';
+      const exTag = hardExemptCnt > 0 ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:10px;font-weight:700;" title="Miễn/Nghỉ ${hardExemptCnt} buổi đã có TKB">Nghỉ ${hardExemptCnt}b</span>` : '';
       const tb = getTeacherTeachingBalance(t);
       const balTag = (tb && tb.value !== null && tb.source === 'imported')
         ? (tb.value < 0
-          ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10px;font-weight:800;" title="Lũy kế Tiến độ giờ dạy: thiếu ${Math.abs(tb.value)} tiết">Thiếu ${Math.abs(tb.value)}t</span>`
+          ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10px;font-weight:700;" title="Lũy kế Tiến độ giờ dạy: thiếu ${Math.abs(tb.value)} tiết">Thiếu ${Math.abs(tb.value)}t</span>`
           : (tb.value > 0
             ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10px;font-weight:700;" title="Lũy kế Tiến độ giờ dạy: thừa +${tb.value} tiết">Thừa +${tb.value}t</span>`
             : ''))
@@ -4790,12 +4790,12 @@
         ? `${freeReadyCnt >= activeReadySlotsCount ? '🟢' : (freeReadyCnt > 0 ? '🟠' : '🔴')} ${freeReadyCnt}/${activeReadySlotsCount}b`
         : (pState.slots.length ? `⏳ ${pState.slots.length}b` : '—');
       const consVal = (pState.teacherConstraintMap && pState.teacherConstraintMap[t.name]) || '';
-      const noviceTag = consVal === 'novice' ? ' <span title="GV mới — tránh ghép chung phòng với GV mới khác" style="font-size:10px;padding:0 4px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:800;">🆕</span>' : '';
+      const noviceTag = consVal === 'novice' ? ' <span title="GV mới — tránh ghép chung phòng với GV mới khác" style="font-size:10px;padding:0 4px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700;">🆕</span>' : '';
       return `<tr class="${checked ? '' : 'is-unchecked'}" style="display:${visible ? '' : 'none'};">
         <td style="width:30px;text-align:center;"><input type="checkbox" class="proc-tea-chk" data-tea="${esc(t.name)}" ${checked ? 'checked' : ''} style="accent-color:#059669;cursor:pointer;" /></td>
         <td style="width:34px;text-align:center;color:#64748b;font-weight:700;">${visIndex}</td>
         <td style="white-space:nowrap;">
-          <span class="proc-tea-name-toggle" data-tea="${esc(t.name)}" title="${esc(t.displayName)}" style="cursor:pointer;font-weight:800;color:#0f172a;">${esc(t.name)}</span>${noviceTag}${bghTag}${roleTag}${balTag}${exTag}${quotaWarnHtml}
+          <span class="proc-tea-name-toggle" data-tea="${esc(t.name)}" title="${esc(t.displayName)}" style="cursor:pointer;font-weight:700;color:#0f172a;">${esc(t.name)}</span>${noviceTag}${bghTag}${roleTag}${balTag}${exTag}${quotaWarnHtml}
         </td>
         <td style="color:#475569;font-size:11.5px;">${esc([t.dept, cleanSubj].filter(Boolean).join(' • ') || '—')}</td>
         <td style="width:88px;text-align:center;">
@@ -4811,7 +4811,7 @@
           </select>
         </td>
         <td style="width:68px;text-align:center;">
-          <input type="number" class="proc-tea-max-inp" data-tea="${esc(t.name)}" value="${esc(customMax)}" placeholder="${cfg.maxSessions}" min="0" max="40" title="Định mức tối đa (buổi) cho ${esc(t.displayName)}" style="width:50px;padding:2px 4px;font-size:12px;text-align:center;border:1.5px solid #f59e0b;border-radius:6px;background:#fffbeb;font-weight:800;color:#92400e;" />
+          <input type="number" class="proc-tea-max-inp" data-tea="${esc(t.name)}" value="${esc(customMax)}" placeholder="${cfg.maxSessions}" min="0" max="40" title="Định mức tối đa (buổi) cho ${esc(t.displayName)}" style="width:50px;padding:2px 4px;font-size:12px;text-align:center;border:1.5px solid #f59e0b;border-radius:6px;background:#fffbeb;font-weight:700;color:#92400e;" />
           ${(() => {
             if (!checked || !pState.slots.length) return '';
             const av = getTeacherQuotaAvailability(t, cfg, pState.slots.length);
@@ -4824,7 +4824,7 @@
             if (av.wrongSessionCount > 0) parts.push(`Trái buổi ${av.wrongSessionCount}b`);
             if (av.strictBlockedCount > 0) parts.push(`Cấm môn ${av.strictBlockedCount}b`);
             if (curMax > av.availCap) {
-              return `<div title="${esc(parts.join(' • ') + ' → Trần thực tế ' + av.availCap + '/' + av.baseTotal + 'b (bấm Tính lại định mức để cập nhật)')}" style="margin-top:2px;font-size:9.5px;font-weight:800;color:#b91c1c;background:#fef2f2;border:1px solid #fca5a5;border-radius:999px;padding:0 4px;white-space:nowrap;">&gt; Trần ${av.availCap}</div>`;
+              return `<div title="${esc(parts.join(' • ') + ' → Trần thực tế ' + av.availCap + '/' + av.baseTotal + 'b (bấm Tính lại định mức để cập nhật)')}" style="margin-top:2px;font-size:9.5px;font-weight:700;color:#b91c1c;background:#fef2f2;border:1px solid #fca5a5;border-radius:999px;padding:0 4px;white-space:nowrap;">&gt; Trần ${av.availCap}</div>`;
             }
             if (av.blockedTotal > 0) {
               return `<div title="${esc(parts.join(' • ') + ' → Trần thực tế ' + av.availCap + '/' + av.baseTotal + 'b')}" style="margin-top:2px;font-size:9.5px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:999px;padding:0 4px;white-space:nowrap;">Trần ${av.availCap}/${av.baseTotal}b</div>`;
@@ -6239,7 +6239,7 @@
         <tr>
           <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '11.5px'};">${idx + 1}</td>
           <td style="position:sticky;left:0;z-index:3;background:#fff;box-shadow:2px 0 0 #e2e8f0;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(t.displayName)}${t.dept ? ' • ' + esc(t.dept) : ''}"><strong style="font-size:${isDenseMatrix ? '11.5px' : '12.5px'};">${esc(t.name)}</strong><div style="font-size:${isDenseMatrix ? '9.5px' : '10.5px'};color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.dept || formatCleanMainSubjects(t.subjectsText || '') || '')}</div></td>
-          <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '12px'};font-weight:800;color:${overMax ? '#dc2626' : '#0f766e'};" title="Tổng coi: ${dutyCount}b • Tính ĐM: ${quotaDutyCount}/${maxAllowed}${extraIgnMat > 0 ? ` (+${extraIgnMat}b ngoài ĐM)` : ''}">${countCellLabel}${remBadge}</td>
+          <td style="text-align:center;padding:3px 2px;font-size:${isDenseMatrix ? '10.5px' : '12px'};font-weight:700;color:${overMax ? '#dc2626' : '#0f766e'};" title="Tổng coi: ${dutyCount}b • Tính ĐM: ${quotaDutyCount}/${maxAllowed}${extraIgnMat > 0 ? ` (+${extraIgnMat}b ngoài ĐM)` : ''}">${countCellLabel}${remBadge}</td>
           ${cellsHtml}
         </tr>
       `;
@@ -6277,13 +6277,13 @@
     bar.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 10px;margin-bottom:7px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;font-size:11.5px;';
     const activeIdx = Math.max(0, Math.min(variants.length - 1, Number(pState.activeVariantIdx) || 0));
     bar.innerHTML = `
-      <span style="font-weight:800;color:#5b21b6;">🔀 So sánh phương án:</span>
+      <span style="font-weight:700;color:#5b21b6;">🔀 So sánh phương án:</span>
       ${variants.map((v, i) => `
         <span style="display:inline-flex;align-items:center;border-radius:999px;overflow:hidden;border:${i === activeIdx ? '1.5px solid #6d28d9' : '1px solid #c4b5fd'};background:${i === activeIdx ? '#7c3aed' : '#fff'};">
-          <button type="button" class="btn btn-sm proc-variant-btn" data-vidx="${i}" style="padding:2px 8px;font-size:11px;font-weight:800;border:none;border-radius:0;background:transparent;color:${i === activeIdx ? '#fff' : '#4c1d95'};" title="Điểm tối ưu (càng thấp càng đẹp): ${v.penalty}">
+          <button type="button" class="btn btn-sm proc-variant-btn" data-vidx="${i}" style="padding:2px 8px;font-size:11px;font-weight:700;border:none;border-radius:0;background:transparent;color:${i === activeIdx ? '#fff' : '#4c1d95'};" title="Điểm tối ưu (càng thấp càng đẹp): ${v.penalty}">
             PA ${v.num || (i + 1)} (${esc(v.time || '')})${i === activeIdx ? ' ✓' : ''}
           </button>
-          <button type="button" class="btn btn-sm proc-variant-del-btn" data-vidx="${i}" title="Xóa Phương án ${v.num || (i + 1)}" style="padding:2px 6px 2px 2px;font-size:11px;font-weight:800;border:none;border-radius:0;background:transparent;color:${i === activeIdx ? 'rgba(255,255,255,0.85)' : '#94a3b8'};line-height:1;">×</button>
+          <button type="button" class="btn btn-sm proc-variant-del-btn" data-vidx="${i}" title="Xóa Phương án ${v.num || (i + 1)}" style="padding:2px 6px 2px 2px;font-size:11px;font-weight:700;border:none;border-radius:0;background:transparent;color:${i === activeIdx ? 'rgba(255,255,255,0.85)' : '#94a3b8'};line-height:1;">×</button>
         </span>
       `).join('')}
       <button type="button" class="btn btn-sm" id="btnProcClearOtherVariants" title="Giữ lại phương án đang chọn và xóa các phương án còn lại" style="padding:2px 8px;font-size:11px;font-weight:700;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;">🗑️ Xóa PA phụ</button>
@@ -6479,8 +6479,8 @@
           const activeViewData = hasSubAssign ? data.subExams[activeSeIdx] : data;
           const subExamTabsHtml = hasSubAssign
             ? `<div style="display:flex;gap:4px;flex-wrap:wrap;padding:5px 7px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;align-items:center;">
-                <span style="font-size:10px;font-weight:800;color:#6d28d9;">🔄 Theo ca:</span>
-                ${data.subExams.map((se, si) => `<button type="button" class="btn btn-sm proc-subexam-view-tab" data-slot="${esc(slot.id)}" data-se-idx="${si}" style="padding:1px 7px;font-size:10.5px;font-weight:800;border-radius:999px;${si === activeSeIdx ? 'background:#7c3aed;color:#fff;border:1px solid #7c3aed;' : 'background:#fff;color:#5b21b6;border:1px solid #c4b5fd;'}">C${si + 1}: ${esc(se.subject)}</button>`).join('')}
+                <span style="font-size:10px;font-weight:700;color:#6d28d9;">🔄 Theo ca:</span>
+                ${data.subExams.map((se, si) => `<button type="button" class="btn btn-sm proc-subexam-view-tab" data-slot="${esc(slot.id)}" data-se-idx="${si}" style="padding:1px 7px;font-size:10.5px;font-weight:700;border-radius:999px;${si === activeSeIdx ? 'background:#7c3aed;color:#fff;border:1px solid #7c3aed;' : 'background:#fff;color:#5b21b6;border:1px solid #c4b5fd;'}">C${si + 1}: ${esc(se.subject)}</button>`).join('')}
               </div>`
             : '';
           const hallArr = Array.isArray(activeViewData.hall) ? activeViewData.hall : [];
@@ -6541,7 +6541,7 @@
                 ${isSlotAssigned ? `
                   <button type="button" class="proc-col-act-btn proc-slot-mode-btn${showPool ? ' is-act' : ''}" data-slot="${esc(slot.id)}" data-detail-mode="pool" title="Xem danh sách GV &amp; ghim Hành lang">📋 HL (${fhNowArr.length}/${slotHallCnt})</button>
                   <button type="button" class="proc-col-act-btn proc-slot-mode-btn${!showPool ? ' is-act' : ''}" data-slot="${esc(slot.id)}" data-detail-mode="rooms" title="Xem kết quả xếp phòng">🏫 Phòng</button>
-                ` : `<span style="font-size:10.5px;font-weight:800;color:#6d28d9;">🔒 HL: ${fhNowArr.length}/${slotHallCnt}</span>`}
+                ` : `<span style="font-size:10.5px;font-weight:700;color:#6d28d9;">🔒 HL: ${fhNowArr.length}/${slotHallCnt}</span>`}
                 <span style="flex:1;"></span>
                 <button type="button" class="proc-col-act-btn proc-slot-busy-btn" data-slot="${esc(slot.id)}" title="Chọn / bỏ chọn GV coi thi buổi này">👥 ${slotSelectedCnt}</button>
                 <button type="button" class="proc-col-act-btn is-primary proc-assign-one-slot" data-slot="${esc(slot.id)}" title="${isSlotAssigned ? 'Xếp lại phòng buổi này' : 'Xếp phòng buổi này'}">🎲</button>
@@ -6554,7 +6554,7 @@
 
       const pendingStripHtml = pendingSlots.length ? `
         <div class="proc-col-pending-strip">
-          <span style="font-weight:800;color:#92400e;">⏳ ${pendingSlots.length} buổi đang Chờ TKB:</span>
+          <span style="font-weight:700;color:#92400e;">⏳ ${pendingSlots.length} buổi đang Chờ TKB:</span>
           ${pendingSlots.map((sl) => {
             const oIdx = pState.slots.indexOf(sl);
             const sDate = (sl.date || '').replace(/\/\d{4}$/, '');
@@ -6648,7 +6648,7 @@
         <div class="proc-split-left-hdr">
           <span>📋 Buổi thi (${filteredSlots.length})</span>
           <span style="display:inline-flex;gap:3px;">
-            <button type="button" class="btn btn-sm btn-ghost proc-switch-to-cols" style="padding:2px 6px;font-size:11px;color:#1d4ed8;font-weight:800;" title="Xem tất cả buổi song song theo cột (tên ngắn)">📊 Cột</button>
+            <button type="button" class="btn btn-sm btn-ghost proc-switch-to-cols" style="padding:2px 6px;font-size:11px;color:#1d4ed8;font-weight:700;" title="Xem tất cả buổi song song theo cột (tên ngắn)">📊 Cột</button>
             <button type="button" class="btn btn-sm btn-ghost" id="btnProcToggleStackAll" style="padding:2px 6px;font-size:11px;color:#475569;font-weight:700;" title="Chuyển sang xem nối tiếp tất cả các buổi theo chiều dọc">↕️ Dọc</button>
           </span>
         </div>
@@ -6664,16 +6664,16 @@
           const slBusyCnt = ((pState.slotBusyMap && pState.slotBusyMap[sl.id]) || []).length;
           const slPickCnt = enabled.length - slBusyCnt;
           const statusBadge = isPending
-            ? '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⏳ Chờ TKB</span>'
+            ? '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">⏳ Chờ TKB</span>'
             : (isAsg
-              ? '<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;">✓ Đã xếp</span>'
-              : `<span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">📋 ${slPickCnt}/${slNeed} GV</span>`);
+              ? '<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;">✓ Đã xếp</span>'
+              : `<span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">📋 ${slPickCnt}/${slNeed} GV</span>`);
           const shortDate = (sl.date || '').replace(/\/\d{4}$/, '');
           const sesLbl = stripAccents(sl.session || '').includes('chieu') ? 'Chiều' : 'Sáng';
           return `
             <button type="button" class="proc-split-item${isPending ? ' is-pending' : ''}${isAct ? ' is-active' : ''}" data-slot-pick="${esc(sl.id)}" title="Buổi ${origIdx + 1}: ${esc(sl.date)} (${esc(sl.session)}) — ${esc(sl.subject || '')}">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;">
-                <span style="font-weight:800;font-size:12px;color:#0f172a;white-space:nowrap;">B${origIdx + 1} • ${esc(shortDate)} ${sesLbl}</span>
+                <span style="font-weight:700;font-size:12px;color:#0f172a;white-space:nowrap;">B${origIdx + 1} • ${esc(shortDate)} ${sesLbl}</span>
                 ${statusBadge}
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font-size:11px;color:#475569;">
@@ -6686,7 +6686,7 @@
       </div>
     ` : (filteredSlots.length > 1 ? `
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-        <button type="button" class="btn btn-sm btn-soft" id="btnProcToggleStackAll" style="padding:3px 10px;font-size:11.5px;font-weight:800;color:#1d4ed8;border-color:#93c5fd;background:#eff6ff;">◧ Quay lại chia đôi Trái–Phải</button>
+        <button type="button" class="btn btn-sm btn-soft" id="btnProcToggleStackAll" style="padding:3px 10px;font-size:11.5px;font-weight:700;color:#1d4ed8;border-color:#93c5fd;background:#eff6ff;">◧ Quay lại chia đôi Trái–Phải</button>
       </div>
     ` : '');
 
@@ -6839,12 +6839,12 @@
         const manualLogHit = changeLogLookupMap.get(`${slot.id}||${exactPosLabel}||${val || ''}`) || null;
         const manualTitleExtra = manualLogHit ? ` | ✎ Đã đổi thủ công: ${manualLogHit.oldTea || 'Trống'} → ${manualLogHit.newTea || 'Trống'} (${manualLogHit.timeStr || ''})` : '';
         const manualStyleExtra = manualLogHit ? 'border-left:3px solid #7c3aed;' : '';
-        const manualBadge = manualLogHit ? `<span title="${esc(manualTitleExtra.replace(/^ \| /, ''))}" style="font-size:10px;color:#7c3aed;font-weight:800;margin-right:2px;flex-shrink:0;">✎</span>` : '';
+        const manualBadge = manualLogHit ? `<span title="${esc(manualTitleExtra.replace(/^ \| /, ''))}" style="font-size:10px;color:#7c3aed;font-weight:700;margin-right:2px;flex-shrink:0;">✎</span>` : '';
         return `
           <div class="proc-cell-wrap">
             ${manualBadge}<select class="sc-filter-select proc-assign-sel" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" title="${esc((title + manualTitleExtra).replace(/^ \| /, ''))}" style="${cellStyle(val)}${manualStyleExtra}">${optsHtmlForSlot(val, kind, rm, pos)}</select>
             <span class="proc-cell-actions${actClass}">
-              <button type="button" class="btn btn-sm btn-ghost proc-swap-pair-btn" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" data-val="${esc(val)}" data-label="${esc(swapLbl)}" title="${isSwapSrc ? 'Đang chọn để đổi chéo (bấm lại để hủy)' : 'Đổi chéo 2 vị trí'}" style="padding:2px 4px;font-size:11.5px;${isSwapSrc ? 'background:#f97316;color:#fff;border-radius:5px;font-weight:800;' : 'color:#ea580c;'}">⇄</button>
+              <button type="button" class="btn btn-sm btn-ghost proc-swap-pair-btn" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" data-val="${esc(val)}" data-label="${esc(swapLbl)}" title="${isSwapSrc ? 'Đang chọn để đổi chéo (bấm lại để hủy)' : 'Đổi chéo 2 vị trí'}" style="padding:2px 4px;font-size:11.5px;${isSwapSrc ? 'background:#f97316;color:#fff;border-radius:5px;font-weight:700;' : 'color:#ea580c;'}">⇄</button>
               <button type="button" class="btn btn-sm btn-ghost proc-quick-swap-btn" data-slot="${esc(slot.id)}" data-kind="${kind}" data-room="${esc(rm || '')}" data-pos="${pos}" data-val="${esc(val)}" title="Gợi ý &amp; đổi nhanh giám thị rảnh/ít buổi nhất" style="padding:2px 4px;font-size:11.5px;color:#0284c7;">🔄</button>
               <button type="button" class="btn btn-sm btn-ghost proc-lock-btn" data-lk="${esc(lk)}" title="${locked ? 'Đang khóa (click để mở)' : 'Khóa vị trí khi xếp tự động'}" style="padding:2px 4px;font-size:12px;">${locked ? '🔒' : '🔓'}</button>
             </span>
@@ -6854,8 +6854,8 @@
 
       const subExamTabsSplitHtml = hasSubAssignSplit
         ? `<div style="display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;align-items:center;">
-            <span style="font-size:11px;font-weight:800;color:#6d28d9;">🔄 Coi theo ca:</span>
-            ${data.subExams.map((se, si) => `<button type="button" class="btn btn-sm proc-subexam-view-tab" data-slot="${esc(slot.id)}" data-se-idx="${si}" style="padding:2px 10px;font-size:11.5px;font-weight:800;border-radius:999px;${si === activeSeIdxSplit ? 'background:#7c3aed;color:#fff;border:1.5px solid #6d28d9;' : 'background:#fff;color:#5b21b6;border:1px solid #c4b5fd;'}">Ca ${si + 1}: ${esc(se.subject || '')}${se.startTime ? ` (${esc(se.startTime)}–${esc(se.collectTime || '')})` : ''}</button>`).join('')}
+            <span style="font-size:11px;font-weight:700;color:#6d28d9;">🔄 Coi theo ca:</span>
+            ${data.subExams.map((se, si) => `<button type="button" class="btn btn-sm proc-subexam-view-tab" data-slot="${esc(slot.id)}" data-se-idx="${si}" style="padding:2px 10px;font-size:11.5px;font-weight:700;border-radius:999px;${si === activeSeIdxSplit ? 'background:#7c3aed;color:#fff;border:1.5px solid #6d28d9;' : 'background:#fff;color:#5b21b6;border:1px solid #c4b5fd;'}">Ca ${si + 1}: ${esc(se.subject || '')}${se.startTime ? ` (${esc(se.startTime)}–${esc(se.collectTime || '')})` : ''}</button>`).join('')}
           </div>`
         : '';
       const filteredRoomItems = [];
@@ -6962,7 +6962,7 @@
         return `
           <div class="proc-pending-slot-row">
             <span>
-              ${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;font-weight:800;">${esc(slot.waveName)}</span>` : ''}
+              ${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;font-weight:700;">${esc(slot.waveName)}</span>` : ''}
               <strong>Buổi ${sIdx + 1}: ${esc(dateDisplay)} (${esc(slot.session)})</strong> — ${esc(slot.subject || '(Chưa ghi môn)')}
             </span>
             <span style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#475569;">
@@ -7010,7 +7010,7 @@
                   const rBadge = getShortRoleBadge(t.role);
                   const subjEv = evaluateTeacherSubjectConflict(t, slot, cfg);
                   const isAutoFilled = Boolean(pState.slotAutoFilledMap && Array.isArray(pState.slotAutoFilledMap[slot.id]) && pState.slotAutoFilledMap[slot.id].includes(t.name));
-                  const fillBadge = isAutoFilled ? ` <span style="font-size:9px;padding:0 4px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:800;" title="GV thay thế CBCT">🔄 Thay thế</span>` : '';
+                  const fillBadge = isAutoFilled ? ` <span style="font-size:9px;padding:0 4px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:700;" title="GV thay thế CBCT">🔄 Thay thế</span>` : '';
                   const subjTag = subjEv.matched
                     ? (() => {
                         const sTxt = (subjEv.matchedSubjects || []).map((s) => s.replace(/^Ngoại ngữ$/i, 'Anh').replace(/^Ngữ văn$/i, 'Văn').replace(/^Vật lí$/i, 'Lí').replace(/^Hóa học$/i, 'Hóa').replace(/^Sinh học$/i, 'Sinh').replace(/^Lịch sử$/i, 'Sử').replace(/^Địa lí$/i, 'Địa').replace(/^Tin học$/i, 'Tin')).join('/');
@@ -7021,14 +7021,14 @@
                           ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;'
                           : (isRoomStrict ? 'background:#ffedd5;color:#c2410c;border:1px solid #fdba74;' : 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;');
                         const ico = isStrict ? '⛔ ' : (isRoomStrict ? '🛡️ ' : '⚠️ ');
-                        return ` <span style="font-size:9px;padding:0 4px;border-radius:999px;font-weight:800;cursor:help;${stStyle}" title="${esc(subjEv.reason || '')}">${ico}${esc(sTxt + gTxt)}</span>`;
+                        return ` <span style="font-size:9px;padding:0 4px;border-radius:999px;font-weight:700;cursor:help;${stStyle}" title="${esc(subjEv.reason || '')}">${ico}${esc(sTxt + gTxt)}</span>`;
                       })()
                     : '';
                   const hlBtn = slotHallCnt > 0
                     ? `<button type="button" class="proc-pool-hl-btn proc-inline-toggle-hl${isFh ? ' is-pinned' : ''}" data-slot-id="${esc(slot.id)}" data-tea="${esc(t.name)}" title="${isFh ? 'Bấm để bỏ cố định GT Hành lang' : 'Bấm để cố định làm GT Hành lang buổi này'}">${isFh ? '🔒 HL ✕' : '📌 HL'}</button>`
                     : '';
                   return `<div class="proc-pool-row${isFh ? ' is-hl' : ''}" style="${isAutoFilled ? 'background:#fffbeb;' : ''}" title="${esc(t.displayName)}${t.dept ? ' • ' + esc(t.dept) : ''}${subjEv.matched ? ' • ' + esc(subjEv.reason) : ''}">
-                    <span class="proc-pool-row-name"><span class="proc-pool-row-idx">${globalIdx}.</span><strong>${esc(t.name)}</strong>${rBadge ? ` <span style="font-size:9.5px;padding:0 4px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:800;">${esc(rBadge)}</span>` : ''}${subjTag}${fillBadge}</span>
+                    <span class="proc-pool-row-name"><span class="proc-pool-row-idx">${globalIdx}.</span><strong>${esc(t.name)}</strong>${rBadge ? ` <span style="font-size:9.5px;padding:0 4px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:700;">${esc(rBadge)}</span>` : ''}${subjTag}${fillBadge}</span>
                     ${hlBtn}
                   </div>`;
                 }).join('');
@@ -7049,13 +7049,13 @@
         <div class="proc-slot-card" style="margin-bottom:${useSplitView ? '0' : '14px'};border:1px solid ${dupTeachers.length ? '#fca5a5' : '#cbd5e1'};border-radius:10px;overflow:visible;">
           <div class="proc-slot-card-hdr" style="position:sticky;top:0;z-index:6;padding:8px 12px;background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%);border-bottom:1px solid #cbd5e1;border-radius:9px 9px 0 0;color:#1e3a8a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;box-shadow:0 1px 3px rgba(15,23,42,0.06);">
             <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
-              <div style="font-weight:800;font-size:13.5px;color:#1e3a8a;">${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;">${esc(slot.waveName)}</span>` : ''}${isSlotIgnoreQuota(slot) ? `<span style="font-size:10.5px;background:#f3e8ff;color:#6d28d9;border:1px solid #d8b4fe;padding:1px 6px;border-radius:999px;margin-right:5px;">🚫 Ngoài ĐM</span>` : ''}Buổi ${sIdx + 1}: ${esc(dateDisplay)} — ${esc(slot.session)}${isPendingSlotView ? ` <span style="font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:999px;margin-left:4px;">⏳ Chờ TKB</span>` : ''}</div>
+              <div style="font-weight:700;font-size:13.5px;color:#1e3a8a;">${slot.waveName ? `<span style="font-size:11px;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:999px;margin-right:5px;">${esc(slot.waveName)}</span>` : ''}${isSlotIgnoreQuota(slot) ? `<span style="font-size:10.5px;background:#f3e8ff;color:#6d28d9;border:1px solid #d8b4fe;padding:1px 6px;border-radius:999px;margin-right:5px;">🚫 Ngoài ĐM</span>` : ''}Buổi ${sIdx + 1}: ${esc(dateDisplay)} — ${esc(slot.session)}${isPendingSlotView ? ` <span style="font-size:11px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:1px 6px;border-radius:999px;margin-left:4px;">⏳ Chờ TKB</span>` : ''}</div>
               <div style="font-size:11.5px;color:#475569;font-weight:600;">${esc(slot.subject || '(Chưa ghi môn)')} • ${esc(et.issueTime)}–${esc(et.collectTime)} • <strong>${rooms.length}p × ${slotGtPer} GT${slotHallCnt ? ` + ${slotHallCnt} HL` : ''}</strong>${tkbMatched ? ` • 🟢 ${freeTkbCount} GV trống TKB` : ''}</div>
             </div>
             <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:600;">
               ${modeSwitchHtml}
               <button type="button" class="btn btn-sm btn-soft proc-toggle-slot-gt" data-slot="${esc(slot.id)}" title="Đổi nhanh ca này giữa 1 GT/phòng và 2 GT/phòng" style="padding:3px 7px;font-size:11.5px;${hasCustomGt ? 'background:#eef2ff;border-color:#818cf8;color:#3730a3;font-weight:700;' : ''}">👤 ${slotGtPer}⇄${slotGtPer >= 2 ? 1 : 2}</button>
-              <button type="button" class="btn btn-sm btn-soft proc-toggle-senior-ontn" data-slot="${esc(slot.id)}" title="Bật/tắt ưu tiên GV cũ (không gắn nhãn GV mới) &amp; GV dạy Ôn thi TN (trống TKB) cho buổi này" style="padding:3px 7px;font-size:11.5px;${isSlotPreferSeniorOntn(slot) ? 'background:#ecfdf5;border-color:#10b981;color:#047857;font-weight:800;' : ''}">🎯 ${isSlotPreferSeniorOntn(slot) ? 'GV cũ+ÔnTN ✓' : 'GV cũ+ÔnTN'}</button>
+              <button type="button" class="btn btn-sm btn-soft proc-toggle-senior-ontn" data-slot="${esc(slot.id)}" title="Bật/tắt ưu tiên GV cũ (không gắn nhãn GV mới) &amp; GV dạy Ôn thi TN (trống TKB) cho buổi này" style="padding:3px 7px;font-size:11.5px;${isSlotPreferSeniorOntn(slot) ? 'background:#ecfdf5;border-color:#10b981;color:#047857;font-weight:700;' : ''}">🎯 ${isSlotPreferSeniorOntn(slot) ? 'GV cũ+ÔnTN ✓' : 'GV cũ+ÔnTN'}</button>
               <button type="button" class="btn btn-sm btn-soft proc-slot-busy-btn" data-slot="${esc(slot.id)}" style="padding:3px 7px;font-size:11.5px;${slotBusyCnt ? 'background:#fef2f2;border-color:#fca5a5;color:#b91c1c;font-weight:700;' : ''}">👥 GV (${slotSelectedCnt})</button>
               ${isSlotAssigned ? `<button type="button" class="btn btn-sm btn-soft proc-lock-slot-btn" data-slot="${esc(slot.id)}" title="${allSlotLocked ? 'Mở khóa tất cả ô trong ca này' : 'Khóa cố định tất cả ô trong ca này'}" style="padding:3px 7px;font-size:11.5px;${allSlotLocked ? 'background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:700;' : ''}">${allSlotLocked ? '🔓 Mở' : '🔒 Khóa'}</button>` : ''}
               <button type="button" class="btn btn-sm btn-primary proc-assign-one-slot" data-slot="${esc(slot.id)}" style="padding:3px 10px;font-size:11.5px;background:#4f46e5;border-color:#4f46e5;font-weight:700;">🎲 ${isSlotAssigned ? 'Xếp lại' : 'Xếp phòng'}</button>
@@ -8614,17 +8614,17 @@
                   : '<span style="color:#64748b;font-size:11px;">Chưa khớp TKB</span>');
               const subjBadge = subjEv.matched
                 ? (subjEv.strictBlocked
-                  ? `<span style="padding:1px 6px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10.5px;font-weight:800;" title="${esc(subjEv.reason)}">⛔ ${esc(subjEv.reason)}</span>`
+                  ? `<span style="padding:1px 6px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10.5px;font-weight:700;" title="${esc(subjEv.reason)}">⛔ ${esc(subjEv.reason)}</span>`
                   : `<span style="padding:1px 6px;border-radius:999px;background:#fffbeb;color:#92400e;border:1px solid #fcd34d;font-size:10.5px;font-weight:700;" title="${esc(subjEv.reason)}">⚠️ ${esc(subjEv.reason)}</span>`)
                 : '';
               const isHardExempt = hardExemptModalSet.has(t.name);
               const isSelected = !isHardExempt && !curBusy.has(t.name);
               const isAutoFilled = isSelected && modalAutoFilledSet.has(t.name);
-              const fillBadge = isAutoFilled ? ' <span class="proc-sb-fill-badge" style="padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:800;">🔄 Thay thế</span>' : '';
+              const fillBadge = isAutoFilled ? ' <span class="proc-sb-fill-badge" style="padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:700;">🔄 Thay thế</span>' : '';
               const manualFillBtn = !isHardExempt
                 ? `<button type="button" class="proc-sb-toggle-fill" data-tea="${esc(t.name)}" title="${isAutoFilled ? 'Bỏ nhãn Thay thế' : 'Đánh dấu GV này là người Thay thế'}" style="padding:1px 5px;font-size:10px;font-weight:700;border-radius:999px;border:1px solid ${isAutoFilled ? '#f59e0b' : '#e2e8f0'};background:${isAutoFilled ? '#fef3c7' : '#fff'};color:${isAutoFilled ? '#92400e' : '#94a3b8'};cursor:pointer;${isSelected ? '' : 'display:none;'}">${isAutoFilled ? 'Bỏ thay thế' : '+Thay thế'}</button>`
                 : '';
-              const exBadge = isHardExempt ? ' <span style="padding:1px 6px;border-radius:999px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:800;" title="GV thuộc danh sách Nghỉ/Miễn buổi hoặc đợt này — không thể chọn">🚫 Nghỉ/Miễn</span>' : '';
+              const exBadge = isHardExempt ? ' <span style="padding:1px 6px;border-radius:999px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:700;" title="GV thuộc danh sách Nghỉ/Miễn buổi hoặc đợt này — không thể chọn">🚫 Nghỉ/Miễn</span>' : '';
               const rowStyleExtra = isHardExempt
                 ? 'opacity:0.6;background:#fef2f2;cursor:not-allowed;'
                 : (isAutoFilled ? 'background:#fffbeb;border:1px solid #fde68a;cursor:pointer;' : 'cursor:pointer;');
@@ -8653,7 +8653,7 @@
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelSlotBusy">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveSlotBusy" style="font-weight:800;">✓ Áp dụng cho buổi này</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveSlotBusy" style="font-weight:700;">✓ Áp dụng cho buổi này</button>
           </div>
         </div>
       </div>
@@ -8740,7 +8740,7 @@
         if (strongEl) {
           const bd = document.createElement('span');
           bd.className = 'proc-sb-fill-badge';
-          bd.style.cssText = 'margin-left:5px;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:800;';
+          bd.style.cssText = 'margin-left:5px;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:10px;font-weight:700;';
           bd.textContent = '🔄 Thay thế';
           strongEl.parentNode.insertBefore(bd, strongEl.nextSibling);
         }
@@ -8818,7 +8818,7 @@
           <div id="slotBusyPasteMsg" style="font-size:11.5px;font-weight:700;color:#475569;"></div>
           <div style="display:flex;gap:6px;justify-content:flex-end;">
             <button type="button" class="btn btn-sm btn-ghost" id="btnSlotBusyPasteClose" style="padding:3px 9px;font-size:11.5px;">Đóng ô dán</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSlotBusyPasteApply" style="padding:3px 11px;font-size:11.5px;font-weight:800;background:#4f46e5;border-color:#4f46e5;">✓ Khớp &amp; Tích chọn</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSlotBusyPasteApply" style="padding:3px 11px;font-size:11.5px;font-weight:700;background:#4f46e5;border-color:#4f46e5;">✓ Khớp &amp; Tích chọn</button>
           </div>
         `;
         const bannerEl = $('slotPickCountBanner');
@@ -9141,7 +9141,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCopySubConf">📋 Copy danh sách</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnGoSubTab" style="background:#d97706;border-color:#d97706;font-weight:800;">🚀 Đẩy sang Tab Dạy thay</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnGoSubTab" style="background:#d97706;border-color:#d97706;font-weight:700;">🚀 Đẩy sang Tab Dạy thay</button>
         </div>
       </div>
     `;
@@ -10124,7 +10124,7 @@
             return `
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:9px;background:${isAllLocked ? '#f0fdfa' : '#fff'};">
                 <div>
-                  <div style="font-size:13px;font-weight:800;color:#0f172a;">${esc(g.name)} <span style="font-weight:600;color:#64748b;font-size:11.5px;">(${g.wSlots.length} buổi)</span></div>
+                  <div style="font-size:13px;font-weight:700;color:#0f172a;">${esc(g.name)} <span style="font-weight:600;color:#64748b;font-size:11.5px;">(${g.wSlots.length} buổi)</span></div>
                   <div style="margin-top:2px;">${statusHtml}</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -10149,7 +10149,7 @@
                   <button type="button" class="btn btn-sm btn-soft" id="btnLockWaveAll" style="font-size:11.5px;font-weight:700;color:#0f766e;border-color:#5eead4;background:#f0fdfa;">🔒 Khóa hết</button>
                   <button type="button" class="btn btn-sm btn-soft" id="btnUnlockWaveAll" style="font-size:11.5px;font-weight:700;">🔓 Mở hết</button>
                 </div>
-                <button type="button" class="btn btn-sm btn-primary" id="btnCloseLockWaveDone" style="font-weight:800;padding:5px 14px;">✓ Xong &amp; Đóng</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnCloseLockWaveDone" style="font-weight:700;padding:5px 14px;">✓ Xong &amp; Đóng</button>
               </div>
             </div>
           `;
@@ -11232,7 +11232,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelCouncilPick">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSaveCouncilPick" style="font-weight:800;">✓ Áp dụng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveCouncilPick" style="font-weight:700;">✓ Áp dụng</button>
         </div>
       </div>
     `;
@@ -11497,15 +11497,15 @@
     if (needTkbLock) {
       box.innerHTML = `
         <div style="padding:22px 20px;border-radius:14px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1.5px solid #fcd34d;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;">
-          <div style="font-size:14.5px;color:#92400e;font-weight:800;">
+          <div style="font-size:14.5px;color:#92400e;font-weight:700;">
             🔒 Chế độ <span style="color:#1e3a8a;">Coi thi theo TKB</span> đang chờ dữ liệu Thời khóa biểu
           </div>
           <div style="font-size:12.5px;color:#78350f;max-width:640px;line-height:1.5;">
             Vui lòng chọn một phiên TKB đã lưu (hoặc nạp file TKB mới) để hệ thống lấy danh sách giáo viên, môn dạy và lịch trống tiết — hoặc chuyển sang chế độ <strong>Coi thi không theo TKB</strong> để nhập/chọn danh sách độc lập.
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="btn btn-primary" id="btnProcBannerGoData" style="font-weight:800;padding:8px 16px;">📂 Chọn / Nạp TKB ngay</button>
-            <button type="button" class="btn btn-primary" id="btnProcBannerSwitchIndep" style="background:#0284c7;border-color:#0284c7;font-weight:800;padding:8px 16px;">📝 Chuyển sang Không theo TKB</button>
+            <button type="button" class="btn btn-primary" id="btnProcBannerGoData" style="font-weight:700;padding:8px 16px;">📂 Chọn / Nạp TKB ngay</button>
+            <button type="button" class="btn btn-primary" id="btnProcBannerSwitchIndep" style="background:#0284c7;border-color:#0284c7;font-weight:700;padding:8px 16px;">📝 Chuyển sang Không theo TKB</button>
           </div>
         </div>
       `;
@@ -11621,7 +11621,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelDirPick">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSaveDirPick" style="background:#059669;border-color:#059669;font-weight:800;">✓ Đưa vào DS coi thi</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveDirPick" style="background:#059669;border-color:#059669;font-weight:700;">✓ Đưa vào DS coi thi</button>
         </div>
       </div>
     `;
@@ -11770,7 +11770,7 @@
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcImport">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcImport" style="font-weight:800;">✓ Áp dụng danh sách</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcImport" style="font-weight:700;">✓ Áp dụng danh sách</button>
           </div>
         </div>
       </div>
@@ -12530,12 +12530,12 @@
             <strong style="font-size:15px;display:block;">📊 Nhập / Cập nhật Lịch thi từ Excel (Lich_Thi)</strong>
             <span style="font-size:11.5px;opacity:0.92;">Tự tách các đợt thi • Khóa cứng 100% buổi đã thi/đã xếp • Không đụng cấu hình &amp; danh sách bận cũ</span>
           </div>
-          <button type="button" id="btnCloseProcExSched" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+          <button type="button" id="btnCloseProcExSched" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:700;">✕</button>
         </div>
         <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#ecfdf5;padding:10px 12px;border-radius:10px;border:1.5px solid #6ee7b7;">
             <input type="file" id="inpProcExSchedFile" accept=".xlsx,.csv" style="display:none;" />
-            <button type="button" class="btn btn-sm btn-primary" id="btnProcExSchedPick" style="background:#059669;border-color:#059669;font-weight:800;padding:6px 13px;">📂 Chọn file Excel Lịch thi (.xlsx)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnProcExSchedPick" style="background:#059669;border-color:#059669;font-weight:700;padding:6px 13px;">📂 Chọn file Excel Lịch thi (.xlsx)</button>
             <span id="procExSchedFileStatus" style="font-size:12px;color:#065f46;font-weight:700;">Chưa chọn file — chọn file Excel có sheet Lich_Thi để xem trước đối chiếu.</span>
           </div>
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:8px 12px;font-size:12px;color:#1e3a8a;line-height:1.45;">
@@ -12545,7 +12545,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcExSched">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcExSched" disabled style="font-weight:800;background:#0284c7;border-color:#0284c7;">✓ Áp dụng cập nhật an toàn</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcExSched" disabled style="font-weight:700;background:#0284c7;border-color:#0284c7;">✓ Áp dụng cập nhật an toàn</button>
         </div>
       </div>
     `;
@@ -12577,7 +12577,7 @@
             <div style="border:1.5px solid #cbd5e1;border-left:5px solid #64748b;border-radius:10px;padding:10px 12px;background:#f8fafc;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                 <strong style="font-size:13px;color:#334155;">🔒 ${esc(item.existingWave.name || item.parsedWave.defaultName)}</strong>
-                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">GIỮ NGUYÊN 100% — ĐÃ KHÓA ${item.totalLocked} Ô</span>
+                <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;">GIỮ NGUYÊN 100% — ĐÃ KHÓA ${item.totalLocked} Ô</span>
               </div>
               <div style="font-size:12px;color:#475569;margin-top:4px;">
                 Có ${item.protectedSlotsCount}/${item.ownSlots.length} buổi đã phân công/khóa. Hệ thống <strong>khóa cứng, không động chạm</strong> bất kỳ thông số, lịch, phòng hay phân công nào của đợt này.
@@ -12596,7 +12596,7 @@
               <tr style="border-top:1px solid #e2e8f0;">
                 <td style="padding:4px 8px;font-weight:700;color:#0f172a;">${esc(ex.buoiLabel)}</td>
                 <td style="padding:4px 8px;color:#475569;">${esc(cur.date)} (${esc(cur.session)})</td>
-                <td style="padding:4px 8px;font-weight:800;color:${changed ? '#0369a1' : '#059669'};">${changed ? `→ ${esc(ex.date)} (${esc(ex.session)})` : '✓ Giữ nguyên'}</td>
+                <td style="padding:4px 8px;font-weight:700;color:${changed ? '#0369a1' : '#059669'};">${changed ? `→ ${esc(ex.date)} (${esc(ex.session)})` : '✓ Giữ nguyên'}</td>
                 <td style="padding:4px 8px;color:#334155;">${esc(cur.subject)}</td>
               </tr>
             `;
@@ -12608,7 +12608,7 @@
                   <input type="checkbox" class="proc-ex-wave-enable" checked />
                   <strong style="font-size:13px;color:#0c4a6e;">✏️ ${esc(item.existingWave.name)}</strong>
                 </label>
-                <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;">CHỈ ĐỔI NGÀY (${item.dateChanges} BUỔI) • GIỮ NGUYÊN CẤU HÌNH &amp; DS BẬN</span>
+                <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;">CHỈ ĐỔI NGÀY (${item.dateChanges} BUỔI) • GIỮ NGUYÊN CẤU HÌNH &amp; DS BẬN</span>
               </div>
               <table style="width:100%;border-collapse:collapse;font-size:12px;">
                 <thead>
@@ -12648,7 +12648,7 @@
                 <input type="checkbox" class="proc-ex-wave-enable" checked />
                 <strong style="font-size:13.5px;color:#065f46;">➕ Thêm đợt mới</strong>
               </label>
-              <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#047857;">THÊM MỚI ${item.parsedWave.slots.length} BUỔI THI</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#047857;">THÊM MỚI ${item.parsedWave.slots.length} BUỔI THI</span>
             </div>
             <div style="display:grid;grid-template-columns:minmax(180px,2fr) 74px 74px 74px 78px 74px;gap:6px;align-items:end;margin-bottom:8px;">
               <div>
@@ -12839,12 +12839,12 @@
             <strong style="font-size:15px;display:block;">⚡ Tạo nhanh / Thêm nhiều đợt thi linh hoạt (2–10 đợt)</strong>
             <span style="font-size:11.5px;opacity:0.92;">Hỗ trợ 3 đợt, 4 đợt (có KS cụm), 5 đợt hoặc N đợt tùy chọn • An toàn tuyệt đối cho các đợt đã khóa</span>
           </div>
-          <button type="button" id="btnCloseProcQuickWaves" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:800;">✕</button>
+          <button type="button" id="btnCloseProcQuickWaves" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-weight:700;">✕</button>
         </div>
         <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">
           <div style="background:${protSlots > 0 ? '#eff6ff' : '#f8fafc'};border:1px solid ${protSlots > 0 ? '#93c5fd' : '#e2e8f0'};border-radius:9px;padding:8px 12px;font-size:12px;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
             <span>📊 Hiện có: <strong>${curWaves.length} đợt</strong> (${curSlots.length} buổi${protSlots > 0 ? `, đang khóa cứng <strong>${protLocked} ô</strong> ở ${protSlots} buổi` : ''})</span>
-            ${protSlots > 0 ? '<span style="font-weight:800;color:#047857;">🛡️ Mặc định bảo toàn 100% buổi đã thi</span>' : ''}
+            ${protSlots > 0 ? '<span style="font-weight:700;color:#047857;">🛡️ Mặc định bảo toàn 100% buổi đã thi</span>' : ''}
           </div>
 
           <div style="display:flex;flex-direction:column;gap:7px;">
@@ -12875,7 +12875,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcQuickWaves">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcQuickWaves" style="font-weight:800;background:#3730a3;border-color:#3730a3;">✓ Thực hiện</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyProcQuickWaves" style="font-weight:700;background:#3730a3;border-color:#3730a3;">✓ Thực hiện</button>
         </div>
       </div>
     `;
@@ -12901,7 +12901,7 @@
         const placeholder = waveNo === 4 ? 'Đợt 4 (Khối 12 – KS cụm)' : `Đợt ${waveNo}`;
         return `
           <div style="display:grid;grid-template-columns:56px 1fr 70px 72px;gap:6px;align-items:center;">
-            <span style="font-size:11.5px;font-weight:800;color:#4338ca;">Đợt ${waveNo}</span>
+            <span style="font-size:11.5px;font-weight:700;color:#4338ca;">Đợt ${waveNo}</span>
             <input type="text" class="proc-qw-row-name" value="${esc(placeholder)}" style="padding:4px 8px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;" />
             <input type="text" class="proc-qw-row-prefix" value="${waveNo === 4 ? '12.' : ''}" placeholder="Tiền tố" style="padding:4px 6px;font-size:12px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;" />
             <input type="text" class="proc-qw-row-date" value="${esc(getDefaultExamStartDateStr())}" placeholder="dd/mm/yyyy" style="padding:4px 5px;font-size:11.5px;text-align:center;border:1px solid #cbd5e1;border-radius:6px;" />
@@ -12917,7 +12917,7 @@
           <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
             <div>
               <div style="font-size:11px;font-weight:700;color:#312e81;margin-bottom:3px;">Số đợt thêm</div>
-              <input type="number" id="inpQwAppendCount" value="1" min="1" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:800;text-align:center;border:1.5px solid #818cf8;border-radius:7px;" />
+              <input type="number" id="inpQwAppendCount" value="1" min="1" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1.5px solid #818cf8;border-radius:7px;" />
             </div>
             <div>
               <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Số buổi / đợt</div>
@@ -12945,7 +12945,7 @@
             <select id="selQwTkb" style="flex:1;min-width:220px;padding:4px 8px;font-size:12px;font-weight:700;border:1px solid #93c5fd;border-radius:7px;background:#f0f9ff;">${tkbOptsHtml}</select>
           </div>` : ''}
           <div>
-            <div style="font-size:11.5px;font-weight:800;color:#312e81;margin-bottom:5px;">Tên, tiền tố &amp; ngày bắt đầu từng đợt sắp thêm:</div>
+            <div style="font-size:11.5px;font-weight:700;color:#312e81;margin-bottom:5px;">Tên, tiền tố &amp; ngày bắt đầu từng đợt sắp thêm:</div>
             <div id="procQwNamesHost" style="display:flex;flex-direction:column;gap:5px;"></div>
           </div>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#047857;cursor:pointer;">
@@ -12963,7 +12963,7 @@
             <div>• <strong>Đợt 4 (Khối 12 – KS lần 3 – KS cụm):</strong> 30–31/12/2026 • 3 buổi • 14 phòng • <strong>1 GT/p • 5 HL</strong></div>
           </div>
           ${hasExisting ? `
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #6ee7b7;padding:7px 10px;border-radius:8px;cursor:pointer;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #6ee7b7;padding:7px 10px;border-radius:8px;cursor:pointer;">
             <input type="checkbox" id="chkQwPreset4SafeMerge" checked /> Chế độ an toàn: Giữ nguyên 100% các đợt đã thi/đã có, chỉ bổ sung các đợt còn thiếu (VD: thêm Đợt 4)
           </label>` : ''}
         `;
@@ -12979,7 +12979,7 @@
           <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
             <div>
               <div style="font-size:11px;font-weight:700;color:#1e293b;margin-bottom:3px;">Tổng số đợt</div>
-              <input type="number" id="inpQwResetCount" value="5" min="2" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:800;text-align:center;border:1.5px solid #64748b;border-radius:7px;" />
+              <input type="number" id="inpQwResetCount" value="5" min="2" max="10" style="width:100%;box-sizing:border-box;padding:5px 6px;font-size:12.5px;font-weight:700;text-align:center;border:1.5px solid #64748b;border-radius:7px;" />
             </div>
             <div>
               <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Buổi / đợt</div>
@@ -13839,8 +13839,8 @@
         </div>
         <div style="padding:9px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btnPreAllocTabBySlot" class="btn btn-sm" style="padding:4px 11px;font-size:12px;font-weight:800;border-radius:8px;background:#0f766e;color:#fff;border:1.5px solid #0f766e;">📅 Theo từng Buổi</button>
-            <button type="button" id="btnPreAllocTabMatrix" class="btn btn-sm" style="padding:4px 11px;font-size:12px;font-weight:800;border-radius:8px;background:#fff;color:#334155;border:1.5px solid #cbd5e1;">📊 Ma trận GV × Buổi</button>
+            <button type="button" id="btnPreAllocTabBySlot" class="btn btn-sm" style="padding:4px 11px;font-size:12px;font-weight:700;border-radius:8px;background:#0f766e;color:#fff;border:1.5px solid #0f766e;">📅 Theo từng Buổi</button>
+            <button type="button" id="btnPreAllocTabMatrix" class="btn btn-sm" style="padding:4px 11px;font-size:12px;font-weight:700;border-radius:8px;background:#fff;color:#334155;border:1.5px solid #cbd5e1;">📊 Ma trận GV × Buổi</button>
             ${waves.length >= 2 ? `
               <select id="selPreAllocWave" class="sc-filter-select" style="width:auto;padding:4px 8px;font-size:12px;font-weight:700;">
                 <option value="">Tất cả các đợt (${slots.length} buổi)</option>
@@ -13850,9 +13850,9 @@
             <input type="text" id="inpPreAllocSearch" placeholder="🔍 Tìm nhanh tên GV, tổ..." style="padding:4px 9px;font-size:12px;width:190px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;" />
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btnPreAllocRunAuto" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:800;font-size:11.5px;" title="Tự động phân bổ đều GV vào các buổi chưa ghim DS (giữ nguyên các buổi đã ghim tay như B1, B2)">⚡ Tự phân bổ đều (chưa ghim)</button>
-            <button type="button" id="btnPreAllocClearUnpinned" class="btn btn-sm btn-soft" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2;font-weight:800;font-size:11.5px;" title="Xóa danh sách phân bổ của các buổi chưa ghim DS &amp; chưa khóa phòng (giữ nguyên các buổi đã ghim/khóa và DS nghỉ/miễn cứng)">🗑️ Bỏ phân bổ</button>
-            <button type="button" id="btnPreAllocAutoFixHallByRole" class="btn btn-sm btn-soft" style="color:#6d28d9;border-color:#c4b5fd;background:#f5f3ff;font-weight:800;font-size:11.5px;" title="Tự động cố định GT Hành lang cho từng buổi theo thứ tự chức vụ cao → thấp (TTCM → TPCM → GV) và luân phiên đều">🏅 Tự cố định HL theo chức vụ</button>
+            <button type="button" id="btnPreAllocRunAuto" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;font-size:11.5px;" title="Tự động phân bổ đều GV vào các buổi chưa ghim DS (giữ nguyên các buổi đã ghim tay như B1, B2)">⚡ Tự phân bổ đều (chưa ghim)</button>
+            <button type="button" id="btnPreAllocClearUnpinned" class="btn btn-sm btn-soft" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2;font-weight:700;font-size:11.5px;" title="Xóa danh sách phân bổ của các buổi chưa ghim DS &amp; chưa khóa phòng (giữ nguyên các buổi đã ghim/khóa và DS nghỉ/miễn cứng)">🗑️ Bỏ phân bổ</button>
+            <button type="button" id="btnPreAllocAutoFixHallByRole" class="btn btn-sm btn-soft" style="color:#6d28d9;border-color:#c4b5fd;background:#f5f3ff;font-weight:700;font-size:11.5px;" title="Tự động cố định GT Hành lang cho từng buổi theo thứ tự chức vụ cao → thấp (TTCM → TPCM → GV) và luân phiên đều">🏅 Tự cố định HL theo chức vụ</button>
             <button type="button" id="btnPreAllocClearFixedHall" class="btn btn-sm btn-soft" style="display:none;color:#7c3aed;border-color:#c4b5fd;background:#fff;font-weight:700;font-size:11.5px;" title="Xóa toàn bộ cố định GT hành lang của các buổi đang xem">↺ Xóa cố định HL</button>
             <button type="button" id="btnPreAllocExportAutoFill" class="btn btn-sm btn-soft" style="color:#92400e;border-color:#fcd34d;background:#fffbeb;font-weight:700;font-size:11.5px;" title="Xuất Excel danh sách GV thay thế CBCT (1-1) kèm cột ký xác nhận">🔄 DS thay thế CBCT (.xlsx)</button>
             <button type="button" id="btnPreAllocExportExcel" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;font-size:11.5px;">📊 Xuất Excel (.xlsx)</button>
@@ -13944,10 +13944,10 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <strong style="font-size:12.5px;color:${isAlertRed ? '#b91c1c' : '#0f766e'};">${isAlertRed ? `⚠️ Có ${shortageItems.length} buổi đã có TKB đang thiếu GV (${shortageItems.reduce((a, x) => a + x.diag.shortageCurrent, 0)} lượt) — Giải thích chi tiết:` : '✓ Các buổi đã có TKB đều xếp đủ 100% nhân sự!'}</strong>
             <div style="display:inline-flex;gap:6px;flex-wrap:wrap;">
-              ${(globalQuotaShortage > 0 || hasZeroQuotaShort) ? '<button type="button" id="btnPreAllocOpenQuota" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:11.5px;font-weight:800;background:#4f46e5;border-color:#4f46e5;">⚡ Mở Tính lại Định mức</button>' : ''}
-              ${pollutedPendingSlots.length > 0 ? `<button type="button" id="btnPreAllocCleanPendingExempt" class="btn btn-sm btn-soft" style="padding:3px 10px;font-size:11.5px;font-weight:800;color:#0f766e;border-color:#5eead4;background:#f0fdfa;" title="Xóa danh sách Miễn/Nghỉ ảo bị chép nhầm từ bản cũ ở các buổi Chờ TKB (không ảnh hưởng các buổi đã có TKB)">🧹 Gỡ Miễn/Nghỉ ảo ở ${pollutedPendingSlots.length} buổi Chờ TKB</button>` : ''}
-              ${hasNeedsRealloc ? '<button type="button" id="btnPreAllocReRunQuota" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:11.5px;font-weight:800;background:#d97706;border-color:#d97706;">🎯 Phân bổ lại định mức</button>' : ''}
-              ${hasStrictShort ? '<button type="button" id="btnPreAllocOpenAvoidRules" class="btn btn-sm btn-soft" style="padding:3px 10px;font-size:11.5px;font-weight:800;color:#b91c1c;border-color:#fca5a5;background:#fff;">⚙️ Chỉnh tránh môn theo buổi</button>' : ''}
+              ${(globalQuotaShortage > 0 || hasZeroQuotaShort) ? '<button type="button" id="btnPreAllocOpenQuota" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:11.5px;font-weight:700;background:#4f46e5;border-color:#4f46e5;">⚡ Mở Tính lại Định mức</button>' : ''}
+              ${pollutedPendingSlots.length > 0 ? `<button type="button" id="btnPreAllocCleanPendingExempt" class="btn btn-sm btn-soft" style="padding:3px 10px;font-size:11.5px;font-weight:700;color:#0f766e;border-color:#5eead4;background:#f0fdfa;" title="Xóa danh sách Miễn/Nghỉ ảo bị chép nhầm từ bản cũ ở các buổi Chờ TKB (không ảnh hưởng các buổi đã có TKB)">🧹 Gỡ Miễn/Nghỉ ảo ở ${pollutedPendingSlots.length} buổi Chờ TKB</button>` : ''}
+              ${hasNeedsRealloc ? '<button type="button" id="btnPreAllocReRunQuota" class="btn btn-sm btn-primary" style="padding:3px 10px;font-size:11.5px;font-weight:700;background:#d97706;border-color:#d97706;">🎯 Phân bổ lại định mức</button>' : ''}
+              ${hasStrictShort ? '<button type="button" id="btnPreAllocOpenAvoidRules" class="btn btn-sm btn-soft" style="padding:3px 10px;font-size:11.5px;font-weight:700;color:#b91c1c;border-color:#fca5a5;background:#fff;">⚙️ Chỉnh tránh môn theo buổi</button>' : ''}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;font-size:11.8px;line-height:1.45;max-height:150px;overflow-y:auto;">
@@ -14038,7 +14038,7 @@
               ? 'background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;'
               : (isExact ? 'background:#dcfce7;color:#166534;border:1px solid #86efac;' : 'background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;'));
           const hlBadge = (!isPendingSlot && hallNeed > 0)
-            ? `<span style="font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;${fixedHallArr.length >= hallNeed ? 'background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;' : 'background:#f8fafc;color:#475569;border:1px solid #cbd5e1;'}">🔒 HL: ${fixedHallArr.length}/${hallNeed}</span>`
+            ? `<span style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;${fixedHallArr.length >= hallNeed ? 'background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd;' : 'background:#f8fafc;color:#475569;border:1px solid #cbd5e1;'}">🔒 HL: ${fixedHallArr.length}/${hallNeed}</span>`
             : '';
           const rowsHtml = isPendingSlot
             ? `<div style="padding:18px 12px;text-align:center;color:#1e3a8a;background:#f8fafc;font-size:12px;line-height:1.5;">⏳ <strong>Đang chờ TKB tuần sau</strong><br><span style="color:#64748b;font-size:11.5px;">Khi nạp TKB Đợt này ở Bước 1, bấm <strong>"⚡ Xếp tiếp buổi trống"</strong> để phân bổ tự động.</span></div>`
@@ -14049,11 +14049,11 @@
                 const tkb = pState.workMode === 'tkb' ? getTeacherSlotTeachingCount(t, sl) : { matched: false, periodCount: 0 };
                 const tags = [];
                 const rBadge = getShortRoleBadge(t.role);
-                if (rBadge) tags.push(`<span style="font-size:10px;padding:0 5px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:800;" title="${esc(t.role)}">${esc(rBadge)}</span>`);
+                if (rBadge) tags.push(`<span style="font-size:10px;padding:0 5px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-weight:700;" title="${esc(t.role)}">${esc(rBadge)}</span>`);
                 if (subjEv.matched) tags.push(`<span style="font-size:10px;padding:0 5px;border-radius:999px;background:${subjEv.strictBlocked ? '#fee2e2;color:#b91c1c' : '#fef3c7;color:#92400e'};font-weight:700;cursor:help;" title="${esc(subjEv.reason || 'Trùng môn')}">Trùng môn</span>`);
                 if (tkb.matched && tkb.periodCount > 0) tags.push(`<span style="font-size:10px;padding:0 5px;border-radius:999px;background:#ffedd5;color:#c2410c;font-weight:700;">${tkb.periodCount}t TKB</span>`);
                 const hlBtn = hallNeed > 0
-                  ? `<button type="button" class="btn btn-sm proc-prealloc-toggle-hl" data-slot-id="${esc(sl.id)}" data-tea="${esc(t.name)}" style="padding:1px 6px;font-size:10.5px;font-weight:800;border-radius:6px;cursor:pointer;${isFixedHl ? 'background:#7c3aed;color:#fff;border:1px solid #7c3aed;' : 'background:#fff;color:#6d28d9;border:1px solid #ddd6fe;'}" title="${isFixedHl ? 'Bấm để bỏ cố định GT Hành lang' : 'Bấm để cố định làm GT Hành lang buổi này'}">${isFixedHl ? '🔒 Hành lang ✕' : '📌 HL'}</button>`
+                  ? `<button type="button" class="btn btn-sm proc-prealloc-toggle-hl" data-slot-id="${esc(sl.id)}" data-tea="${esc(t.name)}" style="padding:1px 6px;font-size:10.5px;font-weight:700;border-radius:6px;cursor:pointer;${isFixedHl ? 'background:#7c3aed;color:#fff;border:1px solid #7c3aed;' : 'background:#fff;color:#6d28d9;border:1px solid #ddd6fe;'}" title="${isFixedHl ? 'Bấm để bỏ cố định GT Hành lang' : 'Bấm để cố định làm GT Hành lang buổi này'}">${isFixedHl ? '🔒 Hành lang ✕' : '📌 HL'}</button>`
                   : '';
                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 6px;border-bottom:1px dashed #f1f5f9;font-size:12px;${isFixedHl ? 'background:#f5f3ff;border-radius:5px;' : ''}">
                   <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:#64748b;font-weight:700;display:inline-block;width:22px;">${i + 1}.</span><strong>${esc(t.displayName)}</strong>${t.dept ? ` <span style="color:#64748b;font-size:11px;">(${esc(t.dept)})</span>` : ''}</span>
@@ -14065,11 +14065,11 @@
             <div style="border:1.5px solid ${isPendingSlot ? '#93c5fd' : (isEnough ? '#cbd5e1' : '#fca5a5')};border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:#fff;">
               <div style="padding:8px 10px;background:${isPendingSlot ? '#eff6ff' : '#f8fafc'};border-bottom:1px solid #e2e8f0;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;">
                 <div style="min-width:0;">
-                  <div style="font-weight:800;font-size:12.5px;color:#0f172a;">${sl.waveName ? `<span style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:999px;font-size:10.5px;margin-right:4px;">${esc(sl.waveName)}</span>` : ''}Buổi ${origIdx + 1}: ${esc(dayTxt)} (${esc(sl.session)})</div>
+                  <div style="font-weight:700;font-size:12.5px;color:#0f172a;">${sl.waveName ? `<span style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:999px;font-size:10.5px;margin-right:4px;">${esc(sl.waveName)}</span>` : ''}Buổi ${origIdx + 1}: ${esc(dayTxt)} (${esc(sl.session)})</div>
                   <div style="font-size:11.5px;color:#475569;margin-top:2px;">${esc(sl.subject || '(Chưa ghi môn)')}</div>
                 </div>
                 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
-                  <div style="display:inline-flex;gap:4px;align-items:center;">${hlBadge}<span style="font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;${badgeStyle}">${isPendingSlot ? `⏳ Chờ TKB (cần ${need})` : `${poolAll.length}/${need} GV`}</span></div>
+                  <div style="display:inline-flex;gap:4px;align-items:center;">${hlBadge}<span style="font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;${badgeStyle}">${isPendingSlot ? `⏳ Chờ TKB (cần ${need})` : `${poolAll.length}/${need} GV`}</span></div>
                   ${isPendingSlot ? '' : `<button type="button" class="btn btn-sm btn-soft proc-prealloc-edit-slot" data-slot-id="${esc(sl.id)}" style="padding:1px 7px;font-size:11px;font-weight:700;color:#1d4ed8;border-color:#93c5fd;">✎ Chỉnh GV</button>`}
                 </div>
               </div>
@@ -14112,8 +14112,8 @@
             const has = set.has(t.name);
             const isFh = has && slotFhSets[sIdx].has(t.name);
             if (has) cnt++;
-            if (isFh) return `<td style="text-align:center;padding:5px 4px;font-weight:800;background:#ede9fe;color:#6d28d9;font-size:11px;" title="Giám thị Hành lang cố định">🔒HL</td>`;
-            return `<td style="text-align:center;padding:5px 4px;font-weight:800;${has ? 'background:#ecfdf5;color:#059669;' : 'color:#cbd5e1;'}">${has ? '✓' : '·'}</td>`;
+            if (isFh) return `<td style="text-align:center;padding:5px 4px;font-weight:700;background:#ede9fe;color:#6d28d9;font-size:11px;" title="Giám thị Hành lang cố định">🔒HL</td>`;
+            return `<td style="text-align:center;padding:5px 4px;font-weight:700;${has ? 'background:#ecfdf5;color:#059669;' : 'color:#cbd5e1;'}">${has ? '✓' : '·'}</td>`;
           }).join('');
           const maxAllow = getTeacherMaxSessions(t.name, cfg.maxSessions);
           const diff = cnt - maxAllow;
@@ -14128,7 +14128,7 @@
             <td style="padding:5px 7px;text-align:center;color:#64748b;">${i + 1}</td>
             <td style="padding:5px 8px;white-space:nowrap;"><strong>${esc(t.displayName)}</strong>${t.dept ? ` <span style="color:#64748b;font-size:11px;">(${esc(t.dept)})</span>` : ''}</td>
             ${cells}
-            <td style="padding:5px 7px;text-align:center;font-weight:800;color:${diffColor};white-space:nowrap;">${cnt} / ${maxAllow}${statusTag}</td>
+            <td style="padding:5px 7px;text-align:center;font-weight:700;color:${diffColor};white-space:nowrap;">${cnt} / ${maxAllow}${statusTag}</td>
           </tr>`;
         }).join('');
         const footCols = curSlots.map((sl, idx) => {
@@ -14139,7 +14139,7 @@
           const got = slotSets[idx].size;
           const diag = diagBySlotId.get(sl.id);
           const tip = (got < need && diag) ? `${diag.summary} ${diag.suggestion}` : `Đủ ${got}/${need} GV`;
-          return `<td style="text-align:center;padding:6px 4px;font-weight:800;font-size:11.5px;color:${got < need ? '#dc2626' : '#0f766e'};${got < need ? 'cursor:help;text-decoration:underline dotted;' : ''}" title="${esc(tip)}">${got}/${need}</td>`;
+          return `<td style="text-align:center;padding:6px 4px;font-weight:700;font-size:11.5px;color:${got < need ? '#dc2626' : '#0f766e'};${got < need ? 'cursor:help;text-decoration:underline dotted;' : ''}" title="${esc(tip)}">${got}/${need}</td>`;
         }).join('');
         body.innerHTML = `
           ${shortageBannerHtml}
@@ -14156,7 +14156,7 @@
               <tbody>${bodyRows}</tbody>
               <tfoot>
                 <tr style="background:#f8fafc;">
-                  <td colspan="2" style="padding:6px 8px;font-weight:800;font-size:12px;color:#0f172a;border-top:2px solid #cbd5e1;">TỔNG GV CHỌN / CẦN</td>
+                  <td colspan="2" style="padding:6px 8px;font-weight:700;font-size:12px;color:#0f172a;border-top:2px solid #cbd5e1;">TỔNG GV CHỌN / CẦN</td>
                   ${footCols}
                   <td style="border-top:2px solid #cbd5e1;"></td>
                 </tr>
@@ -14350,7 +14350,7 @@
           <button type="button" class="btn btn-sm btn-ghost" id="btnResetRenameRooms" style="color:#dc2626;">↺ Đặt lại mặc định</button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelRenameRooms">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveRenameRooms" style="font-weight:800;">✓ Lưu tên phòng</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveRenameRooms" style="font-weight:700;">✓ Lưu tên phòng</button>
           </div>
         </div>
       </div>
@@ -15168,7 +15168,7 @@
         <div style="padding:11px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:14px;">📜 Nhật ký thay đổi / đổi chéo giám thị (${logs.length})</strong>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" id="btnProcExportChangeLogXlsx" class="btn btn-sm" style="background:#fff;color:#15803d;border:none;font-weight:800;padding:4px 10px;border-radius:6px;cursor:pointer;" ${logs.length ? '' : 'disabled'}>📊 Xuất Excel</button>
+            <button type="button" id="btnProcExportChangeLogXlsx" class="btn btn-sm" style="background:#fff;color:#15803d;border:none;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer;" ${logs.length ? '' : 'disabled'}>📊 Xuất Excel</button>
             <button type="button" id="btnProcClearChangeLog" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.45);font-weight:700;padding:4px 9px;border-radius:6px;cursor:pointer;" ${logs.length ? '' : 'disabled'}>🗑️ Xóa</button>
             <button type="button" id="btnCloseChangeLogModal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
           </div>
@@ -15341,16 +15341,16 @@
         </div>
         <div style="padding:10px 14px;overflow-y:auto;">
           <input type="text" id="inpQuickSwapSearch" placeholder="🔍 Tìm giáo viên thay thế hoặc đổi chéo..." style="width:100%;box-sizing:border-box;padding:6px 10px;font-size:12.5px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
-          <div style="font-size:11.5px;font-weight:800;color:#0369a1;margin-bottom:4px;">🟢 Gợi ý giáo viên chưa xếp trong ca này (ưu tiên cao nhất ở trên):${exemptNoteQs ? ` <span style="font-weight:600;color:#0f766e;">${esc(exemptNoteQs)}</span>` : ''}${hiddenBusyQsCount > 0 ? ` <span style="font-weight:600;color:#c2410c;">(đã ẩn ${hiddenBusyQsCount} GV đang có tiết trùng giờ thi)</span>` : ''}</div>
+          <div style="font-size:11.5px;font-weight:700;color:#0369a1;margin-bottom:4px;">🟢 Gợi ý giáo viên chưa xếp trong ca này (ưu tiên cao nhất ở trên):${exemptNoteQs ? ` <span style="font-weight:600;color:#0f766e;">${esc(exemptNoteQs)}</span>` : ''}${hiddenBusyQsCount > 0 ? ` <span style="font-weight:600;color:#c2410c;">(đã ẩn ${hiddenBusyQsCount} GV đang có tiết trùng giờ thi)</span>` : ''}</div>
           <div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:4px;margin-bottom:10px;">
             ${candidates.map((c) => {
               const tags = [];
-              if (c.isHardExempt) tags.push('<span style="color:#b91c1c;font-weight:800;">⛔ Nghỉ/Miễn</span>');
-              if (c.isWrongSession) tags.push('<span style="color:#b91c1c;font-weight:800;">⛔ Trái buổi</span>');
+              if (c.isHardExempt) tags.push('<span style="color:#b91c1c;font-weight:700;">⛔ Nghỉ/Miễn</span>');
+              if (c.isWrongSession) tags.push('<span style="color:#b91c1c;font-weight:700;">⛔ Trái buổi</span>');
               if (!c.tkb.matched || c.tkb.periodCount === 0) tags.push('<span style="color:#15803d;font-weight:700;">🟢 Nghỉ</span>');
               else if (c.ov.overlapPeriods.length === 0) tags.push('<span style="color:#0f766e;font-weight:700;">🩵 Ngoài giờ</span>');
               else tags.push(`<span style="color:#c2410c;">🟠 Trùng ${c.tkb.periodCount}t</span>`);
-              if (c.strictSubj) tags.push(`<span style="color:#dc2626;font-weight:800;" title="${esc(c.subjEv.reason)}">⛔ ${esc(c.subjEv.reason)}</span>`);
+              if (c.strictSubj) tags.push(`<span style="color:#dc2626;font-weight:700;" title="${esc(c.subjEv.reason)}">⛔ ${esc(c.subjEv.reason)}</span>`);
               else if (c.sameSubj) tags.push(`<span style="color:#b45309;font-weight:700;" title="${esc(c.subjEv.reason)}">⚠️ ${esc(c.subjEv.reason)}</span>`);
               if (c.samePartnerSubj) tags.push('<span style="color:#b45309;font-weight:700;">⚠️ Cùng môn GT</span>');
               if (c.novicePairBad) tags.push(`<span style="color:#b45309;font-weight:700;">⚠️ ${slotGtPer === 1 ? 'GV mới (1 GT)' : 'Ghép 2 GV mới'}</span>`);
@@ -15358,11 +15358,11 @@
               if (c.sameDayBoth) tags.push('<span style="color:#0369a1;font-weight:700;">🌤️ Đã coi buổi kia cùng ngày</span>');
               if (c.aff && c.aff.teachesGrade) {
                 const gTxt = c.aff.matchedGrades.map((g) => `K${g}`).join(',');
-                tags.push(`<span style="color:#047857;font-weight:800;">⭐ Dạy ${esc(gTxt)}${c.aff.teachesCommonExamInGrade ? ' (thi chung)' : ''}</span>`);
+                tags.push(`<span style="color:#047857;font-weight:700;">⭐ Dạy ${esc(gTxt)}${c.aff.teachesCommonExamInGrade ? ' (thi chung)' : ''}</span>`);
               }
               tags.push(`<span style="color:#1d4ed8;font-weight:700;">${c.st.total}/${c.st.maxAllowed}b</span>`);
               if (c.st.total >= c.st.maxAllowed) tags.push('<span style="color:#b91c1c;font-weight:700;">⚠️ Vượt trần</span>');
-              else if (c.rem > 0) tags.push(`<span style="color:${c.rem >= 2 ? '#b45309' : '#0369a1'};font-weight:800;">Còn ${c.rem}b</span>`);
+              else if (c.rem > 0) tags.push(`<span style="color:${c.rem >= 2 ? '#b45309' : '#0369a1'};font-weight:700;">Còn ${c.rem}b</span>`);
               return `
                 <div class="proc-qs-row" data-hay="${esc(stripAccents(c.t.displayName + ' ' + c.t.dept + ' ' + c.t.subjectsText))}" style="display:flex;align-items:center;gap:4px;border-bottom:1px solid #f1f5f9;background:#fff;">
                   <button type="button" class="proc-qs-pick" data-tea="${esc(c.t.name)}" data-hay="${esc(stripAccents(c.t.displayName + ' ' + c.t.dept + ' ' + c.t.subjectsText))}" style="flex:1;min-width:0;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:none;background:transparent;cursor:pointer;font-size:12.5px;">
@@ -15375,7 +15375,7 @@
             }).join('') || '<div style="padding:10px;text-align:center;color:#64748b;font-size:12px;">Không còn giáo viên chưa xếp trong ca này.</div>'}
           </div>
           ${assignedSlots.length ? `
-          <div style="font-size:11.5px;font-weight:800;color:#7c3aed;margin-bottom:4px;">🔀 Hoặc đổi chéo vị trí với giám thị đang coi phòng khác:</div>
+          <div style="font-size:11.5px;font-weight:700;color:#7c3aed;margin-bottom:4px;">🔀 Hoặc đổi chéo vị trí với giám thị đang coi phòng khác:</div>
           <div style="max-height:170px;overflow-y:auto;border:1px solid #ddd6fe;border-radius:8px;padding:4px;background:#faf5ff;">
             ${assignedSlots.map((as) => {
               const tObj = catalogMap.get(as.tName);
@@ -15913,7 +15913,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelTkbScan">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnApplyTkbScan" style="background:#7c3aed;border-color:#7c3aed;font-weight:800;">⚡ Tự động đổi các vị trí trùng</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyTkbScan" style="background:#7c3aed;border-color:#7c3aed;font-weight:700;">⚡ Tự động đổi các vị trí trùng</button>
         </div>
       </div>
     `;
@@ -16108,7 +16108,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelEmergencyModal">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnApplyEmergencyReplace" style="background:#ea580c;border-color:#ea580c;font-weight:800;">⚡ Áp dụng thay thế hàng loạt</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnApplyEmergencyReplace" style="background:#ea580c;border-color:#ea580c;font-weight:700;">⚡ Áp dụng thay thế hàng loạt</button>
         </div>
       </div>
     `;
@@ -17065,10 +17065,10 @@
                 <option value="1">1 vòng (1 GV / túi)</option>
               </select>
             </div>
-            <button type="button" class="btn btn-sm btn-primary" id="btnAutoDistributeBags" style="height:34px;background:#059669;border-color:#059669;font-weight:800;">⚡ Chia túi bài tự động</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAutoDistributeBags" style="height:34px;background:#059669;border-color:#059669;font-weight:700;">⚡ Chia túi bài tự động</button>
           </div>
           <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;">
-            <div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:5px;">👩‍🏫 Giáo viên tham gia chấm môn này (tự lọc theo chuyên môn):</div>
+            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:5px;">👩‍🏫 Giáo viên tham gia chấm môn này (tự lọc theo chuyên môn):</div>
             <div id="procGradingTeachersBox" style="display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow-y:auto;"></div>
           </div>
           <div id="procGradingResultBox" style="border:1px solid #cbd5e1;border-radius:8px;overflow:auto;max-height:36vh;"></div>
@@ -17077,7 +17077,7 @@
           <span id="procGradingSummaryText" style="font-size:12px;font-weight:700;color:#047857;"></span>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelProcGrading">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnExportGradingWord" style="background:#2563eb;border-color:#2563eb;font-weight:800;">📄 Xuất Phiếu giao túi bài (A4)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnExportGradingWord" style="background:#2563eb;border-color:#2563eb;font-weight:700;">📄 Xuất Phiếu giao túi bài (A4)</button>
           </div>
         </div>
       </div>
@@ -17844,9 +17844,9 @@
         </div>
         <div style="padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;overflow-y:auto;text-align:center;">
           <div id="liveTimerExamTitle" style="font-size:13.5px;color:#94a3b8;font-weight:700;">${esc(cfg.examTitle)}</div>
-          <div id="liveTimerClockNow" style="font-size:56px;font-weight:900;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1;">--:--:--</div>
-          <div id="liveTimerStatusPill" style="padding:7px 18px;border-radius:999px;font-size:14px;font-weight:800;background:#1e3a8a;color:#bfdbfe;">Đang tải...</div>
-          <div id="liveTimerCountdown" style="font-size:26px;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;"></div>
+          <div id="liveTimerClockNow" style="font-size:56px;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1;">--:--:--</div>
+          <div id="liveTimerStatusPill" style="padding:7px 18px;border-radius:999px;font-size:14px;font-weight:700;background:#1e3a8a;color:#bfdbfe;">Đang tải...</div>
+          <div id="liveTimerCountdown" style="font-size:26px;font-weight:700;color:#fbbf24;font-variant-numeric:tabular-nums;"></div>
           <div id="liveTimerMilestones" style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:6px;"></div>
         </div>
       </div>
@@ -17919,7 +17919,7 @@
         msBox.innerHTML = cards.map((c) => `
           <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
             <div style="font-size:11.5px;color:#94a3b8;font-weight:700;">${esc(c.lbl)}</div>
-            <div style="font-size:19px;font-weight:900;color:${c.col};margin-top:3px;">${esc(c.val)}</div>
+            <div style="font-size:19px;font-weight:700;color:${c.col};margin-top:3px;">${esc(c.val)}</div>
           </div>
         `).join('');
       }
@@ -18163,14 +18163,14 @@
         </div>
         <div style="padding:12px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
-            <button type="button" class="btn btn-sm" id="btnProcExScopeAll" style="flex:1;min-width:155px;font-weight:800;border-radius:8px;padding:7px 8px;">🌐 Tất cả (Cả kỳ)</button>
-            <button type="button" class="btn btn-sm" id="btnProcExScopeWaves" style="flex:1;min-width:155px;font-weight:800;border-radius:8px;padding:7px 8px;">📆 Theo Đợt thi</button>
-            <button type="button" class="btn btn-sm" id="btnProcExScopeSlots" style="flex:1;min-width:155px;font-weight:800;border-radius:8px;padding:7px 8px;">📅 Theo từng Buổi</button>
+            <button type="button" class="btn btn-sm" id="btnProcExScopeAll" style="flex:1;min-width:155px;font-weight:700;border-radius:8px;padding:7px 8px;">🌐 Tất cả (Cả kỳ)</button>
+            <button type="button" class="btn btn-sm" id="btnProcExScopeWaves" style="flex:1;min-width:155px;font-weight:700;border-radius:8px;padding:7px 8px;">📆 Theo Đợt thi</button>
+            <button type="button" class="btn btn-sm" id="btnProcExScopeSlots" style="flex:1;min-width:155px;font-weight:700;border-radius:8px;padding:7px 8px;">📅 Theo từng Buổi</button>
           </div>
 
           <div id="procExcludeWavesWrap" style="display:none;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:9px;padding:8px 10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:800;color:#5b21b6;">📆 Chọn Đợt thi cần miễn / nghỉ toàn bộ đợt (bấm để chuyển thẳng):</span>
+              <span style="font-size:12px;font-weight:700;color:#5b21b6;">📆 Chọn Đợt thi cần miễn / nghỉ toàn bộ đợt (bấm để chuyển thẳng):</span>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#5b21b6;cursor:pointer;">
                   <input type="checkbox" id="chkProcExMultiWave" style="accent-color:#7c3aed;" /> Chọn nhiều đợt
@@ -18183,7 +18183,7 @@
 
           <div id="procExcludeSlotsWrap" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:8px 10px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:800;color:#1e3a8a;">📅 Chọn Buổi thi cần đánh dấu GV bận / nghỉ (bấm để chuyển thẳng):</span>
+              <span style="font-size:12px;font-weight:700;color:#1e3a8a;">📅 Chọn Buổi thi cần đánh dấu GV bận / nghỉ (bấm để chuyển thẳng):</span>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#1e3a8a;cursor:pointer;">
                   <input type="checkbox" id="chkProcExMultiSlot" style="accent-color:#2563eb;" /> Chọn nhiều buổi
@@ -18224,8 +18224,8 @@
             <button type="button" class="btn btn-sm btn-soft" id="btnExportExcludeExcel" style="color:#065f46;border-color:#6ee7b7;background:#ecfdf5;font-weight:700;" title="Xuất file Excel gồm sheet Tổng hợp, Miễn cả kỳ và từng Đợt riêng">📊 Xuất Excel (.xlsx)</button>
             <button type="button" class="btn btn-sm btn-soft" id="btnCopyExcludeText" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff;font-weight:700;" title="Copy nhanh danh sách nghỉ/miễn (cả kỳ &amp; từng đợt) để dán Zalo/Word">📋 Copy DS</button>
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelExcludeModal">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveExcludePart" style="background:#2563eb;border-color:#2563eb;font-weight:800;">💾 Lưu phần này</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveExcludeModal" style="background:#ea580c;border-color:#ea580c;font-weight:800;">✓ Lưu tất cả &amp; Đóng</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveExcludePart" style="background:#2563eb;border-color:#2563eb;font-weight:700;">💾 Lưu phần này</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveExcludeModal" style="background:#ea580c;border-color:#ea580c;font-weight:700;">✓ Lưu tất cả &amp; Đóng</button>
           </div>
         </div>
       </div>
@@ -19068,7 +19068,7 @@
         <table class="free-tbl" style="margin:0;width:100%;font-size:12px;">
           <thead><tr><th>STT</th><th>Họ tên</th>${picked.map((ex) => `<th>${esc(ex.label)}</th>`).join('')}<th>Tổng buổi</th><th>Tổng quy đổi (t)</th></tr></thead>
           <tbody>
-            ${rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${esc(r.displayName)}</strong></td>${r.perExam.map((c) => `<td style="text-align:center;">${c}</td>`).join('')}<td style="text-align:center;font-weight:800;color:#1d4ed8;">${r.total}</td><td style="text-align:center;font-weight:700;color:#0f766e;">${r.totalPeriods}</td></tr>`).join('')}
+            ${rows.map((r, i) => `<tr><td style="text-align:center;">${i + 1}</td><td><strong>${esc(r.displayName)}</strong></td>${r.perExam.map((c) => `<td style="text-align:center;">${c}</td>`).join('')}<td style="text-align:center;font-weight:700;color:#1d4ed8;">${r.total}</td><td style="text-align:center;font-weight:700;color:#0f766e;">${r.totalPeriods}</td></tr>`).join('')}
           </tbody>
         </table>
       `;
@@ -19551,12 +19551,12 @@
           const hasPerSlot = (Array.isArray(w.slotRooms) && w.slotRooms.length > 0) || (Array.isArray(w.slotGtPerRoom) && w.slotGtPerRoom.length > 0) || (Array.isArray(w.slotHalls) && w.slotHalls.length > 0);
           const presetSel = allSavedPresets.length
             ? `<div>
-                <div style="font-size:11px;font-weight:800;color:#4338ca;margin-bottom:3px;">📂 Nạp nhanh từ kỳ đã lưu:</div>
+                <div style="font-size:11px;font-weight:700;color:#4338ca;margin-bottom:3px;">📂 Nạp nhanh từ kỳ đã lưu:</div>
                 <select class="proc-wave-load-preset sc-filter-select" data-idx="${i}" style="width:100%;padding:5px 8px;font-size:12px;font-weight:700;color:#3730a3;background:#eef2ff;border:1.5px solid #818cf8;border-radius:7px;"><option value="">-- Chọn kỳ thi đã lưu --</option>${allSavedPresets.map((sp) => `<option value="${esc(sp.id)}">${esc(sp.label)} (${sp.slots}b × ${sp.rooms}p)</option>`).join('')}</select>
               </div>`
             : '';
           const waveTkbSel = `<div>
-            <div style="font-size:11px;font-weight:800;color:#0369a1;margin-bottom:3px;">📅 Nguồn Phiên TKB cho đợt này:</div>
+            <div style="font-size:11px;font-weight:700;color:#0369a1;margin-bottom:3px;">📅 Nguồn Phiên TKB cho đợt này:</div>
             <select class="proc-wave-tkb sc-filter-select" data-idx="${i}" style="width:100%;padding:5px 8px;font-size:12px;font-weight:700;color:#0c4a6e;background:#e0f2fe;border:1.5px solid #38bdf8;border-radius:7px;" title="Chọn phiên TKB cho đợt thi này">
               <option value="">TKB đang mở (mặc định)</option>
               <option value="__pending_tkb__"${w.tkbSessionId === '__pending_tkb__' ? ' selected' : ''}>⏳ Chưa có TKB (chờ tuần sau)</option>
@@ -19567,7 +19567,7 @@
           const slotRoomsHtml = hasPerSlot
             ? `<div style="margin-top:4px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                  <span style="font-size:11.5px;font-weight:800;color:#0f766e;">📋 Số phòng, GT/phòng &amp; GT hành lang riêng từng ca:</span>
+                  <span style="font-size:11.5px;font-weight:700;color:#0f766e;">📋 Số phòng, GT/phòng &amp; GT hành lang riêng từng ca:</span>
                   <button type="button" class="btn btn-sm btn-soft proc-wave-toggle-slots" data-idx="${i}" title="Chuyển về nhập 1 số chung cho tất cả các ca" style="padding:2px 8px;font-size:11px;color:#0f766e;border-color:#5eead4;background:#fff;font-weight:700;">↩️ Dùng 1 số chung</button>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:6px;font-size:11.5px;">
@@ -19579,10 +19579,10 @@
                       <strong style="color:#1e293b;white-space:nowrap;">Ca ${k + 1}</strong>
                       <span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;">
                         <span style="color:#1e3a8a;font-weight:700;font-size:11px;">Phòng:</span>
-                        <input type="number" class="proc-wave-slot-room" data-idx="${i}" data-slot="${k}" value="${rk}" min="0" max="100" title="Số phòng thi Ca ${k + 1}" style="width:38px;border:1px solid #93c5fd;border-radius:4px;background:#eff6ff;padding:1px 3px;font-weight:800;text-align:center;color:#1e3a8a;font-size:12px;" />
-                        <select class="proc-wave-slot-gt" data-idx="${i}" data-slot="${k}" title="Số GT/phòng Ca ${k + 1}" style="border:1px solid #a5b4fc;border-radius:4px;background:#eef2ff;padding:1px 3px;font-weight:800;color:#3730a3;font-size:11.5px;"><option value="1"${Number(gk) === 1 ? ' selected' : ''}>1 GT/p</option><option value="2"${Number(gk) !== 1 ? ' selected' : ''}>2 GT/p</option></select>
+                        <input type="number" class="proc-wave-slot-room" data-idx="${i}" data-slot="${k}" value="${rk}" min="0" max="100" title="Số phòng thi Ca ${k + 1}" style="width:38px;border:1px solid #93c5fd;border-radius:4px;background:#eff6ff;padding:1px 3px;font-weight:700;text-align:center;color:#1e3a8a;font-size:12px;" />
+                        <select class="proc-wave-slot-gt" data-idx="${i}" data-slot="${k}" title="Số GT/phòng Ca ${k + 1}" style="border:1px solid #a5b4fc;border-radius:4px;background:#eef2ff;padding:1px 3px;font-weight:700;color:#3730a3;font-size:11.5px;"><option value="1"${Number(gk) === 1 ? ' selected' : ''}>1 GT/p</option><option value="2"${Number(gk) !== 1 ? ' selected' : ''}>2 GT/p</option></select>
                         <span style="color:#0f766e;font-weight:700;font-size:11px;">HL:</span>
-                        <input type="number" class="proc-wave-slot-hall" data-idx="${i}" data-slot="${k}" value="${hk}" min="0" max="20" title="Số giám thị hành lang Ca ${k + 1}" style="width:36px;border:1px solid #5eead4;border-radius:4px;background:#f0fdfa;padding:1px 3px;font-weight:800;text-align:center;color:#0f766e;font-size:12px;" />
+                        <input type="number" class="proc-wave-slot-hall" data-idx="${i}" data-slot="${k}" value="${hk}" min="0" max="20" title="Số giám thị hành lang Ca ${k + 1}" style="width:36px;border:1px solid #5eead4;border-radius:4px;background:#f0fdfa;padding:1px 3px;font-weight:700;text-align:center;color:#0f766e;font-size:12px;" />
                       </span>
                     </div>`;
                   }).join('')}
@@ -19592,10 +19592,10 @@
           return `
             <div style="background:${isActiveWave ? '#f0f9ff' : '#fff'};border:${isActiveWave ? '2px solid #0284c7' : '1.5px solid #fcd34d'};border-radius:10px;padding:9px 11px;box-shadow:0 1px 4px rgba(180,83,9,0.06);display:flex;flex-direction:column;gap:8px;">
               <div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;">
-                <span style="background:${isActiveWave ? '#0284c7' : '#fef3c7'};color:${isActiveWave ? '#fff' : '#92400e'};border:1px solid ${isActiveWave ? '#0284c7' : '#fcd34d'};font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;flex-shrink:0;">#${i + 1}</span>
-                ${isActiveWave ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap;flex-shrink:0;">✓ Đang xếp</span>` : ''}
-                <input type="text" class="proc-wave-inp" data-idx="${i}" data-field="name" value="${esc(w.name || '')}" style="flex:1;min-width:90px;box-sizing:border-box;padding:4px 7px;font-size:12px;font-weight:800;border:1px solid #cbd5e1;border-radius:6px;color:#0f172a;background:#fff;" />
-                <span style="font-size:11.5px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;">${turns} lượt${wt.isPerSlot ? ' ✓' : ''}</span>
+                <span style="background:${isActiveWave ? '#0284c7' : '#fef3c7'};color:${isActiveWave ? '#fff' : '#92400e'};border:1px solid ${isActiveWave ? '#0284c7' : '#fcd34d'};font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px;flex-shrink:0;">#${i + 1}</span>
+                ${isActiveWave ? `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap;flex-shrink:0;">✓ Đang xếp</span>` : ''}
+                <input type="text" class="proc-wave-inp" data-idx="${i}" data-field="name" value="${esc(w.name || '')}" style="flex:1;min-width:90px;box-sizing:border-box;padding:4px 7px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;color:#0f172a;background:#fff;" />
+                <span style="font-size:11.5px;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;">${turns} lượt${wt.isPerSlot ? ' ✓' : ''}</span>
                 <button type="button" class="btn btn-sm btn-primary proc-wave-push-slots" data-idx="${i}" title="Đưa hoặc cập nhật các ca của đợt này vào Lịch thi (giữ nguyên các đợt khác)" style="padding:3px 8px;font-size:11px;background:#0284c7;border-color:#0284c7;font-weight:700;white-space:nowrap;flex-shrink:0;">${isActiveWave ? '🔄 Cập nhật Lịch thi' : '⬇️ Đưa vào Lịch thi'}</button>
                 ${pState.examWaves.length > 1 ? `<button type="button" class="btn btn-sm btn-ghost proc-wave-del" data-idx="${i}" style="color:#dc2626;padding:2px 5px;flex-shrink:0;">✕</button>` : ''}
               </div>
@@ -20499,7 +20499,7 @@
             <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:6px;">
               <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
                 <strong style="color:#1e293b;font-size:12px;">📋 Chế độ Độc lập: Nhập tay cột S, dán từ Excel, hoặc lấy từ Phiên TKB</strong>
-                <button type="button" class="btn btn-sm btn-primary" id="btnCalcToggleTkbRef" style="font-size:11.5px;background:#4338ca;border-color:#4338ca;font-weight:800;padding:4px 10px;">📥 Lấy môn / lớp từ Phiên TKB</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnCalcToggleTkbRef" style="font-size:11.5px;background:#4338ca;border-color:#4338ca;font-weight:700;padding:4px 10px;">📥 Lấy môn / lớp từ Phiên TKB</button>
               </div>
               <div style="display:flex;gap:6px;align-items:flex-start;">
                 <textarea id="inpCalcPasteS" rows="2" placeholder="Dán nhanh từ Excel (mỗi dòng: Họ tên [Tab hoặc |] Số tiết tự coi S), vd:&#10;Nguyễn Văn A&#9;5" style="flex:1;padding:4px 7px;font-size:11.5px;border:1px solid #cbd5e1;border-radius:6px;"></textarea>
@@ -20528,7 +20528,7 @@
               </div>
             </div>
             <div>
-              <div class="proc-sub-sticky-hdr" style="background:#eef2ff;font-weight:800;color:#312e81;margin-bottom:4px;font-size:12px;">2. Môn thi chung, số lớp &amp; số tiết/lớp:</div>
+              <div class="proc-sub-sticky-hdr" style="background:#eef2ff;font-weight:700;color:#312e81;margin-bottom:4px;font-size:12px;">2. Môn thi chung, số lớp &amp; số tiết/lớp:</div>
               <div id="calcSubjectsWrap" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;"></div>
             </div>
             <div style="background:#fff;border:1px solid #c7d2fe;border-radius:7px;padding:6px 8px;">
@@ -20547,7 +20547,7 @@
 
           <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:7px 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
             <label style="font-weight:700;color:#92400e;">Tổng lượt coi cần (T):
-              <input type="number" id="inpCalcTargetT" value="${defaultTotalNeeded}" min="0" style="width:70px;padding:4px 6px;font-size:12.5px;font-weight:800;border:1px solid #f59e0b;border-radius:6px;text-align:center;background:#fff;margin-left:4px;" />
+              <input type="number" id="inpCalcTargetT" value="${defaultTotalNeeded}" min="0" style="width:70px;padding:4px 6px;font-size:12.5px;font-weight:700;border:1px solid #f59e0b;border-radius:6px;text-align:center;background:#fff;margin-left:4px;" />
             </label>
             <label style="font-weight:700;color:#92400e;">Trần đợt này:
               <input type="number" id="inpCalcWaveCap" value="${savedCalc && savedCalc.waveCap != null ? esc(String(savedCalc.waveCap)) : ''}" min="0" placeholder="Không" style="width:65px;padding:4px 6px;font-size:12.5px;font-weight:700;border:1px solid #fcd34d;border-radius:6px;text-align:center;background:#fff;margin-left:4px;" title="Giới hạn tối đa mỗi GV ở đợt này (để trống = không giới hạn)" />
@@ -20565,7 +20565,7 @@
               <label style="font-weight:700;color:#0f766e;display:inline-flex;align-items:center;gap:5px;cursor:pointer;" title="Khi cần dồn bù lượt của người nghỉ, huy động GV S=0 hoặc nới mềm, ưu tiên lấy thêm cho GV đang thiếu tiết dạy lũy kế trước GV đang thừa tiết">
                 <input type="checkbox" id="chkCalcPreferDeficit" ${(savedCalc && typeof savedCalc.preferDeficit === 'boolean' ? savedCalc.preferDeficit : Object.keys(pState.teachingBalanceMap || {}).length > 0) ? 'checked' : ''} style="accent-color:#0f766e;" /> ⚖️ Ưu tiên lấy thêm GV thiếu tiết lũy kế
               </label>
-              <button type="button" id="btnCalcImportTeachingBal" class="btn btn-sm btn-soft" style="padding:3px 9px;font-size:11.5px;font-weight:800;color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">📥 Nạp lũy kế từ Tiến độ giờ dạy${Object.keys(pState.teachingBalanceMap || {}).length > 0 ? ` (${Object.keys(pState.teachingBalanceMap || {}).length} GV)` : ''}</button>
+              <button type="button" id="btnCalcImportTeachingBal" class="btn btn-sm btn-soft" style="padding:3px 9px;font-size:11.5px;font-weight:700;color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">📥 Nạp lũy kế từ Tiến độ giờ dạy${Object.keys(pState.teachingBalanceMap || {}).length > 0 ? ` (${Object.keys(pState.teachingBalanceMap || {}).length} GV)` : ''}</button>
             </div>
             ${prevExams.length ? `
               <div style="width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px;border-top:1px dashed #fcd34d;">
@@ -20575,16 +20575,16 @@
             ` : ''}
           </div>
 
-          <div id="calcSummaryBar" style="font-size:12.5px;font-weight:800;color:#0f172a;padding:6px 10px;background:#f1f5f9;border-radius:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
+          <div id="calcSummaryBar" style="font-size:12.5px;font-weight:700;color:#0f172a;padding:6px 10px;background:#f1f5f9;border-radius:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
           <details id="calcPreviewDetails" style="border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
-            <summary style="cursor:pointer;padding:6px 10px;font-size:12px;font-weight:800;color:#1e3a8a;background:#f8fafc;border-radius:8px;user-select:none;">▸ Xem / Chỉnh bảng chi tiết định mức từng GV (ẩn mặc định — đã đồng bộ ra tab bên ngoài)</summary>
+            <summary style="cursor:pointer;padding:6px 10px;font-size:12px;font-weight:700;color:#1e3a8a;background:#f8fafc;border-radius:8px;user-select:none;">▸ Xem / Chỉnh bảng chi tiết định mức từng GV (ẩn mặc định — đã đồng bộ ra tab bên ngoài)</summary>
             <div id="calcPreviewTableWrap" style="max-height:460px;overflow:auto;border-top:1px solid #cbd5e1;"></div>
           </details>
           <div style="padding-top:8px;border-top:1px dashed #fcd34d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn btn-sm btn-primary" id="btnExportCalcQuotaExcel" style="background:#059669;border-color:#059669;font-size:12px;">📊 Xuất bảng giải trình (.xlsx)</button>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-sm btn-soft" id="btnProcRecalcQuotaInline" style="border-color:#f59e0b;color:#92400e;background:#fffbeb;font-weight:700;font-size:12px;">🔄 Tính lại định mức</button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnApplyCalcQuota" style="background:linear-gradient(135deg,#d97706,#b45309);border-color:#b45309;font-weight:800;padding:6px 15px;font-size:12.5px;">✓ Áp dụng vào DS Giáo viên</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnApplyCalcQuota" style="background:linear-gradient(135deg,#d97706,#b45309);border-color:#b45309;font-weight:700;padding:6px 15px;font-size:12.5px;">✓ Áp dụng vào DS Giáo viên</button>
             </div>
           </div>
         </div>
@@ -20639,8 +20639,8 @@
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;background:${cardBg};border:${cardBorder};border-radius:7px;padding:3px 6px;font-size:11.5px;font-weight:700;opacity:${meta.checked ? '1' : '0.68'};box-shadow:${cardShadow};transition:all 0.15s;">
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:${txtColor};font-weight:${meta.checked ? '800' : '600'};min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><input type="checkbox" class="calc-subj-chk" data-subj="${esc(subj)}" ${meta.checked ? 'checked' : ''} style="accent-color:${accentColor};flex-shrink:0;margin:0;" /> <span style="overflow:hidden;text-overflow:ellipsis;" title="${esc(subj)}${isExtraPicked ? ' (môn chọn thêm)' : ''}">${esc(subj)}</span></label>
           <span style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0;">
-            <span style="font-size:10px;font-weight:800;color:${badgeColor};background:${badgeBg};padding:0 4px;border-radius:999px;" title="${clsCnt} lớp">${clsCnt}l</span>
-            <input type="number" class="calc-subj-mult" data-subj="${esc(subj)}" value="${meta.mult}" min="1" max="10" title="Số tiết thi chung mỗi lớp của môn ${esc(subj)}" style="width:32px;padding:1px 2px;font-size:11px;font-weight:800;text-align:center;border:1px solid ${inpBorder};border-radius:4px;background:#fff;color:${txtColor};" />
+            <span style="font-size:10px;font-weight:700;color:${badgeColor};background:${badgeBg};padding:0 4px;border-radius:999px;" title="${clsCnt} lớp">${clsCnt}l</span>
+            <input type="number" class="calc-subj-mult" data-subj="${esc(subj)}" value="${meta.mult}" min="1" max="10" title="Số tiết thi chung mỗi lớp của môn ${esc(subj)}" style="width:32px;padding:1px 2px;font-size:11px;font-weight:700;text-align:center;border:1px solid ${inpBorder};border-radius:4px;background:#fff;color:${txtColor};" />
             <span style="font-size:10px;color:${txtColor};font-weight:600;">t</span>
           </span>
         </div>`;
@@ -20650,7 +20650,7 @@
         : (extraSubjs.length ? '<div style="grid-column:1/-1;color:#64748b;font-size:11.5px;padding:3px 2px;">Chưa chọn môn thi chung nào — mở nhóm bên dưới để chọn.</div>' : '');
       if (extraSubjs.length) {
         html += `<details style="grid-column:1/-1;margin-top:2px;padding-top:4px;border-top:1px dashed #c7d2fe;">
-          <summary style="cursor:pointer;font-size:11px;font-weight:800;color:#475569;user-select:none;">📚 Nhóm môn không thi / đã bỏ (${extraSubjs.length} môn — bấm để mở &amp; tích chọn)</summary>
+          <summary style="cursor:pointer;font-size:11px;font-weight:700;color:#475569;user-select:none;">📚 Nhóm môn không thi / đã bỏ (${extraSubjs.length} môn — bấm để mở &amp; tích chọn)</summary>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;margin-top:5px;">${extraSubjs.map(renderCard).join('')}</div>
         </details>`;
       }
@@ -20866,13 +20866,13 @@
                 : `${cls} - ${s} (Chưa có trên TKB — tích chọn để thêm)`));
           const cellBg = isNonTkbOn ? '#fef3c7' : (isDupTea ? '#fff7ed' : (isOn ? '#eef2ff' : '#fff'));
           const cellOutline = isNonTkbOn ? 'outline:1.5px solid #f59e0b;outline-offset:-1.5px;' : (isDupTea ? 'outline:1.5px solid #fb923c;outline-offset:-1.5px;' : '');
-          const dupDot = isDupTea ? `<span title="Trùng ${enabledTeaSet.size} GV" style="display:inline-block;margin-left:1px;font-size:9px;font-weight:900;color:#c2410c;vertical-align:top;">${enabledTeaSet.size}</span>` : '';
+          const dupDot = isDupTea ? `<span title="Trùng ${enabledTeaSet.size} GV" style="display:inline-block;margin-left:1px;font-size:9px;font-weight:700;color:#c2410c;vertical-align:top;">${enabledTeaSet.size}</span>` : '';
           return `<td style="text-align:center;background:${cellBg};${cellOutline}white-space:nowrap;">
             <input type="checkbox" class="calc-mtx-cell" data-cls="${esc(cls)}" data-subj="${esc(s)}" ${isOn ? 'checked' : ''} title="${esc(titleText)}" style="accent-color:${isNonTkbOn || isDupTea ? '#ea580c' : '#4f46e5'};cursor:pointer;width:14px;height:14px;vertical-align:middle;" />${dupDot}
           </td>`;
         }).join('');
         return `<tr>
-          <td style="position:sticky;left:0;background:#fff;z-index:2;font-weight:800;white-space:nowrap;padding:4px 8px;">
+          <td style="position:sticky;left:0;background:#fff;z-index:2;font-weight:700;white-space:nowrap;padding:4px 8px;">
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;" title="Chọn/bỏ tất cả môn của lớp ${esc(cls)}">
               <input type="checkbox" class="calc-mtx-row-all" data-cls="${esc(cls)}" ${rowChecked ? 'checked' : ''} style="accent-color:#4f46e5;" />
               <span>${esc(cls)}</span>
@@ -20998,7 +20998,7 @@
             <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#1e3a8a;cursor:pointer;"><input type="checkbox" id="chkCalcPairsOnlyEnabled" ${showOnlyEnabledPairs ? 'checked' : ''} style="accent-color:#4f46e5;" /> Chỉ hiện lớp–môn đang tích thi</label>
             <span id="calcPairsSaveStatus" style="font-size:11px;font-weight:700;color:#059669;">✓ Tự động lưu</span>
           </div>
-          <button type="button" id="btnSaveCalcPairsNow" class="btn btn-sm btn-primary" style="padding:2px 10px;font-size:11px;font-weight:800;background:#059669;border-color:#059669;">💾 Lưu thay đổi</button>
+          <button type="button" id="btnSaveCalcPairsNow" class="btn btn-sm btn-primary" style="padding:2px 10px;font-size:11px;font-weight:700;background:#059669;border-color:#059669;">💾 Lưu thay đổi</button>
         </div>
         <table class="free-tbl" style="font-size:11.5px;">
           <thead><tr><th style="width:36px;">Thi</th><th>Lớp</th><th>Môn</th><th>Giáo viên</th><th style="width:76px;">Số tiết</th></tr></thead>
@@ -21007,7 +21007,7 @@
               const tObj = catalog.find((x) => x.name === p.teacher);
               const dupSet = dupPairCountMap.get(`${p.className}||${p.subject}`);
               const isDup = p.enabled && p.teacher && dupSet && dupSet.size >= 2;
-              const dupBadge = isDup ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#c2410c;border:1px solid #fb923c;font-size:10px;font-weight:800;" title="Lớp–môn này đang tính trùng cho ${dupSet.size} GV — bỏ tích người cũ nếu chỉ 1 GV dạy">⚠️ Trùng ${dupSet.size} GV</span>` : '';
+              const dupBadge = isDup ? ` <span style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#c2410c;border:1px solid #fb923c;font-size:10px;font-weight:700;" title="Lớp–môn này đang tính trùng cho ${dupSet.size} GV — bỏ tích người cũ nếu chỉ 1 GV dạy">⚠️ Trùng ${dupSet.size} GV</span>` : '';
               return `<tr${isDup ? ' style="background:#fff7ed;"' : ''}>
                 <td style="text-align:center;"><input type="checkbox" class="calc-pair-chk" data-key="${esc(p.key)}" ${p.enabled ? 'checked' : ''} style="accent-color:#4f46e5;" /></td>
                 <td><strong>${esc(p.className)}</strong></td>
@@ -21481,11 +21481,11 @@
               if (av && av.wrongSessionCount > 0) availParts.push(`Trái buổi ${av.wrongSessionCount}b`);
               if (av && av.strictBlockedCount > 0) availParts.push(`Cấm môn ${av.strictBlockedCount}b`);
               const availBadge = (av && av.blockedTotal > 0 && av.baseTotal > 0)
-                ? ` <span title="${esc(availParts.join(' • ') + ' → Trần tối đa thực tế: ' + av.availCap + '/' + av.baseTotal + ' buổi')}" style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:10px;font-weight:800;">Trần ${av.availCap}/${av.baseTotal}b</span>`
+                ? ` <span title="${esc(availParts.join(' • ') + ' → Trần tối đa thực tế: ' + av.availCap + '/' + av.baseTotal + ' buổi')}" style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:10px;font-weight:700;">Trần ${av.availCap}/${av.baseTotal}b</span>`
                 : '';
               const pendingSessionsRow = vi ? Math.max(0, totalExamSessions - vi.totalActiveSlots) : 0;
               const overValidBadge = (vi && vi.totalActiveSlots > 0 && r.proposed > (vi.valid + pendingSessionsRow))
-                ? ` <span title="Sau khi trừ tiết dạy TKB, GV chỉ còn ${vi.valid + pendingSessionsRow} buổi rảnh hoàn toàn" style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#9a3412;border:1px solid #fdba74;font-size:10px;font-weight:800;">⚠️ Rảnh TKB ${vi.valid + pendingSessionsRow}b</span>`
+                ? ` <span title="Sau khi trừ tiết dạy TKB, GV chỉ còn ${vi.valid + pendingSessionsRow} buổi rảnh hoàn toàn" style="display:inline-block;padding:0 5px;border-radius:999px;background:#ffedd5;color:#9a3412;border:1px solid #fdba74;font-size:10px;font-weight:700;">⚠️ Rảnh TKB ${vi.valid + pendingSessionsRow}b</span>`
                 : '';
               const redistTitle = r.autoCapLift > 0
                 ? ` title="Tự động bù công bằng +${r.autoCapLift} buổi (theo tỷ trọng S &amp; lũy kế giờ dạy) để đủ tổng lượt cả kỳ"`
@@ -21493,14 +21493,14 @@
                   ? ` title="Tự động huy động +${r.mobilizedBonus} buổi (GV không dạy môn thi chung đang rảnh) để đủ người coi"`
                   : (r.redistributedBonus > 0 ? ` title="Bao gồm +${r.redistributedBonus} lượt được dồn bù từ GV nghỉ/miễn hoặc bị giới hạn buổi"` : ''));
               const bonusSubHtml = r.autoCapLift > 0
-                ? `<div style="font-size:9.5px;color:#0f766e;font-weight:800;margin-top:1px;">⚖️ +${r.autoCapLift} bù trần</div>`
+                ? `<div style="font-size:9.5px;color:#0f766e;font-weight:700;margin-top:1px;">⚖️ +${r.autoCapLift} bù trần</div>`
                 : (r.mobilizedBonus > 0
-                  ? `<div style="font-size:9.5px;color:#6d28d9;font-weight:800;margin-top:1px;">⚡ +${r.mobilizedBonus} huy động</div>`
-                  : (r.redistributedBonus > 0 ? `<div style="font-size:9.5px;color:#059669;font-weight:800;margin-top:1px;">+${r.redistributedBonus} bù</div>` : ''));
+                  ? `<div style="font-size:9.5px;color:#6d28d9;font-weight:700;margin-top:1px;">⚡ +${r.mobilizedBonus} huy động</div>`
+                  : (r.redistributedBonus > 0 ? `<div style="font-size:9.5px;color:#059669;font-weight:700;margin-top:1px;">+${r.redistributedBonus} bù</div>` : ''));
               const tb = r.teachBal;
               const teachBalBadge = (tb && tb.value !== null && (tb.source === 'imported' || preferDeficit))
                 ? (tb.value < 0
-                  ? ` <span title="${tb.source === 'imported' ? 'Lũy kế từ Tiến độ giờ dạy' : 'Ước tính từ TKB tuần (so chuẩn 17t + kiêm nhiệm)'}: đang thiếu ${Math.abs(tb.value)} tiết" style="display:inline-block;padding:0 5px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10px;font-weight:800;">Thiếu ${Math.abs(tb.value)}t</span>`
+                  ? ` <span title="${tb.source === 'imported' ? 'Lũy kế từ Tiến độ giờ dạy' : 'Ước tính từ TKB tuần (so chuẩn 17t + kiêm nhiệm)'}: đang thiếu ${Math.abs(tb.value)} tiết" style="display:inline-block;padding:0 5px;border-radius:999px;background:#dcfce7;color:#166534;border:1px solid #86efac;font-size:10px;font-weight:700;">Thiếu ${Math.abs(tb.value)}t</span>`
                   : (tb.value > 0
                     ? ` <span title="${tb.source === 'imported' ? 'Lũy kế từ Tiến độ giờ dạy' : 'Ước tính từ TKB tuần (so chuẩn 17t + kiêm nhiệm)'}: đang thừa +${tb.value} tiết" style="display:inline-block;padding:0 5px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10px;font-weight:700;">Thừa +${tb.value}t</span>`
                     : ''))
@@ -21514,7 +21514,7 @@
                 <td style="text-align:center;color:#475569;">${r.pct}%</td>
                 <td style="text-align:center;font-weight:700;color:#1e40af;">${r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed)}</td>
                 <td style="text-align:center;font-weight:700;color:#6d28d9;">${r.prevCnt}</td>
-                <td style="text-align:center;"${redistTitle}><input type="number" class="calc-row-max" data-tea="${esc(r.t.name)}" value="${r.proposed}" min="0" style="width:58px;padding:2px 4px;font-size:12.5px;font-weight:800;text-align:center;border:1.5px solid #f59e0b;border-radius:5px;background:#fffbeb;color:#92400e;" />${bonusSubHtml}</td>
+                <td style="text-align:center;"${redistTitle}><input type="number" class="calc-row-max" data-tea="${esc(r.t.name)}" value="${r.proposed}" min="0" style="width:58px;padding:2px 4px;font-size:12.5px;font-weight:700;text-align:center;border:1.5px solid #f59e0b;border-radius:5px;background:#fffbeb;color:#92400e;" />${bonusSubHtml}</td>
               </tr>`;
             }).join('')}
           </tbody>
@@ -21633,13 +21633,13 @@
       }
       if (activeBaseline) {
         bBar.innerHTML = `
-          <span title="Đã lưu lúc ${esc(activeBaseline.savedAt || '')} — không bị đổi khi chuyển phiên TKB" style="font-size:11px;font-weight:800;color:#166534;background:#dcfce7;border:1px solid #86efac;padding:2px 8px;border-radius:999px;white-space:nowrap;">🔒 Đang dùng chuẩn (${esc(activeBaseline.savedAt || '')})</span>
+          <span title="Đã lưu lúc ${esc(activeBaseline.savedAt || '')} — không bị đổi khi chuyển phiên TKB" style="font-size:11px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #86efac;padding:2px 8px;border-radius:999px;white-space:nowrap;">🔒 Đang dùng chuẩn (${esc(activeBaseline.savedAt || '')})</span>
           <button type="button" class="btn btn-sm btn-soft" id="btnSaveGlobalQuotaBaseline" style="font-size:11px;padding:2px 8px;border-color:#22c55e;color:#15803d;background:#fff;font-weight:700;white-space:nowrap;">💾 Lưu đè chuẩn</button>
-          <button type="button" class="btn btn-sm btn-soft" id="btnUnlockReloadBaseline" style="font-size:11px;padding:2px 8px;border-color:#f59e0b;color:#b45309;background:#fffbeb;font-weight:800;white-space:nowrap;">🔄 Cập nhật lại từ TKB</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnUnlockReloadBaseline" style="font-size:11px;padding:2px 8px;border-color:#f59e0b;color:#b45309;background:#fffbeb;font-weight:700;white-space:nowrap;">🔄 Cập nhật lại từ TKB</button>
         `;
       } else {
         bBar.innerHTML = `
-          <button type="button" class="btn btn-sm btn-primary" id="btnSaveGlobalQuotaBaseline" title="Lưu Môn / Lớp / Số tiết tự coi (S) hiện tại làm chuẩn dùng chung cho các kỳ thi cuối kỳ" style="font-size:11px;padding:3px 9px;background:#4f46e5;border-color:#4f46e5;font-weight:800;white-space:nowrap;">🔒 Lưu làm chuẩn các kỳ thi</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveGlobalQuotaBaseline" title="Lưu Môn / Lớp / Số tiết tự coi (S) hiện tại làm chuẩn dùng chung cho các kỳ thi cuối kỳ" style="font-size:11px;padding:3px 9px;background:#4f46e5;border-color:#4f46e5;font-weight:700;white-space:nowrap;">🔒 Lưu làm chuẩn các kỳ thi</button>
         `;
       }
       if (typeof syncProcStickyOffset === 'function') syncProcStickyOffset();

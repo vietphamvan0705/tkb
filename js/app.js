@@ -271,7 +271,7 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-sm btn-soft';
-    btn.style.cssText = 'padding:2px 8px;font-size:11px;font-weight:800;background:#fff;color:#b45309;border:1px solid #f59e0b;white-space:nowrap;';
+    btn.style.cssText = 'padding:2px 8px;font-size:11px;font-weight:700;background:#fff;color:#b45309;border:1px solid #f59e0b;white-space:nowrap;';
     btn.textContent = `↻ Đưa về Thứ 2 (${info.suggestedMonday})`;
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -317,7 +317,7 @@
         rm.type = 'button';
         rm.textContent = '×';
         rm.title = `Bỏ miễn trừ "${subj}"`;
-        rm.style.cssText = 'border:none;background:transparent;color:#047857;font-weight:900;cursor:pointer;padding:0 2px;font-size:13px;line-height:1;';
+        rm.style.cssText = 'border:none;background:transparent;color:#047857;font-weight:700;cursor:pointer;padding:0 2px;font-size:13px;line-height:1;';
         rm.addEventListener('click', () => removeVirtualWhitelistSubject(subj));
         chip.appendChild(txt);
         chip.appendChild(rm);
@@ -582,7 +582,7 @@
     appSub.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;';
     appSub.textContent = 'Quản lý & gửi TKB';
     const titleEl = document.createElement('div');
-    titleEl.style.cssText = 'font-size:15.5px;font-weight:800;color:#0f172a;margin-top:1px;';
+    titleEl.style.cssText = 'font-size:15.5px;font-weight:700;color:#0f172a;margin-top:1px;';
     titleEl.textContent = opts.title || palette.defaultTitle;
     titleWrap.appendChild(appSub);
     titleWrap.appendChild(titleEl);
@@ -1572,7 +1572,7 @@
       hoverBox = document.createElement('div');
       hoverBox.id = 'tkbCanvasCellHoverBox';
       hoverBox.style.cssText = 'position:absolute;pointer-events:none;display:none;border:2px solid #059669;background:rgba(16,185,129,0.12);border-radius:4px;z-index:6;box-sizing:border-box;';
-      hoverBox.innerHTML = '<span style="position:absolute;top:-19px;left:0;background:#059669;color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.18);">✏️ Bấm để thêm / sửa tiết</span>';
+      hoverBox.innerHTML = '<span style="position:absolute;top:-19px;left:0;background:#059669;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.18);">✏️ Bấm để thêm / sửa tiết</span>';
       wrapper.appendChild(hoverBox);
     }
 
@@ -2612,8 +2612,8 @@
           <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#0f172a;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <div style="padding:9px 10px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;">
-                <div style="font-size:11px;font-weight:800;color:#b91c1c;text-transform:uppercase;margin-bottom:3px;">Phiên cũ sẽ bị ghi đè</div>
-                <div style="font-weight:800;color:#7f1d1d;word-break:break-word;">${escapeHtmlText(targetSess.name || targetSess.sourceFileName || 'Phiên TKB')}</div>
+                <div style="font-size:11px;font-weight:700;color:#b91c1c;text-transform:uppercase;margin-bottom:3px;">Phiên cũ sẽ bị ghi đè</div>
+                <div style="font-weight:700;color:#7f1d1d;word-break:break-word;">${escapeHtmlText(targetSess.name || targetSess.sourceFileName || 'Phiên TKB')}</div>
                 <div style="font-size:11.5px;color:#991b1b;margin-top:3px;">
                   ${targetSess.classCount || 0} lớp • ${targetSess.teacherCount || 0} GV<br/>
                   Áp dụng: <strong>${escapeHtmlText(targetSess.effectiveDate || '(Trống)')}</strong><br/>
@@ -2621,8 +2621,8 @@
                 </div>
               </div>
               <div style="padding:9px 10px;border-radius:9px;background:#ecfdf5;border:1px solid #a7f3d0;">
-                <div style="font-size:11px;font-weight:800;color:#047857;text-transform:uppercase;margin-bottom:3px;">Dữ liệu mới thay thế</div>
-                <div style="font-weight:800;color:#065f46;word-break:break-word;">${escapeHtmlText(newFile || 'TKB mới')}</div>
+                <div style="font-size:11px;font-weight:700;color:#047857;text-transform:uppercase;margin-bottom:3px;">Dữ liệu mới thay thế</div>
+                <div style="font-weight:700;color:#065f46;word-break:break-word;">${escapeHtmlText(newFile || 'TKB mới')}</div>
                 <div style="font-size:11.5px;color:#065f46;margin-top:3px;">
                   ${newClsCount ? `${newClsCount} lớp • ${newTeaCount} GV<br/>` : ''}
                   ${allowEditEff ? `
@@ -2638,7 +2638,7 @@
             </div>
 
             <div style="padding:10px 12px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;">
-              <div style="font-weight:800;color:#92400e;margin-bottom:5px;">🔄 Tự động đồng bộ &amp; Cảnh báo tác động:</div>
+              <div style="font-weight:700;color:#92400e;margin-bottom:5px;">🔄 Tự động đồng bộ &amp; Cảnh báo tác động:</div>
               <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45;color:#334155;">
                 <li><strong>🛡️ Tự sao lưu 1 lớp an toàn:</strong> Phiên cũ được giữ lại làm bản dự phòng — có thể bấm nút <strong>↩️ Khôi phục bản cũ</strong> trên thẻ phiên ở Tab 1 nếu cần hoàn tác.</li>
                 <li><strong>📋 Tab 2, 3, 4 &amp; Tab 5 (Dạy thay):</strong> Tự động cập nhật ảnh/Excel, lịch dự giờ, trực ban và đồng bộ lại lưới TKB sang Tab 5 Dạy thay.</li>
@@ -2665,7 +2665,7 @@
           </div>
           <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-sm btn-ghost" id="btnCancelOwConfirm">Hủy bỏ</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnOkOwConfirm" style="background:#ea580c;border-color:#ea580c;font-weight:800;padding:6px 16px;">🔄 Xác nhận lưu đè</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnOkOwConfirm" style="background:#ea580c;border-color:#ea580c;font-weight:700;padding:6px 16px;">🔄 Xác nhận lưu đè</button>
           </div>
         </div>
       `;
@@ -2792,7 +2792,7 @@
 
             <div style="display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:9px;background:#f8fafc;border:1px solid #e2e8f0;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <label for="inpOwChoiceEffDate" style="font-weight:800;color:#1e3a8a;white-space:nowrap;">📅 Ngày áp dụng:</label>
+                <label for="inpOwChoiceEffDate" style="font-weight:700;color:#1e3a8a;white-space:nowrap;">📅 Ngày áp dụng:</label>
                 <input type="text" id="inpOwChoiceEffDate" value="${escapeHtmlText(curEff)}" placeholder="dd/mm/yyyy (VD: 21/12/2026)" style="width:170px;padding:4px 8px;border:1.5px solid #2563eb;border-radius:6px;font-weight:700;" />
               </div>
               <div id="owChoiceMondayWarn" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 8px;border-radius:7px;background:#fffbeb;border:1px solid #fcd34d;"></div>
@@ -2801,7 +2801,7 @@
             <label style="display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;cursor:pointer;background:#f8fafc;">
               <input type="radio" name="owChoiceMode" value="new_session" checked style="margin-top:3px;accent-color:#2563eb;" />
               <div>
-                <div style="font-weight:800;color:#1e3a8a;">🆕 Tạo phiên mới riêng biệt (Giữ nguyên các phiên cũ)</div>
+                <div style="font-weight:700;color:#1e3a8a;">🆕 Tạo phiên mới riêng biệt (Giữ nguyên các phiên cũ)</div>
                 <div style="font-size:11.5px;color:#475569;">Lưu thêm một phiên độc lập trong danh sách để đối chiếu song song.</div>
               </div>
             </label>
@@ -2809,7 +2809,7 @@
             <label style="display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1.5px solid #f59e0b;border-radius:9px;cursor:pointer;background:#fffbeb;">
               <input type="radio" name="owChoiceMode" value="overwrite_session" style="margin-top:3px;accent-color:#ea580c;" />
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:800;color:#9a3412;">🔄 Lưu đè lên phiên cũ (Có xác nhận &amp; giữ mã phiên không gãy Tab 6)</div>
+                <div style="font-weight:700;color:#9a3412;">🔄 Lưu đè lên phiên cũ (Có xác nhận &amp; giữ mã phiên không gãy Tab 6)</div>
                 <div style="font-size:11.5px;color:#7c2d12;margin-bottom:6px;">Cập nhật trực tiếp vào phiên đã chọn, tự lưu bản dự phòng hoàn tác &amp; đồng bộ Tab 5, 6, 7.</div>
                 <select id="selOwChoiceTarget" style="width:100%;padding:5px 8px;border:1.5px solid #f59e0b;border-radius:7px;font-size:12px;font-weight:700;background:#fff;color:#0f172a;"></select>
               </div>
@@ -2817,7 +2817,7 @@
           </div>
           <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-sm btn-ghost" id="btnCancelOwChoice">Hủy</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnConfirmOwChoice" style="font-weight:800;padding:6px 16px;">✓ Tiếp tục</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnConfirmOwChoice" style="font-weight:700;padding:6px 16px;">✓ Tiếp tục</button>
           </div>
         </div>
       `;
@@ -2913,7 +2913,7 @@
             <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid #f59e0b;border-radius:10px;cursor:pointer;background:#fffbeb;">
               <input type="radio" name="tkbPrimaryAction" value="overwrite_session" ${defaultAction === 'overwrite_session' ? 'checked' : ''} style="margin-top:3px;accent-color:#ea580c;" />
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:800;color:#9a3412;">🔄 Lưu đè trực tiếp lên 1 phiên đã có</div>
+                <div style="font-weight:700;color:#9a3412;">🔄 Lưu đè trực tiếp lên 1 phiên đã có</div>
                 <div style="font-size:11.5px;color:#7c2d12;margin-bottom:6px;">Thay toàn bộ nội dung phiên được chọn bằng file mới (có xác nhận, giữ liên kết Tab 6 &amp; có nút Hoàn tác).</div>
                 <select id="selTkbOverwriteTarget" style="width:100%;padding:5px 8px;border:1.5px solid #f59e0b;border-radius:7px;font-size:12px;font-weight:700;background:#fff;color:#0f172a;"></select>
               </div>
@@ -2923,7 +2923,7 @@
             <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#f8fafc;">
               <input type="radio" name="tkbPrimaryAction" value="new_session" ${defaultAction === 'new_session' ? 'checked' : ''} style="margin-top:3px;accent-color:#2563eb;" />
               <div>
-                <div style="font-weight:800;color:#1e3a8a;">🆕 Lưu thành phiên TKB mới riêng biệt</div>
+                <div style="font-weight:700;color:#1e3a8a;">🆕 Lưu thành phiên TKB mới riêng biệt</div>
                 <div style="font-size:11.5px;color:#475569;">Tạo thêm 1 dòng mới trong danh sách Phiên TKB; giữ nguyên tất cả các phiên cũ.</div>
               </div>
             </label>
@@ -2931,14 +2931,14 @@
             <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;background:#f8fafc;">
               <input type="radio" name="tkbPrimaryAction" value="merge_partial" style="margin-top:3px;accent-color:#059669;" />
               <div>
-                <div style="font-weight:800;color:#065f46;">➕ Gộp thêm tiết lẻ vào phiên đang mở (Nâng cao)</div>
+                <div style="font-weight:700;color:#065f46;">➕ Gộp thêm tiết lẻ vào phiên đang mở (Nâng cao)</div>
                 <div style="font-size:11.5px;color:#475569;">Chỉ ghép bổ sung một phần tiết từ file mới vào ô trống hoặc ghi đè từng ô trùng, có xem đối chiếu từng ô.</div>
               </div>
             </label>
 
             <div id="tkbReplaceSaveOpts" style="display:flex;flex-direction:column;gap:6px;padding:9px 11px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <label for="inpTkbImportEffDate" style="font-weight:800;color:#1e3a8a;white-space:nowrap;">📅 Ngày áp dụng:</label>
+                <label for="inpTkbImportEffDate" style="font-weight:700;color:#1e3a8a;white-space:nowrap;">📅 Ngày áp dụng:</label>
                 <input type="text" id="inpTkbImportEffDate" value="${escapeHtmlText(initEff)}" placeholder="dd/mm/yyyy (VD: 21/12/2026)" style="width:165px;padding:4px 8px;border:1.5px solid #2563eb;border-radius:6px;font-weight:700;" />
               </div>
               <div id="tkbImportMondayWarn" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 8px;border-radius:7px;background:#fffbeb;border:1px solid #fcd34d;"></div>
@@ -2965,7 +2965,7 @@
           </div>
           <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-sm btn-ghost" id="btnCancelTkbImportMode">Hủy</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnConfirmTkbImportMode" style="font-weight:800;padding:6px 16px;">✓ Thực hiện nạp</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnConfirmTkbImportMode" style="font-weight:700;padding:6px 16px;">✓ Thực hiện nạp</button>
           </div>
         </div>
       `;
@@ -3045,7 +3045,7 @@
           <div style="background:#fff;border-radius:14px;width:min(1120px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.38);">
             <div style="padding:12px 16px;background:linear-gradient(90deg,#0f172a,#1e3a8a);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <div>
-                <div style="font-size:15px;font-weight:800;">🔍 Đối chiếu trực quan trước khi nạp: ${escapeHtmlText(fileName)}</div>
+                <div style="font-size:15px;font-weight:700;">🔍 Đối chiếu trực quan trước khi nạp: ${escapeHtmlText(fileName)}</div>
                 <div id="tkbDiffHeaderStats" style="font-size:12px;color:#dbeafe;margin-top:3px;"></div>
               </div>
               <button type="button" id="btnCloseTkbDiff" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
@@ -3083,7 +3083,7 @@
             <div id="tkbDiffBody" style="flex:1;overflow:auto;padding:10px 14px;background:#fff;"></div>
             <div style="padding:10px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <div id="tkbDiffFooterSummary" style="font-size:12.5px;font-weight:700;color:#0f172a;"></div>
-              <button type="button" class="btn btn-sm btn-primary" id="btnTkbDiffDone" style="font-weight:800;padding:7px 18px;">✓ Lưu lựa chọn &amp; quay lại</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnTkbDiffDone" style="font-weight:700;padding:7px 18px;">✓ Lưu lựa chọn &amp; quay lại</button>
             </div>
           </div>
         `;
@@ -3236,7 +3236,7 @@
                 <td style="padding:6px 8px;text-align:center;">
                   ${it.actionable ? `<input type="checkbox" class="tkb-diff-chk" data-actid="${escapeHtmlText(it.actId)}" ${checked ? 'checked' : ''} style="cursor:pointer;width:15px;height:15px;accent-color:#2563eb;" />` : '—'}
                 </td>
-                <td style="padding:6px 8px;font-weight:800;color:#1e3a8a;white-space:nowrap;">${escapeHtmlText(it.clsLabel)}</td>
+                <td style="padding:6px 8px;font-weight:700;color:#1e3a8a;white-space:nowrap;">${escapeHtmlText(it.clsLabel)}</td>
                 <td style="padding:6px 8px;white-space:nowrap;">${escapeHtmlText(it.timeLabel)}</td>
                 <td style="padding:6px 8px;white-space:nowrap;">${badges[it.type] || ''}</td>
                 <td style="padding:6px 8px;">${oldHtml}</td>
@@ -3281,9 +3281,9 @@
               { label: 'CHIỀU', s: 1, key: 'afternoon', rows: curRes.afternoonRows || 5 }
             ].filter((sd) => sfGrid === 'all' || sfGrid === sd.key);
             sessDefs.forEach((sess) => {
-              gridRows += `<tr><td colspan="${dayCount + 1}" style="background:#e2e8f0;color:#0f172a;font-weight:800;font-size:11.5px;padding:4px 10px;">BUỔI ${sess.label}</td></tr>`;
+              gridRows += `<tr><td colspan="${dayCount + 1}" style="background:#e2e8f0;color:#0f172a;font-weight:700;font-size:11.5px;padding:4px 10px;">BUỔI ${sess.label}</td></tr>`;
               for (let p = 0; p < sess.rows; p++) {
-                let tds = `<td style="padding:6px 8px;font-weight:800;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;white-space:nowrap;">Tiết ${p + 1}</td>`;
+                let tds = `<td style="padding:6px 8px;font-weight:700;text-align:center;background:#f8fafc;border:1px solid #cbd5e1;white-space:nowrap;">Tiết ${p + 1}</td>`;
                 for (let d = 0; d < dayCount; d++) {
                   const ck = `${d}|${sess.s}|${p}`;
                   const it = diffByCk.get(ck);
@@ -3309,11 +3309,11 @@
                   if (it.type === 'overwritten') {
                     cellInner = it.excluded
                       ? `<div style="color:#475569;font-weight:700;">${escapeHtmlText(it.oldVal || oldBase)}</div><div style="font-size:10.5px;color:#dc2626;">(Bỏ qua: ${escapeHtmlText(it.newVal)})</div>`
-                      : `<div style="font-size:11px;color:#991b1b;text-decoration:line-through;">${escapeHtmlText(it.oldVal || oldBase)}</div><div style="font-weight:800;color:#92400e;">↳ ${escapeHtmlText(it.newVal)}</div>`;
+                      : `<div style="font-size:11px;color:#991b1b;text-decoration:line-through;">${escapeHtmlText(it.oldVal || oldBase)}</div><div style="font-weight:700;color:#92400e;">↳ ${escapeHtmlText(it.newVal)}</div>`;
                   } else if (it.type === 'added') {
                     cellInner = it.excluded
                       ? `<div style="font-size:11px;color:#64748b;font-style:italic;">(Bỏ qua: +${escapeHtmlText(it.newVal)})</div>`
-                      : `<div style="font-weight:800;color:#15803d;">+ ${escapeHtmlText(it.newVal)}</div>`;
+                      : `<div style="font-weight:700;color:#15803d;">+ ${escapeHtmlText(it.newVal)}</div>`;
                   } else if (it.type === 'teacher_conflict') {
                     cellInner = `<div style="color:#475569;">${escapeHtmlText(oldBase || '(Trống)')}</div><div style="font-size:10.5px;color:#b91c1c;">⚠️ Chặn: ${escapeHtmlText(it.newVal)}</div>`;
                   } else {
@@ -5002,7 +5002,7 @@
     summaryDetails.open = true;
     summaryDetails.style.cssText = 'background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin-bottom:12px;';
     const summaryTitle = document.createElement('summary');
-    summaryTitle.style.cssText = 'cursor:pointer;font-size:13px;font-weight:800;color:#1e3a8a;user-select:none;';
+    summaryTitle.style.cssText = 'cursor:pointer;font-size:13px;font-weight:700;color:#1e3a8a;user-select:none;';
     summaryTitle.textContent = `📋 Bảng đối chiếu hiển thị tiết ghép (${rowGroups.length} nhóm: Tên trên TKB Lớp ↔ Tên trên TKB GV)`;
     summaryDetails.appendChild(summaryTitle);
 
@@ -5105,7 +5105,7 @@
 
       const slotsPreview = grp.acts.slice(0, 4).map(formatPlacementLabel).filter(Boolean).join(' • ') + (grp.acts.length > 4 ? ` (+${grp.acts.length - 4})` : '');
       const hdrLeft = document.createElement('div');
-      hdrLeft.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#0f172a;"><span>Gốc: ${origSubj || '(Chưa có môn)'}</span><span style="font-weight:500;color:#64748b;">— ${origTeaStr || '(Chưa có GV)'}</span>${tags.join('')}</div><div style="font-size:11px;color:#64748b;margin-top:2px;">${slotsPreview}</div>`;
+      hdrLeft.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#0f172a;"><span>Gốc: ${origSubj || '(Chưa có môn)'}</span><span style="font-weight:500;color:#64748b;">— ${origTeaStr || '(Chưa có GV)'}</span>${tags.join('')}</div><div style="font-size:11px;color:#64748b;margin-top:2px;">${slotsPreview}</div>`;
 
       const btnReset = document.createElement('button');
       btnReset.type = 'button';
@@ -5130,7 +5130,7 @@
       colClass.style.cssText = 'background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;';
       const colClassHdr = document.createElement('div');
       colClassHdr.style.cssText = 'display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;';
-      colClassHdr.innerHTML = '<span style="font-size: 11.5px; font-weight: 800; color: #1d4ed8;">🏫 Hiển thị trên TKB từng Lớp</span>';
+      colClassHdr.innerHTML = '<span style="font-size: 11.5px; font-weight: 700; color: #1d4ed8;">🏫 Hiển thị trên TKB từng Lớp</span>';
       if (students.length > 1) {
         const btnCopyAllCls = document.createElement('button');
         btnCopyAllCls.type = 'button';
@@ -5267,7 +5267,7 @@
       // RIGHT COLUMN: Per-Teacher Subject Overrides
       const colTea = document.createElement('div');
       colTea.style.cssText = 'background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;';
-      colTea.innerHTML = '<div style="font-size: 11.5px; font-weight: 800; color: #047857; margin-bottom: 6px;">👩‍🏫 Tên Môn hiển thị trên TKB từng Giáo viên</div>';
+      colTea.innerHTML = '<div style="font-size: 11.5px; font-weight: 700; color: #047857; margin-bottom: 6px;">👩‍🏫 Tên Môn hiển thị trên TKB từng Giáo viên</div>';
 
       if (origTeachers.length === 0) {
         colTea.innerHTML += '<div style="font-size:11.5px;color:#94a3b8;">Tiết này không gắn giáo viên nào.</div>';
@@ -5889,7 +5889,7 @@
     let out = '';
     for (const ch of String(name || '')) {
       if (badSet.has(ch)) {
-        out += `<mark style="background:#fecaca;color:#991b1b;padding:0 2px;border-radius:3px;font-weight:800;">${escapeHtmlText(ch)}</mark>`;
+        out += `<mark style="background:#fecaca;color:#991b1b;padding:0 2px;border-radius:3px;font-weight:700;">${escapeHtmlText(ch)}</mark>`;
       } else {
         out += escapeHtmlText(ch);
       }
@@ -6174,7 +6174,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelGvcnModal">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnSaveGvcnModal" style="font-weight:800;">💾 Lưu thành viên nhóm</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSaveGvcnModal" style="font-weight:700;">💾 Lưu thành viên nhóm</button>
         </div>
       </div>
     `;
@@ -6504,7 +6504,7 @@
                 <td style="text-align:center;">${i + 1}</td>
                 <td><strong>${escapeHtmlText(r.displayName)}</strong></td>
                 <td style="font-size:12px;color:#475569;">${escapeHtmlText(r.dept)}</td>
-                <td style="text-align:center;font-weight:800;color:${r.go > 0 ? '#047857' : '#b91c1c'};">${r.go}</td>
+                <td style="text-align:center;font-weight:700;color:${r.go > 0 ? '#047857' : '#b91c1c'};">${r.go}</td>
                 <td style="text-align:center;font-weight:700;color:#1d4ed8;">${r.got}</td>
               </tr>
             `).join('')}
@@ -6607,7 +6607,7 @@
         </div>
       </div>
       <details style="margin-bottom:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 10px;font-size:12px;">
-        <summary style="cursor:pointer;font-weight:800;color:#92400e;user-select:none;">📊 Thống kê chi tiết lượt dự giờ (Đã được dự: ${obsTargetCounts.size} GV • Đã đi dự: ${observerCounts.size} GV • Chưa dự: ${zeroObserved.length} GV)</summary>
+        <summary style="cursor:pointer;font-weight:700;color:#92400e;user-select:none;">📊 Thống kê chi tiết lượt dự giờ (Đã được dự: ${obsTargetCounts.size} GV • Đã đi dự: ${observerCounts.size} GV • Chưa dự: ${zeroObserved.length} GV)</summary>
         <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
           <div><strong style="color:#166534;">Đã được dự giờ (${obsTargetCounts.size} GV):</strong> ${observedTargetTags || '<span style="color:#64748b;">Chưa có</span>'}</div>
           <div><strong style="color:#1e40af;">Cán bộ, GV đã đi dự (${observerCounts.size} GV):</strong> ${observerRoleTags || '<span style="color:#64748b;">Chưa có</span>'}</div>
@@ -6649,7 +6649,7 @@
         const obsSet = new Set(lg.observers || []);
         box.style.display = 'block';
         box.innerHTML = `
-          <div style="font-weight:800;color:#1e3a8a;margin-bottom:6px;">✏️ Sửa phiếu dự giờ: ${escapeHtmlText(lg.targetName)} (${escapeHtmlText(lg.dayLabel)} — ${escapeHtmlText(lg.sessLabel)} T${escapeHtmlText(lg.periodLabel)})</div>
+          <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px;">✏️ Sửa phiếu dự giờ: ${escapeHtmlText(lg.targetName)} (${escapeHtmlText(lg.dayLabel)} — ${escapeHtmlText(lg.sessLabel)} T${escapeHtmlText(lg.periodLabel)})</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <label style="font-size:12px;font-weight:700;">Lớp: <input type="text" id="inpEditObsCls" class="sc-filter-select" value="${escapeHtmlText(lg.slotClasses || '')}" style="width:120px;padding:4px 8px;" /></label>
             <label style="font-size:12px;font-weight:700;">Môn: <input type="text" id="inpEditObsSubj" class="sc-filter-select" value="${escapeHtmlText(lg.slotSubj || '')}" style="width:150px;padding:4px 8px;" /></label>
@@ -7687,7 +7687,7 @@
       const tag = x.isTTCM ? 'TTCM' : 'TPCM';
       const bg = x.isOwnDept ? 'background:#dcfce7;color:#166534;border:1px solid #86efac;' : 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;';
       const stStyle = x.present
-        ? 'background:#ffffff;color:#047857;border:1px solid #34d399;padding:0 5px;border-radius:999px;font-weight:800;font-size:10.5px;margin-left:3px;'
+        ? 'background:#ffffff;color:#047857;border:1px solid #34d399;padding:0 5px;border-radius:999px;font-weight:700;font-size:10.5px;margin-left:3px;'
         : 'background:#fff1f2;color:#be123c;border:1px solid #fda4af;padding:0 5px;border-radius:999px;font-weight:700;font-size:10.5px;margin-left:3px;';
       const st = x.present ? 'có tiết' : 'nghỉ cả buổi';
       return `<span title="${escapeHtmlText(x.fullName)}" style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;margin:1px 3px 1px 0;${bg}">${tag}: ${escapeHtmlText(x.name || x.fullName)}${x.isOwnDept ? ' ★' : ''}<span style="${stStyle}">${st}</span></span>`;
@@ -7723,7 +7723,7 @@
         <td title="${escapeHtmlText(c.freeBgh.map((x) => x.fullName).join(', '))}">${fmtChipList(c.freeBgh, 3, 'is-bgh')}</td>
         <td style="text-align:center;">${othersHtml}</td>
         <td style="text-align:center;">
-          <button type="button" class="btn btn-sm btn-primary obs-pick-slot" data-idx="${idx}" style="height:28px;padding:0 10px;font-size:11.5px;font-weight:800;white-space:nowrap;background:#059669;border-color:#059669;">✓ Lập phiếu</button>
+          <button type="button" class="btn btn-sm btn-primary obs-pick-slot" data-idx="${idx}" style="height:28px;padding:0 10px;font-size:11.5px;font-weight:700;white-space:nowrap;background:#059669;border-color:#059669;">✓ Lập phiếu</button>
         </td>
       </tr>
     `;
@@ -7802,10 +7802,10 @@
       panel.style.display = 'block';
       toggleCandidatesVisibility(false);
       panel.innerHTML = `
-        ${editingLog ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>✏️ Đang sửa phiếu dự giờ đã lưu (${escapeHtmlText(editingLog.savedAt || '')})</span><button type="button" class="btn btn-sm btn-soft" id="btnCancelEditObsSug" style="padding:2px 8px;font-size:11.5px;">✕ Hủy sửa</button></div>` : ''}
+        ${editingLog ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>✏️ Đang sửa phiếu dự giờ đã lưu (${escapeHtmlText(editingLog.savedAt || '')})</span><button type="button" class="btn btn-sm btn-soft" id="btnCancelEditObsSug" style="padding:2px 8px;font-size:11.5px;">✕ Hủy sửa</button></div>` : ''}
         <div style="margin-bottom:8px;">
           <div style="margin-bottom:8px;">
-            <div style="font-weight:800;font-size:13.5px;color:#166534;">📋 Phiếu dự giờ tiết đang chọn: ${escapeHtmlText(c.dayLabel)} — ${c.sessLabel} T${escapeHtmlText(c.periodLabel)} • Lớp ${escapeHtmlText(c.slotClasses)} (${escapeHtmlText(c.slotSubj)}) • GV dạy: ${escapeHtmlText(res.targetName)}</div>
+            <div style="font-weight:700;font-size:13.5px;color:#166534;">📋 Phiếu dự giờ tiết đang chọn: ${escapeHtmlText(c.dayLabel)} — ${c.sessLabel} T${escapeHtmlText(c.periodLabel)} • Lớp ${escapeHtmlText(c.slotClasses)} (${escapeHtmlText(c.slotSubj)}) • GV dạy: ${escapeHtmlText(res.targetName)}</div>
             <div style="font-size:12px;color:#475569;margin-top:2px;"><strong style="color:#065f46;">Chọn danh sách cán bộ, giáo viên đi dự giờ:</strong> Chỉ liệt kê ${eligibleObservers.length} cán bộ, GV không có tiết ở Tiết ${escapeHtmlText(c.periodLabel)} ${editingLog ? '(đã tải lại danh sách đã lưu)' : '(mặc định tích sẵn TTCM, TPCM cùng tổ và GV cùng môn)'}:</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;">
@@ -7818,7 +7818,7 @@
               <button type="button" class="btn btn-sm btn-primary" id="btnObsSugExportExcel" style="background:#059669;border-color:#059669;padding:4px 10px;font-size:12px;">📊 Xuất Excel DS đi dự giờ</button>
               <button type="button" class="btn btn-sm btn-soft" id="btnObsSugExportWord" style="padding:4px 10px;font-size:12px;">📄 Xuất Word (In) DS đi dự giờ</button>
               <button type="button" class="btn btn-sm btn-primary" id="btnObsSugSendNotice" style="background:#7c3aed;border-color:#7c3aed;padding:4px 10px;font-size:12px;">📩 Gửi lịch (Zalo / Email)</button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnObsSugSaveLog" style="background:${editingLog ? '#d97706' : '#4f46e5'};border-color:${editingLog ? '#d97706' : '#4f46e5'};padding:4px 12px;font-size:12px;font-weight:800;">${editingLog ? '✓ Cập nhật phiếu' : '✓ Lưu Nhật ký'}</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnObsSugSaveLog" style="background:${editingLog ? '#d97706' : '#4f46e5'};border-color:${editingLog ? '#d97706' : '#4f46e5'};padding:4px 12px;font-size:12px;font-weight:700;">${editingLog ? '✓ Cập nhật phiếu' : '✓ Lưu Nhật ký'}</button>
             </div>
           </div>
         </div>
@@ -8069,7 +8069,7 @@
             ? 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1.5px solid #f59e0b;border-radius:8px;background:#fffbeb;'
             : 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;';
           const actBadge = isAct
-            ? ' <span style="display:inline-block;padding:1px 7px;border-radius:999px;background:#ea580c;color:#fff;font-size:10.5px;font-weight:800;vertical-align:middle;">Đang dùng</span>'
+            ? ' <span style="display:inline-block;padding:1px 7px;border-radius:999px;background:#ea580c;color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;">Đang dùng</span>'
             : '';
           const actionHtml = isAct
             ? `<button type="button" class="btn btn-sm btn-soft js-quick-open-sess" data-id="${escapeHtmlText(s.id)}" style="white-space:nowrap;border-color:#f59e0b;color:#b45309;font-weight:700;">↻ Nạp lại</button>`
@@ -8077,7 +8077,7 @@
           return `
             <div style="${rowStyle}">
               <div style="min-width:0;">
-                <div style="font-size:13px;font-weight:800;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlText(s.name || s.sourceFileName || 'Phiên TKB')}${actBadge}</div>
+                <div style="font-size:13px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtmlText(s.name || s.sourceFileName || 'Phiên TKB')}${actBadge}</div>
                 <div style="font-size:11.5px;color:#64748b;">${escapeHtmlText(metaTxt)}</div>
               </div>
               ${actionHtml}
@@ -8094,16 +8094,16 @@
         </div>
         <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
           <div>
-            <div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:6px;">1️⃣ Mở nhanh từ các Phiên TKB đã lưu:</div>
+            <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:6px;">1️⃣ Mở nhanh từ các Phiên TKB đã lưu:</div>
             <div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;">${sessRowsHtml}</div>
           </div>
           <div style="border-top:1px dashed #cbd5e1;padding-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <span style="font-size:12px;font-weight:700;color:#334155;">2️⃣ Hoặc nạp file TKB mới (.fet / .xml / .xlsx):</span>
-            <button type="button" class="btn btn-sm btn-primary" id="btnQuickPickTkbFile" style="background:#059669;border-color:#059669;font-weight:800;">📁 Chọn file TKB từ máy...</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnQuickPickTkbFile" style="background:#059669;border-color:#059669;font-weight:700;">📁 Chọn file TKB từ máy...</button>
           </div>
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">
-          <button type="button" class="btn btn-sm btn-soft" id="btnQuickGoTab1" style="font-size:12px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1.5px solid #60a5fa;padding:5px 12px;">↗ Chuyển sang Tab 1</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnQuickGoTab1" style="font-size:12px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1.5px solid #60a5fa;padding:5px 12px;">↗ Chuyển sang Tab 1</button>
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelQuickLoadTkb">Đóng</button>
         </div>
       </div>
@@ -8328,7 +8328,7 @@
     const tbl1 = `
       <div style="margin-bottom: 20px;">
         <div class="sticky-sub-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div style="font-weight:800; font-size:14px; color:#1d4ed8;">${isWholeSessMode ? `1. Danh sách GV không có tiết cả buổi ${sessLabel.toLowerCase()} ${escapeHtmlText(col.label)}` : `1. Danh sách GV có tiết buổi ${sessLabel.toLowerCase()} ${escapeHtmlText(col.label)} nhưng không có tiết ${escapeHtmlText(pLabel)}`}</div>
+          <div style="font-weight:700; font-size:14px; color:#1d4ed8;">${isWholeSessMode ? `1. Danh sách GV không có tiết cả buổi ${sessLabel.toLowerCase()} ${escapeHtmlText(col.label)}` : `1. Danh sách GV có tiết buổi ${sessLabel.toLowerCase()} ${escapeHtmlText(col.label)} nhưng không có tiết ${escapeHtmlText(pLabel)}`}</div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="free-badge free-badge-blue">${freePresentThisPeriod.length} GV</span>
             <span id="obsSelectedCountBadge" class="free-badge" style="background:#fff;border:1px solid #93c5fd;color:#1d4ed8;">Đã chọn: ${visibleSelectedCount} GV</span>
@@ -8363,7 +8363,7 @@
     const tbl2 = `
       <div style="margin-bottom: 0;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-          <div style="font-weight:800; font-size:14px; color:#047857;">2. Chi tiết các tiết trống của GV có lịch buổi ${sessLabel.toLowerCase()} (${escapeHtmlText(col.label)})</div>
+          <div style="font-weight:700; font-size:14px; color:#047857;">2. Chi tiết các tiết trống của GV có lịch buổi ${sessLabel.toLowerCase()} (${escapeHtmlText(col.label)})</div>
           <span class="free-badge free-badge-green">${freeByPeriods.length} GV</span>
         </div>
         <div>
@@ -8392,7 +8392,7 @@
     const tbl3 = `
       <div style="margin-bottom: 0;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-          <div style="font-weight:800; font-size:14px; color:#6d28d9;">3. GV nghỉ dạy cả buổi ${sessLabel.toLowerCase()} (${escapeHtmlText(col.label)})</div>
+          <div style="font-weight:700; font-size:14px; color:#6d28d9;">3. GV nghỉ dạy cả buổi ${sessLabel.toLowerCase()} (${escapeHtmlText(col.label)})</div>
           <span class="free-badge free-badge-purple">${freeWholeSession.length} GV</span>
         </div>
         ${freeWholeSession.length ? `
@@ -9411,9 +9411,9 @@
     const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
     const emptySectionHtml = emptyChips.length
       ? `<details class="duty-empty-details"${!isMobileView ? ' open' : ''} style="margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:8px 10px;">
-          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span>🌙 Lớp trống tiết / Nghỉ (${emptyChips.length} lớp)</span>
-            <span style="font-size:11px;font-weight:800;color:#1d4ed8;white-space:nowrap;flex-shrink:0;">Mở / Ẩn ▾</span>
+            <span style="font-size:11px;font-weight:700;color:#1d4ed8;white-space:nowrap;flex-shrink:0;">Mở / Ẩn ▾</span>
           </summary>
           <div class="duty-empty-grid">${emptyChips.join('')}</div>
         </details>`
@@ -9969,11 +9969,11 @@
             <td colspan="5" style="padding:10px 12px;">
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
                 <div style="background:#fff;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;">
-                  <div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:6px;">🟢 Không có tiết buổi này (${r.freeTeachers.length} GV)</div>
+                  <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:6px;">🟢 Không có tiết buổi này (${r.freeTeachers.length} GV)</div>
                   <div style="display:flex;flex-wrap:wrap;gap:5px;">${freeListHtml}</div>
                 </div>
                 <div style="background:#fff;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;">
-                  <div style="font-size:12px;font-weight:800;color:#b91c1c;margin-bottom:6px;">🔴 Có tiết buổi này (${r.busyTeachers.length} GV)</div>
+                  <div style="font-size:12px;font-weight:700;color:#b91c1c;margin-bottom:6px;">🔴 Có tiết buổi này (${r.busyTeachers.length} GV)</div>
                   <div style="display:flex;flex-wrap:wrap;gap:5px;">${busyListHtml}</div>
                 </div>
               </div>
@@ -10226,7 +10226,7 @@
     const list = Array.from(map.values()).sort((a, b) => a.dept.localeCompare(b.dept, 'vi'));
     box.innerHTML = `
       <details style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;">
-        <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;list-style:none;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;list-style:none;">
           <span>📊 Tổng hợp Tải giảng dạy theo Tổ chuyên môn (${list.length} tổ • ${rows.length} GV) ▾</span>
           <button type="button" class="btn btn-sm btn-soft" id="btnExportDeptLoadSummary" style="font-size:11.5px;padding:3px 9px;border-color:#6ee7b7;color:#065f46;background:#ecfdf5;font-weight:700;">📊 Xuất Excel theo Tổ</button>
         </summary>
@@ -10239,11 +10239,11 @@
                   <td style="text-align:center;">${i + 1}</td>
                   <td><strong>${escapeHtmlText(d.dept)}</strong></td>
                   <td style="text-align:center;font-weight:700;">${d.count}</td>
-                  <td style="text-align:center;font-weight:800;color:#1e3a8a;">${d.totalPeriods}</td>
+                  <td style="text-align:center;font-weight:700;color:#1e3a8a;">${d.totalPeriods}</td>
                   <td style="text-align:center;font-weight:700;">${(d.totalPeriods / d.count).toFixed(1)}</td>
                   <td style="text-align:center;color:${d.overCnt ? '#dc2626' : '#64748b'};font-weight:700;">${d.overCnt}</td>
                   <td style="text-align:center;color:${d.underCnt ? '#2563eb' : '#64748b'};font-weight:700;">${d.underCnt}</td>
-                  <td style="text-align:center;font-weight:800;color:${d.sumDiff > 0 ? '#dc2626' : (d.sumDiff < 0 ? '#2563eb' : '#059669')};">${d.sumDiff > 0 ? '+' + d.sumDiff : d.sumDiff}</td>
+                  <td style="text-align:center;font-weight:700;color:${d.sumDiff > 0 ? '#dc2626' : (d.sumDiff < 0 ? '#2563eb' : '#059669')};">${d.sumDiff > 0 ? '+' + d.sumDiff : d.sumDiff}</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -10312,7 +10312,7 @@
         <div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
           <div style="display:flex;gap:6px;">
             <input type="text" id="inpNewQuickNote" placeholder="Nhập việc cần nhớ (vd: T4 tiết 3 lớp 10A2 học phòng Tin 2)..." style="flex:1;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
-            <button type="button" class="btn btn-sm btn-primary" id="btnAddQuickNote" style="background:#d97706;border-color:#d97706;font-weight:800;white-space:nowrap;">+ Thêm</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAddQuickNote" style="background:#d97706;border-color:#d97706;font-weight:700;white-space:nowrap;">+ Thêm</button>
           </div>
           <div id="quickNotesListBox" style="display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;"></div>
         </div>
@@ -10560,7 +10560,7 @@
       <tr>
         <td style="text-align:center;">${i + 1}</td>
         <td style="white-space:nowrap;"><strong>${escapeHtmlText(r.name)}</strong></td>
-        <td style="text-align:center;font-weight:800;">${r.total}</td>
+        <td style="text-align:center;font-weight:700;">${r.total}</td>
         ${r.days.map((d) => {
           if (d.total === 0) return '<td style="text-align:center;color:#94a3b8;background:#f8fafc;">Nghỉ</td>';
           const over = d.total >= 7;
@@ -10715,14 +10715,14 @@
       <div style="background:#fff;border-radius:14px;width:min(780px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
         <div style="padding:12px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <div style="font-size:15.5px;font-weight:800;">📋 Lịch tổng hợp tuần — ${escapeHtmlText(dispName)}</div>
+            <div style="font-size:15.5px;font-weight:700;">📋 Lịch tổng hợp tuần — ${escapeHtmlText(dispName)}</div>
             <div style="font-size:12px;opacity:0.92;">${totalTeach} tiết dạy • ${examList.length} buổi coi thi • ${dutyList.length} buổi trực ban</div>
           </div>
           <button type="button" id="btnCloseMasterSched" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
         </div>
         <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;font-size:13px;">
           <div>
-            <div style="font-weight:800;color:#1e3a8a;margin-bottom:6px;">📚 1. Lịch giảng dạy tuần (${totalTeach} tiết — đã đồng bộ Dạy thay / Học bù / Đổi giờ)</div>
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px;">📚 1. Lịch giảng dạy tuần (${totalTeach} tiết — đã đồng bộ Dạy thay / Học bù / Đổi giờ)</div>
             <table class="free-table" style="margin:0;">
               <thead><tr><th style="width:95px;">Thứ</th><th style="width:72px;">Buổi</th><th>Chi tiết tiết dạy</th></tr></thead>
               <tbody>
@@ -10732,11 +10732,11 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
             <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
-              <div style="font-weight:800;color:#b45309;margin-bottom:5px;">📝 2. Lịch Coi thi (${examList.length} buổi)</div>
+              <div style="font-weight:700;color:#b45309;margin-bottom:5px;">📝 2. Lịch Coi thi (${examList.length} buổi)</div>
               ${examList.length ? examList.map((x) => `<div style="font-size:12.5px;margin-bottom:3px;">• ${escapeHtmlText(x)}</div>`).join('') : '<div style="font-size:12px;color:#64748b;">Không có lịch coi thi</div>'}
             </div>
             <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 12px;">
-              <div style="font-weight:800;color:#0369a1;margin-bottom:5px;">🛡️ 3. Lịch Trực ban tuần (${dutyList.length} buổi)</div>
+              <div style="font-weight:700;color:#0369a1;margin-bottom:5px;">🛡️ 3. Lịch Trực ban tuần (${dutyList.length} buổi)</div>
               ${dutyList.length ? dutyList.map((x) => `<div style="font-size:12.5px;margin-bottom:3px;">• ${escapeHtmlText(x)}</div>`).join('') : '<div style="font-size:12px;color:#64748b;">Không có lịch trực ban</div>'}
             </div>
           </div>
@@ -11173,7 +11173,7 @@
         <td style="font-size:12px;color:#475569;">${escapeHtmlText(r.classes || '—')}</td>
         <td style="text-align:center;">${r.morning}</td>
         <td style="text-align:center;">${r.afternoon}</td>
-        <td style="text-align:center;font-weight:800;">${r.total}</td>
+        <td style="text-align:center;font-weight:700;">${r.total}</td>
         <td style="text-align:center;">${r.sessionsGoToSchool}</td>
         <td style="text-align:center;color:${r.gaps > 0 ? '#d97706' : '#059669'};font-weight:700;">${r.gaps}</td>
         <td style="text-align:center;">
@@ -12063,7 +12063,7 @@
         }).join('');
         return `<td style="vertical-align:middle;">${selects}</td>`;
       }).join('');
-      return `<tr><td style="font-weight:800;color:#1e3a8a;white-space:nowrap;">${escapeHtmlText(col.label)}</td>${sessCells}</tr>`;
+      return `<tr><td style="font-weight:700;color:#1e3a8a;white-space:nowrap;">${escapeHtmlText(col.label)}</td>${sessCells}</tr>`;
     }).join('');
 
     const thSess = sessions.map((s) => `<th>${escapeHtmlText(s.label || (s.key === 'afternoon' ? 'Buổi Chiều' : 'Buổi Sáng'))}</th>`).join('');
@@ -12182,7 +12182,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelDutyNotify">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnRunDutyNotify" style="background:linear-gradient(135deg,#7c3aed,#2563eb);border-color:#6d28d9;font-weight:800;">🚀 Gửi các mục đã chọn</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnRunDutyNotify" style="background:linear-gradient(135deg,#7c3aed,#2563eb);border-color:#6d28d9;font-weight:700;">🚀 Gửi các mục đã chọn</button>
         </div>
       </div>
     `;
@@ -12241,14 +12241,14 @@
         </div>
         <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;font-size:13px;">
           <div>
-            <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px;">1. Đối tượng cần in ghép:</div>
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:4px;">1. Đối tượng cần in ghép:</div>
             <select id="selGridA4Scope" class="sc-filter-select" style="width:100%;padding:6px 8px;font-size:13px;">
               <option value="classes">${checkedCls.length ? `Các Lớp đang tích chọn (${checkedCls.length} lớp)` : `Toàn bộ Lớp học (${state.classesList.length} lớp)`}</option>
               <option value="teachers">${checkedTea.length ? `Các Giáo viên đang tích chọn (${checkedTea.length} GV)` : `Toàn bộ Giáo viên (${state.teachersList.length} GV)`}</option>
             </select>
           </div>
           <div>
-            <div style="font-weight:800;color:#1e3a8a;margin-bottom:4px;">2. Bố cục trên 1 tờ A4:</div>
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:4px;">2. Bố cục trên 1 tờ A4:</div>
             <select id="selGridA4Layout" class="sc-filter-select" style="width:100%;padding:6px 8px;font-size:13px;">
               <option value="2">2 TKB / trang A4 ngang (1 hàng × 2 cột — cỡ vừa đọc)</option>
               <option value="4" selected>4 TKB / trang A4 ngang (2 hàng × 2 cột — tiết kiệm giấy)</option>
@@ -12257,7 +12257,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelPrintGridA4">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnRunPrintGridA4" style="font-weight:800;">📄 Tạo file Word A4 (.docx)</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnRunPrintGridA4" style="font-weight:700;">📄 Tạo file Word A4 (.docx)</button>
         </div>
       </div>
     `;
@@ -12413,7 +12413,7 @@
           return `
           <tr${r.tags.length ? ' style="background:#f0f9ff;"' : ''}>
             <td style="text-align:center;">${i + 1}</td>
-            <td style="font-weight:800;color:#1e3a8a;">${escapeHtmlText(r.clsName)}</td>
+            <td style="font-weight:700;color:#1e3a8a;">${escapeHtmlText(r.clsName)}</td>
             <td style="font-weight:700;color:#0f766e;">${escapeHtmlText(r.subjTxt || '—')}${tagHtml}</td>
             <td><strong>${escapeHtmlText(r.teaTxt || '—')}</strong>${noteHtml}</td>
             <td style="color:#475569;">${escapeHtmlText(r.roomTxt || '—')}</td>
@@ -12428,7 +12428,7 @@
 
     box.innerHTML = `
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;align-items:center;">
-        <span style="padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-weight:800;">🕒 ${escapeHtmlText(slotLabel)}</span>
+        <span style="padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-weight:700;">🕒 ${escapeHtmlText(slotLabel)}</span>
         <span style="padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;font-weight:700;">Đang lên lớp: ${activeRows.length} lớp</span>
         ${syncBadge}
         ${emptyClasses.length ? `<span style="padding:4px 10px;border-radius:999px;background:#f8fafc;color:#64748b;font-weight:600;">Lớp trống tiết: ${escapeHtmlText(emptyClasses.join(', '))}</span>` : ''}
@@ -13070,7 +13070,7 @@
                 <td><strong>${escapeHtmlText(r.name)}</strong></td>
                 <td style="text-align:center;color:${r.absent ? '#b91c1c' : '#64748b'};font-weight:700;">${r.absent}</td>
                 <td style="text-align:center;color:${r.subbed ? '#047857' : '#64748b'};font-weight:700;">${r.subbed}</td>
-                <td style="text-align:center;font-weight:800;color:${r.net > 0 ? '#047857' : (r.net < 0 ? '#dc2626' : '#475569')};">${r.net > 0 ? '+' + r.net : r.net}</td>
+                <td style="text-align:center;font-weight:700;color:${r.net > 0 ? '#047857' : (r.net < 0 ? '#dc2626' : '#475569')};">${r.net > 0 ? '+' + r.net : r.net}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -13174,7 +13174,7 @@
                   <td style="text-align:center;">${i + 1}</td>
                   <td><strong>${escapeHtmlText(r.dept)}</strong></td>
                   <td style="text-align:center;">${r.memberCount}</td>
-                  <td style="font-weight:800;color:${r.suggested.includes('Không') ? '#b91c1c' : '#047857'};">${escapeHtmlText(r.suggested)}</td>
+                  <td style="font-weight:700;color:${r.suggested.includes('Không') ? '#b91c1c' : '#047857'};">${escapeHtmlText(r.suggested)}</td>
                   <td style="font-size:11.5px;color:#475569;">${escapeHtmlText(r.allSample || '—')}</td>
                 </tr>
               `).join('')}
@@ -13183,7 +13183,7 @@
         </div>
         <div style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;background:#f8fafc;">
           <button type="button" class="btn btn-sm btn-soft" id="btnCancelDeptMeet">Đóng</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnExportDeptMeetWord" style="font-weight:800;">📄 Xuất Word (A4)</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnExportDeptMeetWord" style="font-weight:700;">📄 Xuất Word (A4)</button>
         </div>
       </div>
     `;
@@ -15003,7 +15003,7 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:2px solid ${tc[0]};padding-bottom:8px;">
             <div>
               <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">${escapeHtmlText(s.governingBody || 'SỞ GD&ĐT PHÚ THỌ')}</div>
-              <div style="font-size:13px;font-weight:800;color:#0f172a;">${escapeHtmlText(s.schoolName || 'TRƯỜNG THPT MẪU')}</div>
+              <div style="font-size:13px;font-weight:700;color:#0f172a;">${escapeHtmlText(s.schoolName || 'TRƯỜNG THPT MẪU')}</div>
             </div>
             <div style="text-align:right;font-size:11.5px;color:#334155;">
               <div><strong>${escapeHtmlText(s.semesterText || 'Học kỳ I — Năm học 2026 - 2027')}</strong></div>
@@ -15011,7 +15011,7 @@
             </div>
           </div>
           <div style="text-align:center;margin-top:8px;">
-            <div style="font-size:18px;font-weight:900;color:${tColor};letter-spacing:0.4px;">THỜI KHÓA BIỂU LỚP 10A1</div>
+            <div style="font-size:18px;font-weight:700;color:${tColor};letter-spacing:0.4px;">THỜI KHÓA BIỂU LỚP 10A1</div>
             <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;">
               ${(s.weekdayFormat === 'short' ? ['T2','T3','T4','T5','T6','T7'] : ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy']).map(d =>
                 `<div style="background:${tc[0]};color:#fff;font-size:11px;font-weight:700;padding:4px 2px;border-radius:4px;">${escapeHtmlText(d)}</div>`
@@ -15029,24 +15029,24 @@
               <tr>
                 <td style="border:1px solid #cbd5e1;padding:5px;font-weight:700;background:#f8fafc;">Sáng • T1</td>
                 <td rowspan="${s.mergeConsecutive ? 2 : 1}" style="border:1px solid #cbd5e1;padding:5px;background:${tc[2]};vertical-align:middle;">
-                  <div style="font-weight:800;color:#0f172a;">Toán ${s.mergeConsecutive ? '<span style="font-size:10px;color:#2563eb;">(2T liền)</span>' : ''}</div>
+                  <div style="font-weight:700;color:#0f172a;">Toán ${s.mergeConsecutive ? '<span style="font-size:10px;color:#2563eb;">(2T liền)</span>' : ''}</div>
                   ${s.showSecondaryInfo ? '<div style="font-size:10.5px;color:#475569;">Phạm Văn Việt</div>' : ''}
                   ${s.showRoom ? '<div style="font-size:10px;color:#047857;">P.101</div>' : ''}
                 </td>
                 <td style="border:1px solid #cbd5e1;padding:5px;">
-                  <div style="font-weight:800;">Ngữ văn</div>
+                  <div style="font-weight:700;">Ngữ văn</div>
                   ${s.showSecondaryInfo ? '<div style="font-size:10.5px;color:#475569;">Nguyễn Thị Lan</div>' : ''}
                 </td>
               </tr>
               <tr>
                 <td style="border:1px solid #cbd5e1;padding:5px;font-weight:700;background:#f8fafc;">Sáng • T2</td>
-                ${s.mergeConsecutive ? '' : '<td style="border:1px solid #cbd5e1;padding:5px;"><div style="font-weight:800;">Toán</div></td>'}
+                ${s.mergeConsecutive ? '' : '<td style="border:1px solid #cbd5e1;padding:5px;"><div style="font-weight:700;">Toán</div></td>'}
                 <td style="border:1px solid #cbd5e1;padding:5px;color:#94a3b8;">(Trống)</td>
               </tr>
               ${s.showLunchStrip ? `<tr><td colspan="3" style="border:1px solid #cbd5e1;padding:3px;background:#fffbeb;color:#b45309;font-size:10.5px;font-weight:700;">☀️ NGHỈ TRƯA</td></tr>` : ''}
               <tr>
                 <td style="border:1px solid #cbd5e1;padding:5px;font-weight:700;background:#f8fafc;">Chiều • ${s.renumberAfternoon ? 'T1' : 'T6'}</td>
-                <td style="border:1px solid #cbd5e1;padding:5px;"><div style="font-weight:800;">Ôn TN Toán</div>${s.showSecondaryInfo ? '<div style="font-size:10.5px;color:#475569;">Phạm Văn Việt</div>' : ''}</td>
+                <td style="border:1px solid #cbd5e1;padding:5px;"><div style="font-weight:700;">Ôn TN Toán</div>${s.showSecondaryInfo ? '<div style="font-size:10.5px;color:#475569;">Phạm Văn Việt</div>' : ''}</td>
                 <td style="border:1px solid #cbd5e1;padding:5px;color:#94a3b8;">(Trống)</td>
               </tr>
             </tbody>
@@ -15061,7 +15061,7 @@
               <div style="flex:1;min-width:220px;color:#334155;white-space:pre-line;"><strong>Ghi chú:</strong>\n${escapeHtmlText(s.footerNotes || '')}</div>
               <div style="text-align:center;min-width:170px;">
                 <div style="font-style:italic;color:#475569;">${escapeHtmlText(s.signatureDateLine || '..., ngày ... tháng ... năm 2026')}</div>
-                <div style="font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtmlText(s.signatureTitle || 'HIỆU TRƯỞNG')}</div>
+                <div style="font-weight:700;color:#0f172a;margin-top:2px;">${escapeHtmlText(s.signatureTitle || 'HIỆU TRƯỞNG')}</div>
                 <div style="margin-top:22px;font-weight:700;color:#1e293b;">${escapeHtmlText(s.signatureName || '(Ký, ghi rõ họ tên)')}</div>
               </div>
             </div>
@@ -15076,7 +15076,7 @@
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
               <span style="display:inline-block;width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,${tc[0]},${tc[1]});"></span>
               <div>
-                <div style="font-weight:800;color:#0f172a;">Bảng màu: ${escapeHtmlText(s.theme || 'royal-blue')} • Độ nét: ${escapeHtmlText(String(s.dpiScale || 2))}x</div>
+                <div style="font-weight:700;color:#0f172a;">Bảng màu: ${escapeHtmlText(s.theme || 'royal-blue')} • Độ nét: ${escapeHtmlText(String(s.dpiScale || 2))}x</div>
                 <div style="font-size:12px;color:#475569;">Phông chữ: ${escapeHtmlText(s.fontFamily || 'sans')} • Tỉ lệ chữ: ${Math.round((Number(s.fontScale) || 1) * 100)}% • Tên file: ${s.filenameMode === 'unicode' ? 'Có dấu tiếng Việt' : 'Không dấu (ASCII)'}</div>
               </div>
             </div>
@@ -16956,7 +16956,7 @@
       <div style="background:#fff;border-radius:14px;width:min(620px,95vw);max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
         <div style="padding:12px 16px;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <div style="font-size:15px;font-weight:800;">⚡ ${escapeHtmlText(o.title || 'Nạp nhanh file JSON cùng thư mục app')}</div>
+            <div style="font-size:15px;font-weight:700;">⚡ ${escapeHtmlText(o.title || 'Nạp nhanh file JSON cùng thư mục app')}</div>
             <div style="font-size:11.5px;opacity:0.92;margin-top:2px;">Tìm thấy ${files.length} bản sao lưu trong thư mục ứng dụng${exeDir ? ` (${escapeHtmlText(exeDir)})` : ''}</div>
           </div>
           <button type="button" id="btnCloseQuickJson" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
@@ -16965,7 +16965,7 @@
           ${files.map((f, idx) => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1.5px solid ${idx === 0 ? '#7dd3fc' : '#e2e8f0'};background:${idx === 0 ? '#f0f9ff' : '#f8fafc'};border-radius:10px;">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:13px;font-weight:800;color:#0f172a;word-break:break-word;">
+                <div style="font-size:13px;font-weight:700;color:#0f172a;word-break:break-word;">
                   ${idx === 0 ? '<span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#0284c7;color:#fff;font-size:10px;margin-right:5px;">Mới nhất</span>' : ''}${escapeHtmlText(f.name)}
                 </div>
                 <div style="font-size:11.5px;color:#475569;margin-top:2px;">🕒 ${escapeHtmlText(f.mtime || '')} • ${fmtKb(f.size || 0)}</div>
@@ -17547,11 +17547,11 @@
 
         <div style="padding:10px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#0f172a;cursor:pointer;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#0f172a;cursor:pointer;">
               <input type="checkbox" id="chkHpEnabled" ${draft.enabled ? 'checked' : ''} style="accent-color:#7c3aed;width:15px;height:15px;" />
               Bật ẩn tiết khi Xem / Xuất / Gửi (chỉ ẩn hiển thị — KHÔNG xóa dữ liệu gốc &amp; không ảnh hưởng Tab Dạy thay, Coi thi)
             </label>
-            <span id="hpLiveSummaryPill" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;"></span>
+            <span id="hpLiveSummaryPill" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;"></span>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;">
@@ -17561,8 +17561,8 @@
               <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:3px 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-weight:700;"><input type="radio" name="hpScope" value="teacher" ${draft.scope === 'teacher' ? 'checked' : ''} style="accent-color:#7c3aed;" /> 👩‍🏫 Chỉ TKB GV</label>
             </div>
             <div style="display:inline-flex;gap:6px;">
-              <button type="button" class="btn btn-sm" id="btnHpTabBulk" style="font-weight:800;border-radius:8px;padding:5px 11px;">⚡ 1. Ẩn nhanh hàng loạt</button>
-              <button type="button" class="btn btn-sm" id="btnHpTabCells" style="font-weight:800;border-radius:8px;padding:5px 11px;">🎯 2. Ẩn từng ô lẻ</button>
+              <button type="button" class="btn btn-sm" id="btnHpTabBulk" style="font-weight:700;border-radius:8px;padding:5px 11px;">⚡ 1. Ẩn nhanh hàng loạt</button>
+              <button type="button" class="btn btn-sm" id="btnHpTabCells" style="font-weight:700;border-radius:8px;padding:5px 11px;">🎯 2. Ẩn từng ô lẻ</button>
             </div>
           </div>
         </div>
@@ -17573,7 +17573,7 @@
           <button type="button" class="btn btn-sm btn-ghost" id="btnHpClearAll" style="color:#dc2626;font-weight:700;">🗑️ Bỏ ẩn tất cả</button>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-sm btn-soft" id="btnCancelHidePeriods">Đóng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnSaveHidePeriods" style="background:#7c3aed;border-color:#7c3aed;font-weight:800;padding:6px 16px;">✓ Áp dụng &amp; Lưu</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSaveHidePeriods" style="background:#7c3aed;border-color:#7c3aed;font-weight:700;padding:6px 16px;">✓ Áp dụng &amp; Lưu</button>
           </div>
         </div>
       </div>
@@ -17778,11 +17778,11 @@
                 const bdClr = isIndHidden ? '1.5px dashed #7c3aed' : '1px solid #cbd5e1';
                 const txtDec = (isIndHidden || isBulkHidden) ? 'line-through;opacity:0.65;' : '';
                 const tag = isIndHidden
-                  ? '<div style="font-size:10px;font-weight:800;color:#6d28d9;margin-top:2px;">🙈 Ẩn lẻ</div>'
-                  : (isBulkHidden ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-top:2px;">⚡ Ẩn quy tắc</div>' : '');
+                  ? '<div style="font-size:10px;font-weight:700;color:#6d28d9;margin-top:2px;">🙈 Ẩn lẻ</div>'
+                  : (isBulkHidden ? '<div style="font-size:10px;font-weight:700;color:#b45309;margin-top:2px;">⚡ Ẩn quy tắc</div>' : '');
                 return `<td class="hp-grid-cell" data-slot-key="${slotKey}" style="padding:5px 6px;border:${bdClr};background:${bg};cursor:pointer;vertical-align:top;font-size:11.5px;transition:background 0.12s;" title="Click để bật/tắt ẩn ô này"><div style="font-weight:700;color:#0f172a;text-decoration:${txtDec}">${escapeHtmlText(mainLbl)}</div>${tag}</td>`;
               }).join('');
-              rowsHtml.push(`<tr><td style="padding:4px 6px;border:1px solid #cbd5e1;background:${sIdx === 0 ? '#eff6ff' : '#fff7ed'};font-weight:800;font-size:11px;white-space:nowrap;color:${sIdx === 0 ? '#1d4ed8' : '#c2410c'};">${sIdx === 0 ? 'Sáng' : 'Chiều'} T${rIdx + 1}</td>${cellsHtml}</tr>`);
+              rowsHtml.push(`<tr><td style="padding:4px 6px;border:1px solid #cbd5e1;background:${sIdx === 0 ? '#eff6ff' : '#fff7ed'};font-weight:700;font-size:11px;white-space:nowrap;color:${sIdx === 0 ? '#1d4ed8' : '#c2410c'};">${sIdx === 0 ? 'Sáng' : 'Chiều'} T${rIdx + 1}</td>${cellsHtml}</tr>`);
             });
           });
         }
@@ -17790,8 +17790,8 @@
         body.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div style="display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
-              <button type="button" id="btnHpCellTypeClass" style="padding:5px 10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:${cellEntityType === 'class' ? '#2563eb' : '#fff'};color:${cellEntityType === 'class' ? '#fff' : '#334155'};">🏫 Lớp học</button>
-              <button type="button" id="btnHpCellTypeTeacher" style="padding:5px 10px;border:none;font-size:12px;font-weight:800;cursor:pointer;background:${cellEntityType === 'teacher' ? '#2563eb' : '#fff'};color:${cellEntityType === 'teacher' ? '#fff' : '#334155'};">👩‍🏫 Giáo viên</button>
+              <button type="button" id="btnHpCellTypeClass" style="padding:5px 10px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:${cellEntityType === 'class' ? '#2563eb' : '#fff'};color:${cellEntityType === 'class' ? '#fff' : '#334155'};">🏫 Lớp học</button>
+              <button type="button" id="btnHpCellTypeTeacher" style="padding:5px 10px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:${cellEntityType === 'teacher' ? '#2563eb' : '#fff'};color:${cellEntityType === 'teacher' ? '#fff' : '#334155'};">👩‍🏫 Giáo viên</button>
             </div>
             <select id="selHpCellEntity" style="flex:1;min-width:190px;padding:5px 8px;border:1.5px solid #2563eb;border-radius:8px;font-size:12.5px;font-weight:700;">
               ${pool.map((x) => {
@@ -18046,7 +18046,7 @@
             </div>
             <div style="padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
               <button type="button" id="appPromptCancelBtn" class="btn btn-sm btn-soft" style="font-weight:700;padding:6px 14px;">${escapeHtmlText(o.cancelText || 'Hủy')}</button>
-              <button type="button" id="appPromptOkBtn" class="btn btn-sm btn-primary" style="font-weight:800;padding:6px 16px;background:#2563eb;border-color:#2563eb;">${escapeHtmlText(o.okText || '✓ Lưu')}</button>
+              <button type="button" id="appPromptOkBtn" class="btn btn-sm btn-primary" style="font-weight:700;padding:6px 16px;background:#2563eb;border-color:#2563eb;">${escapeHtmlText(o.okText || '✓ Lưu')}</button>
             </div>
           </div>
         `;

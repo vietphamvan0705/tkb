@@ -941,24 +941,24 @@
       <div style="background:#fff;border-radius:14px;width:min(1160px,97vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.4);">
         <div style="padding:11px 16px;background:linear-gradient(90deg,#0f172a,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
           <div style="flex:1;min-width:0;">
-            <div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✏️ Thêm tiết / Xếp Học bù / Hoán đổi trực tiếp &amp; Up sang file .fet</div>
+            <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✏️ Thêm tiết / Xếp Học bù / Hoán đổi trực tiếp &amp; Up sang file .fet</div>
             <div id="deSubHeader" style="font-size:11.5px;color:#dbeafe;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0;margin-left:auto;">
             <button type="button" class="btn btn-sm" id="btnDeUndo" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);font-weight:700;">↩️ Hoàn tác (0)</button>
-            <button type="button" class="btn btn-sm" id="btnDeRemoveHocBu" style="background:#fef3c7;color:#92400e;border:none;font-weight:800;" title="Gỡ toàn bộ các tiết đã gắn thẻ HocBu để quay lại TKB chính khóa sạch">🧹 Gỡ tiết HocBu</button>
-            <button type="button" class="btn btn-sm" id="btnDeUpFet" style="background:#10b981;color:#fff;border:none;font-weight:800;padding:5px 12px;" title="Lưu / ghi thẳng các thay đổi vào file .fet (tự động sao lưu file .fet cũ vào thư mục _Backup_FET)">⚡ Up / Lưu file .fet</button>
+            <button type="button" class="btn btn-sm" id="btnDeRemoveHocBu" style="background:#fef3c7;color:#92400e;border:none;font-weight:700;" title="Gỡ toàn bộ các tiết đã gắn thẻ HocBu để quay lại TKB chính khóa sạch">🧹 Gỡ tiết HocBu</button>
+            <button type="button" class="btn btn-sm" id="btnDeUpFet" style="background:#10b981;color:#fff;border:none;font-weight:700;padding:5px 12px;" title="Lưu / ghi thẳng các thay đổi vào file .fet (tự động sao lưu file .fet cũ vào thư mục _Backup_FET)">⚡ Up / Lưu file .fet</button>
             <button type="button" id="btnDeClose" style="background:rgba(255,255,255,0.16);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-size:16px;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
         </div>
 
         <div style="padding:8px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button type="button" class="btn btn-sm de-tab-btn" data-tab="add" style="font-weight:800;">➕ Thêm / Sửa tiết (Học bù)</button>
-            <button type="button" class="btn btn-sm de-tab-btn" data-tab="swap" style="font-weight:800;">⇄ Hoán đổi / Dời tiết</button>
-            <button type="button" class="btn btn-sm de-tab-btn" data-tab="swapSession" style="font-weight:800;">🗓️ Đổi buổi / tiết</button>
-            <button type="button" class="btn btn-sm de-tab-btn" data-tab="del" style="font-weight:800;">🗑 Xóa tiết</button>
-            <button type="button" class="btn btn-sm de-tab-btn" data-tab="log" id="btnDeTabLog" style="font-weight:800;">📋 Nhật ký học bù (0)</button>
+            <button type="button" class="btn btn-sm de-tab-btn" data-tab="add" style="font-weight:700;">➕ Thêm / Sửa tiết (Học bù)</button>
+            <button type="button" class="btn btn-sm de-tab-btn" data-tab="swap" style="font-weight:700;">⇄ Hoán đổi / Dời tiết</button>
+            <button type="button" class="btn btn-sm de-tab-btn" data-tab="swapSession" style="font-weight:700;">🗓️ Đổi buổi / tiết</button>
+            <button type="button" class="btn btn-sm de-tab-btn" data-tab="del" style="font-weight:700;">🗑 Xóa tiết</button>
+            <button type="button" class="btn btn-sm de-tab-btn" data-tab="log" id="btnDeTabLog" style="font-weight:700;">📋 Nhật ký học bù (0)</button>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;">
             <label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1e3a8a;cursor:pointer;" title="Khi xuất .fet sẽ khóa cứng đúng Thứ-Tiết vừa xếp (Permanently_Locked=true); bỏ tích để FET tự chạy xếp lại">
@@ -976,27 +976,27 @@
           <!-- Selector hàng trên: Lớp + Thứ + Buổi + Tiết -->
           <div id="deSlotPickerBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:9px 11px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;align-items:end;">
             <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:2px;">Lớp học</label>
-              <select id="selDeClass" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:800;background:#fff;"></select>
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Lớp học</label>
+              <select id="selDeClass" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;"></select>
             </div>
             <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:2px;">Thứ</label>
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Thứ</label>
               <select id="selDeDay" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;"></select>
             </div>
             <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:2px;">Buổi</label>
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Buổi</label>
               <select id="selDeSession" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;">
                 <option value="0">☀ Buổi Sáng</option>
                 <option value="1">🌤 Buổi Chiều</option>
               </select>
             </div>
             <div>
-              <label style="display:block;font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:2px;">Tiết bắt đầu</label>
+              <label style="display:block;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Tiết bắt đầu</label>
               <select id="selDePeriod" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;"></select>
             </div>
             <div id="deSpanWrap">
-              <label style="display:block;font-size:11px;font-weight:800;color:#047857;margin-bottom:2px;">Số tiết liền</label>
-              <select id="selDeSpan" style="width:100%;padding:5px 7px;border:1px solid #6ee7b7;border-radius:7px;font-weight:800;background:#ecfdf5;color:#065f46;">
+              <label style="display:block;font-size:11px;font-weight:700;color:#047857;margin-bottom:2px;">Số tiết liền</label>
+              <select id="selDeSpan" style="width:100%;padding:5px 7px;border:1px solid #6ee7b7;border-radius:7px;font-weight:700;background:#ecfdf5;color:#065f46;">
                 <option value="1">1 tiết</option>
                 <option value="2">2 tiết liền</option>
                 <option value="3">3 tiết liền</option>
@@ -1022,12 +1022,12 @@
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;">
                   <div>
-                    <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:3px;">Môn học</label>
+                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Môn học</label>
                     <input list="dlDeSubjects" id="inpDeSubject" placeholder="Chọn hoặc gõ tên môn..." style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-weight:700;" />
                     <datalist id="dlDeSubjects"></datalist>
                   </div>
                   <div>
-                    <label style="display:block;font-size:11.5px;font-weight:800;color:#334155;margin-bottom:3px;">Giáo viên chính</label>
+                    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Giáo viên chính</label>
                     <select id="selDeTeacher" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-weight:700;"></select>
                   </div>
                   <div style="grid-column:span 2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1073,7 +1073,7 @@
                 <div id="deSessionLoadBox" style="padding:8px 10px;background:#f0f9ff;border:1px solid #7dd3fc;border-radius:8px;font-size:12px;line-height:1.45;"></div>
 
                 <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" id="btnDeApplyAdd" style="background:linear-gradient(135deg,#059669,#0d9488);border-color:#059669;font-weight:800;padding:7px 16px;font-size:13px;">✓ Thêm / Cập nhật vào TKB &amp; Đồng bộ 9 tab</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btnDeApplyAdd" style="background:linear-gradient(135deg,#059669,#0d9488);border-color:#059669;font-weight:700;padding:7px 16px;font-size:13px;">✓ Thêm / Cập nhật vào TKB &amp; Đồng bộ 9 tab</button>
                 </div>
               </div>
 
@@ -1102,46 +1102,46 @@
           <!-- TAB 2B: ĐỔI LỊCH CẢ BUỔI HỌC HOẶC 2 TIẾT ĐỒNG LOẠT -->
           <div id="dePaneSwapSession" style="display:none;flex-direction:column;gap:10px;">
             <div style="display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-weight:800;color:#1e3a8a;cursor:pointer;">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#1e3a8a;cursor:pointer;">
                 <input type="radio" name="radDeSwapSessMode" id="radDeSwapSessModeSession" value="session" checked style="accent-color:#1d4ed8;" /> 🗓️ Đổi cả 2 buổi (Buổi A ↔ Buổi B)
               </label>
-              <label style="display:inline-flex;align-items:center;gap:5px;font-weight:800;color:#6d28d9;cursor:pointer;">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#6d28d9;cursor:pointer;">
                 <input type="radio" name="radDeSwapSessMode" id="radDeSwapSessModePeriod" value="period" style="accent-color:#6d28d9;" /> 🔁 Đổi 2 tiết đồng loạt (VD: Tiết 1 ↔ Tiết 5 trong cùng buổi)
               </label>
             </div>
             <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:12px;background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;">
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;">
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#5b21b6;margin-bottom:2px;">Vị trí A — Thứ</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#5b21b6;margin-bottom:2px;">Vị trí A — Thứ</label>
                   <select id="selDeSessADay" style="width:100%;padding:5px 7px;border:1px solid #a78bfa;border-radius:7px;font-weight:700;background:#fff;"></select>
                 </div>
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#5b21b6;margin-bottom:2px;">Sáng/Chiều</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#5b21b6;margin-bottom:2px;">Sáng/Chiều</label>
                   <select id="selDeSessASess" style="width:100%;padding:5px 7px;border:1px solid #a78bfa;border-radius:7px;font-weight:700;background:#fff;">
                     <option value="0">☀ Buổi Sáng</option>
                     <option value="1">🌤 Buổi Chiều</option>
                   </select>
                 </div>
                 <div id="deSessAPerWrap" style="display:none;">
-                  <label style="display:block;font-size:11px;font-weight:800;color:#5b21b6;margin-bottom:2px;">Tiết A</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#5b21b6;margin-bottom:2px;">Tiết A</label>
                   <select id="selDeSessAPer" style="width:100%;padding:5px 7px;border:1px solid #a78bfa;border-radius:7px;font-weight:700;background:#fff;"></select>
                 </div>
               </div>
-              <div style="font-size:20px;font-weight:900;color:#6d28d9;text-align:center;">⇄</div>
+              <div style="font-size:20px;font-weight:700;color:#6d28d9;text-align:center;">⇄</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;">
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#1d4ed8;margin-bottom:2px;">Vị trí B — Thứ</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:2px;">Vị trí B — Thứ</label>
                   <select id="selDeSessBDay" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;"></select>
                 </div>
                 <div>
-                  <label style="display:block;font-size:11px;font-weight:800;color:#1d4ed8;margin-bottom:2px;">Sáng/Chiều</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:2px;">Sáng/Chiều</label>
                   <select id="selDeSessBSess" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;">
                     <option value="0">☀ Buổi Sáng</option>
                     <option value="1">🌤 Buổi Chiều</option>
                   </select>
                 </div>
                 <div id="deSessBPerWrap" style="display:none;">
-                  <label style="display:block;font-size:11px;font-weight:800;color:#1d4ed8;margin-bottom:2px;">Tiết B</label>
+                  <label style="display:block;font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:2px;">Tiết B</label>
                   <select id="selDeSessBPer" style="width:100%;padding:5px 7px;border:1px solid #93c5fd;border-radius:7px;font-weight:700;background:#fff;"></select>
                 </div>
               </div>
@@ -1167,7 +1167,7 @@
             <div id="deSwapSessPreview" style="padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:12.5px;line-height:1.5;"></div>
             <div id="deSwapSessConflict" style="display:none;padding:9px 11px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;border-radius:8px;font-size:12px;line-height:1.5;max-height:140px;overflow-y:auto;"></div>
             <div style="display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplySwapSession" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);border-color:#6d28d9;font-weight:800;padding:7px 16px;font-size:13px;">⇄ Hoán đổi 2 buổi &amp; Đồng bộ 9 tab</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplySwapSession" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);border-color:#6d28d9;font-weight:700;padding:7px 16px;font-size:13px;">⇄ Hoán đổi 2 buổi &amp; Đồng bộ 9 tab</button>
             </div>
           </div>
 
@@ -1175,25 +1175,25 @@
           <div id="dePaneSwap" style="display:none;flex-direction:column;gap:10px;">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;align-items:end;">
               <div>
-                <label style="display:block;font-size:11px;font-weight:800;color:#92400e;margin-bottom:2px;">Chuyển / Đổi tới Thứ</label>
+                <label style="display:block;font-size:11px;font-weight:700;color:#92400e;margin-bottom:2px;">Chuyển / Đổi tới Thứ</label>
                 <select id="selDeSwapDay" style="width:100%;padding:5px 7px;border:1px solid #f59e0b;border-radius:7px;font-weight:700;background:#fff;"></select>
               </div>
               <div>
-                <label style="display:block;font-size:11px;font-weight:800;color:#92400e;margin-bottom:2px;">Buổi đích</label>
+                <label style="display:block;font-size:11px;font-weight:700;color:#92400e;margin-bottom:2px;">Buổi đích</label>
                 <select id="selDeSwapSession" style="width:100%;padding:5px 7px;border:1px solid #f59e0b;border-radius:7px;font-weight:700;background:#fff;">
                   <option value="0">☀ Buổi Sáng</option>
                   <option value="1">🌤 Buổi Chiều</option>
                 </select>
               </div>
               <div>
-                <label style="display:block;font-size:11px;font-weight:800;color:#92400e;margin-bottom:2px;">Tiết đích</label>
+                <label style="display:block;font-size:11px;font-weight:700;color:#92400e;margin-bottom:2px;">Tiết đích</label>
                 <select id="selDeSwapPeriod" style="width:100%;padding:5px 7px;border:1px solid #f59e0b;border-radius:7px;font-weight:700;background:#fff;"></select>
               </div>
             </div>
             <div id="deSwapPreview" style="padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:12.5px;line-height:1.5;"></div>
             <div id="deSwapConflictAlert" style="display:none;padding:9px 11px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;border-radius:8px;font-size:12px;line-height:1.5;"></div>
             <div style="display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplySwap" style="background:#d97706;border-color:#d97706;font-weight:800;padding:7px 18px;">⇄ Thực hiện Hoán đổi / Dời tiết &amp; Đồng bộ</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplySwap" style="background:#d97706;border-color:#d97706;font-weight:700;padding:7px 18px;">⇄ Thực hiện Hoán đổi / Dời tiết &amp; Đồng bộ</button>
             </div>
           </div>
 
@@ -1201,7 +1201,7 @@
           <div id="dePaneDel" style="display:none;flex-direction:column;gap:10px;">
             <div id="deDelPreview" style="padding:10px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:9px;font-size:12.5px;color:#991b1b;line-height:1.5;"></div>
             <div id="deDelMergeModeWrap" style="display:none;padding:9px 11px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;font-size:12px;color:#92400e;">
-              <div style="font-weight:800;margin-bottom:4px;">🔀 Tiết này đang là Lớp ghép nhiều lớp — chọn phạm vi xóa:</div>
+              <div style="font-weight:700;margin-bottom:4px;">🔀 Tiết này đang là Lớp ghép nhiều lớp — chọn phạm vi xóa:</div>
               <div style="display:flex;gap:14px;flex-wrap:wrap;">
                 <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
                   <input type="radio" name="deDelScope" id="radDeDelSingleCls" value="single" checked style="accent-color:#d97706;" /> Chỉ gỡ riêng lớp đang chọn (giữ nguyên các lớp ghép còn lại)
@@ -1212,7 +1212,7 @@
               </div>
             </div>
             <div style="display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplyDel" style="background:#dc2626;border-color:#dc2626;font-weight:800;padding:7px 18px;">🗑 Xóa tiết tại ô này &amp; Đồng bộ</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnDeApplyDel" style="background:#dc2626;border-color:#dc2626;font-weight:700;padding:7px 18px;">🗑 Xóa tiết tại ô này &amp; Đồng bộ</button>
             </div>
           </div>
 
@@ -1376,7 +1376,7 @@
       wrap.innerHTML = coTeachers.map((t, i) => `
         <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e3a8a;font-weight:700;font-size:11.5px;">
           👥 ${escHtml(ctx.resolver.teacher(t))}
-          <button type="button" data-rm-co="${i}" style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:800;padding:0 2px;">✕</button>
+          <button type="button" data-rm-co="${i}" style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:700;padding:0 2px;">✕</button>
         </span>`).join('');
       wrap.querySelectorAll('[data-rm-co]').forEach((b) => {
         b.addEventListener('click', () => { coTeachers.splice(Number(b.dataset.rmCo), 1); refreshAll(); });
@@ -1414,13 +1414,13 @@
       const teachers = Array.from(ctx.byTeacher.keys()).sort((a, b) => ctx.resolver.teacher(a).localeCompare(ctx.resolver.teacher(b), 'vi'));
       wrap.innerHTML = parallelGroups.map((g, i) => `
         <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-          <span style="font-size:11px;font-weight:800;color:#065f46;">Nhóm ${i + 2}:</span>
+          <span style="font-size:11px;font-weight:700;color:#065f46;">Nhóm ${i + 2}:</span>
           <input list="dlDeSubjects" class="de-par-subj" data-idx="${i}" value="${escHtml(g.subject)}" placeholder="Môn nhóm ${i + 2}..." style="flex:1;min-width:105px;padding:4px 6px;border:1px solid #6ee7b7;border-radius:6px;font-size:11.5px;" />
           <select class="de-par-tea" data-idx="${i}" style="flex:1;min-width:130px;padding:4px 6px;border:1px solid #6ee7b7;border-radius:6px;font-size:11.5px;">
             <option value="">-- Chọn GV --</option>
             ${teachers.map((t) => `<option value="${escHtml(t)}" ${t === g.teacher ? 'selected' : ''}>${escHtml(ctx.resolver.teacher(t))}</option>`).join('')}
           </select>
-          <button type="button" class="btn btn-sm" data-rm-par="${i}" style="background:#fee2e2;color:#dc2626;border:none;padding:3px 7px;font-weight:800;">✕</button>
+          <button type="button" class="btn btn-sm" data-rm-par="${i}" style="background:#fee2e2;color:#dc2626;border:none;padding:3px 7px;font-weight:700;">✕</button>
         </div>`).join('');
       wrap.querySelectorAll('.de-par-subj').forEach((inp) => {
         inp.addEventListener('input', () => { parallelGroups[Number(inp.dataset.idx)].subject = inp.value; refreshPreviewsOnly(); });
@@ -1510,7 +1510,7 @@
           const rCnt = getSessionRowCount(ctx.gridSpec, sI);
           const sShort = (sObj.key === 'afternoon' || /chiều/i.test(sObj.label || '')) ? 'C' : 'S';
           for (let rI = 0; rI < rCnt; rI++) {
-            gHtml += `<tr><td style="border:1px solid #cbd5e1;background:#f8fafc;text-align:center;font-weight:800;color:${sShort === 'C' ? '#b45309' : '#0369a1'};padding:2px;">${sShort} T${rI + 1}</td>`;
+            gHtml += `<tr><td style="border:1px solid #cbd5e1;background:#f8fafc;text-align:center;font-weight:700;color:${sShort === 'C' ? '#b45309' : '#0369a1'};padding:2px;">${sShort} T${rI + 1}</td>`;
             for (let cI = 0; cI < qCols.length; cI++) {
               const acts = ctx.classSlotMap.get(`${cls}||${cI}|${sI}|${rI}`) || [];
               const isSelected = (cI === colIdx && sI === sessIdx && rI >= rowIdx && rI < rowIdx + span);
@@ -1655,12 +1655,12 @@
           : 'Không có tiết nào';
         let badge = '';
         if (stInfo.sessionCount === 0) {
-          badge = `<span style="background:#ffedd5;color:#9a3412;padding:2px 7px;border-radius:8px;font-weight:800;">🟠 Chưa có tiết nào buổi ${sessLbl} ${escHtml(dayLbl)} (nghỉ cả buổi → phát sinh thêm 1 buổi!)</span>`;
+          badge = `<span style="background:#ffedd5;color:#9a3412;padding:2px 7px;border-radius:8px;font-weight:700;">🟠 Chưa có tiết nào buổi ${sessLbl} ${escHtml(dayLbl)} (nghỉ cả buổi → phát sinh thêm 1 buổi!)</span>`;
         } else {
           const gapTxt = stInfo.addedGaps > 0
-            ? `<span style="color:#b45309;font-weight:800;">⚠️ Phát sinh +${stInfo.addedGaps} tiết chờ</span>`
-            : `<span style="color:#15803d;font-weight:800;">✓ Liền mạch (0 tiết chờ mới)</span>`;
-          badge = `<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:8px;font-weight:800;">🟢 Đã có ${stInfo.sessionCount} tiết buổi này</span> (${escHtml(detailTxt)}) • ${gapTxt}`;
+            ? `<span style="color:#b45309;font-weight:700;">⚠️ Phát sinh +${stInfo.addedGaps} tiết chờ</span>`
+            : `<span style="color:#15803d;font-weight:700;">✓ Liền mạch (0 tiết chờ mới)</span>`;
+          badge = `<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:8px;font-weight:700;">🟢 Đã có ${stInfo.sessionCount} tiết buổi này</span> (${escHtml(detailTxt)}) • ${gapTxt}`;
         }
         // Max consecutive free (both class & teacher)
         let bothConsec = 0;
@@ -1760,17 +1760,17 @@
         sugWrap.innerHTML = candidates.slice(0, 40).map((c) => {
           const isSel = c.tName === selTeacher.value;
           const sessTag = c.stInfo.sessionCount > 0
-            ? `<span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:8px;font-weight:800;">🟢 Có ${c.stInfo.sessionCount}t buổi này</span>`
+            ? `<span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:8px;font-weight:700;">🟢 Có ${c.stInfo.sessionCount}t buổi này</span>`
             : `<span style="background:#ffedd5;color:#9a3412;padding:1px 6px;border-radius:8px;font-weight:700;">🟠 Nghỉ cả buổi</span>`;
           const consecTag = c.bothConsec >= 2
-            ? `<span style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:8px;font-weight:800;">✨ Rảnh liền ${c.bothConsec}t (T${rowIdx + 1}→T${rowIdx + c.bothConsec})</span>`
+            ? `<span style="background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:8px;font-weight:700;">✨ Rảnh liền ${c.bothConsec}t (T${rowIdx + 1}→T${rowIdx + c.bothConsec})</span>`
             : `<span style="color:#64748b;">Rảnh T${rowIdx + 1} (tiết sau bận)</span>`;
-          const clsTag = c.teachesThisClass ? `<span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:8px;font-weight:800;">⭐ Dạy lớp này</span>` : '';
-          const procTag = c.procRole ? `<span style="background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:8px;font-weight:800;">📝 Đang coi thi: ${escHtml(c.procRole)}</span>` : '';
+          const clsTag = c.teachesThisClass ? `<span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:8px;font-weight:700;">⭐ Dạy lớp này</span>` : '';
+          const procTag = c.procRole ? `<span style="background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:8px;font-weight:700;">📝 Đang coi thi: ${escHtml(c.procRole)}</span>` : '';
           const quickBtns = c.bothConsec >= 2
             ? `<span style="display:inline-flex;gap:3px;flex-shrink:0;">
-                <button type="button" class="de-pick-quick" data-tea="${escHtml(c.tName)}" data-subj="${escHtml(c.bestSubj)}" data-span="2" style="padding:2px 6px;border-radius:5px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:800;cursor:pointer;" title="Chọn GV này xếp 2 tiết liền">+2t</button>
-                ${c.bothConsec >= 3 ? `<button type="button" class="de-pick-quick" data-tea="${escHtml(c.tName)}" data-subj="${escHtml(c.bestSubj)}" data-span="3" style="padding:2px 6px;border-radius:5px;border:1px solid #059669;background:#dcfce7;color:#047857;font-size:10.5px;font-weight:800;cursor:pointer;" title="Chọn GV này xếp 3 tiết liền">+3t</button>` : ''}
+                <button type="button" class="de-pick-quick" data-tea="${escHtml(c.tName)}" data-subj="${escHtml(c.bestSubj)}" data-span="2" style="padding:2px 6px;border-radius:5px;border:1px solid #0284c7;background:#e0f2fe;color:#0369a1;font-size:10.5px;font-weight:700;cursor:pointer;" title="Chọn GV này xếp 2 tiết liền">+2t</button>
+                ${c.bothConsec >= 3 ? `<button type="button" class="de-pick-quick" data-tea="${escHtml(c.tName)}" data-subj="${escHtml(c.bestSubj)}" data-span="3" style="padding:2px 6px;border-radius:5px;border:1px solid #059669;background:#dcfce7;color:#047857;font-size:10.5px;font-weight:700;cursor:pointer;" title="Chọn GV này xếp 3 tiết liền">+3t</button>` : ''}
               </span>`
             : '';
           const periodsDesc = c.stInfo.sessPeriods.length
@@ -1841,7 +1841,7 @@
         goodSlots.sort((a, b) => a.sc - b.sc);
         const top = goodSlots.slice(0, 6);
         bestBox.innerHTML = top.length
-          ? `<div style="font-weight:800;color:#0369a1;margin-bottom:4px;">📌 Ô trống đẹp nhất tuần cho ${escHtml(ctx.resolver.teacher(selTeacher.value))} + ${escHtml(ctx.resolver.student(cls))}:</div>
+          ? `<div style="font-weight:700;color:#0369a1;margin-bottom:4px;">📌 Ô trống đẹp nhất tuần cho ${escHtml(ctx.resolver.teacher(selTeacher.value))} + ${escHtml(ctx.resolver.student(cls))}:</div>
              <div style="display:flex;gap:5px;flex-wrap:wrap;">${top.map((gs) => {
                const dL = colLabels[gs.d] || `T${gs.d + 2}`;
                return `<button type="button" class="de-jump-slot" data-d="${gs.d}" data-s="${gs.s}" data-r="${gs.r}" style="padding:3px 7px;border-radius:6px;border:1px solid ${gs.hasSess ? '#22c55e' : '#cbd5e1'};background:${gs.hasSess ? '#f0fdf4' : '#f8fafc'};font-size:11px;font-weight:700;cursor:pointer;">${gs.hasSess ? '🟢' : '⚪'} ${gs.s === 1 ? 'C' : 'S'} ${escHtml(dL)} T${gs.r + 1}${gs.consec >= 2 ? ` (liền ${gs.consec}t)` : ''}</button>`;
@@ -2054,7 +2054,7 @@
       $m('deLogTableWrap').innerHTML = normLog.length
         ? `<table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead><tr style="background:#f1f5f9;border-bottom:1.5px solid #cbd5e1;"><th style="padding:6px;width:36px;">#</th><th style="padding:6px;text-align:left;width:95px;">Lớp</th><th style="padding:6px;text-align:left;width:165px;">Thời gian</th><th style="padding:6px;text-align:left;">Chi tiết</th><th style="padding:6px;text-align:left;width:140px;">Ghi chú</th></tr></thead>
-            <tbody>${normLog.map((it, idx) => `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;text-align:center;">${idx + 1}</td><td style="padding:6px;font-weight:800;color:#1e3a8a;">${escHtml(it.clsLabel)}</td><td style="padding:6px;">${escHtml(it.slotLabel)}</td><td style="padding:6px;">${escHtml(it.detail)}</td><td style="padding:6px;color:#475569;">${escHtml(it.note || '')}</td></tr>`).join('')}</tbody>
+            <tbody>${normLog.map((it, idx) => `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px;text-align:center;">${idx + 1}</td><td style="padding:6px;font-weight:700;color:#1e3a8a;">${escHtml(it.clsLabel)}</td><td style="padding:6px;">${escHtml(it.slotLabel)}</td><td style="padding:6px;">${escHtml(it.detail)}</td><td style="padding:6px;color:#475569;">${escHtml(it.note || '')}</td></tr>`).join('')}</tbody>
           </table>`
         : '<div style="padding:24px;text-align:center;color:#64748b;">Chưa có thay đổi nào trong phiên này.</div>';
     };

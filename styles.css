@@ -549,7 +549,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .hero-title {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: #0f172a;
@@ -715,7 +715,7 @@ body:not(.is-mobile-ui) .hero-container {
   border-radius: 8px;
   font-family: var(--font-ui);
   font-size: 12.2px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e293b;
   cursor: pointer;
   display: flex;
@@ -736,7 +736,7 @@ body:not(.is-mobile-ui) .hero-container {
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
   border-color: #1d4ed8;
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: 0 3px 8px rgba(37, 99, 235, 0.30);
 }
 
@@ -746,7 +746,7 @@ body:not(.is-mobile-ui) .hero-container {
   border-radius: 999px;
   background: #e2e8f0;
   color: #334155;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .seg-tab.active .pill-count {
@@ -860,12 +860,12 @@ body:not(.is-mobile-ui) .hero-container {
 .entity-item.active .entity-avatar {
   background: #ffffff;
   color: #c2410c;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .entity-item.active .entity-name {
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .entity-item.active .entity-meta {
@@ -994,7 +994,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .toolbar-section-label {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1d4ed8;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -1036,7 +1036,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .current-entity-label {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   flex: 1;
   min-width: 0;
@@ -1117,7 +1117,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .dropdown-group-title {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   color: #1e40af;
   background: #eff6ff;
@@ -1138,7 +1138,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .batch-export-label {
   font-size: 10.8px;
-  font-weight: 800;
+  font-weight: 700;
   color: #047857;
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
@@ -1158,7 +1158,7 @@ body:not(.is-mobile-ui) .hero-container {
   justify-content: center;
   height: 44px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 11px;
   background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
   border: 1px solid #a7f3d0;
@@ -1252,7 +1252,7 @@ body:not(.is-mobile-ui) .hero-container {
 
 .inspector-header h3 {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   display: flex;
   align-items: center;
@@ -1278,7 +1278,7 @@ details.acc-card summary {
   list-style: none;
   padding: 13px 16px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
   border-left: 1px solid #2563eb;
@@ -1311,7 +1311,7 @@ details.acc-card summary:hover {
   background: #2563eb;
   color: #ffffff;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1543,7 +1543,7 @@ details.acc-card[open] summary {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brand-600);
 }
 
@@ -1575,7 +1575,7 @@ details.acc-card[open] summary {
 
 .modal-card h3 {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   margin-bottom: 6px;
 }
 
@@ -1716,7 +1716,7 @@ details.acc-card[open] summary {
 
 .nm-header h3 {
   font-size: 16.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
 }
 
@@ -1835,7 +1835,7 @@ details.acc-card[open] summary {
   background: #f1f5f9;
   border-bottom: 1px solid var(--border-light);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-tertiary);
@@ -2146,7 +2146,7 @@ details.acc-card[open] summary {
   border: 1px solid #3b82f6;
   color: #1e3a8a;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   user-select: none;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
@@ -2268,7 +2268,7 @@ details.acc-card[open] summary {
 
 .gz-table tbody tr.selected td {
   color: #ffffff !important;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .gz-table tbody tr.selected .gz-phone-inp {
@@ -2589,7 +2589,7 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
 .sess-hero-head h3 {
   margin: 0;
   font-size: 16.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
 }
 
@@ -2813,7 +2813,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   border: 1px solid #fef08a;
   color: #0f172a;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 6px 12px;
   border-radius: 9px;
   box-shadow: inset 0 0 0 1px #fef08a, 0 3px 12px rgba(250, 204, 21, 0.45);
@@ -3047,7 +3047,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #f8fafc;
   color: #1e293b !important;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -3495,7 +3495,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   height: 24px;
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -3584,7 +3584,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .free-subnav-title {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: #1e3a8a;
   display: flex;
   align-items: center;
@@ -3613,7 +3613,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #ffffff;
   color: #1e293b;
   font-size: 12.6px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 6px 9px;
   border-radius: 10px;
   cursor: pointer;
@@ -3704,7 +3704,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   color: #1e293b;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .free-subtab-btn.free-subtab-all:hover {
@@ -3729,7 +3729,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   margin-left: auto;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 900;
+  font-weight: 700;
   background: rgba(15, 23, 42, 0.10);
   color: inherit;
   flex-shrink: 0;
@@ -3782,7 +3782,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   padding: 2px 7px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   background: #f1f5f9;
   color: #475569;
   white-space: nowrap;
@@ -4071,7 +4071,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .free-kpi-val {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 700;
   color: #0f172a;
   line-height: 1.2;
 }
@@ -4116,7 +4116,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #ffffff;
   color: #1e293b;
   font-size: 12.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 6px 13px;
   border-radius: 9px;
   cursor: pointer;
@@ -4145,7 +4145,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .free-view-pill .pill-num {
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   padding: 1px 7px;
   border-radius: 999px;
   background: #e2e8f0;
@@ -4220,7 +4220,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 .proc-side-mode-box .proc-mode-tab {
   padding: 5px 6px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 8px;
   border-width: 1.5px;
   text-align: center;
@@ -4662,7 +4662,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   border: none;
   background: none;
   color: #dc2626;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
@@ -4798,7 +4798,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .app-dialog-title {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e293b;
 }
 
@@ -4844,7 +4844,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   gap: 12px;
   flex-wrap: wrap;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
   border-left: 1px solid #2563eb;
@@ -5186,7 +5186,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .sc-role-tag {
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2px 7px;
   border-radius: 6px;
   flex-shrink: 0;
@@ -5325,7 +5325,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .sc-guide-card h4 {
   font-size: 15.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   padding-bottom: 6px;
   border-bottom: 1px solid #dbeafe;
@@ -5452,7 +5452,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.2px;
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -5497,7 +5497,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .global-tkb-text {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
@@ -5579,7 +5579,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #ffffff;
   color: #1e293b;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 4px 11px;
   border-radius: 7px;
   cursor: pointer;
@@ -5658,7 +5658,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   gap: 4px;
   padding: 4px 10px;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -5703,7 +5703,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 /* Step 3 sequential flow bar */
 .proc-flow-arrow {
   color: #94a3b8;
-  font-weight: 900;
+  font-weight: 700;
   font-size: 13px;
   user-select: none;
 }
@@ -5768,7 +5768,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .proc-popup-title {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -5782,7 +5782,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   height: 28px;
   border-radius: 8px;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -5921,7 +5921,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 .proc-pop-btn::after {
   content: '↗';
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   opacity: 0.72;
   margin-left: 1px;
 }
@@ -5999,7 +5999,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   z-index: 4;
   background: #f1f5f9;
   color: #334155;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 11px;
   text-align: left;
   padding: 6px 8px;
@@ -6033,7 +6033,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
@@ -6077,7 +6077,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: #ffffff;
   color: #334155;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
   cursor: pointer;
@@ -6180,7 +6180,7 @@ tr:hover .proc-cell-actions,
   background: #ffffff;
   color: #1e293b;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 9px;
   border-radius: 6px;
   cursor: pointer;
@@ -6236,7 +6236,7 @@ tr:hover .proc-cell-actions,
   padding: 1px 4px 5px;
   border-bottom: 1px solid #e2e8f0;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   color: #334155;
 }
 
@@ -6433,7 +6433,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   background: transparent;
   color: #334155;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 4px 9px;
   border-radius: 6px;
   cursor: pointer;
@@ -6516,7 +6516,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   padding: 0;
   color: #1e3a8a;
   font-size: 12.8px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   text-align: left;
   white-space: nowrap;
@@ -6538,7 +6538,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
 
 .proc-col-badge {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
   white-space: nowrap;
@@ -6643,7 +6643,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   border-radius: 999px;
   background: #ede9fe;
   color: #5b21b6;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .proc-col-hl-btn {
@@ -6651,7 +6651,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   background: #ffffff;
   color: #6d28d9;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 1px 6px;
   border-radius: 5px;
   cursor: pointer;
@@ -6667,7 +6667,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
 
 .proc-col-section-lbl {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   margin: 4px 0 4px;
   padding: 2px 6px;
@@ -6721,7 +6721,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
 }
 
 .proc-col-rm {
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   white-space: nowrap;
   flex-shrink: 0;
@@ -6742,7 +6742,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
 
 .proc-col-gt.is-missing {
   color: #dc2626;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* Tab 6 — DS & HL tự động 4–7 cột dọc siêu gọn (vừa 1 trang, không cuộn) */
@@ -6814,7 +6814,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   line-height: 1;
   padding: 0 5px;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 5px;
   cursor: pointer;
   flex-shrink: 0;
@@ -6858,7 +6858,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   background: #f1f5f9 !important;
   color: #334155;
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 4px !important;
   border-bottom: 1px solid #cbd5e1;
   text-align: left;
@@ -6876,7 +6876,7 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
 }
 
 .proc-rooms-col-tbl .proc-rm-lbl {
-  font-weight: 800;
+  font-weight: 700;
   color: #1e3a8a;
   font-size: 11px;
   white-space: nowrap;

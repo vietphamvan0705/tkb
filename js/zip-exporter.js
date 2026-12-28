@@ -205,7 +205,7 @@
         'box-shadow:0 20px 50px rgba(15,23,42,0.28);border:1px solid #e2e8f0;font-family:inherit;';
 
       const title = document.createElement('div');
-      title.style.cssText = 'font-size:15.5px;font-weight:800;color:#0f172a;margin-bottom:6px;';
+      title.style.cssText = 'font-size:15.5px;font-weight:700;color:#0f172a;margin-bottom:6px;';
       title.textContent = 'Chọn cách lưu file';
 
       const sub = document.createElement('div');
@@ -225,7 +225,7 @@
           'display:flex;flex-direction:column;gap:2px;font-family:inherit;transition:all 0.14s ease;' +
           styleCss;
         const l1 = document.createElement('span');
-        l1.style.cssText = 'font-size:13.5px;font-weight:800;';
+        l1.style.cssText = 'font-size:13.5px;font-weight:700;';
         l1.textContent = label;
         const l2 = document.createElement('span');
         l2.style.cssText = 'font-size:11.5px;opacity:0.88;font-weight:500;';
@@ -608,7 +608,7 @@
       return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #f1f5f9;">
         <div style="width:34px;height:34px;border-radius:8px;background:${meta.bg};color:${meta.fg};display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">${meta.ico}</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:12.5px;font-weight:800;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtmlDl(it.path || it.name)}">${escHtmlDl(it.name)}</div>
+          <div style="font-size:12.5px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtmlDl(it.path || it.name)}">${escHtmlDl(it.name)}</div>
           <div style="font-size:11px;color:#64748b;margin-top:1px;">${escHtmlDl(timeStr)}${sizeStr ? ` • ${escHtmlDl(sizeStr)}` : ''}</div>
           <div style="display:flex;gap:5px;margin-top:5px;">
             ${hasPath ? `<button type="button" class="dl-act-open" data-path="${escHtmlDl(it.path)}" style="padding:2px 9px;font-size:11px;font-weight:700;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:6px;cursor:pointer;">Mở</button>` : ''}
@@ -649,7 +649,7 @@
         <div style="display:flex;align-items:center;gap:5px;">
           <button type="button" id="btnDlOpenRootFolder" title="Mở thư mục tải về" style="padding:3px 8px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);border-radius:6px;cursor:pointer;">📁 Thư mục</button>
           <button type="button" id="btnDlClearHistory" title="Xóa lịch sử danh sách (không xóa file trên máy)" style="padding:3px 8px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);border-radius:6px;cursor:pointer;">🧹 Xóa</button>
-          <button type="button" id="btnDlClosePopover" style="padding:2px 7px;font-size:12px;font-weight:800;background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;cursor:pointer;">✕</button>
+          <button type="button" id="btnDlClosePopover" style="padding:2px 7px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:6px;cursor:pointer;">✕</button>
         </div>
       </div>
       <div id="globalDownloadsListBody" style="flex:1;overflow-y:auto;background:#fff;max-height:56vh;"></div>

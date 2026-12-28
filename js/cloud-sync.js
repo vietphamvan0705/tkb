@@ -812,7 +812,7 @@
     btn.type = 'button';
     btn.id = 'btnCloudSyncTop';
     btn.className = 'btn btn-sm btn-soft';
-    btn.style.cssText = 'flex-shrink:0;background:rgba(255,255,255,0.2);color:#fff;border:1.5px solid rgba(255,255,255,0.55);font-weight:800;padding:5px 10px;border-radius:999px;font-size:12px;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
+    btn.style.cssText = 'flex-shrink:0;background:rgba(255,255,255,0.2);color:#fff;border:1.5px solid rgba(255,255,255,0.55);font-weight:700;padding:5px 10px;border-radius:999px;font-size:12px;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px;';
     btn.innerHTML = '<span class="cloud-sync-dot" style="width:7px;height:7px;border-radius:999px;background:#fbbf24;display:inline-block;"></span><span>☁️ Đồng bộ</span>';
     btn.addEventListener('click', openModal);
     center.appendChild(btn);
