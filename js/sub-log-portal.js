@@ -1402,15 +1402,24 @@
           return 0;
         };
         const toSc = (s) => (stripVi(s || '').includes('chieu') || String(s || '').toUpperCase() === 'C') ? 'C' : 'S';
+        const curSchWk = schEffWeek(curSch);
         const structActions = [];
         curSch.versions.forEach((v) => {
+          if (!v || v.source === 'sublog' || String(v.id || '').startsWith('sl_wk_')) return;
+          const vIso = extractIsoFromText(v.weekStart || v.startDate || v.date || v.name || v.label || '');
+          const vWk = vIso ? mondayIso(vIso) : '';
           (Array.isArray(v && v.plan) ? v.plan : []).forEach((p) => {
             if (!p || !p.action) return;
-            if (p.meta && p.meta.source === 'sublog') return;
+            const m = p.meta || {};
+            if (m.source === 'sublog') return;
             const tp = String(p.action.type || '');
-            if (tp === 'swapSession' || tp === 'swapPeriod' || tp === 'swap' || tp === 'clear' || tp === 'add' || tp === 'edit') {
-              structActions.push(p.action);
-            }
+            if (tp !== 'swapSession' && tp !== 'swapPeriod' && tp !== 'swap' && tp !== 'clear' && tp !== 'add' && tp !== 'edit') return;
+            // Đổi buổi / đổi tiết ở tuần nào CHỈ áp dụng cho đúng tuần đó
+            const pIso = extractIsoFromText(m.weekStart || m.date || '');
+            const actWk = pIso ? mondayIso(pIso) : (vWk || curSchWk);
+            if (effectiveWeek && actWk && actWk !== effectiveWeek) return;
+            if (effectiveWeek && !actWk) return;
+            structActions.push(p.action);
           });
         });
         if (structActions.length) {
