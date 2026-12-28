@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v162';
+  const WEB_UI_VERSION = 'v209';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -550,24 +550,25 @@
     sheet.innerHTML = `
       <div class="mobile-more-panel" role="dialog" aria-modal="true" aria-label="Menu bổ sung">
         <div class="mobile-more-head">
-          <strong>Chức năng &amp; Tiện ích <span class="mm-ver-tag">${WEB_UI_VERSION}</span></strong>
+          <strong>Tiện ích <span class="mm-ver-tag">${WEB_UI_VERSION}</span></strong>
           <button type="button" id="btnCloseMobileMore" aria-label="Đóng">✕</button>
         </div>
         <div class="mobile-more-grid">
-          <button type="button" class="mm-item" data-mm-action="sync"><span>☁️</span>Đồng bộ Cloud</button>
-          <button type="button" class="mm-item" data-mm-action="search"><span>🔎</span>Tra cứu GV/Lớp</button>
-          <button type="button" class="mm-item" data-mm-action="notes"><span>📌</span>Ghi chú tuần</button>
-          <button type="button" class="mm-item" data-mm-action="sessions"><span>📥</span>Quản lý Phiên TKB</button>
-          <button type="button" class="mm-item" data-mm-tab="proctoring"><span>📝</span>Phân công Coi thi</button>
-          <button type="button" class="mm-item" data-mm-tab="email"><span>📧</span>Gửi Email</button>
-          <button type="button" class="mm-item" data-mm-tab="directory"><span>📒</span>Danh bạ &amp; Cài đặt</button>
-          <button type="button" class="mm-item mm-quick-pull" data-mm-action="quick-pull"><span>☁️</span>Kéo nhanh Cloud</button>
-          <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>📝</span><span>Báo nghỉ GV (Tuần tới &amp; Sắp tới)</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
-          <button type="button" class="mm-item mm-sublog-mgr" id="btnMoreSubLog" data-mm-action="sub-log"><span>🔄</span><span>Sổ Dạy thay &amp; Đổi giờ (GV kê khai)</span><span class="mm-leave-badge mm-sublog-badge" id="mmSubLogBadge" style="display:none;">0</span></button>
-          <button type="button" class="mm-item" data-mm-action="monthly-report"><span>📊</span>Tổng hợp tháng / HK</button>
-          <button type="button" class="mm-item" data-mm-action="hard-reload"><span>↻</span>Tải lại ứng dụng (F5)</button>
-          <button type="button" class="mm-item" data-mm-action="share-app"><span>🔗</span>Chia sẻ link ứng dụng</button>
-          <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;"><span>📲</span>Cài ra màn hình chính</button>
+          <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>Báo nghỉ GV</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item mm-sublog-mgr" id="btnMoreSubLog" data-mm-action="sub-log"><span>Sổ Dạy thay</span><span class="mm-leave-badge mm-sublog-badge" id="mmSubLogBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item" data-mm-action="monthly-report">Tổng hợp tháng / HK</button>
+          <button type="button" class="mm-item" data-mm-action="sync">Đồng bộ Cloud</button>
+          <button type="button" class="mm-item" data-mm-action="sessions">Quản lý Phiên TKB</button>
+          <button type="button" class="mm-item" data-mm-action="search">Tra cứu GV / Lớp</button>
+          <button type="button" class="mm-item" data-mm-tab="directory">Danh bạ &amp; Cài đặt</button>
+          <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
+        </div>
+        <div class="mm-sub-row">
+          <button type="button" class="mm-sub-pill" data-mm-action="notes">Ghi chú</button>
+          <button type="button" class="mm-sub-pill" data-mm-tab="proctoring">Coi thi</button>
+          <button type="button" class="mm-sub-pill" data-mm-tab="email">Gửi Email</button>
+          <button type="button" class="mm-sub-pill" data-mm-action="share-app">Chia sẻ</button>
+          <button type="button" class="mm-sub-pill mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;">Cài App</button>
         </div>
       </div>
     `;

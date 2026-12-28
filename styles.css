@@ -7916,3 +7916,81 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
   text-indent: -19px !important;
   text-align: left !important;
 }
+
+/* ==================== COMPACT / MINIMALIST UI MODE ==================== */
+.ui-compact-toggle {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ui-compact-toggle.is-active {
+  background: #10b981 !important;
+  border-color: #6ee7b7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+}
+
+.ui-compact-toggle:hover {
+  filter: brightness(1.06);
+}
+
+/* Ẩn mô tả phụ dài, giữ nguyên 100% nút bấm, ô nhập và dữ liệu bảng */
+body.ui-compact .ui-hint,
+body.ui-compact .brand-info p,
+body.ui-compact .dropzone-sub,
+body.ui-compact .modal-sub,
+body.ui-compact .gz-preview-sub,
+body.ui-compact .sess-hero-head p,
+body.ui-compact .sess-hero-head .sess-hero-sub,
+body.ui-compact .proc-card-sub,
+body.ui-compact .free-card-sub,
+body.ui-compact .dir-card-sub,
+body.ui-compact .modal-header p {
+  display: none !important;
+}
+
+/* Thu gọn khoảng đệm vừa mắt để hiển thị nhiều nội dung hơn trên 1 màn hình */
+body.ui-compact .topbar {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  min-height: 46px !important;
+}
+
+body.ui-compact .main-nav-bar {
+  padding: 5px 14px !important;
+}
+
+body.ui-compact .main-nav-tab {
+  padding: 6px 10px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+}
+
+body.ui-compact .sess-row {
+  padding: 8px 12px !important;
+}
+
+body.ui-compact .sess-row-meta {
+  margin-top: 1px !important;
+  font-size: 11.5px !important;
+}
+
+body.ui-compact .free-subtabs-bar,
+body.ui-compact .dir-subtab-bar {
+  gap: 5px !important;
+}
+
+body.ui-compact .free-subtab-btn,
+body.ui-compact .dir-subtab-btn {
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}

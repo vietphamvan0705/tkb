@@ -15324,6 +15324,28 @@
     const expGradesQs = getSlotExplicitGrades(slot);
     const exemptGradesQs = (autoWaveQs && expGradesQs.length) ? expGradesQs : getActiveExamGrades();
     const exemptNoteQs = exemptGradesQs.length ? ` • đang miễn tiết K${exemptGradesQs.join(', K')}` : '';
+    const inferSingleWaveGradeQs = () => {
+      const mW = String(slot.waveName || '').match(/(?:khối|khoi|\bk)\s*(10|11|12)\b/i);
+      if (mW) return [mW[1]];
+      if (slot.waveId && Array.isArray(pState.examWaves)) {
+        const w = pState.examWaves.find((wv) => wv && wv.id === slot.waveId);
+        if (w) {
+          const mWn = String(w.name || '').match(/(?:khối|khoi|\bk)\s*(10|11|12)\b/i);
+          if (mWn) return [mWn[1]];
+          const mWp = String(w.roomPrefix || '').match(/^(10|11|12)\b/);
+          if (mWp) return [mWp[1]];
+        }
+      }
+      const mR = String(rm || '').match(/^(10|11|12)(?:[.\-_]|[A-Za-zÀ-ỹ])/);
+      return mR ? [mR[1]] : [];
+    };
+    const fixGradesQs = exemptGradesQs.length >= 3 ? inferSingleWaveGradeQs() : [];
+    const allThreeGradesWarnHtml = exemptGradesQs.length >= 3
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;margin-bottom:8px;border:1.5px solid #ef4444;background:#fef2f2;border-radius:8px;color:#b91c1c;font-size:12px;">
+          <span>⚠️ <strong>Cảnh báo:</strong> Buổi này đang miễn cả 3 khối <strong>(K12, K11, K10)</strong> nên toàn bộ TKB chính khóa bị coi là nghỉ!</span>
+          <button type="button" id="btnFixAllThreeGradesQs" style="padding:3px 9px;border-radius:6px;border:1px solid #dc2626;background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">${fixGradesQs.length ? `🔧 Đặt lại về K${fixGradesQs.join(', K')}` : '🔧 Bỏ miễn cả 3 khối'}</button>
+        </div>`
+      : '';
     const posLabel = caPrefix + (kind === 'room' ? `${rm} — ${cfg.moet2026 ? `CBCT ${pos + 1}` : `GT ${pos + 1}`}` : `${cfg.moet2026 ? 'CBGS' : 'Hành lang'} #${pos + 1}`);
     const stdPosLabel = caPrefix + (kind === 'room' ? `${rm} (GT${pos + 1})` : `HL #${pos + 1}`);
     const logCnt = Array.isArray(pState.changeLog) ? pState.changeLog.length : 0;
@@ -15340,6 +15362,7 @@
           </div>
         </div>
         <div style="padding:10px 14px;overflow-y:auto;">
+          ${allThreeGradesWarnHtml}
           <input type="text" id="inpQuickSwapSearch" placeholder="🔍 Tìm giáo viên thay thế hoặc đổi chéo..." style="width:100%;box-sizing:border-box;padding:6px 10px;font-size:12.5px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
           <div style="font-size:11.5px;font-weight:700;color:#0369a1;margin-bottom:4px;">🟢 Gợi ý giáo viên chưa xếp trong ca này (ưu tiên cao nhất ở trên):${exemptNoteQs ? ` <span style="font-weight:600;color:#0f766e;">${esc(exemptNoteQs)}</span>` : ''}${hiddenBusyQsCount > 0 ? ` <span style="font-weight:600;color:#c2410c;">(đã ẩn ${hiddenBusyQsCount} GV đang có tiết trùng giờ thi)</span>` : ''}</div>
           <div style="max-height:220px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:4px;margin-bottom:10px;">
@@ -15396,6 +15419,20 @@
     `;
     document.body.appendChild(backdrop);
     $('btnCloseQuickSwap').addEventListener('click', () => backdrop.remove());
+    if ($('btnFixAllThreeGradesQs')) {
+      $('btnFixAllThreeGradesQs').addEventListener('click', () => {
+        slot.targetGrades = fixGradesQs.slice();
+        if (slot.avoidRule && typeof slot.avoidRule === 'object' && Array.isArray(slot.avoidRule.targetGrades)) {
+          slot.avoidRule.targetGrades = fixGradesQs.slice();
+        }
+        saveState();
+        backdrop.remove();
+        openQuickReplaceModal(slotId, kind, rm, pos, currentVal);
+        if (global.showAppToast) {
+          global.showAppToast(fixGradesQs.length ? `✓ Đã đặt lại khối miễn buổi này về K${fixGradesQs.join(', K')}!` : '✓ Đã bỏ miễn cả 3 khối cho buổi này!');
+        }
+      });
+    }
     if ($('btnOpenLogFromQuickSwap')) $('btnOpenLogFromQuickSwap').addEventListener('click', () => openChangeLogModal());
     // Không tự đóng popup khi click vào vùng tối nền
     $('inpQuickSwapSearch').addEventListener('input', (e) => {
@@ -16134,7 +16171,10 @@
             <td style="padding:7px 9px;font-size:12px;"><strong>Ca ${posItem.sIdx + 1}</strong> • ${esc(posItem.slot.date)} (${esc(et.startTime)})<br><span style="color:#475569;">${esc(posItem.slot.subject)}</span></td>
             <td style="padding:7px 9px;font-size:12px;font-weight:700;color:#1e3a8a;">${esc(posItem.roleLabel)}</td>
             <td style="padding:7px 9px;">
-              <select class="proc-emg-pick" data-idx="${idx}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;">${optsHtml}</select>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <select class="proc-emg-pick" data-idx="${idx}" style="flex:1;min-width:0;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;">${optsHtml}</select>
+                <button type="button" class="proc-emg-tkb-btn" data-idx="${idx}" title="Xem nhanh TKB hiện hành của giáo viên đang chọn" style="flex-shrink:0;padding:4px 7px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #99f6e4;background:#f0fdfa;color:#0f766e;cursor:pointer;white-space:nowrap;">📅 TKB</button>
+              </div>
             </td>
           </tr>
         `;
@@ -16145,6 +16185,20 @@
           <tbody>${rowsHtml}</tbody>
         </table>
       `;
+      box.querySelectorAll('.proc-emg-tkb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          const posItem = positions[i];
+          const sel = box.querySelector(`.proc-emg-pick[data-idx="${i}"]`);
+          const tName = sel ? sel.value : '';
+          if (!posItem || !tName) {
+            if (global.showAppToast) global.showAppToast('Vui lòng chọn 1 giáo viên trước khi xem TKB.');
+            return;
+          }
+          const tObj = catalogMap.get(tName) || enabled.find((x) => x.name === tName);
+          if (tObj) openTeacherTkbPreviewModal(tObj, posItem.slot);
+        });
+      });
     };
 
     renderRows();

@@ -3005,10 +3005,17 @@
           const extraLine = extraParts.length
             ? `<div class="thc-tmr-line is-extra">${escapeHtml(extraParts.join(' • '))}</div>`
             : '';
-          tomorrowPrepHtml = `
+          const tmrShortSum = [
+            tmr.dayAbsences.length ? `${tmr.dayAbsences.length} nghỉ` : '',
+            tmr.dayChanges.length ? `${tmr.dayChanges.length} thay` : '',
+            tmr.dayExams.length ? `${tmr.dayExams.length} buổi thi` : ''
+          ].filter(Boolean).join(' • ');
+          tomorrowPrepHtml = global.__thcTmrExpanded
+            ? `
             <div class="thc-card thc-tmr-box" id="thcTomorrowPrepBox">
               <div class="thc-sec-head is-tomorrow">
-                <span class="thc-sec-title">🌅 Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
+                <span class="thc-sec-title">Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})</span>
+                <button type="button" class="thc-wkcheck-collapse-btn" id="btnThcTmrToggle">Thu gọn ▴</button>
               </div>
               <div class="thc-sec-body">
                 <div class="thc-tmr-lines">
@@ -3019,11 +3026,19 @@
                   ${extraLine}
                 </div>
                 <div class="thc-tmr-actions">
-                  <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">📅 Lịch cá nhân</button>
-                  ${tmr.dayChanges.length ? `<button type="button" class="thc-tmr-btn is-remind" id="btnThcTmrRemindSub">📤 Nhắc dạy thay</button>` : ''}
-                  <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">📰 Bản tin mai ›</button>
+                  <button type="button" class="thc-tmr-btn is-sched" id="btnThcTmrMySched">Lịch cá nhân</button>
+                  ${tmr.dayChanges.length ? `<button type="button" class="thc-tmr-btn is-remind" id="btnThcTmrRemindSub">Nhắc dạy thay</button>` : ''}
+                  <button type="button" class="thc-tmr-btn is-bul" id="btnThcTmrBulletin">Bản tin mai ›</button>
                 </div>
               </div>
+            </div>
+          `
+            : `
+            <div class="thc-card thc-tmr-box is-collapsed" id="thcTomorrowPrepBox">
+              <button type="button" class="thc-wkcheck-bar" id="btnThcTmrToggle">
+                <span class="thc-wkcheck-bar-left">Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})${tmrShortSum ? ` <strong>• ${escapeHtml(tmrShortSum)}</strong>` : ''}</span>
+                <span class="thc-wkcheck-bar-right">Mở ▾</span>
+              </button>
             </div>
           `;
         }
@@ -3365,13 +3380,9 @@
         </button>`
       : '';
 
-    const footMetaHtml = `
-      <div class="thc-foot-meta">${counts.classes} lớp • ${counts.teachers} GV • ${obsCount} lượt dự giờ • ${subCount} phương án dạy thay</div>
-    `;
-
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${pendingSummaryBarHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}${footMetaHtml}`;
+      : `${schoolSearchHtml}${pendingSummaryBarHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -3403,6 +3414,13 @@
         } else {
           document.getElementById('btnGlobalQuickSearch')?.click();
         }
+      });
+    }
+    const tmrToggleBtn = card.querySelector('#btnThcTmrToggle');
+    if (tmrToggleBtn) {
+      tmrToggleBtn.addEventListener('click', () => {
+        global.__thcTmrExpanded = !global.__thcTmrExpanded;
+        renderHomeCard();
       });
     }
     const tmrBulBtn = card.querySelector('#btnThcTmrBulletin');
