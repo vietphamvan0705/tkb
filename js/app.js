@@ -6789,6 +6789,28 @@
     }
   }
 
+  const OVERLAY_VIEW_MODE_KEY = 'tkb_overlay_view_mode_v1';
+  const WEB_PUSH_MODE_KEY = 'tkb_web_push_mode_v1';
+  function getOverlayDisplayConfig() {
+    const def = { mode: 'full_tagged', swapSession: true, swapPeriod: true, sub: true, makeup: true, hideTags: false };
+    try {
+      const raw = localStorage.getItem(OVERLAY_VIEW_MODE_KEY);
+      if (!raw) return def;
+      const obj = JSON.parse(raw);
+      return Object.assign(def, obj && typeof obj === 'object' ? obj : {});
+    } catch (_) { return def; }
+  }
+  function saveOverlayDisplayConfig(cfg) {
+    try { localStorage.setItem(OVERLAY_VIEW_MODE_KEY, JSON.stringify(cfg)); } catch (_) {}
+    _subAdjCache = null;
+  }
+  function getWebPushMode() {
+    try { return localStorage.getItem(WEB_PUSH_MODE_KEY) || 'applied_tagged'; } catch (_) { return 'applied_tagged'; }
+  }
+  function saveWebPushMode(mode) {
+    try { localStorage.setItem(WEB_PUSH_MODE_KEY, String(mode || 'applied_tagged')); } catch (_) {}
+  }
+
   let _subAdjCache = null;
   function getSubstituteAdjustedTeacherCells(options) {
     try {
@@ -6797,13 +6819,22 @@
         const chk = document.getElementById('chkFreeApplySub');
         if (chk && !chk.checked) return null;
       }
+      const useOvFilter = !opts.ignoreOverlayFilter;
+      const ovCfg = useOvFilter ? getOverlayDisplayConfig() : { mode: 'full_tagged', swapSession: true, swapPeriod: true, sub: true, makeup: true, hideTags: false };
+      if (useOvFilter && ovCfg.mode === 'base') return null;
+      const allowSwapSession = !useOvFilter || ovCfg.mode !== 'custom' || ovCfg.swapSession !== false;
+      const allowSwapPeriod = !useOvFilter || ovCfg.mode !== 'custom' || ovCfg.swapPeriod !== false;
+      const allowSub = !useOvFilter || ovCfg.mode !== 'custom' || ovCfg.sub !== false;
+      const allowMakeup = !useOvFilter || ovCfg.mode !== 'custom' || ovCfg.makeup !== false;
+      const hideChangeTags = useOvFilter && (ovCfg.mode === 'full_clean' || (ovCfg.mode === 'custom' && !!ovCfg.hideTags));
       if (!state.gridSpec || !Array.isArray(state.classesList) || !state.classesList.length) return null;
       const rawStore = localStorage.getItem('tkb_tool_schedules_v2') || '';
       const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1') || '';
       const rawWebLeave = localStorage.getItem('tkb_web_leave_cache_v1') || '';
       const rawSubLogApplied = localStorage.getItem('tkb_sub_log_applied_v1') || '';
       if (!rawStore && !rawWebLeave && !rawSubLogApplied) return null;
-      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${state.settings.effectiveDate || ''}|${rawStore.length}|${rawDrafts.length}|${rawWebLeave.length}|${rawSubLogApplied.length}`;
+      const ovSig = useOvFilter ? `${ovCfg.mode}:${allowSwapSession?1:0}${allowSwapPeriod?1:0}${allowSub?1:0}${allowMakeup?1:0}${hideChangeTags?1:0}` : 'ALL';
+      const cacheKey = `${state.activeSessionId || ''}|${state.classesList.length}|${state.settings.effectiveDate || ''}|${rawStore.length}|${rawDrafts.length}|${rawWebLeave.length}|${rawSubLogApplied.length}|${ovSig}`;
       const nowMs = Date.now();
       if (_subAdjCache && _subAdjCache.key === cacheKey && _subAdjCache.rawStore === rawStore && _subAdjCache.rawDrafts === rawDrafts && _subAdjCache.rawWebLeave === rawWebLeave && _subAdjCache.rawSubLogApplied === rawSubLogApplied && (nowMs - _subAdjCache.ts) < 1500) {
         const cachedRes = _subAdjCache.result;
@@ -7032,6 +7063,7 @@
         const action = p && p.action ? p.action : null;
         if (!action || !action.type) return;
         if (action.type === 'sub') {
+          if (!allowSub) return;
           const hit = records.find((x) => matchCls(x, action.className) && x.day === action.day && x.session === action.session && x.period === Number(action.period));
           if (hit) {
             const dI = dayKeyToIdx.get(action.day);
@@ -7049,6 +7081,7 @@
               : (prevTeachers.length ? `Thay ${prevTeachers.join(', ')}` : 'Dạy thay');
           }
         } else if (action.type === 'add') {
+          if (!allowMakeup) return;
           const pNum = Number(action.period);
           const toT = resolveTeacherName(action.toTeacher || action.teacher);
           if (action.className && action.day && action.session && pNum > 0 && toT) {
@@ -7075,6 +7108,7 @@
             }
           }
         } else if (action.type === 'ontn') {
+          if (!allowSub) return;
           const dI = dayKeyToIdx.get(action.day);
           const sI = sessLblToIdx.get(action.session);
           const rI = Number(action.period) - 1;
@@ -7096,6 +7130,7 @@
             tHit.changeNote = prevT.length ? `Thay ${prevT.join(', ')}` : 'Dạy thay ÔnTN';
           }
         } else if (action.type === 'swap' && action.a && action.b) {
+          if (!allowSwapPeriod) return;
           const a = records.find((x) => matchCls(x, action.className) && x.day === action.a.day && x.session === action.a.session && x.period === Number(action.a.period));
           const b = records.find((x) => matchCls(x, action.className) && x.day === action.b.day && x.session === action.b.session && x.period === Number(action.b.period));
           if (a && b) {
@@ -7111,6 +7146,7 @@
             b.changeTag = 'Đổi giờ'; b.changeNote = 'Chuyển tiết';
           }
         } else if (action.type === 'swapSession' && action.a && action.b) {
+          if (!allowSwapSession) return;
           const filterCls = Array.isArray(action.classes) && action.classes.length ? new Set(action.classes.map(normalizeClsKey)) : null;
           records.forEach((x) => {
             if (filterCls && !filterCls.has(x.classKey) && !filterCls.has(normalizeClsKey(x.origClassName))) return;
@@ -7125,6 +7161,7 @@
             }
           });
         } else if (action.type === 'swapPeriod' && action.a && action.b) {
+          if (!allowSwapPeriod) return;
           const filterCls = Array.isArray(action.classes) && action.classes.length ? new Set(action.classes.map(normalizeClsKey)) : null;
           const pA = Number(action.a.period);
           const pB = Number(action.b.period);
@@ -7145,7 +7182,7 @@
 
       // Hợp nhất các tiết đã duyệt & áp lên TKB từ Sổ Dạy thay (SubLogPortal) khớp đúng tuần áp dụng
       let subLogAppliedCount = 0;
-      if (rawSubLogApplied) {
+      if (rawSubLogApplied && allowSub) {
         try {
           const slArr = JSON.parse(rawSubLogApplied);
           const targetWeekIso2 = getDefaultAuditLeaveWeekIso();
@@ -7235,8 +7272,8 @@
             subject: rec.subject,
             teachers: rec.teachers.slice(),
             room: rec.room || '',
-            changeTag: rec.changeTag || '',
-            changeNote: rec.changeNote || ''
+            changeTag: hideChangeTags ? '' : (rec.changeTag || ''),
+            changeNote: hideChangeTags ? '' : (rec.changeNote || '')
           });
         }
         rec.teachers.forEach((tName) => {
@@ -7245,7 +7282,7 @@
           grid[sIdx][rIdx][dIdx].push({
             subject: rec.subject,
             students: [rec.origClassName || rec.className],
-            changeTag: rec.changeTag || ''
+            changeTag: hideChangeTags ? '' : (rec.changeTag || '')
           });
           placedCount++;
         });
@@ -17182,18 +17219,73 @@
     const badge = document.getElementById('quickApplySubBadge');
     const wrap = document.getElementById('quickApplySubWrap');
     const on = isTab2ApplySubOverlayOn();
-    if (chk) chk.checked = on;
-    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+    const ovCfg = getOverlayDisplayConfig();
+    if (chk) chk.checked = on && ovCfg.mode !== 'base';
+    const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true, ignoreOverlayFilter: true });
     const planCnt = (adjInfo && adjInfo.planCount) ? adjInfo.planCount : 0;
+    const modeShort = ovCfg.mode === 'base' ? ' • Gốc' : (ovCfg.mode === 'full_clean' ? ' • Sạch' : (ovCfg.mode === 'custom' ? ' • Tùy chọn' : ''));
     if (badge) {
-      badge.textContent = planCnt > 0 ? (on ? `(+${planCnt})` : `(${planCnt})`) : '';
+      badge.textContent = planCnt > 0 ? (on ? `(+${planCnt}${modeShort})` : `(${planCnt})`) : modeShort;
     }
     if (wrap) {
-      wrap.style.background = (on && planCnt > 0) ? '#e0f2fe' : '#f8fafc';
-      wrap.style.borderColor = (on && planCnt > 0) ? '#38bdf8' : '#cbd5e1';
-      wrap.style.color = (on && planCnt > 0) ? '#0369a1' : '#475569';
+      wrap.style.background = (on && planCnt > 0 && ovCfg.mode !== 'base') ? '#e0f2fe' : '#f8fafc';
+      wrap.style.borderColor = (on && planCnt > 0 && ovCfg.mode !== 'base') ? '#38bdf8' : '#cbd5e1';
+      wrap.style.color = (on && planCnt > 0 && ovCfg.mode !== 'base') ? '#0369a1' : '#475569';
     }
   }
+
+  function initOverlayDisplayModeModal() {
+    const btnOpen = document.getElementById('btnOverlayDisplayMode');
+    const modal = document.getElementById('modalOverlayDisplayMode');
+    if (!btnOpen || !modal || btnOpen.dataset.wired) return;
+    btnOpen.dataset.wired = '1';
+    const customBox = document.getElementById('ovCustomBox');
+    const syncCustomVis = () => {
+      const sel = modal.querySelector('input[name="ovViewMode"]:checked');
+      if (customBox) customBox.style.display = (sel && sel.value === 'custom') ? 'grid' : 'none';
+    };
+    const openModal = () => {
+      const cfg = getOverlayDisplayConfig();
+      const wpMode = getWebPushMode();
+      modal.querySelectorAll('input[name="ovViewMode"]').forEach((r) => { r.checked = r.value === cfg.mode; });
+      modal.querySelectorAll('input[name="ovWebPushMode"]').forEach((r) => { r.checked = r.value === wpMode; });
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+      setChk('ovChkSwapSession', cfg.swapSession !== false);
+      setChk('ovChkSwapPeriod', cfg.swapPeriod !== false);
+      setChk('ovChkSub', cfg.sub !== false);
+      setChk('ovChkMakeup', cfg.makeup !== false);
+      setChk('ovChkHideTags', !!cfg.hideTags);
+      syncCustomVis();
+      modal.style.display = 'flex';
+    };
+    const closeModal = () => { modal.style.display = 'none'; };
+    btnOpen.addEventListener('click', openModal);
+    document.getElementById('btnCloseOverlayDisplayMode')?.addEventListener('click', closeModal);
+    document.getElementById('btnCancelOverlayDisplayMode')?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
+    modal.querySelectorAll('input[name="ovViewMode"]').forEach((r) => r.addEventListener('change', syncCustomVis));
+    document.getElementById('btnSaveOverlayDisplayMode')?.addEventListener('click', () => {
+      const vm = (modal.querySelector('input[name="ovViewMode"]:checked') || {}).value || 'full_tagged';
+      const wpm = (modal.querySelector('input[name="ovWebPushMode"]:checked') || {}).value || 'applied_tagged';
+      const getChk = (id) => { const el = document.getElementById(id); return el ? !!el.checked : true; };
+      saveOverlayDisplayConfig({
+        mode: vm,
+        swapSession: getChk('ovChkSwapSession'),
+        swapPeriod: getChk('ovChkSwapPeriod'),
+        sub: getChk('ovChkSub'),
+        makeup: getChk('ovChkMakeup'),
+        hideTags: vm === 'full_clean' ? true : (vm === 'custom' ? getChk('ovChkHideTags') : false)
+      });
+      saveWebPushMode(wpm);
+      setTab2ApplySubOverlayOn(vm !== 'base');
+      syncQuickApplySubToggleUI();
+      if (typeof renderPreview === 'function') renderPreview();
+      if (typeof renderEntitySidebar === 'function') renderEntitySidebar();
+      closeModal();
+      if (typeof showAppToast === 'function') showAppToast('✓ Đã lưu chế độ hiển thị & đẩy TKB lên Web!');
+    });
+  }
+  setTimeout(initOverlayDisplayModeModal, 300);
 
   function applySubstituteOverlayToTimetable(entityTimetable, renderOpts) {
     if (!entityTimetable || !Array.isArray(entityTimetable.cells)) return entityTimetable;

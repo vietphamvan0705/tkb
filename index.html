@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=739" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=739" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=739" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=739" />
-  <link rel="stylesheet" href="styles.css?v=739" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=739" />
+  <link rel="manifest" href="manifest.json?v=742" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=742" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=742" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=742" />
+  <link rel="stylesheet" href="styles.css?v=742" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=742" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=739" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=742" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.739 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.742 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -239,7 +239,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=739" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=742" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1405,10 +1405,13 @@
             <input type="checkbox" id="chkQuickHideVirtual" checked style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
           </label>
 
-          <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none; white-space: nowrap;">
-            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🔄 Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 10.5px; font-weight: 700; color: #0284c7;"></span></span>
-            <input type="checkbox" id="chkQuickApplySubOverlay" checked style="accent-color: #0284c7; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
-          </label>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none; white-space: nowrap;">
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🔄 Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 10.5px; font-weight: 700; color: #0284c7;"></span></span>
+              <input type="checkbox" id="chkQuickApplySubOverlay" checked style="accent-color: #0284c7; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
+            </label>
+            <button type="button" id="btnOverlayDisplayMode" title="Chọn chế độ hiển thị Đổi buổi / Đổi tiết / Dạy thay / Học bù &amp; chế độ đẩy lên Web" style="flex-shrink: 0; padding: 5px 7px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.2;">⚙️</button>
+          </div>
 
           <button type="button" class="btn btn-sm btn-soft" id="btnViewVirtualLocations" style="display: none; border-color: #cbd5e1; background: #f8fafc; color: #334155;" title="Xem bảng liệt kê chi tiết các tiết ảo đang nằm ở Thứ, Buổi, Tiết, Lớp, GV nào">
             🔍 Xem vị trí tiết ảo (<span id="virtualLocCountBadge">0</span>)
@@ -3026,27 +3029,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=739"></script>
-  <script src="js/sample-fet.js?v=739"></script>
-  <script src="js/canvas-renderer.js?v=739"></script>
-  <script src="js/zip-exporter.js?v=739"></script>
-  <script src="js/docx-helper.js?v=739"></script>
-  <script src="js/xlsx-helper.js?v=739"></script>
-  <script src="js/excel-tkb-importer.js?v=739"></script>
-  <script src="js/session-store.js?v=739"></script>
-  <script src="js/sender-assistant.js?v=739"></script>
-  <script src="js/tkb-bridge.js?v=739"></script>
-  <script src="js/to-chuyen-mon.js?v=739"></script>
-  <script src="js/proctoring.js?v=739"></script>
-  <script src="js/tkb-editor-fet.js?v=739"></script>
-  <script src="js/cloud-sync.js?v=739"></script>
-  <script src="js/monthly-report.js?v=739"></script>
-  <script src="js/sub-log-portal.js?v=739"></script>
-  <script src="js/today-summary.js?v=739"></script>
-  <script src="js/two-way-sync.js?v=739"></script>
-  <script src="js/proc-mobile-view.js?v=739"></script>
-  <script src="js/mobile-pwa.js?v=739"></script>
-  <script src="js/app.js?v=739"></script>
+  <script src="js/fet-parser.js?v=742"></script>
+  <script src="js/sample-fet.js?v=742"></script>
+  <script src="js/canvas-renderer.js?v=742"></script>
+  <script src="js/zip-exporter.js?v=742"></script>
+  <script src="js/docx-helper.js?v=742"></script>
+  <script src="js/xlsx-helper.js?v=742"></script>
+  <script src="js/excel-tkb-importer.js?v=742"></script>
+  <script src="js/session-store.js?v=742"></script>
+  <script src="js/sender-assistant.js?v=742"></script>
+  <script src="js/tkb-bridge.js?v=742"></script>
+  <script src="js/to-chuyen-mon.js?v=742"></script>
+  <script src="js/proctoring.js?v=742"></script>
+  <script src="js/tkb-editor-fet.js?v=742"></script>
+  <script src="js/cloud-sync.js?v=742"></script>
+  <script src="js/monthly-report.js?v=742"></script>
+  <script src="js/sub-log-portal.js?v=742"></script>
+  <script src="js/today-summary.js?v=742"></script>
+  <script src="js/two-way-sync.js?v=742"></script>
+  <script src="js/proc-mobile-view.js?v=742"></script>
+  <script src="js/mobile-pwa.js?v=742"></script>
+  <script src="js/app.js?v=742"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
@@ -3133,5 +3136,47 @@
       }
     })();
   </script>
+  <!-- Modal chọn chế độ hiển thị tác động TKB & chế độ đẩy lên Web -->
+  <div id="modalOverlayDisplayMode" style="display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 14px;">
+    <div style="background: #ffffff; border-radius: 14px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); overflow: hidden; border: 1px solid #cbd5e1;">
+      <div style="background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #ffffff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+        <strong style="font-size: 14px; font-weight: 700;">⚙️ Chế độ hiển thị &amp; đẩy lên Web</strong>
+        <button type="button" id="btnCloseOverlayDisplayMode" style="background: rgba(255,255,255,0.2); border: 0; color: #fff; border-radius: 7px; width: 28px; height: 28px; font-size: 15px; font-weight: 700; cursor: pointer;">✕</button>
+      </div>
+      <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: #0f172a;">
+        <div>
+          <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">1. Chế độ Xem &amp; Xuất TKB (ảnh / PDF / Excel / Zalo)</div>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer;"><input type="radio" name="ovViewMode" value="full_tagged" /> <span><strong>Đầy đủ (có nhãn)</strong> — hiện [Đổi buổi], [Đổi giờ], [Thay], [Bù]</span></label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer;"><input type="radio" name="ovViewMode" value="full_clean" /> <span><strong>Đầy đủ (sạch, bỏ nhãn)</strong> — áp thay đổi nhưng ẩn chữ nhãn</span></label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer;"><input type="radio" name="ovViewMode" value="base" /> <span><strong>Chỉ TKB gốc</strong> — không ghép bất kỳ thay đổi nào</span></label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: pointer;"><input type="radio" name="ovViewMode" value="custom" /> <span><strong>Tùy chọn từng loại</strong></span></label>
+          </div>
+          <div id="ovCustomBox" style="display: none; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12.5px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" id="ovChkSwapSession" /> Đổi buổi</label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" id="ovChkSwapPeriod" /> Đổi giờ / tiết</label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" id="ovChkSub" /> Dạy thay / Nghỉ</label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" id="ovChkMakeup" /> Học bù / Dạy bù</label>
+            <label style="grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; cursor: pointer; padding-top: 4px; border-top: 1px dashed #93c5fd;"><input type="checkbox" id="ovChkHideTags" /> Ẩn nhãn [Đổi buổi] / [Bù] / [Thay]</label>
+          </div>
+        </div>
+        <div style="border-top: 1px solid #e2e8f0; padding-top: 10px;">
+          <div style="font-weight: 700; color: #0f766e; margin-bottom: 6px;">2. Chế độ đẩy TKB lên Web (Sổ Dạy thay / GV xem)</div>
+          <div style="display: flex; flex-direction: column; gap: 5px;">
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f0fdfa; border: 1px solid #ccfbf1; cursor: pointer;"><input type="radio" name="ovWebPushMode" value="applied_tagged" /> <span><strong>Đã áp thay đổi + kèm nhãn</strong> (mặc định)</span></label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f0fdfa; border: 1px solid #ccfbf1; cursor: pointer;"><input type="radio" name="ovWebPushMode" value="applied_clean" /> <span><strong>Đã áp thay đổi (sạch, bỏ nhãn)</strong></span></label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #f0fdfa; border: 1px solid #ccfbf1; cursor: pointer;"><input type="radio" name="ovWebPushMode" value="base" /> <span><strong>Chỉ đẩy TKB gốc</strong></span></label>
+          </div>
+        </div>
+        <div style="font-size: 11.5px; color: #64748b; line-height: 1.4;">
+          Lưu ý: Chỉ ảnh hưởng hiển thị, xuất file và đẩy Web. <strong>Coi thi &amp; Dự giờ</strong> luôn tính đầy đủ lịch thực tế để tránh xếp trùng.
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px;">
+          <button type="button" id="btnCancelOverlayDisplayMode" class="btn btn-sm btn-soft">Hủy</button>
+          <button type="button" id="btnSaveOverlayDisplayMode" class="btn btn-sm btn-primary">✓ Lưu &amp; Áp dụng</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

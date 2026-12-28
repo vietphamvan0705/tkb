@@ -1288,9 +1288,12 @@
     } catch (_) {}
 
     // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết) từ substitute.html
+    const webPushMode = (() => {
+      try { return localStorage.getItem('tkb_web_push_mode_v1') || 'applied_tagged'; } catch (_) { return 'applied_tagged'; }
+    })();
     let appliedStructCount = 0;
     let matchedScheduleName = '';
-    try {
+    if (webPushMode !== 'base') try {
       const rawSubStore = localStorage.getItem(SUB_STORE_KEY);
       const subStore = rawSubStore ? JSON.parse(rawSubStore) : null;
       const itemsMap = (subStore && subStore.items && typeof subStore.items === 'object') ? subStore.items : {};
@@ -1357,6 +1360,12 @@
             return '';
           };
           structActions.forEach((act) => {
+            const tagOn = webPushMode === 'applied_tagged';
+            const addTag = (subj, tg) => {
+              const s = String(subj || '').trim();
+              if (!tagOn || !tg || s.includes(`[${tg}]`)) return s;
+              return s ? `${s} [${tg}]` : `[${tg}]`;
+            };
             if (act.type === 'swapSession' && act.a && act.b) {
               const dA = toDow(act.a.day), sA = toSc(act.a.session);
               const dB = toDow(act.b.day), sB = toSc(act.b.session);
@@ -1365,8 +1374,8 @@
               let touched = 0;
               allItems.forEach((it) => {
                 if (clsSet && !clsSet.has(it.cls)) return;
-                if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; touched++; }
-                else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; touched++; }
+                if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; it.subj = addTag(it.subj, 'Đổi buổi'); touched++; }
+                else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; it.subj = addTag(it.subj, 'Đổi buổi'); touched++; }
               });
               if (touched > 0) appliedStructCount++;
             } else if (act.type === 'swapPeriod' && act.a && act.b) {
@@ -1377,8 +1386,8 @@
               let touched = 0;
               allItems.forEach((it) => {
                 if (clsSet && !clsSet.has(it.cls)) return;
-                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; touched++; }
-                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; touched++; }
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; it.subj = addTag(it.subj, 'Đổi tiết'); touched++; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; it.subj = addTag(it.subj, 'Đổi tiết'); touched++; }
               });
               if (touched > 0) appliedStructCount++;
             } else if (act.type === 'swap' && act.a && act.b && act.className) {
@@ -1389,8 +1398,8 @@
               let touched = 0;
               allItems.forEach((it) => {
                 if (it.cls !== cU) return;
-                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; touched++; }
-                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; touched++; }
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; it.subj = addTag(it.subj, 'Đổi giờ'); touched++; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; it.subj = addTag(it.subj, 'Đổi giờ'); touched++; }
               });
               if (touched > 0) appliedStructCount++;
             } else if (act.type === 'clear' && act.className) {
@@ -1407,7 +1416,7 @@
               const dN = toDow(act.day), sN = toSc(act.session), pN = Number(act.period);
               const tName = resolveFullTea(act.toTeacher || act.teacher);
               if (dN && pN && tName) {
-                allItems.push({ teacher: tName, dow: dN, sess: sN, period: pN, cls: cU, subj: String(act.subject || '') });
+                allItems.push({ teacher: tName, dow: dN, sess: sN, period: pN, cls: cU, subj: addTag(String(act.subject || ''), 'Bù') });
                 appliedStructCount++;
               }
             } else if (act.type === 'edit' && act.className) {

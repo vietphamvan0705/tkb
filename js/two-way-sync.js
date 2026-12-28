@@ -50,22 +50,47 @@
     return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
+  function normDayToken(day) {
+    const s = String(day || '').trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+      .replace(/^thu\s*/, '').trim();
+    const map = { hai: '2', '2': '2', t2: '2', ba: '3', '3': '3', t3: '3', tu: '4', '4': '4', t4: '4', nam: '5', '5': '5', t5: '5', sau: '6', '6': '6', t6: '6', bay: '7', '7': '7', t7: '7' };
+    return map[s] || s;
+  }
+
+  function addCanonPair(map, a, b) {
+    const aNorm = normTeacherStr(a);
+    const bNorm = normTeacherStr(b);
+    if (!aNorm || !bNorm) return;
+    const canon = bNorm.length >= aNorm.length ? bNorm : aNorm;
+    map.set(aNorm, map.get(canon) || canon);
+    map.set(bNorm, map.get(canon) || canon);
+  }
+
   function buildTeacherCanonMap(store) {
     const map = new Map();
-    if (!store || !store.items) return map;
-    Object.keys(store.items).forEach((k) => {
-      const sch = store.items[k];
-      const tn = (sch && sch.teacherNames && typeof sch.teacherNames === 'object') ? sch.teacherNames : null;
-      if (!tn) return;
-      Object.keys(tn).forEach((shortK) => {
-        const sNorm = normTeacherStr(shortK);
-        const fNorm = normTeacherStr(tn[shortK] || shortK);
-        if (sNorm && fNorm) {
-          map.set(sNorm, fNorm);
-          map.set(fNorm, fNorm);
-        }
+    if (store && store.items) {
+      Object.keys(store.items).forEach((k) => {
+        const sch = store.items[k];
+        if (!sch) return;
+        const dirs = [sch.teacherNames, sch.teacherFullNames];
+        dirs.forEach((tn) => {
+          if (!tn || typeof tn !== 'object') return;
+          Object.keys(tn).forEach((shortK) => {
+            addCanonPair(map, shortK, tn[shortK] || shortK);
+          });
+        });
       });
-    });
+    }
+    try {
+      const bridge = global.__TKB_APP_BRIDGE__;
+      const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+      const tList = (appSt && Array.isArray(appSt.teachersList)) ? appSt.teachersList : [];
+      tList.forEach((t) => {
+        if (!t) return;
+        addCanonPair(map, t.name, t.displayName || t.name);
+      });
+    } catch (_) {}
     return map;
   }
 
@@ -78,8 +103,8 @@
 
   function makeSubSlotKey(weekNum, className, day, session, period, toTeacher, canonMap) {
     const wk = Number(weekNum) || 0;
-    const cls = String(className || '').trim().toUpperCase();
-    const d = String(day || '').trim().toUpperCase();
+    const cls = String(className || '').trim().toUpperCase().replace(/\s+/g, '');
+    const d = normDayToken(day);
     const s = String(session || '').trim().toLowerCase().includes('chi') ? 'C' : 'S';
     const p = Number(period) || 0;
     const t = canonicalTeacherKey(toTeacher, canonMap);
@@ -391,21 +416,26 @@
       const bySyncId = new Map();
       const bySubSlot = new Map();
       const teacherCanonMap = buildTeacherCanonMap(store);
-      activeVer.plan.forEach((p, idx) => {
-        const sid = p && p.meta && (p.meta.syncId || p.meta.sourceId);
-        if (sid) bySyncId.set(String(sid), { p, idx });
-        if (p && p.action && (p.action.type === 'sub' || p.action.type === 'edit')) {
-          const sk = makeSubSlotKey(
-            inferWeekNum(act, activeVer, p.meta, cachedWeekRanges),
-            p.action.className || (p.meta && p.meta.className),
-            p.action.day || (p.meta && p.meta.day),
-            p.action.session || (p.meta && p.meta.session),
-            p.action.period || (p.meta && p.meta.period),
-            p.action.toTeacher || (p.meta && p.meta.toTeacher),
-            teacherCanonMap
-          );
-          if (sk) bySubSlot.set(sk, { p, idx });
-        }
+      // Quét TẤT CẢ các đợt (versions) của bộ TKB đang mở để chống lặp xuyên đợt
+      const allVers = (act && Array.isArray(act.versions)) ? act.versions : [activeVer];
+      allVers.forEach((v) => {
+        if (!v || !Array.isArray(v.plan)) return;
+        v.plan.forEach((p, idx) => {
+          const sid = p && p.meta && (p.meta.syncId || p.meta.sourceId);
+          if (sid) bySyncId.set(String(sid), { v, p, idx });
+          if (p && p.action && (p.action.type === 'sub' || p.action.type === 'edit')) {
+            const sk = makeSubSlotKey(
+              inferWeekNum(act, v, p.meta, cachedWeekRanges),
+              p.action.className || (p.meta && p.meta.className),
+              p.action.day || (p.meta && p.meta.day),
+              p.action.session || (p.meta && p.meta.session),
+              p.action.period || (p.meta && p.meta.period),
+              p.action.toTeacher || (p.meta && p.meta.toTeacher),
+              teacherCanonMap
+            );
+            if (sk) bySubSlot.set(sk, { v, p, idx });
+          }
+        });
       });
 
       let applied = 0;
@@ -429,8 +459,8 @@
             } else {
               const converted = syncItemToPlanEntry(it);
               if (converted) {
-                activeVer.plan[existing.idx] = converted;
-                bySyncId.set(sid, { p: converted, idx: existing.idx });
+                existing.v.plan[existing.idx] = converted;
+                bySyncId.set(sid, { v: existing.v, p: converted, idx: existing.idx });
                 applied++;
               }
             }
@@ -439,21 +469,24 @@
           const sk = (it.kind === 'sub' || it.kind === 'edit')
             ? makeSubSlotKey(itemWeek || activeWeekNum, it.className, it.day || (it.a && it.a.day), it.session || (it.a && it.a.session), it.period || (it.a && it.a.period), it.toTeacher, teacherCanonMap)
             : '';
-          if (sk && bySubSlot.has(sk)) return; // Already have this exact substitute slot under another syncId
+          if (sk && bySubSlot.has(sk)) return; // Đã tồn tại ở 1 đợt khác (khớp tên ngắn/dài chuẩn)
           const converted = syncItemToPlanEntry(it);
           if (converted) {
             activeVer.plan.push(converted);
-            bySyncId.set(sid, { p: converted, idx: activeVer.plan.length - 1 });
-            if (sk) bySubSlot.set(sk, { p: converted, idx: activeVer.plan.length - 1 });
+            bySyncId.set(sid, { v: activeVer, p: converted, idx: activeVer.plan.length - 1 });
+            if (sk) bySubSlot.set(sk, { v: activeVer, p: converted, idx: activeVer.plan.length - 1 });
             applied++;
           }
         }
       });
 
       if (toRemove.size > 0) {
-        activeVer.plan = activeVer.plan.filter((p) => {
-          const sid = p && p.meta && (p.meta.syncId || p.meta.sourceId);
-          return !(sid && toRemove.has(String(sid)));
+        allVers.forEach((v) => {
+          if (!v || !Array.isArray(v.plan)) return;
+          v.plan = v.plan.filter((p) => {
+            const sid = p && p.meta && (p.meta.syncId || p.meta.sourceId);
+            return !(sid && toRemove.has(String(sid)));
+          });
         });
       }
 

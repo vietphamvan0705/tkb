@@ -635,7 +635,7 @@
     if (_procSubAdjCacheAt > 0 && (now - _procSubAdjCacheAt) < 250 && _procSubAdjCacheSess === activeSessId) {
       return _procSubAdjCache;
     }
-    _procSubAdjCache = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true, ignoreProctoringAbsences: true });
+    _procSubAdjCache = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true, ignoreProctoringAbsences: true, ignoreOverlayFilter: true });
     _procSubAdjCacheAt = now;
     _procSubAdjCacheSess = activeSessId;
     return _procSubAdjCache;
