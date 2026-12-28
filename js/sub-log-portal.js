@@ -238,6 +238,30 @@
     return String(dispName || rawName || '').trim();
   }
 
+  function stripSubjDisplayTag(s) {
+    return String(s || '').replace(/\s*\[\s*(?:đổi\s*buổi|đổi\s*tiết|đổi\s*giờ|bù|thay|dạy\s*thay)\s*\]\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function normSubjForCompare(s) {
+    const k = stripVi(stripSubjDisplayTag(s)).replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    const aliases = {
+      cnghe: 'cong nghe', cn: 'cong nghe', 'cong nghe': 'cong nghe',
+      li: 'vat li', ly: 'vat li', 'vat ly': 'vat li', 'vat li': 'vat li',
+      hoa: 'hoa hoc', 'hoa hoc': 'hoa hoc',
+      sinh: 'sinh hoc', 'sinh hoc': 'sinh hoc',
+      su: 'lich su', 'lich su': 'lich su',
+      dia: 'dia li', 'dia ly': 'dia li', 'dia li': 'dia li',
+      anh: 'tieng anh', ta: 'tieng anh', 't anh': 'tieng anh', 'tieng anh': 'tieng anh',
+      van: 'ngu van', 'ngu van': 'ngu van',
+      td: 'gdtc', gdtc: 'gdtc', 'the duc': 'gdtc',
+      hdtn: 'hdtn', hdtnhn: 'hdtn',
+      gdcd: 'gdktpl', ktpl: 'gdktpl', gdktpl: 'gdktpl',
+      tin: 'tin hoc', 'tin hoc': 'tin hoc',
+      gdqp: 'gdqpan', qpan: 'gdqpan', gdqpan: 'gdqpan'
+    };
+    return aliases[k] || k;
+  }
+
   function buildSubJournalPlanItem(sch, e) {
     const dayCode = isoToSubDayCode(e.date);
     if (!dayCode) return null;
@@ -249,17 +273,19 @@
     const absShort = resolveSubTeacherName(sch, e.absentTeacher, e.absentDisplay);
     const subShort = e.category === 'absent_only' ? '' : resolveSubTeacherName(sch, e.subTeacher, e.subDisplay);
     const syncId = 'sublog_' + String(e.id || `${e.date}_${session}_${period}_${className}`);
-    const absSubj = String(e.absentSubject || '').trim();
-    const subSubj = String(e.subSubject || '').trim();
+    const absSubj = stripSubjDisplayTag(e.absentSubject || '');
+    const subSubj = stripSubjDisplayTag(e.subSubject || '');
+    const sameSubjDetected = !!(absSubj && subSubj && normSubjForCompare(absSubj) === normSubjForCompare(subSubj));
+    const effCategory = (e.category === 'swap_subject' && sameSubjDetected) ? 'paid_sub' : (e.category || 'paid_sub');
     const timeTxt = `${dayLabel} ${fmtDdMm(e.date)} ${session} T${period}`;
     const noteClean = String(e.note || '').trim();
 
     let kind, text, action;
-    if (e.category === 'absent_only') {
+    if (effCategory === 'absent_only') {
       kind = 'Nghỉ dạy (Sổ Web)';
       text = `Nghỉ dạy (${timeTxt}): Lớp ${className} — ${absShort}${absSubj ? ` (${absSubj})` : ''}${noteClean ? ` • ${noteClean}` : ''}`;
       action = { type: 'clear', day: dayCode, session, period, className };
-    } else if (e.category === 'swap_subject') {
+    } else if (effCategory === 'swap_subject') {
       kind = 'Thay môn (Sổ Web)';
       const useSubj = subSubj || absSubj;
       text = `Thay môn (${timeTxt}): ${subShort}${subSubj ? ` (${subSubj})` : ''} thay ${absShort}${absSubj ? ` (${absSubj})` : ''} lớp ${className}`;
@@ -280,7 +306,7 @@
         subLogId: String(e.id || ''),
         date: e.date,
         weekStart: wkMon,
-        category: e.category || 'paid_sub',
+        category: effCategory,
         kind,
         day: dayLabel,
         session,
@@ -1563,11 +1589,27 @@
     const ensure = (name, disp, dept) => {
       const key = String(name || disp || '').trim();
       if (!key) return null;
+    const lookupDeptFallback = (teaName, dispName) => {
+      const k1 = stripVi(teaName || '');
+      const k2 = stripVi(dispName || '');
+      if (Array.isArray(st.teachers)) {
+        const hit = st.teachers.find((t) => t && t.dept && (stripVi(t.name) === k1 || stripVi(t.displayName) === k1 || (k2 && (stripVi(t.name) === k2 || stripVi(t.displayName) === k2))));
+        if (hit && hit.dept) return String(hit.dept).trim();
+      }
+      try {
+        if (global.ToChuyenMon && typeof global.ToChuyenMon.findStaffForTeacher === 'function') {
+          const sf = global.ToChuyenMon.findStaffForTeacher(teaName, dispName);
+          if (sf && sf.dept) return String(sf.dept).trim();
+        }
+      } catch (_) {}
+      return '';
+    };
+
       if (!map.has(key)) {
         map.set(key, {
           name: key,
           displayName: disp || key,
-          dept: dept || '',
+          dept: dept || lookupDeptFallback(key, disp),
           subPaid: 0,
           subSwap: 0,
           absPaid: 0,
@@ -1576,7 +1618,7 @@
         });
       }
       const r = map.get(key);
-      if (!r.dept && dept) r.dept = dept;
+      if (!r.dept) r.dept = dept || lookupDeptFallback(key, disp) || '';
       return r;
     };
 
@@ -1967,7 +2009,9 @@
           <button type="button" class="sl-wk-jump${st.weekMode === 'week' && wkMon !== mondayIso(todayIso()) ? ' is-other' : ''}" id="btnSlThisWk" title="Bấm để về Tuần này">${esc(shortWkLabel)}</button>
           <button type="button" class="sl-step-btn" id="btnSlNextWk" aria-label="Tuần sau">›</button>
         </div>
-        ${st.weekMode === 'week' ? `<button type="button" class="sl-lock-inline${isLocked ? ' is-locked' : ''}" id="btnSlToggleLock" title="${isLocked ? 'Mở khóa tuần này' : 'Khóa tuần này'}">${isLocked ? 'Mở khóa' : 'Khóa'}</button>` : ''}
+        ${st.weekMode === 'week'
+          ? `<button type="button" class="sl-lock-inline${isLocked ? ' is-locked' : ''}" id="btnSlToggleLock" title="${isLocked ? 'Mở khóa tuần này' : 'Khóa tuần này'}">${isLocked ? 'Mở khóa' : 'Khóa'}</button>`
+          : `<button type="button" class="sl-lock-inline" id="btnSlMultiLock" title="Khóa hoặc mở khóa nhiều tuần cùng lúc">Khóa nhiều</button>`}
         <button type="button" class="sl-pill-btn sl-all-tog${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tổng hợp</button>
         <button type="button" class="sl-pill-btn sl-filt-tog${hasFilterActive ? ' active' : ''}" id="btnSlToggleFilter">Lọc</button>
       </div>
@@ -2165,12 +2209,13 @@
         const res = await callAdminApi({ action: 'subLogAdminLockWeek', weekStart: wkMon, locked: nextLock });
         st.lockedWeeks = res.lockedWeeks || {};
         saveCache();
-        if (global.showAppToast) global.showAppToast(nextLock ? '🔒 Đã khóa chốt sổ tuần này!' : '🔓 Đã mở khóa tuần này!');
+        if (global.showAppToast) global.showAppToast(nextLock ? 'Đã khóa chốt sổ tuần này!' : 'Đã mở khóa tuần này!');
         renderModalBody();
       } catch (err) {
         if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi khóa tuần', 'danger');
       }
     });
+    body.querySelector('#btnSlMultiLock')?.addEventListener('click', () => openMultiLockModal());
     body.querySelector('#btnSlExportWk')?.addEventListener('click', () => {
       const list = getFilteredListEntries();
       const wkSat = addDays(wkMon, 5);
@@ -2392,13 +2437,176 @@
         </div>
         <div class="sl-actions-bar" style="margin-top:8px;">
           <button type="button" class="btn btn-sm btn-primary" id="btnSlSaveCfg">💾 Lưu cài đặt</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlMultiLockCfg" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Khóa / Mở nhiều tuần</button>
           <button type="button" class="btn btn-sm btn-soft" id="btnSlPurgeOld" style="color:#be123c;border-color:#fecdd3;background:#fff1f2;">🧹 Dọn dữ liệu cũ (&gt; 180 ngày)</button>
         </div>
       </div>
     `;
   }
 
+  function openMultiLockModal() {
+    ensureStyles();
+    if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
+    const td = todayIso();
+    const thisMon = mondayIso(td);
+    const lastMon = addDays(thisMon, -7);
+    const curYm = td.slice(0, 7);
+
+    const wkMap = new Map();
+    const addWk = (m) => {
+      if (!m || !/^\d{4}-\d{2}-\d{2}$/.test(m)) return;
+      const mon = mondayIso(m);
+      if (!wkMap.has(mon)) wkMap.set(mon, 0);
+    };
+    for (let i = -8; i <= 4; i++) addWk(addDays(thisMon, i * 7));
+    Object.keys(st.lockedWeeks || {}).forEach((k) => addWk(k));
+    (st.entries || []).forEach((e) => {
+      if (!e || e.status === 'rejected' || !e.date) return;
+      const mon = mondayIso(e.weekStart || e.date);
+      wkMap.set(mon, (wkMap.get(mon) || 0) + 1);
+    });
+
+    const weeks = Array.from(wkMap.keys()).sort((a, b) => b.localeCompare(a));
+    const rowsHtml = weeks.map((mon) => {
+      const sat = addDays(mon, 5);
+      const cnt = wkMap.get(mon) || 0;
+      const locked = !!(st.lockedWeeks && st.lockedWeeks[mon]);
+      const tags = [];
+      if (mon === thisMon) tags.push('Tuần này');
+      else if (mon === lastMon) tags.push('Tuần trước');
+      if (cnt > 0) tags.push(`${cnt} tiết`);
+      const badge = locked
+        ? '<span class="sl-pill is-abs">Đã khóa</span>'
+        : '<span class="sl-pill is-paid">Đang mở</span>';
+      return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid ${locked ? '#fda4af' : '#cbd5e1'};border-radius:9px;background:${locked ? '#fff1f2' : '#ffffff'};cursor:pointer;">`
+        + `<span style="display:flex;align-items:center;gap:8px;min-width:0;">`
+        + `<input type="checkbox" class="sl-mlk-chk" value="${esc(mon)}" style="width:17px;height:17px;flex-shrink:0;" />`
+        + `<span style="min-width:0;">`
+        + `<strong style="display:block;font-size:12.6px;color:#0f172a;">Tuần ${fmtDdMm(mon)} – ${fmtDdMm(sat)}/${sat.slice(0, 4)}</strong>`
+        + (tags.length ? `<span style="font-size:11px;color:#64748b;font-weight:600;">${esc(tags.join(' • '))}</span>` : '')
+        + `</span></span>${badge}</label>`;
+    }).join('');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'sl-backdrop';
+    wrap.style.zIndex = '9950';
+    wrap.innerHTML = `
+      <div class="sl-panel" style="max-width:460px;max-height:86vh;" role="dialog" aria-modal="true" aria-label="Khóa / Mở khóa nhiều tuần">
+        <div class="sl-head">
+          <div>
+            <strong>Khóa / Mở khóa nhiều tuần</strong>
+            <span class="sl-head-sub">Tick chọn các tuần cần chốt sổ hoặc mở lại</span>
+          </div>
+          <div class="sl-head-acts">
+            <button type="button" class="sl-icon-btn" id="btnSlMlkClose" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+        <div class="sl-body" style="gap:7px;">
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+            <button type="button" class="sl-pill-btn" id="btnSlMlkPast" style="font-size:11px;padding:5px 2px;">Tuần cũ</button>
+            <button type="button" class="sl-pill-btn" id="btnSlMlkMon" style="font-size:11px;padding:5px 2px;">Tháng này</button>
+            <button type="button" class="sl-pill-btn" id="btnSlMlkAll" style="font-size:11px;padding:5px 2px;">Chọn hết</button>
+            <button type="button" class="sl-pill-btn" id="btnSlMlkNone" style="font-size:11px;padding:5px 2px;">Bỏ chọn</button>
+          </div>
+          <div id="slMlkList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;padding-right:2px;">${rowsHtml}</div>
+          <div id="slMlkStatus" style="font-size:12px;color:#334155;font-weight:600;text-align:center;">Đã chọn: 0 tuần</div>
+          <div class="sl-actions-bar" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-sm btn-primary" id="btnSlMlkLock" style="background:#be123c;border-color:#be123c;justify-content:center;">Khóa đã chọn</button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnSlMlkUnlock" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;justify-content:center;">Mở khóa đã chọn</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    st.editModalEl = wrap;
+
+    const getChecks = () => Array.from(wrap.querySelectorAll('.sl-mlk-chk'));
+    const updateStatus = () => {
+      const n = getChecks().filter((c) => c.checked).length;
+      const el = wrap.querySelector('#slMlkStatus');
+      if (el) el.textContent = `Đã chọn: ${n} tuần`;
+    };
+    const closeMlk = () => {
+      document.removeEventListener('keydown', onEsc);
+      if (st.editModalEl === wrap) st.editModalEl = null;
+      wrap.remove();
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') closeMlk(); };
+    document.addEventListener('keydown', onEsc);
+    wrap.querySelector('#btnSlMlkClose')?.addEventListener('click', closeMlk);
+    getChecks().forEach((c) => c.addEventListener('change', updateStatus));
+
+    wrap.querySelector('#btnSlMlkPast')?.addEventListener('click', () => {
+      getChecks().forEach((c) => { c.checked = c.value < thisMon; });
+      updateStatus();
+    });
+    wrap.querySelector('#btnSlMlkMon')?.addEventListener('click', () => {
+      getChecks().forEach((c) => {
+        const sat = addDays(c.value, 5);
+        c.checked = c.value.slice(0, 7) === curYm || sat.slice(0, 7) === curYm;
+      });
+      updateStatus();
+    });
+    wrap.querySelector('#btnSlMlkAll')?.addEventListener('click', () => {
+      getChecks().forEach((c) => { c.checked = true; });
+      updateStatus();
+    });
+    wrap.querySelector('#btnSlMlkNone')?.addEventListener('click', () => {
+      getChecks().forEach((c) => { c.checked = false; });
+      updateStatus();
+    });
+
+    const applyBulk = async (targetLock) => {
+      const picked = getChecks().filter((c) => c.checked).map((c) => c.value);
+      if (!picked.length) {
+        if (global.showAppToast) global.showAppToast('Vui lòng tick chọn ít nhất 1 tuần.');
+        return;
+      }
+      const needChange = picked.filter((wk) => Boolean(st.lockedWeeks && st.lockedWeeks[wk]) !== targetLock);
+      if (!needChange.length) {
+        if (global.showAppToast) global.showAppToast(targetLock ? 'Các tuần đã chọn đều đang khóa sẵn.' : 'Các tuần đã chọn đều đang mở sẵn.');
+        return;
+      }
+      const bLock = wrap.querySelector('#btnSlMlkLock');
+      const bUnlock = wrap.querySelector('#btnSlMlkUnlock');
+      if (bLock) bLock.disabled = true;
+      if (bUnlock) bUnlock.disabled = true;
+      const stEl = wrap.querySelector('#slMlkStatus');
+      let done = 0;
+      let errMsg = '';
+      for (let i = 0; i < needChange.length; i++) {
+        const wk = needChange[i];
+        if (stEl) stEl.textContent = `Đang xử lý ${i + 1}/${needChange.length}: tuần ${fmtDdMm(wk)}...`;
+        try {
+          const res = await callAdminApi({ action: 'subLogAdminLockWeek', weekStart: wk, locked: targetLock });
+          st.lockedWeeks = res.lockedWeeks || st.lockedWeeks || {};
+          done++;
+        } catch (err) {
+          errMsg = err.message || String(err);
+        }
+      }
+      saveCache();
+      renderModalBody();
+      if (errMsg && done === 0) {
+        if (bLock) bLock.disabled = false;
+        if (bUnlock) bUnlock.disabled = false;
+        if (stEl) stEl.textContent = `Lỗi: ${errMsg}`;
+        return;
+      }
+      closeMlk();
+      if (global.showAppToast) {
+        global.showAppToast(targetLock
+          ? `Đã khóa ${done}/${needChange.length} tuần!`
+          : `Đã mở khóa ${done}/${needChange.length} tuần!`);
+      }
+    };
+
+    wrap.querySelector('#btnSlMlkLock')?.addEventListener('click', () => applyBulk(true));
+    wrap.querySelector('#btnSlMlkUnlock')?.addEventListener('click', () => applyBulk(false));
+  }
+
   function wireTabSettings(body) {
+    body.querySelector('#btnSlMultiLockCfg')?.addEventListener('click', () => openMultiLockModal());
     const link = buildPublicLink();
     body.querySelector('#btnSlCopyLink')?.addEventListener('click', () => copyText(link, '✅ Đã copy link Dạy thay / Đổi giờ!'));
     body.querySelector('#btnSlCopyInvite')?.addEventListener('click', () => {
@@ -2468,14 +2676,14 @@
           if (!absR.name) return;
           const isClear = act.type === 'clear';
           const subR = isClear ? { name: '', displayName: '' } : matchRoster(act.toTeacher || m.toTeacher || '');
-          const absSubj = String(m.origSubject || m.subject || '').trim();
-          const subSubj = isClear ? '' : String(act.subject || m.subject || absSubj).trim();
-          const cat = isClear ? 'absent_only' : (stripVi(absSubj) && stripVi(subSubj) && stripVi(absSubj) !== stripVi(subSubj) ? 'swap_subject' : 'paid_sub');
+          const absSubj = stripSubjDisplayTag(m.origSubject || m.subject || '');
+          const subSubj = isClear ? '' : stripSubjDisplayTag(act.subject || m.subject || absSubj);
+          const cat = isClear ? 'absent_only' : (absSubj && subSubj && normSubjForCompare(absSubj) !== normSubjForCompare(subSubj) ? 'swap_subject' : 'paid_sub');
           existingKeys.add(sig);
           toPush.push({
             date: dateIso, session, period, className,
-            absentTeacher: absR.name, absentDisplay: absR.displayName || absR.name, absentSubject: absSubj,
-            subTeacher: subR.name, subDisplay: subR.displayName || subR.name, subSubject: subSubj,
+            absentTeacher: absR.name, absentDisplay: absR.displayName || absR.name, absentDept: absR.dept || '', absentSubject: absSubj,
+            subTeacher: subR.name, subDisplay: subR.displayName || subR.name, subDept: subR.dept || '', subSubject: subSubj,
             category: cat, status: 'verified', appliedToTkb: true,
             note: m.note ? `Admin xếp: ${String(m.note).slice(0, 160)}` : 'Admin đã xếp trên phần mềm'
           });

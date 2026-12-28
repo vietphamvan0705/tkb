@@ -555,14 +555,14 @@
       const remoteItems = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.items))
         ? curJson.data.items
         : [];
+      let changed = false;
+      let mutatedLocal = false;
       if (consolidateByWeek(store, cachedWeekRanges, remoteItems)) {
         mutatedLocal = true;
       }
       const merged = new Map();
       remoteItems.forEach((it) => { if (it && it.syncId) merged.set(String(it.syncId), it); });
 
-      let changed = false;
-      let mutatedLocal = false;
       const now = Date.now();
 
       if (store && store.items && typeof store.items === 'object') {
@@ -600,6 +600,50 @@
         });
         pendingTombstones.clear();
       }
+
+      // Khử trùng theo ô tiết (tuần | lớp | thứ | buổi | tiết) trước khi ghi cầu nối:
+      // ưu tiên giữ bản gốc TienDo (sw_*) > AllInOne (aio_*) > Sổ Web (sublog_*), cùng hạng giữ bản mới nhất.
+      const slotWinner = new Map();
+      const itemPriority = (it) => {
+        const sid = String((it && it.syncId) || '');
+        if (sid.startsWith('sw_')) return 3;
+        if (sid.startsWith('sublog_')) return 1;
+        return 2;
+      };
+      const slotDedupeKey = (it) => {
+        if (!it || it.deleted) return '';
+        const kind = String(it.kind || '');
+        if (kind !== 'sub' && kind !== 'edit' && !it.isTab6Sub) return '';
+        const wk = Number(it.weekNum) || 0;
+        const cls = String(it.className || '').trim().toUpperCase().replace(/\s+/g, '');
+        let d = it.day || (it.a && it.a.day) || '';
+        let sess = it.session || (it.a && it.a.session) || '';
+        let per = Number(it.period || (it.a && it.a.period) || 0);
+        if ((!d || !per) && Number(it.slotIdx) >= 0) {
+          const sl = slotIdxToSlot(it.slotIdx);
+          if (sl) { d = d || sl.day; sess = sess || sl.session; per = per || sl.period; }
+        }
+        const dTok = normDayToken(d);
+        const sTok = String(sess || '').toLowerCase().includes('chi') ? 'C' : 'S';
+        if (!wk || !cls || !dTok || !per) return '';
+        return `${wk}|${cls}|${dTok}|${sTok}|${per}`;
+      };
+      Array.from(merged.values()).forEach((it) => {
+        const sk = slotDedupeKey(it);
+        if (!sk) return;
+        const prev = slotWinner.get(sk);
+        if (!prev) { slotWinner.set(sk, it); return; }
+        const pCur = itemPriority(it);
+        const pPrev = itemPriority(prev);
+        const keepCur = pCur > pPrev || (pCur === pPrev && Number(it.updatedAt || 0) >= Number(prev.updatedAt || 0));
+        const loser = keepCur ? prev : it;
+        const winner = keepCur ? it : prev;
+        slotWinner.set(sk, winner);
+        if (!loser.deleted) {
+          merged.set(String(loser.syncId), Object.assign({}, loser, { deleted: true, updatedAt: now }));
+          changed = true;
+        }
+      });
 
       if (mutatedLocal && store) {
         isApplyingRemote = true;
