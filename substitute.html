@@ -4897,6 +4897,8 @@
         rebuildSimFromPlan();
         renderVersionBar();
         renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats();
+        try { if (typeof renderHistory === "function") renderHistory(); } catch (_) {}
+        try { if (typeof renderFreeTeachers === "function") renderFreeTeachers(); } catch (_) {}
       } catch (_) {}
     };
     window.rmPlan = i => {
@@ -7475,36 +7477,114 @@
       }
       const filterTea = tSel ? tSel.value : "ALL";
 
+      const normSubTea = (raw) => {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        const sLow = s.toLowerCase().replace(/\s+/g, " ");
+        const curSch = (store && store.items && store.activeId) ? store.items[store.activeId] : null;
+        const dirs = curSch ? [curSch.teacherNames, curSch.teacherFullNames] : [];
+        for (const d of dirs) {
+          if (!d || typeof d !== "object") continue;
+          for (const k of Object.keys(d)) {
+            const kL = String(k).trim().toLowerCase().replace(/\s+/g, " ");
+            const vL = String(d[k] || "").trim().toLowerCase().replace(/\s+/g, " ");
+            if (sLow === kL || sLow === vL) return k;
+          }
+        }
+        return s;
+      };
+      const isSubKind = (m, act) => {
+        if (act && (act.type === "sub" || act.type === "ontn")) return true;
+        const k = String((m && m.kind) || "").toLowerCase();
+        return k.includes("dạy thay") || k.includes("thay môn") || k.includes("đổi môn");
+      };
+      const seenHistSync = new Set();
+      const seenHistSlot = new Set();
+      const getHistDateFromVer = (v, m) => {
+        if (m && /^\d{4}-\d{2}-\d{2}$/.test(String(m.date || ""))) return String(m.date);
+        if (m && /^\d{4}-\d{2}-\d{2}$/.test(String(m.weekStart || ""))) return String(m.weekStart);
+        if (v && /^\d{4}-\d{2}-\d{2}$/.test(String(v.weekStart || ""))) return String(v.weekStart);
+        const raw = String((v && v.name) || "");
+        const dm = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (dm) return `${dm[3]}-${String(dm[2]).padStart(2, "0")}-${String(dm[1]).padStart(2, "0")}`;
+        return "";
+      };
+
       const filtered = getFilteredHistory();
       const countMap = new Map();
       teacherList.forEach(t => countMap.set(t, { total: 0, absentTotal: 0, batches: new Set(), details: [], absDetails: [] }));
       const addRec = (tea, batchId, desc) => {
-        if (!tea) return;
-        if (!countMap.has(tea)) countMap.set(tea, { total: 0, absentTotal: 0, batches: new Set(), details: [], absDetails: [] });
-        const o = countMap.get(tea);
+        const key = normSubTea(tea);
+        if (!key) return;
+        if (!countMap.has(key)) countMap.set(key, { total: 0, absentTotal: 0, batches: new Set(), details: [], absDetails: [] });
+        const o = countMap.get(key);
         o.total++; o.batches.add(batchId); o.details.push(desc);
       };
       const addAbsRec = (tea, desc) => {
-        if (!tea) return;
-        if (!countMap.has(tea)) countMap.set(tea, { total: 0, absentTotal: 0, batches: new Set(), details: [], absDetails: [] });
-        const o = countMap.get(tea);
+        const key = normSubTea(tea);
+        if (!key) return;
+        if (!countMap.has(key)) countMap.set(key, { total: 0, absentTotal: 0, batches: new Set(), details: [], absDetails: [] });
+        const o = countMap.get(key);
         o.absentTotal++; o.absDetails.push(desc);
       };
+
+      // 1) Nguồn historyLog (các đợt đã chốt tay)
       filtered.forEach(b => {
         (b.items || []).forEach(it => {
           const m = it.meta || {};
-          if (m.kind === "Dạy thay" || m.kind === "Dạy thay ÔnTN") {
-            addRec(m.toTeacher, b.id, `${b.date}: ${m.className} (${m.day} ${m.session} T${m.period})`);
-            if (m.extraSub) addRec(m.extraSub.teacher, b.id, `${b.date}: ${m.extraSub.desc}`);
-            if (m.fromTeacher) addAbsRec(m.fromTeacher, `${b.date}: ${m.className} (${m.reason || "Nghỉ"})`);
-          }
+          if (!isSubKind(m, it.action)) return;
+          const sid = String(m.syncId || m.sourceId || "");
+          if (sid) seenHistSync.add(sid);
+          const toT = m.toTeacher || (it.action && it.action.toTeacher) || "";
+          const fromT = m.fromTeacher || "";
+          const slKey = `${b.date || ""}|${String(m.className || "").toUpperCase()}|${String(m.day || "").toUpperCase()}|${String(m.session || "")}|${m.period || ""}|${normSubTea(toT)}`;
+          if (m.className && m.period) seenHistSlot.add(slKey);
+          addRec(toT, b.id, `${b.date}: ${m.className || ""} (${m.day || ""} ${m.session || ""} T${m.period || ""})`);
+          if (m.extraSub) addRec(m.extraSub.teacher, b.id, `${b.date}: ${m.extraSub.desc}`);
+          if (fromT) addAbsRec(fromT, `${b.date}: ${m.className || ""} (${m.reason || "Nghỉ"})`);
         });
       });
+
+      // 2) Nguồn đồng bộ trực tiếp từ các tuần đang lưu (TienDo + Sổ Web + AllInOne)
+      const curMonthVal = $("hist-month-filter") ? $("hist-month-filter").value : "ALL";
+      const curSchForHist = (store && store.items && store.activeId) ? store.items[store.activeId] : null;
+      const syncBatchesCount = { n: 0 };
+      if (curSchForHist && Array.isArray(curSchForHist.versions)) {
+        curSchForHist.versions.forEach(v => {
+          if (!v || !Array.isArray(v.plan)) return;
+          let addedInVer = false;
+          v.plan.forEach(it => {
+            if (!it) return;
+            const m = it.meta || {};
+            const act = it.action || {};
+            if (!isSubKind(m, act)) return;
+            const dStr = getHistDateFromVer(v, m);
+            if (curMonthVal !== "ALL" && dStr && !dStr.startsWith(curMonthVal)) return;
+            const sid = String(m.syncId || m.sourceId || "");
+            if (sid && seenHistSync.has(sid)) return;
+            const toT = act.toTeacher || m.toTeacher || "";
+            const fromT = m.fromTeacher || "";
+            const cls = act.className || m.className || "";
+            const day = act.day || m.day || "";
+            const sess = act.session || m.session || "";
+            const per = act.period || m.period || "";
+            const slKey = `${dStr}|${String(cls).toUpperCase()}|${String(day).toUpperCase()}|${String(sess)}|${per}|${normSubTea(toT)}`;
+            if (cls && per && seenHistSlot.has(slKey)) return;
+            if (sid) seenHistSync.add(sid);
+            if (cls && per) seenHistSlot.add(slKey);
+            const lbl = dStr || v.name || "Đồng bộ";
+            addRec(toT, v.id || v.name, `${lbl}: ${cls} (${day} ${sess} T${per})`);
+            if (fromT) addAbsRec(fromT, `${lbl}: ${cls} (${m.reason || m.note || "Nghỉ"})`);
+            addedInVer = true;
+          });
+          if (addedInVer) syncBatchesCount.n++;
+        });
+      }
 
       const rows = Array.from(countMap.entries())
         .filter(([tea]) => filterTea === "ALL" || tea === filterTea)
         .sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0], "vi"));
-      if (!filtered.length) {
+      if (!filtered.length && syncBatchesCount.n === 0) {
         $("history-fairness-table").innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">Chưa có đợt phân công nào được chốt. Sau khi xếp dạy thay ở tab đầu, bấm nút <strong>✅ Chốt & Lưu nhật ký</strong> để tích lũy số tiết tại đây.</div>`;
       } else {
         $("history-fairness-table").innerHTML = `

@@ -16644,9 +16644,7 @@
 
         const dateLbl = document.createElement('span');
         dateLbl.textContent = '📅 Ngày áp dụng:';
-        dateLbl.style.cssText = isAct
-          ? 'font-size:12px; font-weight:800; color:#ffffff; white-space:nowrap;'
-          : 'font-size:12px; font-weight:700; color:#334155; white-space:nowrap;';
+        dateLbl.style.cssText = 'font-size:12px; font-weight:700; color:#334155; white-space:nowrap;';
 
         const inpDate = document.createElement('input');
         inpDate.type = 'text';
@@ -16821,13 +16819,9 @@
       });
       actions.appendChild(btnDel);
 
-      const footer = document.createElement('div');
-      footer.className = 'sess-row-footer';
-      footer.appendChild(meta);
-      footer.appendChild(actions);
-
+      info.appendChild(meta);
       row.appendChild(info);
-      row.appendChild(footer);
+      row.appendChild(actions);
       container.appendChild(row);
     });
   }

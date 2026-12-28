@@ -407,6 +407,10 @@
       if (!bridgeItems.length) return;
 
       const store = readStore();
+      let applied = 0;
+      if (consolidateByWeek(store, cachedWeekRanges, bridgeItems)) {
+        applied++;
+      }
       const act = getActiveEntry(store);
       const activeVer = getActiveVersion(store);
       if (!activeVer) return;
@@ -438,7 +442,6 @@
         });
       });
 
-      let applied = 0;
       const toRemove = new Set();
 
       function findOrCreateTargetVer(itemWeek) {
@@ -549,10 +552,12 @@
       const curJson = curResp.ok ? await curResp.json() : null;
       const remoteRanges = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.weekRanges)) ? curJson.data.weekRanges : [];
       if (remoteRanges.length) cachedWeekRanges = remoteRanges;
-      consolidateByWeek(store, cachedWeekRanges);
       const remoteItems = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.items))
         ? curJson.data.items
         : [];
+      if (consolidateByWeek(store, cachedWeekRanges, remoteItems)) {
+        mutatedLocal = true;
+      }
       const merged = new Map();
       remoteItems.forEach((it) => { if (it && it.syncId) merged.set(String(it.syncId), it); });
 
@@ -599,6 +604,12 @@
       if (mutatedLocal && store) {
         isApplyingRemote = true;
         try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } finally { isApplyingRemote = false; }
+        try {
+          const sf = document.getElementById('substituteFrame');
+          if (sf && sf.contentWindow && typeof sf.contentWindow.SubReloadFromSync === 'function') {
+            sf.contentWindow.SubReloadFromSync();
+          }
+        } catch (_) {}
       }
 
       if (!changed) return;
@@ -637,8 +648,8 @@
     });
   }
 
-  // Gộp toàn bộ đợt phân công (Đợt 1, Đợt 2, Tiến độ GD 27/12, sl_wk_*, tiendo_wk_*) về đúng 1 Tuần = 1 Đợt duy nhất
-  function consolidateByWeek(storeOpt, rangesOpt) {
+  // Gộp toàn bộ đợt phân công về đúng 1 Tuần = 1 Đợt duy nhất DỰA THEO NGÀY THÁNG & BRIDGE
+  function consolidateByWeek(storeOpt, rangesOpt, bridgeItemsOpt) {
     let store = storeOpt;
     let shouldSave = false;
     if (!store) {
@@ -647,6 +658,17 @@
     }
     if (!store || !store.items || typeof store.items !== 'object') return false;
     const ranges = Array.isArray(rangesOpt) && rangesOpt.length ? rangesOpt : cachedWeekRanges;
+    const bridgeItems = Array.isArray(bridgeItemsOpt) ? bridgeItemsOpt : [];
+    // Không bao giờ gộp mù khi chưa có bảng weekRanges từ TienDo / bridge
+    if ((!ranges || !ranges.length) && !bridgeItems.length) return false;
+    const bridgeWeekBySyncId = new Map();
+    const bridgeDeletedTs = new Map();
+    bridgeItems.forEach((it) => {
+      if (!it || !it.syncId) return;
+      const sid = String(it.syncId);
+      if (Number(it.weekNum) > 0) bridgeWeekBySyncId.set(sid, Number(it.weekNum));
+      if (it.deleted) bridgeDeletedTs.set(sid, Number(it.updatedAt) || 0);
+    });
     const canonMap = buildTeacherCanonMap(store);
     let changed = false;
 
@@ -669,6 +691,7 @@
             absences: [],
             seenSync: new Map(),
             seenSub: new Map(),
+            seenSubSlot: new Map(),
             seenSwap: new Set(),
             seenAbs: new Set()
           });
@@ -682,15 +705,37 @@
         const vWk = inferWeekNum(sch, v, null, ranges) || schWeek || 0;
         (Array.isArray(v.plan) ? v.plan : []).forEach((p) => {
           if (!p || !p.action) return;
-          const pWk = inferWeekNum(sch, v, p.meta, ranges) || vWk || 0;
-          const bk = getBucket(pWk, v);
           const sid = String((p.meta && (p.meta.syncId || p.meta.sourceId)) || '');
+          const curTs = Number(p.meta && p.meta.updatedAt) || 0;
+          // Loại bỏ các bản sao đã được tombstone (deleted: true) trong Dong Bo Day Thay.json
+          if (sid && bridgeDeletedTs.has(sid) && curTs <= bridgeDeletedTs.get(sid)) return;
+          // Ưu tiên 1: weekNum chuẩn từ Dong Bo Day Thay.json (chống gộp nhầm tuần!)
+          // Ưu tiên 2: khớp ngày tháng trong meta/text với weekRanges
+          // Ưu tiên 3: meta.weekNum -> version week -> schedule week
+          const byBridge = (sid && bridgeWeekBySyncId.has(sid)) ? bridgeWeekBySyncId.get(sid) : 0;
+          const byTextDate = resolveWeekByDate((p.meta && (p.meta.weekStart || p.meta.date)) || p.text || '', ranges);
+          const byMetaNum = (p.meta && Number(p.meta.weekNum) > 0) ? Number(p.meta.weekNum) : 0;
+          const pWk = byBridge || byTextDate || byMetaNum || vWk || 0;
+          const bk = getBucket(pWk, v);
           if (sid && bk.seenSync.has(sid)) {
             const prevIdx = bk.seenSync.get(sid);
             const prevTs = Number(bk.plan[prevIdx].meta && bk.plan[prevIdx].meta.updatedAt) || 0;
-            const curTs = Number(p.meta && p.meta.updatedAt) || 0;
             if (curTs >= prevTs) bk.plan[prevIdx] = p;
             return;
+          }
+          if (p.action.type === 'sub' || p.action.type === 'edit' || p.action.type === 'add') {
+            const clsU = String(p.action.className || (p.meta && p.meta.className) || '').trim().toUpperCase().replace(/\s+/g, '');
+            const dTok = normDayToken(p.action.day || (p.meta && p.meta.day));
+            const sTok = String(p.action.session || (p.meta && p.meta.session) || '').toLowerCase().includes('chi') ? 'C' : 'S';
+            const pTok = Number(p.action.period || (p.meta && p.meta.period)) || 0;
+            const slotKey = (pWk > 0 && clsU && dTok && pTok > 0) ? `${p.action.type}|${pWk}|${clsU}|${dTok}|${sTok}|${pTok}` : '';
+            if (slotKey && bk.seenSubSlot.has(slotKey)) {
+              const prevIdx = bk.seenSubSlot.get(slotKey);
+              const prevTs = Number(bk.plan[prevIdx].meta && bk.plan[prevIdx].meta.updatedAt) || 0;
+              if (curTs > prevTs) bk.plan[prevIdx] = p;
+              return;
+            }
+            if (slotKey) bk.seenSubSlot.set(slotKey, bk.plan.length);
           }
           if (p.action.type === 'sub' || p.action.type === 'edit') {
             const sk = makeSubSlotKey(
@@ -765,8 +810,8 @@
 
   function init() {
     if (!(global.location && global.location.protocol && global.location.protocol.startsWith('http'))) return;
-    try { consolidateByWeek(); } catch (_) {}
-    setTimeout(() => { consolidateByWeek(); pullNow(true); }, 1600);
+    // Chờ pullNow tải xong weekRanges + items từ Dong Bo Day Thay.json rồi mới gộp theo tuần
+    setTimeout(() => { pullNow(true); }, 1000);
     setTimeout(() => pushNow(), 3200);
     setInterval(() => { if (!document.hidden) pullNow(false); }, POLL_MS);
   }
