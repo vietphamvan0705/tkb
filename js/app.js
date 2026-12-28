@@ -6864,6 +6864,20 @@
       let plan = [];
       let absencesList = [];
       const targetWeekIsoPlan = getDefaultAuditLeaveWeekIso();
+      const extractWeekNumFromAny = (txt) => {
+        const s = String(txt || '').trim();
+        if (!s) return 0;
+        const m1 = s.match(/^wk_(\d+)$/i);
+        if (m1) return Number(m1[1]) || 0;
+        const m2 = s.match(/(?:tuần|tuan|lan|lần)\s*(\d+)/i);
+        return m2 ? (Number(m2[1]) || 0) : 0;
+      };
+      const targetWeekNumPlan = (() => {
+        const sessName = (state.activeSession && state.activeSession.name) || (state.settings && state.settings.fileName) || '';
+        const bySess = extractWeekNumFromAny(sessName);
+        if (bySess > 0) return bySess;
+        return extractWeekNumFromAny((activeItem && activeItem.name) || '');
+      })();
       const extractWeekIsoFromAny = (txt) => {
         const s = String(txt || '').trim();
         if (!s) return '';
@@ -6873,17 +6887,25 @@
       const collectVersionForWeek = (v) => {
         if (!v) return;
         const vWk = extractWeekIsoFromAny(v.weekStart || v.startDate || v.date || v.name || v.label || '');
+        const vWkNum = Number(v.weekNum) || extractWeekNumFromAny(v.id || '') || extractWeekNumFromAny(v.name || v.label || '');
         if (Array.isArray(v.plan)) {
           v.plan.forEach((p) => {
             if (!p) return;
             const m = p.meta || {};
+            const actType = p.action && p.action.type ? String(p.action.type) : '';
             const pWk = extractWeekIsoFromAny(m.weekStart || m.date || '') || vWk;
+            const pWkNum = Number(m.weekNum) || vWkNum;
             if (targetWeekIsoPlan && pWk && pWk !== targetWeekIsoPlan) return;
+            if (targetWeekNumPlan > 0 && pWkNum > 0 && pWkNum !== targetWeekNumPlan) return;
+            // Chặn tuyệt đối lệnh đổi buổi / đổi tiết đồng loạt nếu không rõ đúng tuần hiện hành
+            if ((actType === 'swapSession' || actType === 'swapPeriod') && (targetWeekIsoPlan || targetWeekNumPlan > 0) && !pWk && !pWkNum) return;
             plan.push(p);
           });
         }
         if (Array.isArray(v.absences)) {
-          if (!targetWeekIsoPlan || !vWk || vWk === targetWeekIsoPlan) {
+          const wkIsoOk = !targetWeekIsoPlan || !vWk || vWk === targetWeekIsoPlan;
+          const wkNumOk = !(targetWeekNumPlan > 0 && vWkNum > 0) || vWkNum === targetWeekNumPlan;
+          if (wkIsoOk && wkNumOk) {
             absencesList.push(...v.absences);
           }
         }

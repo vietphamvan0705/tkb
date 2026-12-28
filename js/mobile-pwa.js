@@ -3235,6 +3235,7 @@
       _leaveState.schoolName = res.schoolName || 'Trường THPT Sáng Sơn';
       _leaveState.note = res.note || '';
       _leaveState.accepting = res.accepting !== false;
+      _leaveState.notifyTeacherEmail = res.notifyTeacherEmail !== false;
       _leaveState.alertsSupported = res.alertsSupported === true || !!(res.alerts && typeof res.alerts === 'object');
       if (res.alerts && typeof res.alerts === 'object') {
         _leaveState.alerts = Object.assign({}, _leaveState.alerts, res.alerts);
@@ -3267,6 +3268,26 @@
     const bridge = global.__TKB_APP_BRIDGE__;
     const st = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
     const phoneMap = buildTeacherPhoneMap();
+    const emailMap = new Map();
+    try {
+      const rawC = localStorage.getItem('fet_img_exporter_contacts_v1') || '';
+      if (rawC) {
+        const parsedC = JSON.parse(rawC);
+        const tMapC = Object.assign(
+          {},
+          (parsedC && parsedC.teachers && typeof parsedC.teachers === 'object') ? parsedC.teachers : {},
+          (parsedC && parsedC.teacher && typeof parsedC.teacher === 'object') ? parsedC.teacher : {}
+        );
+        Object.keys(tMapC).forEach((k) => {
+          const rec = tMapC[k];
+          const em = String((rec && (rec.email || rec.mail)) || '').trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return;
+          emailMap.set(stripVi(k), em);
+          if (rec && rec.name) emailMap.set(stripVi(rec.name), em);
+          if (rec && rec.displayName) emailMap.set(stripVi(rec.displayName), em);
+        });
+      }
+    } catch (_) {}
     const staffList = (global.ToChuyenMon && typeof global.ToChuyenMon.loadStaffList === 'function')
       ? global.ToChuyenMon.loadStaffList()
       : [];
@@ -3296,11 +3317,13 @@
       const disp = String(t.displayName || nm).trim();
       const tel = resolvePhoneFromNames(nm, phoneMap) || resolvePhoneFromNames(disp, phoneMap);
       const digits = String(tel || '').replace(/\D+/g, '');
+      const mail = emailMap.get(stripVi(nm)) || emailMap.get(stripVi(disp)) || '';
       roster.push({
         name: nm,
         displayName: disp,
         dept: findDeptFor(nm, disp),
-        phoneLast4: digits.length >= 4 ? digits.slice(-4) : ''
+        phoneLast4: digits.length >= 4 ? digits.slice(-4) : '',
+        email: mail
       });
     });
 
@@ -3312,11 +3335,13 @@
         seen.add(nm);
         const tel = resolvePhoneFromNames(nm, phoneMap);
         const digits = String(tel || '').replace(/\D+/g, '');
+        const mail = emailMap.get(stripVi(nm)) || '';
         roster.push({
           name: nm,
           displayName: nm,
           dept: String(s.dept || '').trim(),
-          phoneLast4: digits.length >= 4 ? digits.slice(-4) : ''
+          phoneLast4: digits.length >= 4 ? digits.slice(-4) : '',
+          email: mail
         });
       });
     }
@@ -3932,6 +3957,10 @@ ${slotArr.map((s) => `    <Not_Available_Time>
           <input type="checkbox" id="chkLvAccepting" ${_leaveState.accepting ? 'checked' : ''} />
           <span><strong>Đang mở nhận đăng ký báo nghỉ</strong> (bỏ chọn để tạm khóa toàn bộ Form)</span>
         </label>
+        <label class="mp-lv-switch-row">
+          <input type="checkbox" id="chkLvNotifyTeaEmail" ${_leaveState.notifyTeacherEmail !== false ? 'checked' : ''} />
+          <span><strong>Tự gửi Email xác nhận cho GV</strong> ngay sau khi GV gửi đơn báo nghỉ</span>
+        </label>
         <div class="mp-lv-field">
           <label for="inpLvPublicFormUrl">Địa chỉ web Form riêng cho GV (GitHub Pages)</label>
           <input type="url" id="inpLvPublicFormUrl" class="mp-lv-input" value="${escapeQuickHtml(_leaveState.publicFormUrl || DEFAULT_PUBLIC_LEAVE_URL)}" placeholder="https://vietphamvan0705.github.io/bao-nghi/" />
@@ -4337,13 +4366,15 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     body.querySelector('#btnLvSaveCfg')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       const accepting = !!body.querySelector('#chkLvAccepting')?.checked;
+      const notifyTeacherEmail = !!body.querySelector('#chkLvNotifyTeaEmail')?.checked;
       const publicFormUrl = (body.querySelector('#inpLvPublicFormUrl')?.value || '').trim() || DEFAULT_PUBLIC_LEAVE_URL;
       const schoolName = (body.querySelector('#inpLvSchoolName')?.value || '').trim() || 'Trường THPT Sáng Sơn';
       const note = (body.querySelector('#inpLvNote')?.value || '').trim();
       btn.disabled = true;
       try {
-        const res = await lvCallAdminApi({ action: 'leaveAdminConfig', accepting, publicFormUrl, schoolName, note });
+        const res = await lvCallAdminApi({ action: 'leaveAdminConfig', accepting, notifyTeacherEmail, publicFormUrl, schoolName, note });
         _leaveState.accepting = res.accepting !== false;
+        _leaveState.notifyTeacherEmail = res.notifyTeacherEmail !== false;
         _leaveState.publicFormUrl = res.publicFormUrl || publicFormUrl;
         _leaveState.schoolName = res.schoolName || schoolName;
         _leaveState.note = res.note || '';

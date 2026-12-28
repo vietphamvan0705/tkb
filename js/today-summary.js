@@ -228,11 +228,65 @@
     let plan = [];
     let absences = [];
     let sourceLabel = '';
+    const extractWkNum = (txt) => {
+      const s = String(txt || '').trim();
+      if (!s) return 0;
+      const m1 = s.match(/^wk_(\d+)$/i);
+      if (m1) return Number(m1[1]) || 0;
+      const m2 = s.match(/(?:tuần|tuan|lan|lần)\s*(\d+)/i);
+      return m2 ? (Number(m2[1]) || 0) : 0;
+    };
+    const parseToMondayIso = (txt) => {
+      const s = String(txt || '').trim();
+      if (!s) return '';
+      let iso = '';
+      const mIso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) iso = `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
+      else {
+        const mVn = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (mVn) iso = `${mVn[3]}-${String(mVn[2]).padStart(2, '0')}-${String(mVn[1]).padStart(2, '0')}`;
+      }
+      if (!iso) return '';
+      const d = new Date(`${iso}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return '';
+      const diff = (d.getDay() + 6) % 7;
+      d.setDate(d.getDate() - diff);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
     try {
       const rawStore = localStorage.getItem('tkb_tool_schedules_v2');
       if (rawStore) {
         const subStore = JSON.parse(rawStore);
         const activeItem = subStore && subStore.activeId && subStore.items ? subStore.items[subStore.activeId] : null;
+        const appSt = (typeof global.getAppBridgeState === 'function' ? global.getAppBridgeState() : null) || global.__APP_STATE__ || null;
+        const activeSessName = (appSt && appSt.activeSession && appSt.activeSession.name)
+          || (appSt && appSt.settings && appSt.settings.fileName)
+          || '';
+        const targetWkNum = extractWkNum(activeSessName) || extractWkNum((activeItem && activeItem.name) || '');
+        const targetWkIso = parseToMondayIso((appSt && appSt.settings && appSt.settings.effectiveDate) || activeSessName || '');
+        const collectVer = (v) => {
+          if (!v) return;
+          const vWkNum = Number(v.weekNum) || extractWkNum(v.id || '') || extractWkNum(v.name || v.label || '');
+          const vWkIso = parseToMondayIso(v.weekStart || v.startDate || v.date || v.name || v.label || '');
+          if (Array.isArray(v.plan)) {
+            v.plan.forEach((p) => {
+              if (!p) return;
+              const m = p.meta || {};
+              const actType = p.action && p.action.type ? String(p.action.type) : '';
+              const pWkNum = Number(m.weekNum) || vWkNum;
+              const pWkIso = parseToMondayIso(m.weekStart || m.date || '') || vWkIso;
+              if (targetWkIso && pWkIso && pWkIso !== targetWkIso) return;
+              if (targetWkNum > 0 && pWkNum > 0 && pWkNum !== targetWkNum) return;
+              if ((actType === 'swapSession' || actType === 'swapPeriod') && (targetWkIso || targetWkNum > 0) && !pWkIso && !pWkNum) return;
+              plan.push(p);
+            });
+          }
+          if (Array.isArray(v.absences)) {
+            const isoOk = !targetWkIso || !vWkIso || vWkIso === targetWkIso;
+            const numOk = !(targetWkNum > 0 && vWkNum > 0) || vWkNum === targetWkNum;
+            if (isoOk && numOk) absences.push(...v.absences);
+          }
+        };
         if (activeItem) {
           if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
             const mode = activeItem.lastVersionMode || '';
@@ -241,14 +295,10 @@
                 ? activeItem.versions.find((v) => v && v.id === mode)
                 : null;
               if (hitV) {
-                if (Array.isArray(hitV.plan)) plan = hitV.plan.slice();
-                if (Array.isArray(hitV.absences)) absences = hitV.absences.slice();
+                collectVer(hitV);
                 sourceLabel = hitV.name || '';
               } else {
-                activeItem.versions.forEach((v) => {
-                  if (v && Array.isArray(v.plan)) plan.push(...v.plan);
-                  if (v && Array.isArray(v.absences)) absences.push(...v.absences);
-                });
+                activeItem.versions.forEach(collectVer);
                 sourceLabel = 'Tổng hợp';
               }
             }

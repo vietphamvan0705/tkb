@@ -30,11 +30,14 @@
     publicFormUrl: DEFAULT_PUBLIC_URL,
     note: 'Các đ/c GVBM có tiết dạy thay, đổi giờ, nghỉ dạy vui lòng kê khai ngay sau khi thực hiện.',
     accepting: true,
+    notifyTeacherEmail: true,
+    notifyAdminEmail: false,
     lockedWeeks: {},
     tkbMeta: { updatedAt: 0, effectiveWeek: '', sessionName: '', classCount: 0, subjectCount: 0, teacherWithSlotsCount: 0, slotCount: 0 },
     tkbHistoryMeta: [],
     teacherCount: 0,
     teachersWithPhoneCount: 0,
+    teachersWithEmailCount: 0,
     entries: [],
     leaves: [],
     uncoveredOpen: false,
@@ -1191,12 +1194,46 @@
     return map;
   }
 
+  function buildEmailMapLocal() {
+    const map = new Map();
+    const cleanMail = (v) => {
+      const s = String(v || '').trim().toLowerCase();
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : '';
+    };
+    const addMail = (name, mail) => {
+      const k = stripVi(name);
+      const m = cleanMail(mail);
+      if (k && m && !map.has(k)) map.set(k, m);
+    };
+    try {
+      const raw = localStorage.getItem('fet_img_exporter_contacts_v1') || '';
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const tMap = Object.assign(
+          {},
+          (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed.teachers : {},
+          (parsed && parsed.teacher && typeof parsed.teacher === 'object') ? parsed.teacher : {}
+        );
+        Object.keys(tMap).forEach((k) => {
+          const rec = tMap[k];
+          const mail = cleanMail(rec && (rec.email || rec.mail));
+          if (!mail) return;
+          addMail(k, mail);
+          if (rec && rec.name) addMail(rec.name, mail);
+          if (rec && rec.displayName) addMail(rec.displayName, mail);
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
   function buildRosterAndTkbPayload() {
     const bridge = global.__TKB_APP_BRIDGE__;
     const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
     const staffList = (global.ToChuyenMon && typeof global.ToChuyenMon.loadStaffList === 'function')
       ? global.ToChuyenMon.loadStaffList() : [];
     const phoneMap = buildPhoneMapLocal();
+    const emailMap = buildEmailMapLocal();
 
     const findStaff = (rawName, dispName) => {
       if (global.ToChuyenMon && typeof global.ToChuyenMon.findStaffForTeacher === 'function') {
@@ -1274,11 +1311,13 @@
       const staff = findStaff(nm, disp);
       const tel = phoneMap.get(stripVi(nm)) || phoneMap.get(stripVi(disp)) || (staff ? phoneMap.get(stripVi(staff.name)) : '') || '';
       const last4 = lvPhoneByName.get(stripVi(nm)) || lvPhoneByName.get(stripVi(disp)) || (tel.length >= 4 ? tel.slice(-4) : '');
+      const mail = emailMap.get(stripVi(nm)) || emailMap.get(stripVi(disp)) || (staff ? emailMap.get(stripVi(staff.name)) : '') || '';
       roster.push({
         name: nm,
         displayName: disp,
         dept: lvDeptByName.get(stripVi(nm)) || (staff && staff.dept) || '',
-        phoneLast4: last4
+        phoneLast4: last4,
+        email: mail
       });
       if (staff && staff.subject) addSubj(nm, staff.subject);
 
@@ -1545,11 +1584,13 @@
         if (!nm || seenTea.has(nm)) return;
         seenTea.add(nm);
         const tel = phoneMap.get(stripVi(nm)) || '';
+        const mail = emailMap.get(stripVi(nm)) || '';
         roster.push({
           name: nm,
           displayName: nm,
           dept: String(s.dept || '').trim(),
-          phoneLast4: tel.length >= 4 ? tel.slice(-4) : ''
+          phoneLast4: tel.length >= 4 ? tel.slice(-4) : '',
+          email: mail
         });
         if (s.subject) addSubj(nm, s.subject);
       });
@@ -1609,11 +1650,14 @@
       st.publicFormUrl = res.publicFormUrl || DEFAULT_PUBLIC_URL;
       st.note = typeof res.note === 'string' ? res.note : st.note;
       st.accepting = res.accepting !== false;
+      st.notifyTeacherEmail = res.notifyTeacherEmail !== false;
+      st.notifyAdminEmail = res.notifyAdminEmail === true;
       st.lockedWeeks = res.lockedWeeks || {};
       if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
       if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
       st.teacherCount = Number(res.teacherCount) || 0;
       st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
+      st.teachersWithEmailCount = Number(res.teachersWithEmailCount) || 0;
       st.entries = Array.isArray(res.entries) ? res.entries : [];
       if (Array.isArray(res.leaves)) st.leaves = res.leaves;
       st.loaded = true;
@@ -2695,7 +2739,7 @@
 
       <div class="sl-cfg-card">
         <h4>⚡ Đồng bộ Danh sách GV, Lớp &amp; TKB tuần lên Form</h4>
-        <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT).</div>
+        <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có SĐT • ${st.teachersWithEmailCount || 0} GV có Email).</div>
         <div class="sl-actions-bar" style="margin-top:4px;">
           <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">Đồng bộ GV, TKB &amp; Dạy thay lên Web</button>
         </div>
@@ -2704,9 +2748,17 @@
 
       <div class="sl-cfg-card">
         <h4>⚙️ Cài đặt biểu mẫu</h4>
-        <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px;cursor:pointer;">
           <input type="checkbox" id="chkSlAccepting"${st.accepting ? ' checked' : ''} style="width:17px;height:17px;" />
           <span>Đang mở tiếp nhận kê khai Dạy thay / Đổi giờ từ Giáo viên</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px;cursor:pointer;">
+          <input type="checkbox" id="chkSlNotifyTeaEmail"${st.notifyTeacherEmail !== false ? ' checked' : ''} style="width:17px;height:17px;" />
+          <span>Tự gửi Email xác nhận cho GV dạy thay &amp; GV nghỉ dạy</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="chkSlNotifyAdminEmail"${st.notifyAdminEmail === true ? ' checked' : ''} style="width:17px;height:17px;" />
+          <span>Gửi Email báo Admin khi có kê khai dạy thay mới</span>
         </label>
         <div class="sl-field">
           <label for="inpSlPublicUrl">Địa chỉ web Form Dạy thay (GitHub Pages)</label>
@@ -3040,6 +3092,7 @@
         const res = await callAdminApi(apiBody);
         st.teacherCount = Number(res.teacherCount) || payload.teachers.length;
         st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
+        st.teachersWithEmailCount = Number(res.teachersWithEmailCount) || 0;
         if (res.formKey) st.formKey = res.formKey;
         if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
         if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
@@ -3067,12 +3120,16 @@
     body.querySelector('#btnSlSaveCfg')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       const accepting = !!body.querySelector('#chkSlAccepting')?.checked;
+      const notifyTeacherEmail = !!body.querySelector('#chkSlNotifyTeaEmail')?.checked;
+      const notifyAdminEmail = !!body.querySelector('#chkSlNotifyAdminEmail')?.checked;
       const publicFormUrl = (body.querySelector('#inpSlPublicUrl')?.value || '').trim() || DEFAULT_PUBLIC_URL;
       const note = (body.querySelector('#inpSlNote')?.value || '').trim();
       btn.disabled = true;
       try {
-        const res = await callAdminApi({ action: 'subLogAdminConfig', accepting, publicFormUrl, note });
+        const res = await callAdminApi({ action: 'subLogAdminConfig', accepting, notifyTeacherEmail, notifyAdminEmail, publicFormUrl, note });
         st.accepting = res.accepting !== false;
+        st.notifyTeacherEmail = res.notifyTeacherEmail !== false;
+        st.notifyAdminEmail = res.notifyAdminEmail === true;
         st.publicFormUrl = res.publicFormUrl || publicFormUrl;
         st.note = res.note || '';
         saveCache();
