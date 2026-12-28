@@ -39,6 +39,7 @@
     leaves: [],
     uncoveredOpen: false,
     filterOpen: false,
+    sumView: 'by_absent',   // 'by_absent' | 'by_hours'
     activeTab: 'list',      // 'list' | 'summary' | 'settings'
     weekMode: 'week',       // 'week' | 'all'
     viewWeekMon: '',
@@ -2333,6 +2334,98 @@
     });
   }
 
+  function buildAbsentGroupedHtml(inRange) {
+    if (!inRange.length) {
+      return '<div class="sl-empty">Chưa có dữ liệu trong khoảng ngày này.</div>';
+    }
+    const groups = new Map();
+    inRange.forEach((e) => {
+      const key = String(e.absentTeacher || e.absentDisplay || '').trim();
+      if (!key) return;
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          displayName: String(e.absentDisplay || key).trim(),
+          dept: String(e.absentDept || '').trim(),
+          subject: stripSubjDisplayTag(e.absentSubject || ''),
+          paid: 0,
+          swap: 0,
+          absOnly: 0,
+          total: 0,
+          subs: new Map()
+        });
+      }
+      const g = groups.get(key);
+      if (!g.subject && e.absentSubject) g.subject = stripSubjDisplayTag(e.absentSubject);
+      const eCat = effCatOf(e);
+      g.total += 1;
+      if (eCat === 'paid_sub') g.paid += 1;
+      else if (eCat === 'swap_subject') g.swap += 1;
+      else g.absOnly += 1;
+
+      const subKey = eCat === 'absent_only'
+        ? '__ABSENT_ONLY__'
+        : `${String(e.subTeacher || e.subDisplay || '').trim()}||${eCat}`;
+      if (!g.subs.has(subKey)) {
+        g.subs.set(subKey, {
+          isAbsOnly: eCat === 'absent_only',
+          cat: eCat,
+          name: eCat === 'absent_only' ? 'Nghỉ dạy (không có người thay)' : String(e.subDisplay || e.subTeacher || '').trim(),
+          subject: eCat === 'absent_only' ? '' : stripSubjDisplayTag(e.subSubject || ''),
+          slots: []
+        });
+      }
+      g.subs.get(subKey).slots.push(e);
+    });
+
+    const sortedGroups = Array.from(groups.values()).sort((a, b) =>
+      (b.total - a.total) || a.displayName.localeCompare(b.displayName, 'vi')
+    );
+
+    return `<div style="display:flex;flex-direction:column;gap:9px;">`
+      + sortedGroups.map((g) => {
+        const subRows = Array.from(g.subs.values()).sort((a, b) =>
+          (Number(a.isAbsOnly) - Number(b.isAbsOnly)) || (b.slots.length - a.slots.length) || a.name.localeCompare(b.name, 'vi')
+        );
+        const statBits = [];
+        if (g.paid) statBits.push(`<span class="sl-pill is-paid">Cùng môn: ${g.paid}</span>`);
+        if (g.swap) statBits.push(`<span class="sl-pill is-swap">Thay môn: ${g.swap}</span>`);
+        if (g.absOnly) statBits.push(`<span class="sl-pill is-abs">Nghỉ dạy: ${g.absOnly}</span>`);
+
+        const detailHtml = subRows.map((sr) => {
+          const ordered = sr.slots.slice().sort((a, b) =>
+            String(a.date || '').localeCompare(String(b.date || ''))
+            || ((a.session === 'Chiều' ? 1 : 0) - (b.session === 'Chiều' ? 1 : 0))
+            || (Number(a.period || 0) - Number(b.period || 0))
+          );
+          const slotChips = ordered.map((x) => {
+            const dowTxt = DAY_SHORT[(x.dow || 2) - 1] || '';
+            const sc = x.session === 'Chiều' ? 'C' : 'S';
+            return `${dowTxt} ${fmtDdMm(x.date)} ${sc}-T${x.period} ${x.className}`;
+          }).join(' • ');
+          const catCls = sr.cat === 'paid_sub' ? 'is-paid' : (sr.cat === 'swap_subject' ? 'is-swap' : 'is-abs');
+          const catTxt = sr.cat === 'paid_sub' ? 'Cùng môn' : (sr.cat === 'swap_subject' ? 'Thay môn' : 'Nghỉ dạy');
+          return `<div style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;display:flex;flex-direction:column;gap:3px;">`
+            + `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">`
+            + `<span style="font-weight:700;font-size:12.4px;color:${sr.isAbsOnly ? '#9f1239' : '#15803d'};">${sr.isAbsOnly ? '' : '→ '}${esc(sr.name)}${sr.subject ? ` <span style="font-weight:600;opacity:0.85;">(${esc(sr.subject)})</span>` : ''}</span>`
+            + `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="sl-pill ${catCls}">${esc(catTxt)}</span><strong style="font-size:12px;color:#1e3a8a;">${sr.slots.length} tiết</strong></span>`
+            + `</div>`
+            + `<div style="font-size:11.2px;color:#475569;line-height:1.35;">${esc(slotChips)}</div>`
+            + `</div>`;
+        }).join('');
+
+        return `<div class="sl-mcard">`
+          + `<div class="sl-mcard-head" style="background:#dbeafe;color:#1e3a8a;border-bottom:1px solid #93c5fd;">`
+          + `<span style="color:#9f1239;font-size:12.8px;">${esc(g.displayName)}${g.subject ? ` <span style="font-weight:600;color:#475569;">(${esc(g.subject)})</span>` : ''}</span>`
+          + `<span style="padding:1px 8px;border-radius:999px;background:#1e40af;color:#ffffff;font-size:11.2px;white-space:nowrap;">Nghỉ ${g.total} tiết</span>`
+          + `</div>`
+          + `<div class="sl-mcard-body" style="gap:6px;">`
+          + `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">${statBits.join('')}</div>`
+          + detailHtml
+          + `</div></div>`;
+      }).join('') + `</div>`;
+  }
+
   function renderTabSummary() {
     const allDates = (st.entries || []).map((e) => e && e.date).filter(Boolean).sort();
     const minAll = allDates[0] || mondayIso(todayIso());
@@ -2341,11 +2434,12 @@
     const toIsoVal = st.sumTo || maxAll;
     const isAllActive = (!st.sumFrom && !st.sumTo) || (fromIso === minAll && toIsoVal === maxAll);
     const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
+    const isByAbsent = (st.sumView || 'by_absent') === 'by_absent';
     const sumList = computeTeacherSummary(inRange);
     let tSP = 0, tSS = 0, tPay = 0, tAP = 0, tDed = 0;
     sumList.forEach((r) => { tSP += r.subPaid; tSS += r.subSwap; tPay += r.totalPayable; tAP += r.absPaid; tDed += r.absDeduct; });
 
-    const tableHtml = !sumList.length
+    const hoursHtml = !sumList.length
       ? '<div class="sl-empty">Chưa có dữ liệu trong khoảng ngày này.</div>'
       : `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
         + `<th>STT</th><th>Giáo viên</th><th>Tổ CM</th><th>Cùng môn</th><th>Thay môn</th><th>Tính giờ (+)</th><th>Trừ tiến độ (-)</th><th>Chênh lệch</th><th>Nghỉ CĐ</th>`
@@ -2379,6 +2473,8 @@
             + `</div></div>`;
         }).join('') + `</div>`;
 
+    const contentHtml = isByAbsent ? buildAbsentGroupedHtml(inRange) : hoursHtml;
+
     return `
       <div class="sl-sum-bar">
         <div class="sl-date-pair">
@@ -2391,13 +2487,19 @@
           <button type="button" class="sl-pill-btn" id="btnSlSumSem">Học kỳ</button>
           <button type="button" class="sl-pill-btn${isAllActive ? ' active' : ''}" id="btnSlSumAll">Tất cả</button>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="sl-pill-btn${isByAbsent ? ' active' : ''}" id="btnSlSumByAbs">Theo GV nghỉ dạy</button>
+          <button type="button" class="sl-pill-btn${!isByAbsent ? ' active' : ''}" id="btnSlSumByHrs">Tính giờ (+ / -)</button>
+        </div>
         <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="width:100%;justify-content:center;background:#0f766e;border-color:#0f766e;">Xuất Excel 2 Sheet</button>
       </div>
-      ${tableHtml}
+      ${contentHtml}
     `;
   }
 
   function wireTabSummary(body) {
+    body.querySelector('#btnSlSumByAbs')?.addEventListener('click', () => { st.sumView = 'by_absent'; renderModalBody(); });
+    body.querySelector('#btnSlSumByHrs')?.addEventListener('click', () => { st.sumView = 'by_hours'; renderModalBody(); });
     body.querySelector('#inpSlSumFrom')?.addEventListener('change', (e) => { st.sumFrom = e.target.value; renderModalBody(); });
     body.querySelector('#inpSlSumTo')?.addEventListener('change', (e) => { st.sumTo = e.target.value; renderModalBody(); });
     body.querySelector('#btnSlSumThisWk')?.addEventListener('click', () => {
