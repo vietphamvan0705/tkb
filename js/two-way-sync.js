@@ -450,6 +450,7 @@
   function init() {
     if (!(global.location && global.location.protocol && global.location.protocol.startsWith('http'))) return;
     setTimeout(() => pullNow(true), 1600);
+    setTimeout(() => pushNow(), 3200);
     setInterval(() => { if (!document.hidden) pullNow(false); }, POLL_MS);
   }
 
