@@ -39,6 +39,7 @@
     leaves: [],
     uncoveredOpen: false,
     filterOpen: false,
+    listGroupBy: 'date',    // 'date' | 'absent'
     sumView: 'by_absent',   // 'by_absent' | 'by_hours'
     activeTab: 'list',      // 'list' | 'summary' | 'settings'
     weekMode: 'week',       // 'week' | 'all'
@@ -2014,39 +2015,158 @@
       }).join('');
     };
 
-    const rowsHtml = !list.length
-      ? '<div class="sl-empty">Chưa có tiết dạy thay / đổi giờ nào trong phạm vi này.</div>'
-      : `<div class="sl-desk-groups">${buildDeskGroupedHtml(list)}</div>`
-        + `<div class="sl-cards-wrap">`
-        + list.map((e) => {
+    const buildByAbsentListHtml = (items) => {
+      const grpMap = new Map();
+      items.forEach((e) => {
+        const k = String(e.absentTeacher || e.absentDisplay || '').trim() || 'Chưa rõ';
+        if (!grpMap.has(k)) {
+          grpMap.set(k, {
+            key: k,
+            name: String(e.absentDisplay || k).trim(),
+            subject: stripSubjDisplayTag(e.absentSubject || ''),
+            items: []
+          });
+        }
+        const g = grpMap.get(k);
+        if (!g.subject && e.absentSubject) g.subject = stripSubjDisplayTag(e.absentSubject);
+        g.items.push(e);
+      });
+      const groups = Array.from(grpMap.values()).sort((a, b) =>
+        (b.items.length - a.items.length) || a.name.localeCompare(b.name, 'vi')
+      );
+
+      const deskHtml = groups.map((g) => {
+        const sorted = g.items.slice().sort((a, b) =>
+          String(a.date || '').localeCompare(String(b.date || ''))
+          || ((a.session === 'Chiều' ? 1 : 0) - (b.session === 'Chiều' ? 1 : 0))
+          || (Number(a.period || 0) - Number(b.period || 0))
+        );
+        const dayMap = new Map();
+        sorted.forEach((e) => {
+          const dk = e.date || '';
+          if (!dayMap.has(dk)) dayMap.set(dk, []);
+          dayMap.get(dk).push(e);
+        });
+        const dayKeys = Array.from(dayMap.keys()).sort((a, b) => a.localeCompare(b));
+        const tbodyHtml = dayKeys.map((dk, dIdx) => {
+          const dItems = dayMap.get(dk);
+          const dowIdx = (dItems[0].dow || 2) - 1;
+          const sessSpans = new Array(dItems.length).fill(0);
+          let sStart = 0;
+          while (sStart < dItems.length) {
+            let sEnd = sStart + 1;
+            while (sEnd < dItems.length && dItems[sEnd].session === dItems[sStart].session) sEnd++;
+            sessSpans[sStart] = sEnd - sStart;
+            sStart = sEnd;
+          }
+          return dItems.map((e, rIdx) => {
+            const eCat = effCatOf(e);
+            const catCls = eCat === 'paid_sub' ? 'is-paid' : (eCat === 'swap_subject' ? 'is-swap' : 'is-abs');
+            const verTag = e.status === 'verified' ? '<span class="sl-pill is-ok">✓ Duyệt</span>' : '';
+            const tkbTag = e.appliedToTkb ? '<span class="sl-pill is-tkb">⚡ Đã áp</span>' : '';
+            const lvTag = renderLeaveCrossBadge(e);
+            const tkbChkTag = renderTkbCheckBadge(e);
+            const subHtml = eCat === 'absent_only'
+              ? '—'
+              : `${esc(e.subDisplay || e.subTeacher)}${e.subSubject ? `<span class="sl-t-subj">(${esc(e.subSubject)})</span>` : ''}`;
+            const trCls = [e.status === 'rejected' ? 'is-rej' : '', (dIdx > 0 && rIdx === 0) ? 'is-day-start' : ''].filter(Boolean).join(' ');
+            const dayCell = rIdx === 0 ? `<td class="sl-c-day" rowspan="${dItems.length}">${DAY_SHORT[dowIdx]}<span>${fmtDdMm(dk)}</span></td>` : '';
+            const sessCell = sessSpans[rIdx] > 0 ? `<td class="sl-c-sess" rowspan="${sessSpans[rIdx]}">${esc(e.session)}</td>` : '';
+            return `<tr${trCls ? ` class="${trCls}"` : ''}>`
+              + dayCell + sessCell
+              + `<td class="sl-c-center" style="font-weight:700;">Tiết ${e.period}</td>`
+              + `<td class="sl-c-center" style="font-weight:700;">${esc(e.className)}</td>`
+              + `<td class="sl-c-sub">${subHtml}</td>`
+              + `<td><div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;">`
+              + `<div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;"><span class="sl-pill ${catCls}">${esc(shortCatLabel(eCat))}</span>${verTag}${tkbTag}</div>`
+              + `${lvTag}${tkbChkTag}`
+              + `${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></div></td>`
+              + `<td class="sl-c-center"><div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;">`
+              + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}" title="${e.appliedToTkb ? 'Gỡ khỏi TKB tuần' : 'Duyệt & Áp thẳng lên TKB'}" style="margin-right:0;">${e.appliedToTkb ? '✓ TKB' : '⚡ TKB'}</button>`
+              + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}" title="${e.status === 'verified' ? 'Bỏ duyệt' : 'Duyệt tiết này'}" style="margin-right:0;">${e.status === 'verified' ? '↩️' : '✓'}</button>`
+              + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}" title="Sửa" style="margin-right:0;">✏️</button>`
+              + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}" title="Xóa" style="margin-right:0;">🗑️</button>`
+              + `</div></td></tr>`;
+          }).join('');
+        }).join('');
+        return `<div class="sl-wk-block">`
+          + `<div class="sl-wk-block-head" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);"><span>${esc(g.name)}${g.subject ? ` (${esc(g.subject)})` : ''}</span><span class="sl-wk-block-cnt">${g.items.length} tiết</span></div>`
+          + `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
+          + `<th>Thứ<br>(ngày)</th><th>Buổi</th><th>Tiết</th><th>Lớp</th><th>GV dạy thay</th><th>Ghi chú &amp; Đối chiếu</th><th>Thao tác</th>`
+          + `</tr></thead><tbody>${tbodyHtml}</tbody></table></div></div>`;
+      }).join('');
+
+      const mobHtml = groups.map((g) => {
+        const sorted = g.items.slice().sort((a, b) =>
+          String(a.date || '').localeCompare(String(b.date || ''))
+          || ((a.session === 'Chiều' ? 1 : 0) - (b.session === 'Chiều' ? 1 : 0))
+          || (Number(a.period || 0) - Number(b.period || 0))
+        );
+        const subItemsHtml = sorted.map((e, idx) => {
           const eCat = effCatOf(e);
           const catCls = eCat === 'paid_sub' ? 'is-paid' : (eCat === 'swap_subject' ? 'is-swap' : 'is-abs');
-          const verTag = e.appliedToTkb
-            ? ''
-            : (e.status === 'verified' ? '<span class="sl-pill is-ok">Đã duyệt</span>' : '<span class="sl-pill">Chờ duyệt</span>');
-          const lvMatch = findLeaveMatch(e);
-          const lvTag = !lvMatch ? '' : (lvMatch.k === 'personal'
-            ? (eCat === 'paid_sub' ? '<span class="sl-pill is-warn-pers">Việc riêng</span>' : '')
-            : `<span class="sl-pill is-lv-ok">✓ ${esc(lvMatch.r || 'Có đơn')}</span>`);
-          const sessShort = e.session === 'Chiều' ? 'Chiều' : 'Sáng';
-          const absSubjTxt = e.absentSubject ? ` <span class="sl-mc-subj">(${esc(e.absentSubject)})</span>` : '';
-          const subSubjTxt = e.subSubject ? ` <span class="sl-mc-subj">(${esc(e.subSubject)})</span>` : '';
-          const pair = eCat === 'absent_only'
-            ? `<div class="sl-mc-pair"><span class="sl-mc-abs">${esc(e.absentDisplay || e.absentTeacher)}${absSubjTxt}</span></div>`
-            : `<div class="sl-mc-pair"><span class="sl-mc-abs">${esc(e.absentDisplay || e.absentTeacher)}${absSubjTxt}</span><span class="sl-mc-arr">→</span><span class="sl-mc-sub">${esc(e.subDisplay || e.subTeacher)}${subSubjTxt}</span></div>`;
           const shortCat = eCat === 'absent_only' ? 'Nghỉ dạy' : (eCat === 'swap_subject' ? 'Thay môn' : 'Cùng môn');
-          return `<div class="sl-mcard">`
-            + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${sessShort} T${e.period} • ${esc(e.className)}</span>${verTag}</div>`
-            + `<div class="sl-mcard-body">${pair}`
-            + (e.note ? `<div class="sl-note-sm">${esc(e.note)}</div>` : '')
-            + `<div class="sl-mcard-foot">`
-            + `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0;"><span class="sl-pill ${catCls}">${esc(shortCat)}</span>${lvTag}</div>`
-            + `<div style="display:flex;gap:4px;flex-shrink:0;">`
-            + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}">${e.appliedToTkb ? '✓ TKB' : 'Áp'}</button>`
-            + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}">Sửa</button>`
-            + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}">Xóa</button>`
-            + `</div></div></div></div>`;
-        }).join('') + `</div>`;
+          const sessShort = e.session === 'Chiều' ? 'Chiều' : 'Sáng';
+          const subLine = eCat === 'absent_only'
+            ? `<span style="color:#9f1239;font-weight:700;">Nghỉ dạy (không người thay)</span>`
+            : `<span class="sl-mc-sub">→ ${esc(e.subDisplay || e.subTeacher)}${e.subSubject ? ` <span class="sl-mc-subj">(${esc(e.subSubject)})</span>` : ''}</span>`;
+          return `<div style="${idx > 0 ? 'border-top:1px solid #e2e8f0;padding-top:5px;margin-top:5px;' : ''}display:flex;flex-direction:column;gap:3px;">`
+            + `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.6px;font-weight:700;color:#1e3a8a;">`
+            + `<span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${sessShort} T${e.period} • ${esc(e.className)}</span>`
+            + `<span class="sl-pill ${catCls}">${esc(shortCat)}</span></div>`
+            + `<div style="font-size:12.2px;">${subLine}</div>`
+            + `<div style="display:flex;justify-content:flex-end;gap:4px;">`
+            + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}" style="margin-right:0;">${e.appliedToTkb ? '✓ TKB' : 'Áp'}</button>`
+            + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}" style="margin-right:0;">Sửa</button>`
+            + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}" style="margin-right:0;">Xóa</button>`
+            + `</div></div>`;
+        }).join('');
+        return `<div class="sl-mcard">`
+          + `<div class="sl-mcard-head" style="background:#dbeafe;color:#1e3a8a;border-bottom:1px solid #93c5fd;">`
+          + `<span style="color:#9f1239;">${esc(g.name)}${g.subject ? ` <span style="font-weight:600;color:#475569;">(${esc(g.subject)})</span>` : ''}</span>`
+          + `<span style="padding:1px 8px;border-radius:999px;background:#1e40af;color:#ffffff;font-size:11px;">${g.items.length} tiết</span>`
+          + `</div><div class="sl-mcard-body">${subItemsHtml}</div></div>`;
+      }).join('');
+
+      return `<div class="sl-desk-groups">${deskHtml}</div><div class="sl-cards-wrap">${mobHtml}</div>`;
+    };
+
+    const isByAbsList = st.listGroupBy === 'absent';
+    const rowsHtml = !list.length
+      ? '<div class="sl-empty">Chưa có tiết dạy thay / đổi giờ nào trong phạm vi này.</div>'
+      : (isByAbsList
+        ? buildByAbsentListHtml(list)
+        : `<div class="sl-desk-groups">${buildDeskGroupedHtml(list)}</div>`
+          + `<div class="sl-cards-wrap">`
+          + list.map((e) => {
+            const eCat = effCatOf(e);
+            const catCls = eCat === 'paid_sub' ? 'is-paid' : (eCat === 'swap_subject' ? 'is-swap' : 'is-abs');
+            const verTag = e.appliedToTkb
+              ? ''
+              : (e.status === 'verified' ? '<span class="sl-pill is-ok">Đã duyệt</span>' : '<span class="sl-pill">Chờ duyệt</span>');
+            const lvMatch = findLeaveMatch(e);
+            const lvTag = !lvMatch ? '' : (lvMatch.k === 'personal'
+              ? (eCat === 'paid_sub' ? '<span class="sl-pill is-warn-pers">Việc riêng</span>' : '')
+              : `<span class="sl-pill is-lv-ok">✓ ${esc(lvMatch.r || 'Có đơn')}</span>`);
+            const sessShort = e.session === 'Chiều' ? 'Chiều' : 'Sáng';
+            const absSubjTxt = e.absentSubject ? ` <span class="sl-mc-subj">(${esc(e.absentSubject)})</span>` : '';
+            const subSubjTxt = e.subSubject ? ` <span class="sl-mc-subj">(${esc(e.subSubject)})</span>` : '';
+            const pair = eCat === 'absent_only'
+              ? `<div class="sl-mc-pair"><span class="sl-mc-abs">${esc(e.absentDisplay || e.absentTeacher)}${absSubjTxt}</span></div>`
+              : `<div class="sl-mc-pair"><span class="sl-mc-abs">${esc(e.absentDisplay || e.absentTeacher)}${absSubjTxt}</span><span class="sl-mc-arr">→</span><span class="sl-mc-sub">${esc(e.subDisplay || e.subTeacher)}${subSubjTxt}</span></div>`;
+            const shortCat = eCat === 'absent_only' ? 'Nghỉ dạy' : (eCat === 'swap_subject' ? 'Thay môn' : 'Cùng môn');
+            return `<div class="sl-mcard">`
+              + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${sessShort} T${e.period} • ${esc(e.className)}</span>${verTag}</div>`
+              + `<div class="sl-mcard-body">${pair}`
+              + (e.note ? `<div class="sl-note-sm">${esc(e.note)}</div>` : '')
+              + `<div class="sl-mcard-foot">`
+              + `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0;"><span class="sl-pill ${catCls}">${esc(shortCat)}</span>${lvTag}</div>`
+              + `<div style="display:flex;gap:4px;flex-shrink:0;">`
+              + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}">${e.appliedToTkb ? '✓ TKB' : 'Áp'}</button>`
+              + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}">Sửa</button>`
+              + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}">Xóa</button>`
+              + `</div></div></div></div>`;
+          }).join('') + `</div>`);
 
     const hasFilterActive = st.filterOpen || st.catFilter !== 'all' || Boolean(String(st.searchQuery || '').trim());
     const shortWkLabel = st.weekMode === 'all'
@@ -2092,6 +2212,8 @@
       <div class="sl-actions-bar sl-actions-compact">
         <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
         ${primarySyncBtn}
+        <button type="button" class="sl-pill-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate" style="height:30px;padding:0 8px;font-size:11.2px;">Theo ngày</button>
+        <button type="button" class="sl-pill-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs" style="height:30px;padding:0 8px;font-size:11.2px;">Theo GV nghỉ</button>
       </div>
 
       ${uncoveredHtml}
@@ -2129,6 +2251,8 @@
       if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
     });
 
+    body.querySelector('#btnSlGrpDate')?.addEventListener('click', () => { st.listGroupBy = 'date'; renderModalBody(); });
+    body.querySelector('#btnSlGrpAbs')?.addEventListener('click', () => { st.listGroupBy = 'absent'; renderModalBody(); });
     body.querySelector('#btnSlAddEntry')?.addEventListener('click', () => openEntryEditor(null));
     body.querySelector('#btnSlToggleUncov')?.addEventListener('click', () => { st.uncoveredOpen = !st.uncoveredOpen; renderModalBody(); });
     const uncoveredNow = st.weekMode === 'week' ? computeUncoveredLeaveSlots(wkMon) : [];
