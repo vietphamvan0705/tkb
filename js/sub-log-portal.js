@@ -2451,6 +2451,10 @@
     const thisMon = mondayIso(td);
     const lastMon = addDays(thisMon, -7);
     const curYm = td.slice(0, 7);
+    const tdObj = parseIso(td) || new Date();
+    const syYear = (tdObj.getMonth() + 1) >= 8 ? tdObj.getFullYear() : (tdObj.getFullYear() - 1);
+    const syStartMon = mondayIso(`${syYear}-08-17`);
+    const endMon = addDays(thisMon, 4 * 7);
 
     const wkMap = new Map();
     const addWk = (m) => {
@@ -2458,7 +2462,9 @@
       const mon = mondayIso(m);
       if (!wkMap.has(mon)) wkMap.set(mon, 0);
     };
-    for (let i = -8; i <= 4; i++) addWk(addDays(thisMon, i * 7));
+    for (let cursor = syStartMon; cursor <= endMon; cursor = addDays(cursor, 7)) {
+      addWk(cursor);
+    }
     Object.keys(st.lockedWeeks || {}).forEach((k) => addWk(k));
     (st.entries || []).forEach((e) => {
       if (!e || e.status === 'rejected' || !e.date) return;
@@ -2478,7 +2484,7 @@
       const badge = locked
         ? '<span class="sl-pill is-abs">Đã khóa</span>'
         : '<span class="sl-pill is-paid">Đang mở</span>';
-      return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid ${locked ? '#fda4af' : '#cbd5e1'};border-radius:9px;background:${locked ? '#fff1f2' : '#ffffff'};cursor:pointer;">`
+      return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid ${locked ? '#fda4af' : '#cbd5e1'};border-radius:9px;background:${locked ? '#fff1f2' : '#ffffff'};cursor:pointer;flex-shrink:0;">`
         + `<span style="display:flex;align-items:center;gap:8px;min-width:0;">`
         + `<input type="checkbox" class="sl-mlk-chk" value="${esc(mon)}" style="width:17px;height:17px;flex-shrink:0;" />`
         + `<span style="min-width:0;">`
@@ -2508,7 +2514,7 @@
             <button type="button" class="sl-pill-btn" id="btnSlMlkAll" style="font-size:11px;padding:5px 2px;">Chọn hết</button>
             <button type="button" class="sl-pill-btn" id="btnSlMlkNone" style="font-size:11px;padding:5px 2px;">Bỏ chọn</button>
           </div>
-          <div id="slMlkList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;padding-right:2px;">${rowsHtml}</div>
+          <div id="slMlkList" style="display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;max-height:54vh;overflow-y:auto;padding-right:2px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;">${rowsHtml}</div>
           <div id="slMlkStatus" style="font-size:12px;color:#334155;font-weight:600;text-align:center;">Đã chọn: 0 tuần</div>
           <div class="sl-actions-bar" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             <button type="button" class="btn btn-sm btn-primary" id="btnSlMlkLock" style="background:#be123c;border-color:#be123c;justify-content:center;">Khóa đã chọn</button>
