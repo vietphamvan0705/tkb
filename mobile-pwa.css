@@ -5253,6 +5253,56 @@ body.mp-kb-open #pmvPresetWrap {
   #substituteSection {
     padding: 0 !important;
   }
+  /* Khóa chặt toàn bộ khung tab Dự giờ & Tiết trống vừa khít 100% chiều rộng màn hình mobile */
+  #freeTeachersSection {
+    overflow-x: clip !important;
+    padding: 6px 8px !important;
+  }
+  #freeTeachersSection #freeSubNavBar,
+  #freeTeachersSection #freeScrollBody,
+  #freeTeachersSection .obs-section-card,
+  #freeTeachersSection .free-card,
+  #freeTeachersSection #obsLogCard,
+  #freeTeachersSection #obsResultContainer,
+  #freeTeachersSection #groupResultContainer,
+  #freeTeachersSection #freeResultContainer,
+  #freeTeachersSection #obsLogBody {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  #freeTeachersSection .obs-section-card,
+  #freeTeachersSection .free-card {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #freeTeachersSection .group-tea-trigger,
+  #freeTeachersSection select,
+  #freeTeachersSection input[type="text"],
+  #freeTeachersSection input[type="search"],
+  #freeTeachersSection input[type="date"],
+  #freeTeachersSection input[type="time"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #freeTeachersSection .obs-table-wrap,
+  #freeTeachersSection .free-table-wrap,
+  #freeTeachersSection #obsResultContainer > div,
+  #freeTeachersSection #groupResultContainer > div,
+  #freeTeachersSection #obsLogBody > div {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    box-sizing: border-box !important;
+  }
+  #freeTeachersSection table {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
   #substituteFrame {
     min-height: calc(100dvh - 150px) !important;
     width: 100% !important;
