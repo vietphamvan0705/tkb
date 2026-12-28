@@ -4007,10 +4007,12 @@ body.mp-kb-open #pmvPresetWrap {
     display: none !important;
   }
 
-  /* Ẩn nút Tải xuống, Tra cứu, Bản tin ngày (PC) & ô Tìm nhanh trùng lặp trên mobile (giữ Tra cứu trong Menu ⋯) */
+  /* Ẩn nút Tải xuống, Tra cứu, Bản tin ngày, nút Gọn (PC) & ô Tìm nhanh trùng lặp trên mobile */
   .topbar-center #btnGlobalDownloads,
   .topbar-center #btnGlobalQuickSearch,
   .topbar-center #btnTopDailyBulletin,
+  .topbar-center #btnToggleUiCompact,
+  #btnToggleUiCompact,
   .panel-left .search-input-wrap {
     display: none !important;
   }

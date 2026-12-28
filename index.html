@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=788" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=788" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=788" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=788" />
-  <link rel="stylesheet" href="styles.css?v=788" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=788" />
+  <link rel="manifest" href="manifest.json?v=791" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=791" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=791" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=791" />
+  <link rel="stylesheet" href="styles.css?v=791" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=791" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=788" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=791" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.788 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.791 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -122,7 +122,7 @@
   <div id="globalTkbStatusBar" class="global-tkb-bar is-empty">
     <div class="global-tkb-bar-info">
       <span id="globalTkbStatusBadge" class="global-tkb-badge">📅 Chưa chọn TKB</span>
-      <span id="globalTkbStatusText" class="global-tkb-text">Chưa chọn phiên TKB nào — Hãy chọn phiên bên dưới hoặc nạp file TKB mới</span>
+      <span id="globalTkbStatusText" class="global-tkb-text">Chưa chọn phiên TKB nào</span>
     </div>
     <div class="global-tkb-bar-actions">
       <button type="button" class="btn btn-sm global-tkb-btn-resume" id="btnGlobalResumeLastTkb" style="display:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:1px solid #1d4ed8;font-weight:700;" title="Nạp nhanh phiên TKB gần nhất đã lưu">⚡ Nạp nhanh</button>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=788" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=791" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -269,7 +269,7 @@
           <div class="obs-compact-header">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span style="background: #f59e0b; color: #1e1b4b; font-weight: 700; font-size: 10px; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.3px;">⭐ TRỌNG TÂM</span>
-              <span style="color: #ffffff; font-weight: 700; font-size: 14.5px;">🎯 Gợi ý tiết dự giờ cho 1 Giáo viên</span>
+              <span style="color: #ffffff; font-weight: 700; font-size: 14.5px;">🎯 Gợi ý tiết dự giờ</span>
               <span style="color: #c7d2fe; font-weight: 500; font-size: 11.5px;">Ưu tiên TTCM/TPCM cùng tổ • GV cùng môn đang có mặt buổi đó</span>
             </div>
           </div>
@@ -548,7 +548,7 @@
       <div id="auditCard1" class="free-card" style="margin: 0; max-width: none;">
         <div class="free-card-title">
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-            <span>📋 Bảng Trực ban / Giám thị — Tiết này lớp nào học gì, ai dạy?</span>
+            <span>📋 Bảng Trực ban</span>
             <span id="dutyRealtimeClockBadge" style="font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">⏱️ --:--</span>
             <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #0f766e; cursor: pointer; background: #f0fdfa; border: 1px solid #99f6e4; padding: 3px 9px; border-radius: 999px; user-select: none;">
               <input type="checkbox" id="chkDutyRealtime" checked style="accent-color: #0d9488; width: 14px; height: 14px; cursor: pointer;" />
@@ -597,7 +597,7 @@
       <!-- Card 3: Thống kê Tải giảng dạy & Phân công chuyên môn -->
       <div id="auditCard3" class="free-card" style="margin: 0; max-width: none;">
         <div class="free-card-title">
-          <span>📊 Thống kê Tải giảng dạy &amp; Phân công chuyên môn toàn trường</span>
+          <span>📊 Tải giảng dạy &amp; Phân công CM</span>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">GV chuẩn:<input type="number" id="inpTeacherQuota" value="17" min="1" max="40" style="width: 52px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
             <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">TTCM:<input type="number" id="inpQuotaTtcm" value="14" min="0" max="40" style="width: 50px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
@@ -634,7 +634,7 @@
         <!-- Card 4: Tra cứu Phòng học / Phòng bộ môn trống & Chống trùng phòng -->
         <div id="auditCard4" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
-            <span>🏫 Tra cứu Phòng học / Phòng bộ môn trống &amp; Cảnh báo trùng phòng</span>
+            <span>🏫 Phòng học trống &amp; Cảnh báo trùng</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
               <select id="selRoomDay" class="sc-filter-select" style="width: auto;"></select>
               <select id="selRoomSession" class="sc-filter-select" style="width: auto;"></select>
@@ -647,7 +647,7 @@
         <!-- Card 7: Tìm phương án Đổi tiết chéo 1-1 thông minh -->
         <div id="auditCardSwap11" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
-            <span>🔀 Tìm phương án Đổi tiết chéo 1–1 thông minh (Cùng lớp, không trùng lịch)</span>
+            <span>🔀 Đổi tiết chéo 1–1</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
               <select id="selSwap11Teacher" class="sc-filter-select" style="width:auto;min-width:170px;padding:4px 8px;font-size:12px;font-weight:700;"></select>
               <select id="selSwap11Slot" class="sc-filter-select" style="width:auto;min-width:200px;padding:4px 8px;font-size:12px;font-weight:700;"></select>
@@ -679,7 +679,7 @@
         <!-- Card 6: Xếp Lịch Trực ban Tuần tự động -->
         <div id="auditCardWeeklyDuty" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
-            <span>📅 Xếp Lịch Trực ban Tuần tự động (Thứ 2 → Thứ 7)</span>
+            <span>📅 Xếp lịch Trực ban tuần</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
               <label style="font-size: 12px; font-weight: 700; color: #334155; display: inline-flex; align-items: center; gap: 4px;">Số GV / buổi:<select id="selWeeklyDutyCount" class="sc-filter-select" style="width:auto;padding:3px 7px;font-size:12px;"><option value="1" selected>1 GV</option><option value="2">2 GV</option></select></label>
               <button type="button" class="btn btn-sm btn-primary" id="btnAutoWeeklyDuty" style="background:#059669;border-color:#059669;font-weight:700;">⚡ Tự động xếp lịch tuần</button>
@@ -696,7 +696,7 @@
         <!-- Card 9: Bảng Tổng hợp Bù trừ Nghỉ dạy & Dạy thay theo Tháng -->
         <div id="auditCardSubBalance" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
-            <span>⚖️ Bảng Bù trừ Nghỉ dạy &amp; Dạy thay theo Tháng (từ Nhật ký Dạy thay)</span>
+            <span>⚖️ Bù trừ Nghỉ dạy &amp; Dạy thay</span>
             <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
               <select id="selSubBalanceMonth" class="sc-filter-select" style="width:auto;min-width:145px;padding:4px 8px;font-size:12px;font-weight:700;">
                 <option value="ALL">Tất cả các tháng</option>
@@ -712,7 +712,7 @@
       <!-- Card 8: Phân bố tải giảng dạy theo Thứ (T2 -> T7) -->
       <div id="auditCardDailyDist" class="free-card" style="margin: 0; max-width: none;">
         <div class="free-card-title">
-          <span>📅 Phân bố tải giảng dạy theo Thứ (T2 → T7) &amp; Cảnh báo ngày dạy quá dày</span>
+          <span>📅 Phân bố tải theo Thứ (T2 → T7)</span>
           <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
             <button type="button" class="btn btn-sm btn-primary" id="btnExportDailyDistExcel" style="background:#059669;border-color:#059669;font-weight:700;">📊 Xuất Excel Phân bố Thứ</button>
           </div>
@@ -746,7 +746,7 @@
           <button type="button" class="free-subtab-btn free-subtab-all proc-subtab-btn proc-subtab-all" data-proc-subtab="all" title="Hiển thị toàn bộ các bước trên cùng 1 trang cuộn"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
         </div>
         <div class="proc-side-presets-wrap">
-          <button type="button" class="btn btn-sm btn-soft" id="btnProcToggleSetupCollapse" style="display:none;">🔼 Thu gọn Chuẩn bị</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnProcToggleSetupCollapse" style="display:none !important;">🔼 Thu gọn Chuẩn bị</button>
         </div>
       </aside>
 
@@ -772,8 +772,8 @@
                 <button type="button" class="btn btn-sm btn-soft" id="btnProcImportJson" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;white-space:nowrap;" title="Mở file kỳ thi (.json) từ máy khác">⬆️ Nhập JSON</button>
                 <input type="file" id="inpProcJsonFile" accept=".json" style="display:none;" />
                 <div style="height:1px;background:#e2e8f0;margin:2px 4px;"></div>
-                <button type="button" class="btn btn-sm btn-soft" id="btnProcLoadSample" style="justify-content:flex-start;padding:5px 9px;font-size:11.5px;border:none;">↺ Mẫu 4 ca</button>
-                <button type="button" class="btn btn-sm btn-soft" id="btnProcLoadMoet2026" style="justify-content:flex-start;color:#92400e;background:#fffbeb;font-weight:700;padding:5px 9px;font-size:11.5px;border:1px solid #fde68a;" title="Nạp lịch thi Tốt nghiệp THPT 2026 (11-12/06/2026) & bật Quy chế Bộ GDĐT">🎓 Mẫu TN THPT</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcLoadSample" style="display:none !important;">↺ Mẫu 4 ca</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcLoadMoet2026" style="display:none !important;" title="Nạp lịch thi Tốt nghiệp THPT 2026 (11-12/06/2026) & bật Quy chế Bộ GDĐT">🎓 Mẫu TN THPT</button>
               </div>
             </details>
           </div>
@@ -971,13 +971,13 @@
                     <input type="checkbox" id="chkProcPreferLowLoad" style="accent-color: #2563eb;" /> <span>Ưu tiên GV ít tiết TKB</span>
                   </label>
                   <label class="proc-rule-pill" style="grid-column: span 2;" title="Ưu tiên xếp GV đang dạy các lớp/môn thi chung thuộc khối đang thi ở đợt này coi trước để sang đợt khối khác thi (khi khối này đi học lại) không bị kẹt lịch dạy">
-                    <input type="checkbox" id="chkProcPrioritizeExamGrade" checked style="accent-color: #059669;" /> <span>⭐ Ưu tiên GV dạy khối đang thi (tránh kẹt lịch dạy đợt sau)</span>
+                    <input type="checkbox" id="chkProcPrioritizeExamGrade" checked style="accent-color: #059669;" /> <span>⭐ Ưu tiên GV dạy khối thi</span>
                   </label>
                   <label class="proc-rule-pill" style="grid-column: span 2;" title="Tự động đồng bộ TKB sau khi dạy thay, đổi tiết, đổi buổi từ Tab Phân công Dạy thay (tự bỏ qua các lượt vắng dạy có lý do 'Coi thi...' để tránh khóa ngược)">
-                    <input type="checkbox" id="chkProcApplySub" checked style="accent-color: #2563eb;" /> <span>🔄 Tính trùng tiết theo TKB sau dạy thay / đổi tiết / nghỉ dạy</span>
+                    <input type="checkbox" id="chkProcApplySub" checked style="accent-color: #2563eb;" /> <span>🔄 Tính TKB sau dạy thay / đổi tiết</span>
                   </label>
                   <label class="proc-rule-pill is-warn" style="grid-column: span 2;" title="Cho phép phân bổ tự động vẫn chọn GV có lịch Học bù (ví dụ: coi thi xong dạy bù luôn). Vẫn hiển thị nhãn cảnh báo màu cam [📚 Học bù] và đếm trong Kiểm tra lỗi.">
-                    <input type="checkbox" id="chkProcAllowMakeupInAuto" style="accent-color: #d97706;" /> <span>📚 Cho phép xếp tự động GV có lịch Học bù (vẫn cảnh báo)</span>
+                    <input type="checkbox" id="chkProcAllowMakeupInAuto" style="accent-color: #d97706;" /> <span>📚 Cho phép xếp GV dạy bù (có cảnh báo)</span>
                   </label>
                   <label class="proc-rule-pill is-warn" title="Cho phép tích chọn thủ công cả GV đang có tiết ngoài giờ thi">
                     <input type="checkbox" id="chkProcAllowBusySelect" style="accent-color: #ea580c;" /> <span>🔓 Mở khóa chọn GV có tiết</span>
@@ -1013,7 +1013,7 @@
               <button type="button" class="btn btn-sm btn-primary" id="btnProcOpenWavesModal" title="Mở cửa sổ cài đặt Các Đợt thi, Thông số chung, Phòng thi &amp; Giờ làm việc" style="font-weight:700; padding:5px 12px; font-size:11.5px; border-radius:8px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; box-shadow:0 2px 6px rgba(37,99,235,0.22);">⚙️ Đợt thi &amp; Thông số</button>
               <button type="button" class="btn btn-sm btn-soft" id="btnProcImportExcelSchedule" title="Nhập hoặc cập nhật Lịch thi từ file Excel (Lich_Thi) — tự tách đợt, khóa cứng 100% các buổi đã thi/đã xếp, giữ nguyên cấu hình &amp; danh sách bận" style="font-size: 11.5px; padding: 5px 10px; border-radius: 8px; color:#047857; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;">📊 Nhập Lịch Excel</button>
               <button type="button" class="btn btn-sm btn-soft" id="btnProcSortSlots" style="font-size: 11px; padding: 4px 8px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff; font-weight:700;" title="Sắp xếp các buổi thi theo thứ tự Ngày → Buổi (Sáng/Chiều) → Giờ (giữ nguyên toàn bộ phòng &amp; GV đã xếp)">⇅ Sắp xếp</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnProcNowSlot" style="font-size: 11px; padding: 4px 7px; color:#334155; font-weight:700;" title="Điền nhanh ngày &amp; buổi hiện tại">🕒</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnProcNowSlot" style="display:none !important;" title="Điền nhanh ngày &amp; buổi hiện tại">🕒</button>
               <button type="button" class="btn btn-sm btn-ghost" id="btnProcClearSlots" style="font-size: 11px; padding: 4px 7px; color:#dc2626; font-weight:700;" title="Xóa hết danh sách buổi thi để nhập mới">🗑</button>
             </div>
           </div>
@@ -1096,7 +1096,7 @@
           <div class="proc-popup-box">
             <div class="proc-popup-hdr">
               <div class="proc-popup-title" style="flex-wrap:wrap;">
-                <span>🎯 Tính Định mức từng GV &amp; Nạp lũy kế giờ dạy</span>
+                <span>🎯 Tính Định mức từng GV</span>
                 <span id="procQuotaPlannerSummaryBadge" style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 9px;border-radius:999px;"></span>
               </div>
               <button type="button" class="proc-popup-x proc-popup-close" data-close-modal="procQuotaModal">✕</button>
@@ -1122,7 +1122,7 @@
               <button type="button" class="proc-popup-x proc-popup-close" data-close-modal="procCouncilModal">✕</button>
             </div>
             <div class="proc-popup-body">
-              <div style="font-size:12px;color:#475569;margin-bottom:10px;">Các thành viên khai báo ở đây sẽ tự động được loại khỏi danh sách giám thị coi phòng &amp; tự đưa vào Quyết định thành lập Hội đồng / mẫu Word.</div>
+              <div class="ui-hint" style="font-size:12px;color:#475569;margin-bottom:10px;">Các thành viên khai báo ở đây sẽ tự động được loại khỏi danh sách giám thị coi phòng &amp; tự đưa vào Quyết định thành lập Hội đồng / mẫu Word.</div>
               <div id="procCouncilDetails" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;">
                 <div class="field" style="margin: 0;">
                   <select id="procRoleTitle1" class="sc-filter-select" style="padding:2px 6px;font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:3px;border-color:#cbd5e1;background:#fff;">
@@ -2904,8 +2904,8 @@
         <div class="dir-backup-panel" data-dir-panel="backup">
           <div class="dir-sys-card" style="background: #ffffff; border: 1px solid #93c5fd; border-left: 5px solid #2563eb; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="min-width: 0; flex: 1 1 260px;">
-              <div style="font-size: 14px; font-weight: 700; color: #1e3a8a;">📦 Trung tâm Sao lưu &amp; Chuyển máy All-in-One</div>
-              <div style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Xuất trọn bộ Phiên TKB, Danh bạ Zalo/Email, Tổ CM, Lịch Dạy thay, Kỳ thi Coi thi &amp; Cài đặt ra 1 file <code>.json</code> để dự phòng hoặc chuyển sang máy khác.</div>
+              <div style="font-size: 14px; font-weight: 700; color: #1e3a8a;" title="Trung tâm Sao lưu &amp; Chuyển máy All-in-One">📦 Sao lưu &amp; Chuyển máy</div>
+              <div class="ui-hint" style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Xuất trọn bộ Phiên TKB, Danh bạ Zalo/Email, Tổ CM, Lịch Dạy thay, Kỳ thi Coi thi &amp; Cài đặt ra 1 file <code>.json</code> để dự phòng hoặc chuyển sang máy khác.</div>
             </div>
             <div class="dir-backup-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('btnBackupSessions')?.click()" style="font-weight: 700;">⬇️ Sao lưu toàn bộ (.json)</button>
@@ -2915,8 +2915,8 @@
 
           <div class="dir-sys-card" style="background: #ffffff; border: 1px solid #a7f3d0; border-left: 5px solid #059669; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="min-width: 0; flex: 1 1 260px;">
-              <div style="font-size: 14px; font-weight: 700; color: #065f46;">☁️ Đồng bộ Cloud 2 chiều (PC ↔ Điện thoại)</div>
-              <div style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Đồng bộ tự động Phiên TKB, Danh bạ, Dạy thay, Lịch thi, Ghi chú &amp; Ghim lịch cá nhân qua Google Drive riêng của trường.</div>
+              <div style="font-size: 14px; font-weight: 700; color: #065f46;" title="Đồng bộ Cloud 2 chiều (PC ↔ Điện thoại)">☁️ Đồng bộ Cloud</div>
+              <div class="ui-hint" style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Đồng bộ tự động Phiên TKB, Danh bạ, Dạy thay, Lịch thi, Ghi chú &amp; Ghim lịch cá nhân qua Google Drive riêng của trường.</div>
             </div>
             <div class="dir-cloud-actions" style="display: flex; gap: 8px;">
               <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('btnCloudSyncTop')?.click()" style="background:#059669;border-color:#059669;font-weight: 700;">☁️ Mở Đồng bộ Cloud</button>
@@ -2925,8 +2925,8 @@
 
           <div class="dir-sys-card" style="background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #0284c7; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
             <div style="min-width: 0; flex: 1 1 260px;">
-              <div style="font-size: 14px; font-weight: 700; color: #0369a1;">🔄 Tải lại trang &amp; Cập nhật bản mới nhất (F5)</div>
-              <div style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Xóa bộ nhớ đệm giao diện cũ và nạp lại ứng dụng mới nhất (giữ nguyên toàn bộ dữ liệu TKB, Danh bạ, Dạy thay &amp; Lịch thi đã lưu).</div>
+              <div style="font-size: 14px; font-weight: 700; color: #0369a1;" title="Tải lại trang &amp; Cập nhật bản mới nhất (F5)">🔄 Tải lại ứng dụng (F5)</div>
+              <div class="ui-hint" style="font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45;">Xóa bộ nhớ đệm giao diện cũ và nạp lại ứng dụng mới nhất (giữ nguyên toàn bộ dữ liệu TKB, Danh bạ, Dạy thay &amp; Lịch thi đã lưu).</div>
             </div>
             <div class="dir-reload-actions" style="display: flex; gap: 8px;">
               <button type="button" class="btn btn-sm btn-primary" id="btnSystemForceReload" onclick="window.MobilePWA && window.MobilePWA.forceHardReload ? window.MobilePWA.forceHardReload() : window.location.reload()" style="background:#0284c7;border-color:#0284c7;font-weight: 700;">🔄 Tải lại trang (F5)</button>
@@ -3043,27 +3043,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=788"></script>
-  <script src="js/sample-fet.js?v=788"></script>
-  <script src="js/canvas-renderer.js?v=788"></script>
-  <script src="js/zip-exporter.js?v=788"></script>
-  <script src="js/docx-helper.js?v=788"></script>
-  <script src="js/xlsx-helper.js?v=788"></script>
-  <script src="js/excel-tkb-importer.js?v=788"></script>
-  <script src="js/session-store.js?v=788"></script>
-  <script src="js/sender-assistant.js?v=788"></script>
-  <script src="js/tkb-bridge.js?v=788"></script>
-  <script src="js/to-chuyen-mon.js?v=788"></script>
-  <script src="js/proctoring.js?v=788"></script>
-  <script src="js/tkb-editor-fet.js?v=788"></script>
-  <script src="js/cloud-sync.js?v=788"></script>
-  <script src="js/monthly-report.js?v=788"></script>
-  <script src="js/sub-log-portal.js?v=788"></script>
-  <script src="js/today-summary.js?v=788"></script>
-  <script src="js/two-way-sync.js?v=788"></script>
-  <script src="js/proc-mobile-view.js?v=788"></script>
-  <script src="js/mobile-pwa.js?v=788"></script>
-  <script src="js/app.js?v=788"></script>
+  <script src="js/fet-parser.js?v=791"></script>
+  <script src="js/sample-fet.js?v=791"></script>
+  <script src="js/canvas-renderer.js?v=791"></script>
+  <script src="js/zip-exporter.js?v=791"></script>
+  <script src="js/docx-helper.js?v=791"></script>
+  <script src="js/xlsx-helper.js?v=791"></script>
+  <script src="js/excel-tkb-importer.js?v=791"></script>
+  <script src="js/session-store.js?v=791"></script>
+  <script src="js/sender-assistant.js?v=791"></script>
+  <script src="js/tkb-bridge.js?v=791"></script>
+  <script src="js/to-chuyen-mon.js?v=791"></script>
+  <script src="js/proctoring.js?v=791"></script>
+  <script src="js/tkb-editor-fet.js?v=791"></script>
+  <script src="js/cloud-sync.js?v=791"></script>
+  <script src="js/monthly-report.js?v=791"></script>
+  <script src="js/sub-log-portal.js?v=791"></script>
+  <script src="js/today-summary.js?v=791"></script>
+  <script src="js/two-way-sync.js?v=791"></script>
+  <script src="js/proc-mobile-view.js?v=791"></script>
+  <script src="js/mobile-pwa.js?v=791"></script>
+  <script src="js/app.js?v=791"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
