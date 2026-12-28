@@ -6982,10 +6982,20 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap !important;
     min-width: 0 !important;
   }
-  .studio-toolbar #quickApplySubWrap {
+  .studio-toolbar #quickApplySubGroup {
     order: 4 !important;
     grid-column: 1 / -1 !important;
     width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .studio-toolbar #quickApplySubWrap {
+    flex: 1 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
     min-height: 36px !important;
     height: 36px !important;
@@ -7001,6 +7011,21 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
+  }
+  .studio-toolbar #btnOverlayDisplayMode {
+    flex-shrink: 0 !important;
+    min-width: 38px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    border-radius: 9px !important;
+    background: #f0f9ff !important;
+    border: 1px solid #93c5fd !important;
+    color: #0369a1 !important;
+    font-size: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
   }
   .studio-toolbar #quickApplySubWrap > span {
     white-space: nowrap !important;
