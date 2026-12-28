@@ -44,6 +44,31 @@
     return saveLocalDeletedIds(loadLocalDeletedIds().filter((x) => x !== id));
   }
 
+  function extractSessionSortDateIso(item) {
+    if (!item) return '';
+    const parseTxt = (txt) => {
+      const s = String(txt || '').trim();
+      if (!s) return '';
+      const mIso = s.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+      if (mIso) return `${mIso[1]}-${String(mIso[2]).padStart(2, '0')}-${String(mIso[3]).padStart(2, '0')}`;
+      const mVn = s.match(/(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})/);
+      if (mVn) return `${mVn[3]}-${String(mVn[2]).padStart(2, '0')}-${String(mVn[1]).padStart(2, '0')}`;
+      return '';
+    };
+    return parseTxt(item.effectiveDate) || parseTxt(item.name) || parseTxt(item.sourceFileName) || '';
+  }
+
+  function sortSessionsNewestFirst(list) {
+    return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+      const dA = extractSessionSortDateIso(a);
+      const dB = extractSessionSortDateIso(b);
+      if (dA && dB && dA !== dB) return dB.localeCompare(dA);
+      if (dA && !dB) return -1;
+      if (!dA && dB) return 1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }
+
   async function readRawFromDb() {
     const db = await openDb();
     return new Promise((resolve, reject) => {
@@ -51,7 +76,7 @@
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
       req.onsuccess = () => {
-        const items = (req.result || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const items = sortSessionsNewestFirst(req.result || []);
         resolve(items);
       };
       req.onerror = () => reject(req.error);
@@ -90,7 +115,7 @@
 
   async function listSessions() {
     if (_diskSynced && Array.isArray(_sessionsListCache)) {
-      return _sessionsListCache.slice();
+      return sortSessionsNewestFirst(_sessionsListCache);
     }
     let items = await readRawFromDb();
     let deletedArr = loadLocalDeletedIds();
@@ -134,7 +159,7 @@
                 tx.oncomplete = () => resolve();
                 tx.onerror = () => resolve();
               });
-              items = items.concat(missingFromDb).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+              items = sortSessionsNewestFirst(items.concat(missingFromDb));
             }
             const sameIds = items.length === validDisk.length && items.every((x, idx) => validDisk[idx] && validDisk[idx].id === x.id && (validDisk[idx].updatedAt || 0) === (x.updatedAt || 0));
             if (!sameIds || toDeleteInDb.length > 0 || validDisk.length !== diskList.length || missingFromDb.length > 0) {
@@ -149,7 +174,7 @@
               tx.oncomplete = () => resolve();
               tx.onerror = () => resolve();
             });
-            items = validDisk.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            items = sortSessionsNewestFirst(validDisk);
             if (validDisk.length !== diskList.length) {
               await pushToDisk(items, deletedArr);
             }

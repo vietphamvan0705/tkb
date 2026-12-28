@@ -20,6 +20,7 @@
   let _teacherQuery = '';
   let _curRenderState = null;
   let _curRenderSlots = [];
+  let _showPastSlots = false;
   let _refreshTimer = null;
 
   function stripVi(s) {
@@ -76,6 +77,13 @@
     if (ws !== null && we !== null) {
       if (nowMins >= ws && nowMins <= we) return { key: 'live', label: '🔴 ĐANG THI', cls: 'live', rank: 0 };
       if (nowMins < ws) return { key: 'today', label: '🟢 Hôm nay', cls: 'today', rank: 1 };
+      return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
+    }
+    const sessNorm = stripVi(slot && slot.session);
+    if (sessNorm.includes('sang') && nowMins >= 12 * 60) {
+      return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
+    }
+    if (sessNorm.includes('chieu') && nowMins >= 18 * 60) {
       return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
     }
     return { key: 'today', label: '🟢 Hôm nay', cls: 'today', rank: 1 };
@@ -364,13 +372,25 @@
       return;
     }
     const assignments = state.assignments || {};
-    const html = slots.map((slot, idx) => {
+    const indexed = slots.map((slot, origIdx) => ({ slot, origIdx, rt: getSlotRealtimeStatus(slot) }));
+    const pastCount = indexed.filter((x) => x.rt.key === 'past').length;
+    const visible = _showPastSlots ? indexed : indexed.filter((x) => x.rt.key !== 'past');
+
+    const toggleBarHtml = pastCount > 0
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin-bottom:8px;border-radius:10px;background:${_showPastSlots ? '#eff6ff' : '#f1f5f9'};border:1px solid ${_showPastSlots ? '#93c5fd' : '#cbd5e1'};font-size:12px;">`
+        + `<span style="color:#334155;font-weight:600;">${_showPastSlots ? `Đang hiện tất cả (gồm ${pastCount} buổi đã thi)` : `Đã ẩn ${pastCount} buổi đã thi`}</span>`
+        + `<button type="button" id="btnPmvTogglePast" style="padding:4px 10px;border-radius:999px;border:1px solid #2563eb;background:#ffffff;color:#1d4ed8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">${_showPastSlots ? 'Ẩn buổi đã thi' : 'Hiện tất cả'}</button>`
+        + `</div>`
+      : '';
+
+    const html = !visible.length
+      ? `<div class="pmv-empty" style="padding:20px 14px;">Tất cả ${pastCount} buổi thi đã kết thúc.<div style="margin-top:10px;"><button type="button" id="btnPmvShowPastEmpty" style="padding:6px 14px;border-radius:999px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;">Xem lại các buổi đã thi</button></div></div>`
+      : visible.map(({ slot, origIdx, rt }) => {
       const asg = assignments[slot.id];
       const isDone = hasAnyAssignedRooms(asg);
       const timeStr = formatSlotTime(slot);
       const roomCnt = countSlotRooms(slot, asg);
       const wave = slot.waveName ? `<span class="pmv-chip pmv-chip-gray">${escapeHtml(slot.waveName)}</span>` : '';
-      const rt = getSlotRealtimeStatus(slot);
       const rtBadge = rt.label ? `<span class="pmv-rt-badge ${rt.cls}">${escapeHtml(rt.label)}</span>` : '';
       const subExams = Array.isArray(slot.subExams) ? slot.subExams.filter(Boolean) : [];
       const shiftsHtml = subExams.length
@@ -379,8 +399,8 @@
       return `
         <button type="button" class="pmv-slot-card ${isDone ? 'is-done' : ''} rt-${rt.cls}" data-pmv-slot="${escapeHtml(slot.id)}">
           <div class="pmv-slot-top">
-            <span class="pmv-slot-idx">#${idx + 1}</span>
-            <strong class="pmv-slot-title">${escapeHtml(slot.subject || slot.name || ('Buổi ' + (idx + 1)))}</strong>
+            <span class="pmv-slot-idx">#${origIdx + 1}</span>
+            <strong class="pmv-slot-title">${escapeHtml(slot.subject || slot.name || ('Buổi ' + (origIdx + 1)))}</strong>
             <span class="pmv-badge ${isDone ? 'ok' : 'wait'}">${isDone ? 'Đã xếp' : 'Chưa xếp'}</span>
           </div>
           <div class="pmv-slot-meta">
@@ -395,7 +415,15 @@
         </button>
       `;
     }).join('');
-    body.innerHTML = `<div class="pmv-list">${html}</div>`;
+    body.innerHTML = `${toggleBarHtml}<div class="pmv-list">${html}</div>`;
+    body.querySelector('#btnPmvTogglePast')?.addEventListener('click', () => {
+      _showPastSlots = !_showPastSlots;
+      renderScheduleList(state, slots, body);
+    });
+    body.querySelector('#btnPmvShowPastEmpty')?.addEventListener('click', () => {
+      _showPastSlots = true;
+      renderScheduleList(state, slots, body);
+    });
     body.querySelectorAll('[data-pmv-slot]').forEach((btn) => {
       btn.addEventListener('click', () => {
         _activeSlotId = btn.dataset.pmvSlot;

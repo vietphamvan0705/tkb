@@ -16632,12 +16632,6 @@
       const nameSpan = document.createElement('span');
       nameSpan.textContent = it.name;
       title.appendChild(nameSpan);
-      if (isAct) {
-        const badge = document.createElement('span');
-        badge.className = 'sess-badge-active';
-        badge.textContent = 'Đang dùng';
-        title.appendChild(badge);
-      }
 
       const meta = document.createElement('div');
       meta.className = 'sess-row-meta';
@@ -16655,7 +16649,12 @@
       const actions = document.createElement('div');
       actions.className = 'sess-row-actions';
 
-      if (!isAct) {
+      if (isAct) {
+        const badge = document.createElement('span');
+        badge.className = 'btn btn-sm sess-badge-active';
+        badge.textContent = '✓ Đang dùng';
+        actions.appendChild(badge);
+      } else {
         const btnOpen = document.createElement('button');
         btnOpen.type = 'button';
         btnOpen.className = 'btn btn-sm btn-open-session';
