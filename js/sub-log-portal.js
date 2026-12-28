@@ -313,10 +313,422 @@
     }
   }
 
+  const sessionTkbCache = { loadedAt: 0, loading: null, items: [] };
+
+  function extractIsoFromText(txt) {
+    const s = String(txt || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})|(\d{2})[.\-\/](\d{2})[.\-\/](\d{4})/);
+    if (!m) return '';
+    if (m[1]) return `${m[1]}-${m[2]}-${m[3]}`;
+    return `${m[6]}-${m[5]}-${m[4]}`;
+  }
+
+  function extractSessionEffIso(sess) {
+    if (!sess) return '';
+    const candidates = [
+      sess.effectiveDate,
+      sess.settings && sess.settings.effectiveDate,
+      sess.meta && sess.meta.effectiveDate,
+      sess.name,
+      sess.label,
+      sess.fileName
+    ];
+    for (const c of candidates) {
+      const iso = extractIsoFromText(c);
+      if (iso) return iso;
+    }
+    return '';
+  }
+
+  async function ensureSessionsTkbCache(force) {
+    const now = Date.now();
+    if (!force && sessionTkbCache.items.length && (now - sessionTkbCache.loadedAt) < 15000) {
+      return sessionTkbCache.items;
+    }
+    if (sessionTkbCache.loading) return sessionTkbCache.loading;
+    sessionTkbCache.loading = (async () => {
+      try {
+        if (!global.SessionStore || typeof global.SessionStore.listSessions !== 'function' || !global.FETParser) {
+          return sessionTkbCache.items;
+        }
+        const sessions = await global.SessionStore.listSessions();
+        const bridge = global.__TKB_APP_BRIDGE__;
+        const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+        const settings = (appSt && appSt.settings) || {};
+        const nameMaps = (appSt && appSt.nameMaps) || {};
+        const out = [];
+        for (const sess of (sessions || [])) {
+          if (!sess || !sess.payload) continue;
+          const effIso = extractSessionEffIso(sess);
+          if (!effIso) continue;
+          let fData = null;
+          try {
+            if (sess.sourceKind === 'fet' && sess.payload.xmlString) {
+              fData = global.FETParser.parseFetXml(sess.payload.xmlString);
+              if (sess.payload.auxXmlString && fData && typeof global.FETParser.mergeActivitiesXml === 'function') {
+                global.FETParser.mergeActivitiesXml(fData, sess.payload.auxXmlString);
+              }
+            } else if (sess.payload.serializedFetData && typeof global.SessionStore.deserializeFetData === 'function') {
+              fData = global.SessionStore.deserializeFetData(sess.payload.serializedFetData);
+            }
+          } catch (_) { continue; }
+          if (!fData) continue;
+          try {
+            const gSpec = global.FETParser.buildGridSpec(fData, {
+              sessionMode: settings.sessionMode,
+              morningPeriodCount: settings.morningPeriodCount,
+              alwaysShowTwoSessions: settings.alwaysShowTwoSessions,
+              emptyAfternoonPeriods: settings.morningPeriodCount,
+              renumberAfternoon: settings.renumberAfternoon,
+              weekdayFormat: settings.weekdayFormat,
+              customWeekdays: settings.customWeekdays
+            });
+            const resolver = global.FETParser.createNameResolver(fData, {
+              useLongNames: settings.useLongNames,
+              useFetLongNames: settings.useFetLongNames,
+              customTeachers: nameMaps.teachers || {},
+              customSubjects: nameMaps.subjects || {},
+              customClasses: nameMaps.classes || {}
+            });
+            const teachersList = (fData.teachers || []).map((t) => {
+              const raw = typeof t === 'string' ? t : (t && t.name);
+              if (!raw) return null;
+              const tt = global.FETParser.buildEntityTimetable(fData, gSpec, 'teacher', raw, resolver, {});
+              return { name: raw, displayName: (tt && tt.displayName) || raw, timetable: tt };
+            }).filter(Boolean);
+            out.push({
+              id: sess.id,
+              name: sess.name || sess.label || '',
+              effIso,
+              effWeekStart: mondayIso(effIso),
+              gridSpec: gSpec,
+              teachersList
+            });
+          } catch (_) {}
+        }
+        out.sort((a, b) => a.effIso.localeCompare(b.effIso));
+        sessionTkbCache.items = out;
+        sessionTkbCache.loadedAt = Date.now();
+        return out;
+      } finally {
+        sessionTkbCache.loading = null;
+      }
+    })();
+    return sessionTkbCache.loading;
+  }
+
+  function pickTkbForDate(dateIso) {
+    const dIso = String(dateIso || '').trim();
+    if (!dIso) return null;
+    // 1. Tìm đúng phiên TKB đã lưu có effIso <= dateIso gần nhất
+    if (sessionTkbCache.items.length) {
+      let best = null;
+      for (const it of sessionTkbCache.items) {
+        if (it.effIso <= dIso) best = it;
+      }
+      if (best) return best;
+    }
+    // 2. Dự phòng phiên đang mở chỉ khi effIso <= dateIso (tránh lấy Tuần 19 soi Tuần 18)
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    const gridSpec = appSt && appSt.gridSpec;
+    const teachersList = (appSt && Array.isArray(appSt.teachersList)) ? appSt.teachersList : [];
+    if (!gridSpec || !teachersList.length) return null;
+    let activeEff = extractIsoFromText(appSt && appSt.settings && appSt.settings.effectiveDate);
+    if (!activeEff) {
+      try {
+        const sel = document.getElementById('selActiveSession');
+        if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+          activeEff = extractIsoFromText(sel.selectedOptions[0].textContent);
+        }
+      } catch (_) {}
+    }
+    if (activeEff && activeEff <= dIso) {
+      return { name: 'TKB đang mở', effIso: activeEff, gridSpec, teachersList };
+    }
+    return null;
+  }
+
+  const adjSlotsCache = new Map();
+
+  function _subDayToDow(dStr) {
+    const s = stripVi(dStr || '').replace(/^thu\s*/, '').trim();
+    const map = { hai: 2, '2': 2, t2: 2, ba: 3, '3': 3, t3: 3, tu: 4, '4': 4, t4: 4, nam: 5, '5': 5, t5: 5, sau: 6, '6': 6, t6: 6, bay: 7, '7': 7, t7: 7 };
+    return map[s] || 0;
+  }
+
+  function _subSessToCode(sStr) {
+    return stripVi(sStr || '').includes('chieu') ? 'C' : 'S';
+  }
+
+  function getAdjustedWeekItems(matchedTkb, targetWkMon) {
+    let rawSub = '';
+    try { rawSub = localStorage.getItem(SUB_STORE_KEY) || ''; } catch (_) {}
+    const cKey = `${matchedTkb.id || matchedTkb.effIso}|${targetWkMon}|${rawSub.length}`;
+    if (adjSlotsCache.has(cKey)) return adjSlotsCache.get(cKey);
+    if (adjSlotsCache.size > 20) adjSlotsCache.clear();
+
+    const gSpec = matchedTkb.gridSpec;
+    const colToDow = {};
+    for (let d = 1; d <= 6; d++) {
+      const ci = findDayColIdx(gSpec, d);
+      if (ci >= 0) colToDow[ci] = d + 1;
+    }
+
+    const allItems = [];
+    const teacherLookup = new Map();
+    (matchedTkb.teachersList || []).forEach((t) => {
+      if (!t) return;
+      const tName = String(t.name || '').trim();
+      const tDisp = String(t.displayName || t.name || '').trim();
+      if (tName) teacherLookup.set(stripVi(tName), { name: tName, displayName: tDisp });
+      if (tDisp) teacherLookup.set(stripVi(tDisp), { name: tName, displayName: tDisp });
+      if (!t.timetable || !t.timetable.cells) return;
+      (gSpec.sessions || []).forEach((sess, sIdx) => {
+        const isAft = stripVi(sess.key || sess.label || '').includes('chieu') || sIdx === 1;
+        const sc = isAft ? 'C' : 'S';
+        (sess.rows || []).forEach((row, rIdx) => {
+          const pm = String((row && (row.label || row.name)) || (rIdx + 1)).match(/(\d+)/);
+          const pNum = pm ? Number(pm[1]) : (rIdx + 1);
+          if (pNum < 1 || pNum > 5) return;
+          const rowCells = (t.timetable.cells[sIdx] && t.timetable.cells[sIdx][rIdx]) || [];
+          for (let cIdx = 0; cIdx < rowCells.length; cIdx++) {
+            const dow = colToDow[cIdx] || (cIdx + 2);
+            const arr = rowCells[cIdx];
+            if (!Array.isArray(arr) || !arr.length) continue;
+            arr.forEach((cell) => {
+              if (!cell) return;
+              const clsArr = Array.isArray(cell.students) && cell.students.length ? cell.students : (cell.className ? [cell.className] : []);
+              clsArr.forEach((rawCls) => {
+                const cls = stripVi(rawCls).replace(/\s+/g, '');
+                if (!cls) return;
+                allItems.push({
+                  teacher: tName,
+                  displayName: tDisp,
+                  origTeacher: tName,
+                  origDisplay: tDisp,
+                  dow,
+                  sess: sc,
+                  period: pNum,
+                  cls,
+                  subj: String(cell.subject || cell.subjectName || '').trim(),
+                  adjusted: ''
+                });
+              });
+            });
+          }
+        });
+      });
+    });
+
+    const appliedTags = [];
+    if (rawSub) {
+      try {
+        const subStore = JSON.parse(rawSub);
+        const allSch = subStore && subStore.items && typeof subStore.items === 'object' ? Object.values(subStore.items) : [];
+        const resolveT = (rawT, fullMap) => {
+          const s1 = stripVi(rawT || '');
+          const s2 = stripVi((fullMap && fullMap[rawT]) || rawT || '');
+          if (teacherLookup.has(s1)) return teacherLookup.get(s1);
+          if (teacherLookup.has(s2)) return teacherLookup.get(s2);
+          const nm = String((fullMap && fullMap[rawT]) || rawT || '').trim();
+          return { name: nm, displayName: nm };
+        };
+        const actions = [];
+        allSch.forEach((sch) => {
+          if (!sch || !Array.isArray(sch.versions)) return;
+          const fm = (sch.teacherFullNames && typeof sch.teacherFullNames === 'object') ? sch.teacherFullNames : {};
+          const schEff = extractIsoFromText((sch.settings && sch.settings.weekStart) || sch.name || '');
+          sch.versions.forEach((v) => {
+            if (!v || v.source === 'sublog' || String(v.id || '').startsWith('sl_wk_')) return;
+            const vEff = extractIsoFromText(v.weekStart || v.startDate || v.date || v.name || v.label || '') || schEff;
+            const vWk = vEff ? mondayIso(vEff) : '';
+            if (!vWk || vWk !== targetWkMon) return;
+            (Array.isArray(v.plan) ? v.plan : []).forEach((p) => {
+              if (!p || !p.action) return;
+              const m = p.meta || {};
+              const sid = String(m.syncId || m.sourceId || '');
+              if (m.source === 'sublog' || m.subLogId || sid.startsWith('sublog_')) return;
+              actions.push({ act: p.action, meta: m, fm });
+            });
+          });
+        });
+
+        const swappedSessionPairs = new Map(); // pairKey -> '*' | Set<cls>
+        const swappedPeriodPairs = new Map(); // pairKey -> '*' | Set<cls>
+        const wasSwapped = (map, pairKey, cls) => {
+          const prev = map.get(pairKey);
+          return prev === '*' || (prev instanceof Set && prev.has(cls));
+        };
+        const markSwapped = (map, pairKey, cls) => {
+          let prev = map.get(pairKey);
+          if (prev === '*') return;
+          if (!(prev instanceof Set)) { prev = new Set(); map.set(pairKey, prev); }
+          prev.add(cls);
+        };
+        const seenStructKey = new Set();
+        actions.forEach(({ act, meta, fm }) => {
+          const tp = String(act.type || '');
+          if (tp === 'swapSession' && act.a && act.b) {
+            const dA = _subDayToDow(act.a.day), sA = _subSessToCode(act.a.session);
+            const dB = _subDayToDow(act.b.day), sB = _subSessToCode(act.b.session);
+            if (!dA || !dB) return;
+            const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => stripVi(c).replace(/\s+/g, ''))) : null;
+            const p1 = `${dA}:${sA}`, p2 = `${dB}:${sB}`;
+            const pairKey = p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`;
+            if (swappedSessionPairs.get(pairKey) === '*') return;
+            let didAny = false;
+            allItems.forEach((it) => {
+              if (clsSet && !clsSet.has(it.cls)) return;
+              if (wasSwapped(swappedSessionPairs, pairKey, it.cls)) return;
+              if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; it.adjusted = it.adjusted || 'đổi buổi'; didAny = true; }
+              else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; it.adjusted = it.adjusted || 'đổi buổi'; didAny = true; }
+            });
+            if (!clsSet) swappedSessionPairs.set(pairKey, '*');
+            else clsSet.forEach((c) => markSwapped(swappedSessionPairs, pairKey, c));
+            if (didAny && !appliedTags.includes('đổi buổi')) appliedTags.push('đổi buổi');
+          } else if (tp === 'swapPeriod' && act.a && act.b) {
+            const dA = _subDayToDow(act.a.day), sA = _subSessToCode(act.a.session), pA = Number(act.a.period);
+            const dB = _subDayToDow(act.b.day), sB = _subSessToCode(act.b.session), pB = Number(act.b.period);
+            if (!dA || !dB || !pA || !pB) return;
+            const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => stripVi(c).replace(/\s+/g, ''))) : null;
+            const p1 = `${dA}:${sA}:${pA}`, p2 = `${dB}:${sB}:${pB}`;
+            const pairKey = p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`;
+            if (swappedPeriodPairs.get(pairKey) === '*') return;
+            let didAny = false;
+            allItems.forEach((it) => {
+              if (clsSet && !clsSet.has(it.cls)) return;
+              if (wasSwapped(swappedPeriodPairs, pairKey, it.cls)) return;
+              if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; it.adjusted = it.adjusted || 'đổi tiết'; didAny = true; }
+              else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; it.adjusted = it.adjusted || 'đổi tiết'; didAny = true; }
+            });
+            if (!clsSet) swappedPeriodPairs.set(pairKey, '*');
+            else clsSet.forEach((c) => markSwapped(swappedPeriodPairs, pairKey, c));
+            if (didAny && !appliedTags.includes('đổi tiết')) appliedTags.push('đổi tiết');
+          } else if (tp === 'swap' && act.a && act.b && act.className) {
+            const cU = stripVi(act.className).replace(/\s+/g, '');
+            const dA = _subDayToDow(act.a.day), sA = _subSessToCode(act.a.session), pA = Number(act.a.period);
+            const dB = _subDayToDow(act.b.day), sB = _subSessToCode(act.b.session), pB = Number(act.b.period);
+            if (!dA || !dB || !pA || !pB) return;
+            const p1 = `${dA}:${sA}:${pA}`, p2 = `${dB}:${sB}:${pB}`;
+            const symKey = `swap|${cU}|${p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`}`;
+            if (seenStructKey.has(symKey)) return;
+            seenStructKey.add(symKey);
+            allItems.forEach((it) => {
+              if (it.cls !== cU) return;
+              if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; it.adjusted = it.adjusted || 'đổi tiết'; }
+              else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; it.adjusted = it.adjusted || 'đổi tiết'; }
+            });
+            if (!appliedTags.includes('đổi tiết')) appliedTags.push('đổi tiết');
+          } else if (tp === 'add' && act.className) {
+            const cU = stripVi(act.className).replace(/\s+/g, '');
+            const dN = _subDayToDow(act.day || meta.day), sN = _subSessToCode(act.session || meta.session), pN = Number(act.period || meta.period);
+            const tObj = resolveT(act.toTeacher || act.teacher || meta.toTeacher, fm);
+            if (dN && pN && tObj.name) {
+              allItems.push({ teacher: tObj.name, displayName: tObj.displayName, origTeacher: tObj.name, origDisplay: tObj.displayName, dow: dN, sess: sN, period: pN, cls: cU, subj: String(act.subject || meta.subject || ''), adjusted: 'bổ sung' });
+            }
+          } else if (tp === 'clear' && act.className) {
+            const cU = stripVi(act.className).replace(/\s+/g, '');
+            const dC = _subDayToDow(act.day || meta.day), sC = _subSessToCode(act.session || meta.session), pC = Number(act.period || meta.period);
+            for (let i = allItems.length - 1; i >= 0; i--) {
+              const it = allItems[i];
+              if (it.cls === cU && it.dow === dC && it.sess === sC && it.period === pC) allItems.splice(i, 1);
+            }
+          } else if (tp === 'sub' && act.className) {
+            const cU = stripVi(act.className).replace(/\s+/g, '');
+            const dS = _subDayToDow(act.day || meta.day), sS = _subSessToCode(act.session || meta.session), pS = Number(act.period || meta.period);
+            const tSub = resolveT(act.toTeacher || meta.toTeacher, fm);
+            if (dS && pS && tSub.name) {
+              allItems.forEach((it) => {
+                if (it.cls === cU && it.dow === dS && it.sess === sS && it.period === pS) {
+                  it.subTeacher = tSub.name;
+                  it.subDisplay = tSub.displayName;
+                }
+              });
+            }
+          }
+        });
+      } catch (_) {}
+    }
+
+    const res = { items: allItems, appliedTags };
+    adjSlotsCache.set(cKey, res);
+    return res;
+  }
+
+  function verifyEntryAgainstTkb(e) {
+    if (!e || !e.date || !e.className) return { status: 'unknown', label: '', detail: '' };
+    const matchedTkb = pickTkbForDate(e.date);
+    if (!matchedTkb) {
+      return { status: 'no_week_tkb', label: 'Chưa có TKB tuần này', detail: '' };
+    }
+    const p = String(e.date || '').split('-');
+    if (p.length !== 3) return { status: 'unknown', label: '', detail: '' };
+    const dObj = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12);
+    const dow = dObj.getDay() === 0 ? 8 : dObj.getDay() + 1;
+    if (dow < 2 || dow > 7) return { status: 'unknown', label: '', detail: '' };
+    const wantSess = e.session === 'Chiều' ? 'C' : 'S';
+    const wantPer = Number(e.period) || 1;
+    const wantCls = stripVi(e.className).replace(/\s+/g, '');
+    const wantAbs = stripVi(e.absentTeacher || '');
+    const wantAbsDisp = stripVi(e.absentDisplay || '');
+    const targetWkMon = e.weekStart || mondayIso(e.date);
+
+    const adj = getAdjustedWeekItems(matchedTkb, targetWkMon);
+    const slotHits = (adj.items || []).filter((it) => it.dow === dow && it.sess === wantSess && it.period === wantPer && it.cls === wantCls);
+
+    const actualTeachers = [];
+    let matchedAbsent = false;
+    let adjReason = '';
+    slotHits.forEach((it) => {
+      const disp = it.displayName || it.teacher;
+      if (disp && !actualTeachers.includes(disp)) actualTeachers.push(disp);
+      const n1 = stripVi(it.teacher || '');
+      const n2 = stripVi(it.displayName || '');
+      const n3 = stripVi(it.origTeacher || '');
+      const n4 = stripVi(it.origDisplay || '');
+      if (
+        (wantAbs && (n1 === wantAbs || n2 === wantAbs || n3 === wantAbs || n4 === wantAbs)) ||
+        (wantAbsDisp && (n1 === wantAbsDisp || n2 === wantAbsDisp || n3 === wantAbsDisp || n4 === wantAbsDisp))
+      ) {
+        matchedAbsent = true;
+        if (it.adjusted) adjReason = it.adjusted;
+      }
+    });
+
+    if (matchedAbsent) {
+      const lbl = adjReason ? `✓ Khớp TKB (sau ${adjReason})` : '✓ Khớp TKB';
+      return { status: 'ok', label: lbl, detail: `Đối chiếu: ${matchedTkb.name || matchedTkb.effIso}${adjReason ? ` • đã áp ${adjReason}` : ''}` };
+    }
+    const baseNote = adj.appliedTags && adj.appliedTags.length ? ` • sau ${adj.appliedTags.join('/')}` : '';
+    const detail = actualTeachers.length
+      ? `Trên TKB (${matchedTkb.effIso}${baseNote}): ${actualTeachers.join(', ')}`
+      : `Trên TKB (${matchedTkb.effIso}${baseNote}): trống / không có tiết này`;
+    return { status: 'mismatch', label: '⚠ Lệch TKB', detail };
+  }
+
+  function renderTkbCheckBadge(e) {
+    const chk = verifyEntryAgainstTkb(e);
+    if (chk.status === 'ok') {
+      return `<span class="sl-pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;" title="${esc(chk.detail)}">${esc(chk.label)}</span>`;
+    }
+    if (chk.status === 'mismatch') {
+      return `<div style="font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:1px 5px;display:inline-block;" title="${esc(chk.detail)}">${esc(chk.label)} · ${esc(chk.detail)}</div>`;
+    }
+    if (chk.status === 'no_week_tkb') {
+      return `<span class="sl-pill" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;" title="Chưa tìm thấy phiên TKB áp dụng cho ngày ${esc(e.date)}">${esc(chk.label)}</span>`;
+    }
+    return '';
+  }
+
   function syncEntriesToSubstituteJournal(entries, opts) {
     const silent = !!(opts && opts.silent);
+    const replaceWeek = !!(opts && opts.replaceWeek);
+    const explicitWeeks = (opts && Array.isArray(opts.weekStarts)) ? opts.weekStarts.filter(Boolean) : [];
     const list = (Array.isArray(entries) ? entries : []).filter((e) => e && e.status !== 'rejected' && e.date);
-    if (!list.length) return { ok: false, reason: 'empty', count: 0, weeks: [] };
+    if (!list.length && !(replaceWeek && explicitWeeks.length)) return { ok: false, reason: 'empty', count: 0, removed: 0, weeks: [] };
     let store;
     try {
       store = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {};
@@ -326,7 +738,7 @@
     const sch = (store.items && store.activeId) ? store.items[store.activeId] : null;
     if (!sch) {
       if (!silent && global.showAppToast) global.showAppToast('Chưa có bộ TKB đang mở trong mục Xếp dạy thay!');
-      return { ok: false, reason: 'no_schedule', count: 0, weeks: [] };
+      return { ok: false, reason: 'no_schedule', count: 0, removed: 0, weeks: [] };
     }
     if (!Array.isArray(sch.versions)) sch.versions = [];
 
@@ -335,9 +747,19 @@
     let updated = 0;
     const touchedWeeks = [];
     const seenWeeks = new Set();
+    const keepSyncByWeek = {};
+    const keepSubLogByWeek = {};
+    const pushedSyncIds = [];
+
+    explicitWeeks.forEach((wkMon) => {
+      if (!keepSyncByWeek[wkMon]) keepSyncByWeek[wkMon] = new Set();
+      if (!keepSubLogByWeek[wkMon]) keepSubLogByWeek[wkMon] = new Set();
+    });
 
     list.forEach((e) => {
       const wkMon = e.weekStart || mondayIso(e.date);
+      if (!keepSyncByWeek[wkMon]) keepSyncByWeek[wkMon] = new Set();
+      if (!keepSubLogByWeek[wkMon]) keepSubLogByWeek[wkMon] = new Set();
       const wkSat = addDays(wkMon, 5);
       const verId = 'sl_wk_' + wkMon;
       const verName = `Web Dạy thay - Tuần ${fmtDdMm(wkMon)}–${fmtDdMm(wkSat)}`;
@@ -362,6 +784,12 @@
 
       const syncId = planItem.meta.syncId;
       const subLogId = planItem.meta.subLogId;
+      if (syncId) {
+        keepSyncByWeek[wkMon].add(String(syncId));
+        pushedSyncIds.push(String(syncId));
+      }
+      if (subLogId) keepSubLogByWeek[wkMon].add(String(subLogId));
+
       const slotSig = `${e.date}|${planItem.meta.session}|${planItem.meta.period}|${planItem.meta.className.toUpperCase()}|${stripVi(planItem.meta.fromTeacher)}`;
       const existIdx = ver.plan.findIndex((p) => {
         const m = (p && p.meta) || {};
@@ -387,13 +815,51 @@
       }
     });
 
+    const removedSyncIds = [];
+    if (replaceWeek) {
+      Object.keys(keepSyncByWeek).forEach((wkMon) => {
+        const wkSat = addDays(wkMon, 5);
+        const verId = 'sl_wk_' + wkMon;
+        const verName = `Web Dạy thay - Tuần ${fmtDdMm(wkMon)}–${fmtDdMm(wkSat)}`;
+        const ver = sch.versions.find((v) => v && (v.id === verId || (v.source === 'sublog' && v.weekStart === wkMon)));
+        if (!ver || !Array.isArray(ver.plan)) return;
+        const keepS = keepSyncByWeek[wkMon];
+        const keepL = keepSubLogByWeek[wkMon];
+        ver.plan = ver.plan.filter((p) => {
+          const m = (p && p.meta) || {};
+          const sid = String(m.syncId || m.sourceId || '');
+          const lid = String(m.subLogId || '');
+          const isSubLogItem = m.source === 'sublog' || sid.startsWith('sublog_');
+          if (!isSubLogItem) return true;
+          const keep = (sid && keepS.has(sid)) || (lid && keepL.has(lid));
+          if (!keep) {
+            const tombId = sid || (lid ? 'sublog_' + lid : '');
+            if (tombId) removedSyncIds.push(tombId);
+          }
+          return keep;
+        });
+        if (!seenWeeks.has(verName)) {
+          seenWeeks.add(verName);
+          touchedWeeks.push(verName);
+        }
+      });
+    }
+
     try {
       localStorage.setItem(SUB_STORE_KEY, JSON.stringify(store));
+      if (global.TwoWaySync) {
+        if (pushedSyncIds.length && typeof global.TwoWaySync.clearTombstones === 'function') {
+          global.TwoWaySync.clearTombstones(pushedSyncIds);
+        }
+        if (removedSyncIds.length && typeof global.TwoWaySync.recordTombstones === 'function') {
+          global.TwoWaySync.recordTombstones(removedSyncIds, 0);
+        }
+      }
     } catch (_) {
-      return { ok: false, reason: 'storage_error', count: 0, weeks: [] };
+      return { ok: false, reason: 'storage_error', count: 0, removed: 0, weeks: [] };
     }
     notifySubStoreChanged(silent);
-    return { ok: true, count: synced, added, updated, weeks: touchedWeeks };
+    return { ok: true, count: synced, added, updated, removed: removedSyncIds.length, weeks: touchedWeeks };
   }
 
   function removeEntryFromSubstituteJournal(entry) {
@@ -404,20 +870,23 @@
     } catch (_) {
       return false;
     }
-    const sch = (store.items && store.activeId) ? store.items[store.activeId] : null;
-    if (!sch || !Array.isArray(sch.versions)) return false;
+    const items = store && store.items && typeof store.items === 'object' ? Object.values(store.items) : [];
+    if (!items.length) return false;
 
     const targetId = String(entry.id);
     const targetSyncId = 'sublog_' + targetId;
     let removed = false;
-    sch.versions.forEach((v) => {
-      if (!v || !Array.isArray(v.plan)) return;
-      const before = v.plan.length;
-      v.plan = v.plan.filter((p) => {
-        const m = (p && p.meta) || {};
-        return String(m.subLogId || '') !== targetId && String(m.syncId || '') !== targetSyncId;
+    items.forEach((sch) => {
+      if (!sch || !Array.isArray(sch.versions)) return;
+      sch.versions.forEach((v) => {
+        if (!v || !Array.isArray(v.plan)) return;
+        const before = v.plan.length;
+        v.plan = v.plan.filter((p) => {
+          const m = (p && p.meta) || {};
+          return String(m.subLogId || '') !== targetId && String(m.syncId || '') !== targetSyncId;
+        });
+        if (v.plan.length !== before) removed = true;
       });
-      if (v.plan.length !== before) removed = true;
     });
     if (removed) {
       try {
@@ -810,14 +1279,52 @@
       }
     });
 
-    // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/xóa tiết) từ substitute.html
+    let sessionName = '';
+    try {
+      const sel = document.getElementById('selActiveSession');
+      if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
+        sessionName = sel.selectedOptions[0].textContent.trim();
+      }
+    } catch (_) {}
+
+    // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết) từ substitute.html
+    let appliedStructCount = 0;
+    let matchedScheduleName = '';
     try {
       const rawSubStore = localStorage.getItem(SUB_STORE_KEY);
       const subStore = rawSubStore ? JSON.parse(rawSubStore) : null;
-      const curSch = (subStore && subStore.items && subStore.activeId) ? subStore.items[subStore.activeId] : null;
+      const itemsMap = (subStore && subStore.items && typeof subStore.items === 'object') ? subStore.items : {};
+      let curSch = null;
+      if (sessionName) {
+        const sNorm = stripVi(sessionName);
+        const allSch = Object.values(itemsMap).filter((x) => x && Array.isArray(x.versions));
+        curSch = allSch.find((x) => stripVi(x.name || '') === sNorm)
+          || allSch.find((x) => {
+            const xn = stripVi(x.name || '');
+            return xn && (sNorm.includes(xn) || xn.includes(sNorm));
+          })
+          || null;
+      }
+      if (!curSch && subStore && subStore.activeId && itemsMap[subStore.activeId]) {
+        curSch = itemsMap[subStore.activeId];
+      }
       if (curSch && Array.isArray(curSch.versions) && curSch.versions.length) {
-        const dayCodeMap = { HAI: 2, BA: 3, 'TƯ': 4, 'TU': 4, 'NĂM': 5, NAM: 5, 'SÁU': 6, SAU: 6, 'BẢY': 7, BAY: 7 };
-        const toDow = (d) => dayCodeMap[String(d || '').trim().toUpperCase()] || 0;
+        matchedScheduleName = String(curSch.name || '').trim();
+        const toDow = (d) => {
+          const s = String(d || '').trim().toUpperCase();
+          if (!s) return 0;
+          if (/^[2-7]$/.test(s)) return Number(s);
+          const m = s.match(/T([2-7])/);
+          if (m) return Number(m[1]);
+          const sn = stripVi(s);
+          if (sn.includes('hai')) return 2;
+          if (sn.includes('ba') && !sn.includes('bay')) return 3;
+          if (sn === 'tu' || sn.includes('thu tu') || sn.includes('4')) return 4;
+          if (sn.includes('nam') || sn.includes('5')) return 5;
+          if (sn.includes('sau') || sn.includes('6')) return 6;
+          if (sn.includes('bay') || sn.includes('7')) return 7;
+          return 0;
+        };
         const toSc = (s) => (stripVi(s || '').includes('chieu') || String(s || '').toUpperCase() === 'C') ? 'C' : 'S';
         const structActions = [];
         curSch.versions.forEach((v) => {
@@ -825,7 +1332,7 @@
             if (!p || !p.action) return;
             if (p.meta && p.meta.source === 'sublog') return;
             const tp = String(p.action.type || '');
-            if (tp === 'swapSession' || tp === 'swapPeriod' || tp === 'swap' || tp === 'clear' || tp === 'add') {
+            if (tp === 'swapSession' || tp === 'swapPeriod' || tp === 'swap' || tp === 'clear' || tp === 'add' || tp === 'edit') {
               structActions.push(p.action);
             }
           });
@@ -855,45 +1362,67 @@
               const dB = toDow(act.b.day), sB = toSc(act.b.session);
               if (!dA || !dB) return;
               const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => String(c || '').toUpperCase())) : null;
+              let touched = 0;
               allItems.forEach((it) => {
                 if (clsSet && !clsSet.has(it.cls)) return;
-                if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; }
-                else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; }
+                if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; touched++; }
+                else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; touched++; }
               });
+              if (touched > 0) appliedStructCount++;
             } else if (act.type === 'swapPeriod' && act.a && act.b) {
               const dA = toDow(act.a.day), sA = toSc(act.a.session), pA = Number(act.a.period);
               const dB = toDow(act.b.day), sB = toSc(act.b.session), pB = Number(act.b.period);
               if (!dA || !dB || !pA || !pB) return;
               const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => String(c || '').toUpperCase())) : null;
+              let touched = 0;
               allItems.forEach((it) => {
                 if (clsSet && !clsSet.has(it.cls)) return;
-                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; }
-                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; }
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; touched++; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; touched++; }
               });
+              if (touched > 0) appliedStructCount++;
             } else if (act.type === 'swap' && act.a && act.b && act.className) {
               const cU = String(act.className).toUpperCase();
               const dA = toDow(act.a.day), sA = toSc(act.a.session), pA = Number(act.a.period);
               const dB = toDow(act.b.day), sB = toSc(act.b.session), pB = Number(act.b.period);
               if (!dA || !dB || !pA || !pB) return;
+              let touched = 0;
               allItems.forEach((it) => {
                 if (it.cls !== cU) return;
-                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; }
-                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; }
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; touched++; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; touched++; }
               });
+              if (touched > 0) appliedStructCount++;
             } else if (act.type === 'clear' && act.className) {
               const cU = String(act.className).toUpperCase();
               const dC = toDow(act.day), sC = toSc(act.session), pC = Number(act.period);
+              let touched = 0;
               for (let i = allItems.length - 1; i >= 0; i--) {
                 const it = allItems[i];
-                if (it.cls === cU && it.dow === dC && it.sess === sC && it.period === pC) allItems.splice(i, 1);
+                if (it.cls === cU && it.dow === dC && it.sess === sC && it.period === pC) { allItems.splice(i, 1); touched++; }
               }
+              if (touched > 0) appliedStructCount++;
             } else if (act.type === 'add' && act.className) {
               const cU = String(act.className).toUpperCase();
               const dN = toDow(act.day), sN = toSc(act.session), pN = Number(act.period);
               const tName = resolveFullTea(act.toTeacher || act.teacher);
               if (dN && pN && tName) {
                 allItems.push({ teacher: tName, dow: dN, sess: sN, period: pN, cls: cU, subj: String(act.subject || '') });
+                appliedStructCount++;
               }
+            } else if (act.type === 'edit' && act.className) {
+              const cU = String(act.className).toUpperCase();
+              const dE = toDow(act.day), sE = toSc(act.session), pE = Number(act.period);
+              const tName = act.toTeacher ? resolveFullTea(act.toTeacher) : '';
+              let touched = 0;
+              allItems.forEach((it) => {
+                if (it.cls === cU && it.dow === dE && it.sess === sE && it.period === pE) {
+                  if (act.subject) it.subj = String(act.subject);
+                  if (tName) it.teacher = tName;
+                  touched++;
+                }
+              });
+              if (touched > 0) appliedStructCount++;
             }
           });
           Object.keys(slots).forEach((k) => { delete slots[k]; });
@@ -932,14 +1461,6 @@
     const classes = Array.from(classesSet).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
     const subjects = Array.from(subjectsSet).sort((a, b) => a.localeCompare(b, 'vi'));
 
-    let sessionName = '';
-    try {
-      const sel = document.getElementById('selActiveSession');
-      if (sel && sel.selectedOptions && sel.selectedOptions[0]) {
-        sessionName = sel.selectedOptions[0].textContent.trim();
-      }
-    } catch (_) {}
-
     let effectiveWeek = '';
     const effM = String(sessionName || '').match(/(\d{2})\/(\d{2})\/(\d{4})|(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/);
     if (effM) {
@@ -950,6 +1471,8 @@
 
     return {
       teachers: roster,
+      appliedStructCount,
+      matchedScheduleName,
       tkbSnapshot: {
         effectiveWeek,
         sessionName,
@@ -1219,6 +1742,11 @@
     if (!st.modalEl) return;
     const body = st.modalEl.querySelector('#slModalBody');
     if (!body) return;
+    if (!sessionTkbCache.items.length && !sessionTkbCache.loading && (Date.now() - sessionTkbCache.loadedAt) >= 15000) {
+      ensureSessionsTkbCache(false).then((list) => {
+        if (list && list.length && st.modalEl) renderModalBody();
+      }).catch(() => {});
+    }
 
     st.modalEl.querySelectorAll('.sl-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.slTab === st.activeTab);
@@ -1333,6 +1861,7 @@
             const verTag = e.status === 'verified' ? '<span class="sl-pill is-ok">✓ Duyệt</span>' : '';
             const tkbTag = e.appliedToTkb ? '<span class="sl-pill is-tkb">⚡ Đã áp</span>' : '';
             const lvTag = renderLeaveCrossBadge(e);
+            const tkbChkTag = renderTkbCheckBadge(e);
             const absHtml = `${esc(e.absentDisplay || e.absentTeacher)}${e.absentSubject ? `<span class="sl-t-subj">(${esc(e.absentSubject)})</span>` : ''}`;
             const subHtml = e.category === 'absent_only'
               ? '—'
@@ -1353,7 +1882,7 @@
               + `<td class="sl-c-sub">${subHtml}</td>`
               + `<td><div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;">`
               + `<div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;"><span class="sl-pill ${catCls}">${esc(shortCatLabel(e.category))}</span>${verTag}${tkbTag}</div>`
-              + `${lvTag}`
+              + `${lvTag}${tkbChkTag}`
               + `${e.note ? '<div class="sl-note-sm">' + esc(e.note) + '</div>' : ''}<div class="sl-by-sm">Nhập: ${esc(e.submittedByDisplay || e.submittedBy)}</div></div></td>`
               + `<td class="sl-c-center" style="white-space:nowrap;">`
               + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}" title="${e.appliedToTkb ? 'Gỡ khỏi TKB tuần' : 'Duyệt & Áp thẳng lên TKB'}">${e.appliedToTkb ? '✓ TKB' : '⚡ TKB'}</button>`
@@ -1548,11 +2077,39 @@
       }
     });
 
-    body.querySelector('#btnSlPushJournal')?.addEventListener('click', () => {
-      const targets = getFilteredListEntries().filter((e) => e && e.status !== 'rejected' && e.appliedToTkb);
-      const jRes = syncEntriesToSubstituteJournal(targets, { silent: false });
+    body.querySelector('#btnSlPushJournal')?.addEventListener('click', async () => {
+      await ensureSessionsTkbCache(false);
+      const wkFilter = st.weekMode === 'all' ? null : (st.selectedWeek || '');
+      const targets = (st.entries || []).filter((e) => {
+        if (!e || e.status === 'rejected' || !e.appliedToTkb || !e.date) return false;
+        if (!wkFilter) return true;
+        return (e.weekStart || mondayIso(e.date)) === wkFilter;
+      });
+      const weekSet = new Set();
+      targets.forEach((e) => weekSet.add(e.weekStart || mondayIso(e.date)));
+      if (wkFilter) weekSet.add(wkFilter);
+      const weekStarts = Array.from(weekSet);
+
+      const mismatches = targets.map((e) => ({ e, chk: verifyEntryAgainstTkb(e) })).filter((x) => x.chk.status === 'mismatch');
+      let pushList = targets;
+      if (mismatches.length) {
+        const previewLines = mismatches.slice(0, 6).map(({ e, chk }) =>
+          `• ${fmtDdMm(e.date)} ${e.session} T${e.period} ${e.className} — kê khai: ${e.absentDisplay || e.absentTeacher} (${chk.detail})`
+        ).join('\n');
+        const extra = mismatches.length > 6 ? `\n… và ${mismatches.length - 6} dòng khác.` : '';
+        const msg = `Phát hiện ${mismatches.length}/${targets.length} tiết KHÔNG khớp GV nghỉ dạy trên TKB hiện hành:\n${previewLines}${extra}\n\nBạn có muốn BỎ QUA các dòng lệch này và chỉ đẩy ${targets.length - mismatches.length} dòng khớp (đồng thời gỡ các dòng cũ không còn trong lần đẩy này)?`;
+        const okSkip = typeof global.showAppConfirm === 'function'
+          ? await global.showAppConfirm({ title: 'Cảnh báo tiết lệch TKB', message: msg, confirmText: 'Bỏ qua dòng lệch & Đẩy', cancelText: 'Hủy để kiểm tra lại', tone: 'warning' })
+          : confirm(msg);
+        if (!okSkip) return;
+        const badIds = new Set(mismatches.map((x) => x.e.id));
+        pushList = targets.filter((e) => !badIds.has(e.id));
+      }
+
+      const jRes = syncEntriesToSubstituteJournal(pushList, { silent: false, replaceWeek: true, weekStarts });
       if (jRes.ok && global.showAppToast) {
-        global.showAppToast(`Đã đẩy ${jRes.count} tiết (thêm ${jRes.added}, cập nhật ${jRes.updated}) vào ${jRes.weeks.join(', ')}!`);
+        const rmTxt = jRes.removed > 0 ? `, gỡ ${jRes.removed} tiết cũ` : '';
+        global.showAppToast(`Đã đồng bộ lần gần nhất: ${jRes.count} tiết (thêm ${jRes.added}, cập nhật ${jRes.updated}${rmTxt}) vào ${jRes.weeks.join(', ')}!`);
       }
     });
 
@@ -1868,7 +2425,13 @@
         if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
         if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
         saveCache();
-        if (global.showAppToast) global.showAppToast(`Đã đồng bộ ${st.teacherCount} GV (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT), ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB (đã gồm đổi buổi/tiết)!`);
+        if (global.showAppToast) {
+          const effTxt = fmtDdMmYyyy(payload.tkbSnapshot.effectiveWeek);
+          const swapInfo = payload.appliedStructCount > 0
+            ? ` • áp dụng ${payload.appliedStructCount} lệnh đổi buổi/tiết/học bù`
+            : ' • chưa có lệnh đổi buổi/tiết trong đợt đang chọn';
+          global.showAppToast(`Đã đồng bộ ${st.tkbMeta.slotCount} tiết (từ ${effTxt}${swapInfo})!`);
+        }
         renderModalBody();
       } catch (err) {
         if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');
@@ -1909,17 +2472,26 @@
       const toPush = [];
       const defWkMon = mondayIso(todayIso());
       curSch.versions.forEach((v) => {
-        const vWk = (v && v.weekStart) || (curSch.settings && curSch.settings.weekStart) || defWkMon;
+        if (!v) return;
+        // Bỏ qua toàn bộ phiên nhật ký có nguồn gốc từ Sổ Web (chống đẩy ngược gây trùng lặp)
+        if (v.source === 'sublog' || String(v.id || '').startsWith('sl_wk_')) return;
+        const vEffIso = extractIsoFromText(v.weekStart || v.startDate || v.date || v.name || v.label || '')
+          || extractIsoFromText(curSch.settings && curSch.settings.weekStart)
+          || defWkMon;
+        const vWk = mondayIso(vEffIso);
         (Array.isArray(v && v.plan) ? v.plan : []).forEach((p) => {
           if (!p || !p.action) return;
           const m = p.meta || {};
-          if (m.source === 'sublog') return;
+          const mSyncId = String(m.syncId || m.sourceId || '');
+          // Chống đẩy ngược mọi tiết có nguồn từ Sổ Web (kể cả sau khi đồng bộ 2 chiều qua TienDo)
+          if (m.source === 'sublog' || m.subLogId || mSyncId.startsWith('sublog_') || /sổ\s*web/i.test(String(m.kind || ''))) return;
           const act = p.action;
           if (act.type !== 'sub' && act.type !== 'clear') return;
           const dow = dayCodeMap[String(act.day || m.day || '').trim().toUpperCase()] || 0;
+          const itemWk = extractIsoFromText(m.weekStart || '') ? mondayIso(extractIsoFromText(m.weekStart)) : vWk;
           const dateIso = /^\d{4}-\d{2}-\d{2}$/.test(String(m.date || ''))
             ? String(m.date)
-            : (dow >= 2 && dow <= 7 ? addDays(mondayIso(vWk), dow - 2) : '');
+            : (dow >= 2 && dow <= 7 ? addDays(itemWk, dow - 2) : '');
           if (!dateIso) return;
           const session = (stripVi(act.session || m.session || '').includes('chieu')) ? 'Chiều' : 'Sáng';
           const sessCode = session === 'Chiều' ? 'C' : 'S';
