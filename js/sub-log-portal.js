@@ -1296,8 +1296,12 @@
   }
 
   function renderTabSummary() {
-    const fromIso = st.sumFrom || mondayIso(todayIso());
-    const toIsoVal = st.sumTo || addDays(fromIso, 5);
+    const allDates = (st.entries || []).map((e) => e && e.date).filter(Boolean).sort();
+    const minAll = allDates[0] || mondayIso(todayIso());
+    const maxAll = allDates[allDates.length - 1] || todayIso();
+    const fromIso = st.sumFrom || minAll;
+    const toIsoVal = st.sumTo || maxAll;
+    const isAllActive = (!st.sumFrom && !st.sumTo) || (fromIso === minAll && toIsoVal === maxAll);
     const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
     const sumList = computeTeacherSummary(inRange);
     let tSP = 0, tSS = 0, tPay = 0, tAP = 0, tDed = 0;
@@ -1347,7 +1351,7 @@
           <button type="button" class="sl-pill-btn" id="btnSlSumThisWk">Tuần này</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumThisMon">Tháng này</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumSem">Học kỳ</button>
-          <button type="button" class="sl-pill-btn" id="btnSlSumAll">Tất cả</button>
+          <button type="button" class="sl-pill-btn${isAllActive ? ' active' : ''}" id="btnSlSumAll">Tất cả</button>
         </div>
         <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="width:100%;justify-content:center;background:#0f766e;border-color:#0f766e;">📊 Xuất Excel 2 Sheet</button>
       </div>
@@ -1383,14 +1387,14 @@
       renderModalBody();
     });
     body.querySelector('#btnSlSumAll')?.addEventListener('click', () => {
-      const dates = (st.entries || []).map((e) => e.date).filter(Boolean).sort();
-      st.sumFrom = dates[0] || mondayIso(todayIso());
-      st.sumTo = dates[dates.length - 1] || todayIso();
+      st.sumFrom = '';
+      st.sumTo = '';
       renderModalBody();
     });
     body.querySelector('#btnSlExportSum')?.addEventListener('click', () => {
-      const fromIso = st.sumFrom || mondayIso(todayIso());
-      const toIsoVal = st.sumTo || addDays(fromIso, 5);
+      const allDates = (st.entries || []).map((e) => e && e.date).filter(Boolean).sort();
+      const fromIso = st.sumFrom || allDates[0] || mondayIso(todayIso());
+      const toIsoVal = st.sumTo || allDates[allDates.length - 1] || todayIso();
       const inRange = (st.entries || []).filter((e) => e && e.status !== 'rejected' && e.date >= fromIso && e.date <= toIsoVal);
       exportExcel(
         inRange,
