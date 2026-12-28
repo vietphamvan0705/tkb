@@ -3149,15 +3149,55 @@
     const stickyMetrics = $('procStickyMetricsBar');
     if (stickyMetrics) {
       const assignedSlotsCnt = pState.slots.filter((s) => Boolean(pState.assignments[s.id])).length;
+      const totalSlotsCnt = pState.slots.length;
+      const pctAssigned = totalSlotsCnt > 0 ? Math.round((assignedSlotsCnt / totalSlotsCnt) * 100) : 0;
+      const isShortHard = totalNeeded > totalCap;
+      const isShortSess = !isShortHard && perSessionShortages.length > 0;
+      const statusCls = isShortHard ? 'is-danger' : (isShortSess ? 'is-warn' : 'is-ok');
+      const slotsCls = (totalSlotsCnt > 0 && assignedSlotsCnt >= totalSlotsCnt) ? 'is-ok' : 'is-info';
+      const capCls = isShortHard ? 'is-danger' : (isShortSess ? 'is-warn' : 'is-ok');
+      const surplusVal = totalCap - totalNeeded;
+      const avgVal = enabled.length ? (totalNeeded / enabled.length).toFixed(1) : '0.0';
+      const shortStatusTxt = isShortHard
+        ? `⚠️ Thiếu ${totalNeeded - totalCap} lượt coi`
+        : (isShortSess
+          ? `⚠️ ${perSessionShortages.length} buổi thiếu GV trống`
+          : `✓ Đủ công suất • Dư ${surplusVal} • TB ${avgVal}/GV`);
       stickyMetrics.innerHTML = `
-        <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span>📌 <strong style="color:#1e3a8a;">${esc(cfg.examTitle)}</strong></span>
-          <span>🗓️ <strong>${pState.slots.length}</strong> buổi thi (đã xếp <strong>${assignedSlotsCnt}/${pState.slots.length}</strong>)</span>
-          <span>👩‍🏫 <strong>${enabled.length}</strong> GV tham gia</span>
-          <span>🎯 Cần <strong>${totalNeeded}</strong> lượt / Định mức <strong>${totalCap}</strong> lượt</span>
-        </span>
-        <span style="font-weight:700;color:${totalNeeded > totalCap ? '#b91c1c' : (perSessionShortages.length ? '#92400e' : '#166534')};">${esc(el.textContent)}</span>
+        <div class="proc-kpi-card">
+          <div class="proc-kpi-card-head" title="${esc(cfg.examTitle)}">
+            <span style="flex-shrink:0;">📌</span>
+            <span class="proc-kpi-card-title">${esc(cfg.examTitle)}</span>
+          </div>
+          <div class="proc-kpi-card-body">
+            <button type="button" class="sidebar-kpi-item ${slotsCls}" data-proc-kpi-jump="assign" title="Bấm để mở Phân công Phòng thi (${assignedSlotsCnt}/${totalSlotsCnt} buổi đã xếp)">
+              <span class="sidebar-kpi-lbl">🗓️ Buổi thi</span>
+              <span class="sidebar-kpi-val">${assignedSlotsCnt}/${totalSlotsCnt}</span>
+            </button>
+            <div class="proc-kpi-progress" title="Tiến độ xếp lịch: ${pctAssigned}% (${assignedSlotsCnt}/${totalSlotsCnt} buổi)">
+              <div class="proc-kpi-progress-bar" style="width:${pctAssigned}%;"></div>
+            </div>
+            <button type="button" class="sidebar-kpi-item is-purple" data-proc-kpi-jump="teachers" title="Bấm để mở danh sách Giáo viên &amp; Định mức">
+              <span class="sidebar-kpi-lbl">👩‍🏫 GV tham gia</span>
+              <span class="sidebar-kpi-val">${enabled.length} GV</span>
+            </button>
+            <button type="button" class="sidebar-kpi-item ${capCls}" data-proc-kpi-jump="teachers" title="Tổng lượt cần coi / Tổng định mức tối đa của toàn trường">
+              <span class="sidebar-kpi-lbl">🎯 Lượt / Định mức</span>
+              <span class="sidebar-kpi-val">${totalNeeded}/${totalCap}</span>
+            </button>
+            <div class="proc-kpi-status ${statusCls}" title="${esc(el.textContent)}">${esc(shortStatusTxt)}</div>
+          </div>
+        </div>
       `;
+      if (!stickyMetrics.dataset.kpiClickBound) {
+        stickyMetrics.dataset.kpiClickBound = '1';
+        stickyMetrics.addEventListener('click', (ev) => {
+          const btn = ev.target && ev.target.closest ? ev.target.closest('[data-proc-kpi-jump]') : null;
+          if (!btn) return;
+          const targetTab = btn.getAttribute('data-proc-kpi-jump');
+          if (targetTab && typeof setProcSubTab === 'function') setProcSubTab(targetTab, true);
+        });
+      }
     }
     if (typeof renderExamWavesPlanner === 'function' && $('procWavesTableWrap')) renderExamWavesPlanner();
     syncProcStickyOffset();

@@ -124,6 +124,99 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .hist-head-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hist-batches-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hist-collapse-btn {
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e40af;
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      white-space: nowrap;
+    }
+    .hist-collapse-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+    .card.hist-card-collapsed > .card-title {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .card.hist-card-collapsed #history-fairness-table,
+    .card.hist-card-collapsed #history-batches-list {
+      display: none !important;
+    }
+    .hist-batch-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .hist-batch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hist-batch-item.is-collapsed .hist-batch-head {
+      border-bottom: none;
+      background: #f8fafc;
+    }
+    .hist-batch-head-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1 1 auto;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .hist-batch-caret {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .hist-batch-item.is-collapsed .hist-batch-caret {
+      transform: rotate(-90deg);
+    }
+    .hist-batch-body {
+      padding: 8px 12px 10px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.6;
+      background: #ffffff;
+    }
+    .hist-batch-item.is-collapsed .hist-batch-body {
+      display: none;
+    }
     .workspace-grid {
       display: grid;
       grid-template-columns: 1.5fr 1fr;
@@ -236,6 +329,14 @@
         border-radius: 10px 10px 0 0;
         border-bottom: 1.5px solid #cbd5e1;
         box-shadow: 0 -12px 0 #f8fafc, 0 2px 6px rgba(15, 23, 42, 0.06);
+      }
+      body.in-iframe #tab-history .card.hist-card-collapsed > .card-title {
+        position: static;
+        margin: -12px -14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border-bottom: none;
+        box-shadow: none;
       }
       body.in-iframe .nav-tab[data-tab="data"],
       body.in-iframe .nav-tab[data-tab="free"],
@@ -524,12 +625,37 @@
         align-items: stretch !important;
         gap: 8px !important;
       }
-      #tab-history .card-title > div {
+      #tab-history .card-title > .hist-head-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      #tab-history .card-title > .hist-batches-controls {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #tab-history .card-title > .hist-batches-controls .btn {
+        flex: 1 1 0 !important;
+        justify-content: center !important;
+        min-height: 34px !important;
+      }
+      #tab-history .card-title > .hist-toolbar-actions {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         align-items: stretch !important;
         gap: 8px !important;
         width: 100% !important;
+      }
+      .hist-batch-head {
+        padding: 8px 10px !important;
+        flex-wrap: wrap !important;
+      }
+      .hist-batch-head-main {
+        font-size: 12.5px !important;
       }
       #hist-month-filter,
       #hist-teacher-filter {
@@ -1794,10 +1920,13 @@
 
     <!-- TAB 1C: HISTORY & FAIRNESS -->
     <section id="tab-history" class="hidden">
-      <div class="card">
+      <div class="card" id="hist-fairness-card">
         <div class="card-title">
-          <span>Thống kê công bằng số tiết dạy thay theo giáo viên</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="hist-head-row">
+            <span>Thống kê công bằng số tiết dạy thay theo giáo viên <span id="hist-fairness-count" class="badge badge-blue" style="margin-left:4px; display:none;"></span></span>
+            <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-hist-fairness" aria-expanded="true">Thu gọn ▴</button>
+          </div>
+          <div class="hist-toolbar-actions" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <select id="hist-month-filter" style="width:auto; min-width:150px;"></select>
             <select id="hist-teacher-filter" style="width:auto; min-width:170px;"></select>
             <button class="btn btn-primary btn-sm" id="btn-export-history-word">📄 Xuất Word</button>
@@ -1809,8 +1938,16 @@
         <div id="history-fairness-table" style="overflow-x:auto;"></div>
       </div>
 
-      <div class="card">
-        <div class="card-title">Lịch sử các đợt phân công đã chốt</div>
+      <div class="card" id="hist-batches-card">
+        <div class="card-title">
+          <div class="hist-head-row">
+            <span>Lịch sử các đợt phân công đã chốt <span id="hist-batches-count" class="badge badge-blue" style="margin-left:4px; display:none;"></span></span>
+          </div>
+          <div class="hist-batches-controls">
+            <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-all-batches" style="display:none;">Mở rộng tất cả ▾</button>
+            <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-hist-batches" aria-expanded="true">Thu gọn ▴</button>
+          </div>
+        </div>
         <div id="history-batches-list"></div>
       </div>
     </section>
@@ -7454,6 +7591,45 @@
       return m === "ALL" ? historyLog : historyLog.filter(b => (b.date || "").startsWith(m));
     }
 
+    let histFairnessCollapsed = false;
+    let histBatchesCardCollapsed = false;
+    let histBatchExpandedMap = {};
+    let histLastTeacherFilter = "ALL";
+    let histCurrentBatchIds = [];
+
+    function updateHistToggleAllBtn() {
+      const btn = $("btn-toggle-all-batches");
+      if (!btn) return;
+      if (histBatchesCardCollapsed || !histCurrentBatchIds.length) {
+        btn.style.display = "none";
+        return;
+      }
+      btn.style.display = "inline-flex";
+      const list = $("history-batches-list");
+      const items = list ? Array.from(list.querySelectorAll(".hist-batch-item")) : [];
+      const allOpen = items.length > 0 && items.every(el => !el.classList.contains("is-collapsed"));
+      btn.textContent = allOpen ? "Thu gọn hết ▴" : "Mở hết ▾";
+      btn.dataset.state = allOpen ? "open" : "closed";
+    }
+
+    function applyHistCardCollapseUI() {
+      const fCard = $("hist-fairness-card");
+      const fBtn = $("btn-toggle-hist-fairness");
+      if (fCard && fBtn) {
+        fCard.classList.toggle("hist-card-collapsed", histFairnessCollapsed);
+        fBtn.textContent = histFairnessCollapsed ? "Mở rộng ▾" : "Thu gọn ▴";
+        fBtn.setAttribute("aria-expanded", String(!histFairnessCollapsed));
+      }
+      const bCard = $("hist-batches-card");
+      const bBtn = $("btn-toggle-hist-batches");
+      if (bCard && bBtn) {
+        bCard.classList.toggle("hist-card-collapsed", histBatchesCardCollapsed);
+        bBtn.textContent = histBatchesCardCollapsed ? "Mở rộng ▾" : "Thu gọn ▴";
+        bBtn.setAttribute("aria-expanded", String(!histBatchesCardCollapsed));
+      }
+      updateHistToggleAllBtn();
+    }
+
     function renderHistory() {
       if (!$("history-fairness-table")) return;
       const mSel = $("hist-month-filter");
@@ -7584,6 +7760,15 @@
       const rows = Array.from(countMap.entries())
         .filter(([tea]) => filterTea === "ALL" || tea === filterTea)
         .sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0], "vi"));
+      const fCntBadge = $("hist-fairness-count");
+      if (fCntBadge) {
+        if (!filtered.length && syncBatchesCount.n === 0) {
+          fCntBadge.style.display = "none";
+        } else {
+          fCntBadge.textContent = `${rows.length} GV`;
+          fCntBadge.style.display = "inline-flex";
+        }
+      }
       if (!filtered.length && syncBatchesCount.n === 0) {
         $("history-fairness-table").innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">Chưa có đợt phân công nào được chốt. Sau khi xếp dạy thay ở tab đầu, bấm nút <strong>✅ Chốt & Lưu nhật ký</strong> để tích lũy số tiết tại đây.</div>`;
       } else {
@@ -7611,8 +7796,16 @@
         `;
       }
 
+      if (filterTea !== histLastTeacherFilter) {
+        histBatchExpandedMap = {};
+        histLastTeacherFilter = filterTea;
+      }
+
       const bList = $("history-batches-list");
+      const bCntBadge = $("hist-batches-count");
       if (!filtered.length) {
+        histCurrentBatchIds = [];
+        if (bCntBadge) bCntBadge.style.display = "none";
         bList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Chưa có lịch sử nào.</div>`;
       } else {
         const displayBatches = filterTea === "ALL"
@@ -7624,17 +7817,58 @@
                 return m.toTeacher === filterTea || m.fromTeacher === filterTea || (m.extraSub && m.extraSub.teacher === filterTea);
               })
             })).filter(b => b.items.length > 0);
-        bList.innerHTML = displayBatches.length ? displayBatches.map(b => `
-          <div style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:var(--surface-alt);">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <div><strong>📅 ${b.date} (${b.time || ""})</strong> • ${b.scheduleName} <span class="badge badge-blue" style="margin-left:4px;">${(b.items||[]).length} tiết</span></div>
-              <button class="btn btn-outline btn-sm del-hist-btn" data-id="${b.id}" style="color:var(--danger);">Xóa đợt</button>
+        histCurrentBatchIds = displayBatches.map(b => b.id);
+        if (bCntBadge) {
+          if (displayBatches.length) {
+            bCntBadge.textContent = `${displayBatches.length} đợt`;
+            bCntBadge.style.display = "inline-flex";
+          } else {
+            bCntBadge.style.display = "none";
+          }
+        }
+        bList.innerHTML = displayBatches.length ? displayBatches.map((b, idx) => {
+          const isExpanded = Object.prototype.hasOwnProperty.call(histBatchExpandedMap, b.id)
+            ? !!histBatchExpandedMap[b.id]
+            : (filterTea !== "ALL" ? true : idx === 0);
+          return `
+          <div class="hist-batch-item ${isExpanded ? "" : "is-collapsed"}" data-batch-id="${b.id}">
+            <div class="hist-batch-head" role="button" tabindex="0" aria-expanded="${isExpanded}">
+              <div class="hist-batch-head-main">
+                <span class="hist-batch-caret" aria-hidden="true">▾</span>
+                <strong>📅 ${b.date}${b.time ? ` (${b.time})` : ""}</strong>
+                <span>• ${b.scheduleName}</span>
+                <span class="badge badge-blue">${(b.items||[]).length} tiết</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm del-hist-btn" data-id="${b.id}" style="color:var(--danger); flex-shrink:0;">Xóa đợt</button>
             </div>
-            <div style="font-size:12px; color:var(--text-muted); line-height:1.6;">${(b.items||[]).map(x => `<div>${x.text}</div>`).join("")}</div>
-          </div>
-        `).join("") : '<div style="font-size:13px; color:var(--text-muted);">Không có bản ghi nào khớp giáo viên đang chọn.</div>';
+            <div class="hist-batch-body">${(b.items||[]).map(x => `<div>${x.text}</div>`).join("")}</div>
+          </div>`;
+        }).join("") : '<div style="font-size:13px; color:var(--text-muted);">Không có bản ghi nào khớp giáo viên đang chọn.</div>';
+
+        bList.querySelectorAll(".hist-batch-head").forEach(head => {
+          const toggleBatch = (e) => {
+            if (e && e.target && e.target.closest(".del-hist-btn")) return;
+            const item = head.closest(".hist-batch-item");
+            if (!item) return;
+            const bid = item.dataset.batchId;
+            const willOpen = item.classList.contains("is-collapsed");
+            item.classList.toggle("is-collapsed", !willOpen);
+            head.setAttribute("aria-expanded", String(willOpen));
+            if (bid) histBatchExpandedMap[bid] = willOpen;
+            updateHistToggleAllBtn();
+          };
+          head.onclick = toggleBatch;
+          head.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleBatch(e);
+            }
+          };
+        });
         bList.querySelectorAll(".del-hist-btn").forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = (e) => {
+            if (e) e.stopPropagation();
+            delete histBatchExpandedMap[btn.dataset.id];
             historyLog = historyLog.filter(x => x.id !== btn.dataset.id);
             localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLog));
             renderHistory();
@@ -7642,6 +7876,7 @@
           };
         });
       }
+      applyHistCardCollapseUI();
     }
 
     function exportOvertimeExcel() {
@@ -8285,6 +8520,34 @@
     $("btn-commit-history").onclick = commitToHistory;
     $("hist-month-filter").onchange = renderHistory;
     if ($("hist-teacher-filter")) $("hist-teacher-filter").onchange = renderHistory;
+    if ($("btn-toggle-hist-fairness")) {
+      $("btn-toggle-hist-fairness").onclick = () => {
+        histFairnessCollapsed = !histFairnessCollapsed;
+        applyHistCardCollapseUI();
+      };
+    }
+    if ($("btn-toggle-hist-batches")) {
+      $("btn-toggle-hist-batches").onclick = () => {
+        histBatchesCardCollapsed = !histBatchesCardCollapsed;
+        applyHistCardCollapseUI();
+      };
+    }
+    if ($("btn-toggle-all-batches")) {
+      $("btn-toggle-all-batches").onclick = () => {
+        const btn = $("btn-toggle-all-batches");
+        const willOpen = btn.dataset.state !== "open";
+        const list = $("history-batches-list");
+        if (list) {
+          list.querySelectorAll(".hist-batch-item").forEach(item => {
+            item.classList.toggle("is-collapsed", !willOpen);
+            const h = item.querySelector(".hist-batch-head");
+            if (h) h.setAttribute("aria-expanded", String(willOpen));
+            if (item.dataset.batchId) histBatchExpandedMap[item.dataset.batchId] = willOpen;
+          });
+        }
+        updateHistToggleAllBtn();
+      };
+    }
     $("btn-export-history-excel").onclick = exportHistoryExcel;
     if ($("btn-export-overtime-excel")) $("btn-export-overtime-excel").onclick = exportOvertimeExcel;
     $("btn-clear-history").onclick = async () => {

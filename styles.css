@@ -4242,6 +4242,99 @@ body:not(.is-mobile-ui) .main-nav-tab {
   display: none;
 }
 
+/* Thẻ KPI kỳ thi ở cột trái tab Coi thi — đầu thẻ dịu mắt, thân sáng viền rõ */
+.proc-side-kpi-wrap {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #cbd5e1;
+}
+
+.proc-kpi-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+}
+
+.proc-kpi-card-head {
+  padding: 8px 10px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.proc-kpi-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.proc-kpi-card-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #f8fafc;
+}
+
+.proc-kpi-card-body .sidebar-kpi-item {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  border-radius: 8px;
+}
+
+.proc-kpi-status {
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.proc-kpi-status.is-ok {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.proc-kpi-status.is-warn {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.proc-kpi-status.is-danger {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}
+
+.proc-kpi-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.proc-kpi-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9 0%, #10b981 100%);
+  transition: width 0.25s ease;
+}
+
 @media (max-width: 900px) {
   #proctoringSection > .proc-layout-shell {
     flex-direction: column;
