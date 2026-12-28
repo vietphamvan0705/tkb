@@ -1230,21 +1230,21 @@
     min-height: 26px;
     padding: 2px 9px;
   }
-  /* Khu 1: Banner trạng thái giờ học đậm màu đồng bộ Topbar, nổi bật ngay khi mở app */
+  /* Khu 1: Banner trạng thái giờ học gọn & sắc nét */
   .thc-hero-banner {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-    border: 1px solid #1d4ed8;
-    border-radius: 15px;
-    padding: 12px 13px;
+    border: 1.5px solid #1e3a8a;
+    border-radius: 13px;
+    padding: 9px 11px;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
     width: 100%;
     box-sizing: border-box;
   }
   .thc-hero-banner.tone-off {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-    border-color: #1d4ed8;
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    border-color: #1e3a8a;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.22);
   }
   .thc-hero-banner.tone-off .thc-hero-bul-btn {
     color: #1e3a8a;
@@ -1253,12 +1253,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 11px;
+    gap: 9px;
   }
   .thc-hero-ico {
-    width: 40px;
-    height: 40px;
-    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    font-size: 25px;
     line-height: 1;
     display: flex;
     align-items: center;
@@ -1269,38 +1269,38 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: 1px;
     min-width: 0;
     flex: 1;
     text-align: left;
   }
   .thc-hero-date {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.78);
-    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.2;
   }
   .thc-hero-status {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 700;
     color: #ffffff;
-    line-height: 1.28;
+    line-height: 1.25;
     letter-spacing: -0.01em;
   }
   .thc-hero-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
-    line-height: 1.28;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.25;
   }
   .thc-hero-bul-btn {
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.45);
     background: #ffffff;
     color: #1e3a8a;
     font-size: 12px;
     font-weight: 700;
-    min-height: 34px;
-    padding: 5px 12px;
+    min-height: 30px;
+    padding: 4px 11px;
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
@@ -1308,16 +1308,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.16);
   }
-  /* Thẻ phân khu trắng sắc nét nổi hẳn trên nền #e2e8f0, có dải tiêu đề đậm rõ */
+  /* Thẻ phân khu đóng khung viền rõ, tương phản cao trên nền xám xanh dịu */
   .thc-card {
-    background: #ffffff;
-    border: 1px solid #b8d0f2;
-    border-radius: 14px;
+    background: #eef3f9;
+    border: 1.5px solid #94a3b8;
+    border-radius: 13px;
     padding: 0;
     overflow: hidden;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -1328,37 +1328,36 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
-    border-bottom: none;
+    padding: 7px 11px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
     border-left: none;
-    background: linear-gradient(135deg, #2d62c4, #3b7be6);
+    background: linear-gradient(135deg, #1e40af, #2563eb);
     color: #ffffff;
     box-sizing: border-box;
   }
-  /* Phân tách màu nền từng khung lớn rõ ràng, dịu mắt, viền 1px solid đồng đều */
   .thc-card.thc-my-box {
-    background: #f0f7ff;
-    border-color: #bfdbfe;
+    background: #e8f1fb;
+    border-color: #93c5fd;
   }
   .thc-card.thc-todo-card {
-    background: #f0fdfa;
-    border-color: #99f6e4;
+    background: #e6f7f4;
+    border-color: #5eead4;
   }
   .thc-card.thc-ops-card {
-    background: #f4f8ff;
-    border-color: #bfdbfe;
+    background: #e8eef6;
+    border-color: #94a3b8;
   }
   .thc-card.thc-exam-card {
-    background: #fff1f2;
-    border-color: #fecdd3;
+    background: #fcecef;
+    border-color: #fda4af;
   }
   .thc-card.thc-tmr-box {
-    background: #f5f7ff;
-    border-color: #c7d2fe;
+    background: #eceffa;
+    border-color: #a5b4fc;
   }
   .thc-card.thc-wkcheck-card {
-    background: #f0fdf4;
-    border-color: #a7f3d0;
+    background: #e7f6ec;
+    border-color: #86efac;
   }
   .thc-sec-head.is-personal {
     background: linear-gradient(135deg, #1d4ed8, #3b82f6);
@@ -1398,25 +1397,100 @@
     gap: 8px;
     box-sizing: border-box;
   }
-  /* Thẻ Điều hành trường hôm nay — tách từng mục thành thẻ con bo tròn dễ đọc */
+  /* Thẻ Điều hành trường hôm nay — tách rõ từng mục nền trắng nổi trên nền xám xanh */
   .thc-ops-body {
-    padding: 9px 10px 10px;
+    padding: 8px 9px 9px;
     display: flex;
     flex-direction: column;
     gap: 7px;
     box-sizing: border-box;
   }
   .thc-ops-row {
-    padding: 9px 10px;
-    border: 1px solid #dbeafe;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #2563eb;
     border-radius: 10px;
-    background: #f8fbff;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
+  .thc-ops-row.is-accent-duty { border-left-color: #2563eb; }
+  .thc-ops-row.is-accent-sub { border-left-color: #0d9488; }
+  .thc-ops-row.is-accent-report { border-left-color: #6366f1; }
+  .thc-ops-row.is-accent-alert { border-left-color: #dc2626; background: #fffafb; border-color: #fecaca; }
   .thc-ops-row:last-child {
-    padding-bottom: 9px;
+    padding-bottom: 8px;
+  }
+  .thc-ops-dual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+  }
+  .thc-dual-tile {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0f766e;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.08s, border-color 0.14s, background 0.14s;
+  }
+  .thc-dual-tile:active { transform: scale(0.98); background: #f8fafc; }
+  .thc-dual-tile.is-leave { border-top-color: #d97706; }
+  .thc-dual-tile.is-sublog { border-top-color: #0f766e; }
+  .thc-dual-tile.is-has-new { background: #fffdf5; border-color: #fcd34d; }
+  .thc-dual-tile.is-sublog.is-has-new { background: #f0fdfa; border-color: #5eead4; }
+  .thc-dual-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+  }
+  .thc-dual-title {
+    font-size: 12.6px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thc-dual-arr {
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .thc-dual-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .thc-dual-badge.is-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .thc-dual-badge.is-info { background: #ccfbf1; color: #0f766e; border: 1px solid #14b8a6; }
+  .thc-dual-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .thc-ops-row.thc-ops-inline {
     flex-direction: row;

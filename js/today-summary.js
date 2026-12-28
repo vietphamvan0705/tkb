@@ -3023,7 +3023,7 @@
         if (dutyPeople) subParts.push(dutyPeople);
         subParts.push(`Tới (${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`);
         dutyRowHtml = `
-          <div class="thc-ops-row">
+          <div class="thc-ops-row is-accent-duty">
             <div class="thc-duty-main">
               <span class="thc-duty-line1">${escapeHtml(line1)}</span>
               <span class="thc-duty-line3">${escapeHtml(subParts.join(' • '))}</span>
@@ -3036,7 +3036,7 @@
         `;
       } else {
         dutyRowHtml = `
-          <div class="thc-ops-row thc-ops-inline" id="btnThcLiveDuty" role="button" tabindex="0">
+          <div class="thc-ops-row thc-ops-inline is-accent-duty" id="btnThcLiveDuty" role="button" tabindex="0">
             <div class="thc-duty-main">
               <span class="thc-duty-line1">${escapeHtml(line1)}</span>
               <span class="thc-duty-line3">${escapeHtml(dutyPeople || 'Chạm xem chi tiết các lớp')}</span>
@@ -3148,76 +3148,79 @@
       ? `<div class="thc-sub-abs"><div class="thc-abs-head">🗓️ Báo nghỉ (${todaySub.absences.length}):</div><div class="thc-abs-list">${todaySub.absences.slice(0, 6).map((a) => `<div class="thc-abs-item">• ${escapeHtml(`${fmtHomeTea(a.teacher)}${a.session ? ` (${a.session})` : ''}`)}</div>`).join('')}${todaySub.absences.length > 6 ? `<div class="thc-abs-more">+${todaySub.absences.length - 6} GV khác</div>` : ''}</div></div>`
       : '';
     const subRowHtml = (totalSubToday > 0 || todaySub.absences.length > 0)
-      ? `<div class="thc-ops-row">
+      ? `<div class="thc-ops-row is-accent-sub">
           <div class="thc-ops-row-head">
-            <span class="thc-ops-lbl is-sub">🔄 Dạy thay hôm nay <strong>(${totalSubToday})</strong></span>
+            <span class="thc-ops-lbl is-sub">Dạy thay hôm nay <strong>(${totalSubToday})</strong></span>
             <div class="thc-inline-pills">
               ${hasMoreSubs ? `<button type="button" class="thc-link-pill is-sub" id="btnThcSubToggle">${_subExpanded ? 'Thu gọn ▴' : `Xem hết (${totalSubToday}) ▾`}</button>` : ''}
               <button type="button" class="thc-link-pill is-sub" id="btnThcOpenSub">Mở tab ›</button>
             </div>
           </div>
           ${absNote}
-          ${totalSubToday > 0 ? `<div class="thc-sub-list">${visibleSubs.map((it, idx) => `<div class="thc-sub-item-row"><span class="thc-sub-item-txt">${escapeHtml(it.summary)}</span><button type="button" class="thc-remind-pill" data-thc-sub-remind="${idx}" title="Gửi tin nhắc dạy thay (Zalo / Chép)">📤 Nhắc</button></div>`).join('')}</div>` : ''}
+          ${totalSubToday > 0 ? `<div class="thc-sub-list">${visibleSubs.map((it, idx) => `<div class="thc-sub-item-row"><span class="thc-sub-item-txt">${escapeHtml(it.summary)}</span><button type="button" class="thc-remind-pill" data-thc-sub-remind="${idx}" title="Gửi tin nhắc dạy thay (Zalo / Chép)">Nhắc</button></div>`).join('')}</div>` : ''}
         </div>`
-      : `<div class="thc-ops-row thc-ops-inline">
+      : `<div class="thc-ops-row thc-ops-inline is-accent-sub">
           <div class="thc-duty-main">
-            <span class="thc-ops-lbl-muted">🔄 Dạy thay hôm nay</span>
-            <span class="thc-duty-line3">${todaySub.totalAllWeek > 0 ? `Chưa có tiết hôm nay (cả tuần: ${todaySub.totalAllWeek})` : 'Chưa có biến động hôm nay'}</span>
+            <span class="thc-ops-lbl-muted">Dạy thay hôm nay</span>
+            <span class="thc-duty-line3">${todaySub.totalAllWeek > 0 ? `Chưa có tiết hôm nay • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động hôm nay'}</span>
           </div>
           <button type="button" class="thc-link-pill" id="btnThcOpenSub">Mở ›</button>
         </div>`;
 
     const actionAlertsHtml = buildHomeActionAlertsHtml();
     const alertsRowHtml = actionAlertsHtml
-      ? `<div class="thc-ops-row thc-ops-alerts">${actionAlertsHtml}</div>`
+      ? `<div class="thc-ops-row thc-ops-alerts is-accent-alert">${actionAlertsHtml}</div>`
       : '';
 
-    // Dòng tổng hợp Báo nghỉ GV tuần tới & sắp tới (từ LeavePlanner trên Web)
+    // Cụm 2 ô gọn: Báo nghỉ GV + Sổ Dạy thay (Web) nằm song song 2 cột
     const lvSum = (global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function')
       ? global.LeavePlanner.getSummary()
       : null;
     const lvPending = lvSum ? (lvSum.pendingCount || 0) : 0;
-    let lvSubText = 'Lấy link gửi GV & xem lịch nghỉ sắp tới';
+    let lvSubText = 'Xem lịch nghỉ & link gửi GV';
     if (lvSum && lvSum.totalUpcoming > 0) {
       const parts = [];
-      if (lvPending > 0) parts.push(`${lvPending} lượt chờ xử lý`);
+      if (lvPending > 0) parts.push(`${lvPending} chờ duyệt`);
       if (lvSum.nextWeekTeachers > 0) parts.push(`Tuần tới: ${lvSum.nextWeekTeachers} GV`);
-      if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
-      if (lvSum.futureCount > 0) parts.push(`Sắp tới: ${lvSum.futureCount} lượt`);
-      lvSubText = parts.join(' • ') || `${lvSum.totalUpcoming} lượt báo nghỉ sắp tới`;
+      else if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
+      else parts.push(`Sắp tới: ${lvSum.totalUpcoming} lượt`);
+      lvSubText = parts.join(' • ');
     }
-    const leaveRowHtml = lvSum
-      ? `<div class="thc-ops-row thc-ops-inline ${lvPending > 0 ? 'is-leave-pending' : ''}">
-          <div class="thc-duty-main">
-            <span class="${lvPending > 0 ? 'thc-ops-lbl is-sub' : 'thc-ops-lbl-muted'}">📝 Báo nghỉ GV sắp tới${lvPending > 0 ? ` <strong>(${lvPending} mới)</strong>` : ''}</span>
-            <span class="thc-duty-line3">${escapeHtml(lvSubText)}</span>
-          </div>
-          <button type="button" class="thc-link-pill ${lvPending > 0 ? 'is-sub' : ''}" id="btnThcOpenLeave">Mở ›</button>
-        </div>`
-      : '';
 
-    // Dòng tổng hợp Sổ Dạy thay / Đổi giờ qua Web (từ SubLogPortal)
     const slSum = (global.SubLogPortal && typeof global.SubLogPortal.getSummary === 'function')
       ? global.SubLogPortal.getSummary()
       : null;
     const slPending = slSum ? (slSum.pendingCount || 0) : 0;
     const slToday = slSum ? (slSum.todayCount || 0) : 0;
-    let slSubText = 'Xem kê khai dạy thay / đổi giờ GV gửi qua Web';
+    let slSubText = 'Kê khai dạy thay / đổi giờ';
     if (slSum && (slSum.thisWeekCount > 0 || slToday > 0 || slPending > 0)) {
       const parts = [];
-      if (slToday > 0) parts.push(`Hôm nay: ${slToday} tiết`);
-      if (slSum.thisWeekCount > 0) parts.push(`Tuần này: ${slSum.thisWeekCount} tiết`);
-      if (slPending > 0) parts.push(`${slPending} chưa duyệt`);
+      if (slToday > 0) parts.push(`Hôm nay: ${slToday}`);
+      if (slSum.thisWeekCount > 0) parts.push(`Tuần: ${slSum.thisWeekCount} tiết`);
+      if (slPending > 0) parts.push(`${slPending} mới`);
       slSubText = parts.join(' • ');
     }
-    const subLogRowHtml = slSum
-      ? `<div class="thc-ops-row thc-ops-inline ${slPending > 0 ? 'is-leave-pending' : ''}">
-          <div class="thc-duty-main">
-            <span class="${(slPending > 0 || slToday > 0) ? 'thc-ops-lbl is-sub' : 'thc-ops-lbl-muted'}">🔄 Sổ Dạy thay (Web)${slPending > 0 ? ` <strong>(${slPending} mới)</strong>` : ''}</span>
-            <span class="thc-duty-line3">${escapeHtml(slSubText)}</span>
+
+    const leaveTileHtml = lvSum
+      ? `<button type="button" class="thc-dual-tile is-leave${lvPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenLeave">
+          <div class="thc-dual-top">
+            <span class="thc-dual-title">Báo nghỉ GV</span>
+            ${lvPending > 0 ? `<span class="thc-dual-badge is-warn">${lvPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
           </div>
-          <button type="button" class="thc-link-pill ${slPending > 0 ? 'is-sub' : ''}" id="btnThcOpenSubLog">Mở ›</button>
-        </div>`
+          <div class="thc-dual-sub">${escapeHtml(lvSubText)}</div>
+        </button>`
+      : '';
+    const subLogTileHtml = slSum
+      ? `<button type="button" class="thc-dual-tile is-sublog${slPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenSubLog">
+          <div class="thc-dual-top">
+            <span class="thc-dual-title">Sổ Dạy thay</span>
+            ${slPending > 0 ? `<span class="thc-dual-badge is-info">${slPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dual-sub">${escapeHtml(slSubText)}</div>
+        </button>`
+      : '';
+    const dualWebRowHtml = (leaveTileHtml || subLogTileHtml)
+      ? `<div class="thc-ops-dual">${leaveTileHtml}${subLogTileHtml}</div>`
       : '';
 
     const alertCnt = actionAlertsHtml ? (actionAlertsHtml.match(/class="thc-alert-row/g) || []).length : 0;
@@ -3253,16 +3256,16 @@
               <div class="thc-hero-status">${escapeHtml(heroCleanMain)}</div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
-            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">📰 Bản tin</button>
+            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">Bản tin</button>
           </div>
         </div>
         ${futureBannerHtml}
         <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
           <button type="button" class="thc-scope-btn is-personal ${activeScope === 'personal' ? 'active' : ''}" data-thc-scope="personal" aria-selected="${activeScope === 'personal' ? 'true' : 'false'}">
-            <span>⭐ Cá nhân</span>${personalBadgeHtml}
+            <span>Cá nhân</span>${personalBadgeHtml}
           </button>
           <button type="button" class="thc-scope-btn is-school ${activeScope === 'school' ? 'active' : ''}" data-thc-scope="school" aria-selected="${activeScope === 'school' ? 'true' : 'false'}">
-            <span>🏫 Toàn trường</span>${schoolBadgeHtml}
+            <span>Toàn trường</span>${schoolBadgeHtml}
           </button>
         </div>
       </div>
@@ -3270,7 +3273,7 @@
 
     const schoolSearchHtml = `
       <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-        <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
+        <span class="thc-ql-txt">Tìm nhanh GV / Lớp...</span>
         <span class="thc-ql-chev">›</span>
       </button>
     `;
@@ -3278,39 +3281,36 @@
     const weekendChecklistHtml = buildWeekendChecklistHtml();
 
     const monthlyReportRowHtml = `
-      <div class="thc-ops-row thc-ops-inline">
+      <div class="thc-ops-row thc-ops-inline is-accent-report">
         <div class="thc-duty-main">
-          <span class="thc-ops-lbl-muted">📊 Tổng hợp tháng / học kỳ</span>
-          <span class="thc-duty-line3">Báo nghỉ, dạy thay, coi thi, dự giờ • Xuất Excel 5 sheet</span>
+          <span class="thc-ops-lbl-muted">Tổng hợp tháng / học kỳ</span>
         </div>
-        <button type="button" class="thc-link-pill" id="btnThcOpenMonthlyReport">Xem ›</button>
+        <button type="button" class="thc-link-pill" id="btnThcOpenMonthlyReport">Excel ›</button>
       </div>
     `;
 
     const schoolOpsCardHtml = `
       <div class="thc-card thc-ops-card">
         <div class="thc-sec-head is-school">
-          <span class="thc-sec-title">📋 Điều hành hôm nay</span>
+          <span class="thc-sec-title">Điều hành hôm nay</span>
         </div>
         <div class="thc-ops-body">
           ${alertsRowHtml}
           ${dutyRowHtml}
+          ${dualWebRowHtml}
           ${subRowHtml}
-          ${leaveRowHtml}
-          ${subLogRowHtml}
           ${monthlyReportRowHtml}
         </div>
       </div>
     `;
 
-    // Thanh thông báo thông minh: "Việc cần xử lý" (tự ẩn khi không có việc tồn)
+    // Thanh thông báo thông minh: chỉ hiện khi có đơn Báo nghỉ / Dạy thay chờ duyệt (tránh lặp lại cảnh báo trong Điều hành)
     const pendingBarParts = [];
-    if (lvPending > 0) pendingBarParts.push(`${lvPending} đơn báo nghỉ chờ duyệt`);
-    if (slPending > 0) pendingBarParts.push(`${slPending} tiết dạy thay chờ duyệt`);
-    if (alertCnt > 0) pendingBarParts.push(`${alertCnt} cảnh báo TKB/coi thi`);
+    if (lvPending > 0) pendingBarParts.push(`${lvPending} báo nghỉ chờ duyệt`);
+    if (slPending > 0) pendingBarParts.push(`${slPending} dạy thay chờ duyệt`);
     const pendingSummaryBarHtml = pendingBarParts.length
       ? `<button type="button" class="thc-pending-bar" id="btnThcPendingBar">
-          <span class="thc-pending-bar-txt">🔔 <strong>Cần xử lý:</strong> ${escapeHtml(pendingBarParts.join(' • '))}</span>
+          <span class="thc-pending-bar-txt"><strong>Cần duyệt:</strong> ${escapeHtml(pendingBarParts.join(' • '))}</span>
           <span class="thc-pending-bar-arr">Mở ›</span>
         </button>`
       : '';
