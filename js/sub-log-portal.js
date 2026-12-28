@@ -1038,10 +1038,9 @@
           <button type="button" class="btn btn-sm btn-soft" id="btnSlNextWk">Sau ›</button>
         </div>
         <div class="sl-scope-pills">
-          <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === mondayIso(todayIso()) ? ' active' : ''}" id="btnSlThisWk">Tuần này</button>
-          <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === addDays(mondayIso(todayIso()), 7) ? ' active' : ''}" id="btnSlNextWkPill">Tuần tới</button>
           <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === addDays(mondayIso(todayIso()), -7) ? ' active' : ''}" id="btnSlLastWk">Tuần trước</button>
-          <button type="button" class="sl-pill-btn${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tất cả</button>
+          <button type="button" class="sl-pill-btn${st.weekMode === 'week' && wkMon === mondayIso(todayIso()) ? ' active' : ''}" id="btnSlThisWk">Tuần này</button>
+          <button type="button" class="sl-pill-btn${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tổng hợp</button>
         </div>
       </div>
 
@@ -1756,7 +1755,7 @@
         .sl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .sl-filter-row { grid-template-columns: 1fr; }
         .sl-date-pair { grid-template-columns: 1fr; gap: 6px; }
-        .sl-scope-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .sl-scope-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .sl-pill-btn { padding: 5px 2px; font-size: 11px; }
         .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
         .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 5px 6px; font-size: 11.8px; }

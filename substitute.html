@@ -3669,7 +3669,15 @@
       const v = getCurrentVersionObj();
       if (!v) return;
       try {
-        v.plan = selectedPlan.map(p => ({ text: p.text, meta: p.meta, action: p.action }));
+        const nowTs = Date.now();
+        v.plan = selectedPlan.map(p => {
+          const m = Object.assign({}, p.meta || {});
+          if (!m.syncId) m.syncId = String(m.sourceId || ("aio_" + nowTs + "_" + Math.random().toString(36).slice(2, 8)));
+          if (!m.sourceId) m.sourceId = m.syncId;
+          if (!m.updatedAt) m.updatedAt = nowTs;
+          p.meta = m;
+          return { text: p.text, meta: m, action: p.action };
+        });
         v.absences = absences.slice();
         localStorage.setItem(STORE_KEY, JSON.stringify(store));
         renderVersionBar();
@@ -3679,6 +3687,9 @@
           }
           if (window.parent.TodaySummary && typeof window.parent.TodaySummary.refreshHomeCard === "function") {
             window.parent.TodaySummary.refreshHomeCard();
+          }
+          if (window.parent.TwoWaySync && typeof window.parent.TwoWaySync.schedulePush === "function") {
+            window.parent.TwoWaySync.schedulePush();
           }
         }
       } catch (e) {}
@@ -3788,6 +3799,30 @@
             x.isSwap = true;
           }
         });
+        simCount++;
+      } else if (action.type === "edit") {
+        const item = simSchedule.find(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === Number(action.period));
+        if (item) {
+          item.origSubject = item.origSubject || item.subject;
+          if (action.subject) item.subject = action.subject;
+          if (action.toTeacher) {
+            item.replacedFrom = item.teacher;
+            item.teacher = action.toTeacher;
+          }
+          item.isSub = true;
+        }
+        if (action.className && action.day && action.session && action.period) {
+          plannedSlotKeys.add(`${action.className}__${slotKey(action.day, action.session, action.period)}`);
+        }
+        simCount++;
+      } else if (action.type === "clear") {
+        const idx = simSchedule.findIndex(x => x.className === action.className && x.day === action.day && x.session === action.session && x.period === Number(action.period));
+        if (idx >= 0) simSchedule.splice(idx, 1);
+        if (action.className && action.day && action.session && action.period) {
+          plannedSlotKeys.add(`${action.className}__${slotKey(action.day, action.session, action.period)}`);
+        }
+        simCount++;
+      } else if (action.type === "bulkClear") {
         simCount++;
       }
     }
@@ -4847,11 +4882,34 @@
       $("plan-actions").classList.remove("hidden");
       $("plan-list").innerHTML = selectedPlan.map((p,i)=>`<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border);"><span>${isComb && p.versionName ? `<span class="badge badge-purple" style="font-size:10.5px; margin-right:4px;">${p.versionName}</span>` : ""}${p.text}</span>${isComb ? "" : `<button onclick="rmPlan(${i})" title="Xóa và hoàn tác tiết này" style="border:none; background:none; color:var(--danger); cursor:pointer; font-weight:700;">×</button>`}</div>`).join("") + `<div style="font-size:11px; color:${isComb ? '#6d28d9' : 'var(--success)'}; margin-top:6px;">${isComb ? '🌐 Chế độ Tổng hợp CHUNG: Xuất Word / Excel / Ảnh / Zalo sẽ gộp toàn bộ các đợt.' : '💾 Tự động lưu vào phiên bản nhật ký này — tắt app mở lại vẫn còn'}</div>`;
     }
+    window.SubReloadFromSync = () => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const fresh = JSON.parse(raw);
+        if (!fresh || !fresh.items) return;
+        store = fresh;
+        const v = getCurrentVersionObj();
+        if (v) {
+          selectedPlan = Array.isArray(v.plan) ? v.plan.map(p => ({ text: p.text, meta: p.meta, action: p.action })) : [];
+          if (Array.isArray(v.absences)) absences = v.absences.slice();
+        }
+        rebuildSimFromPlan();
+        renderVersionBar();
+        renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats();
+      } catch (_) {}
+    };
     window.rmPlan = i => {
       if (!ensureEditableVersion()) return;
+      const removed = selectedPlan[i];
+      const remId = removed && removed.meta && (removed.meta.syncId || removed.meta.sourceId);
+      const remWk = removed && removed.meta ? Number(removed.meta.weekNum || 0) : 0;
       selectedPlan.splice(i, 1);
       rebuildSimFromPlan();
       saveDraft();
+      if (remId && window.parent && window.parent.TwoWaySync && typeof window.parent.TwoWaySync.recordTombstones === "function") {
+        window.parent.TwoWaySync.recordTombstones([remId], remWk);
+      }
       renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats();
       showToast("Đã xóa và hoàn tác tiết về chưa chọn!");
     };
@@ -7954,7 +8012,7 @@
     $("ver-rename-inp").onkeydown = e => { if (e.key === "Enter") saveVerRename(); else if (e.key === "Escape") $("ver-rename-wrap").classList.add("hidden"); };
     if ($("btn-export-orig-excel")) $("btn-export-orig-excel").onclick = exportMasterExcelAfterChanges;
 
-    $("btn-reset-sim").onclick = () => { if (!ensureEditableVersion()) return; resetSim(); selectedPlan = []; plannedSlotKeys.clear(); selectedSlot = null; saveDraft(); renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats(); showToast("Đã hoàn tác toàn bộ đợt này!"); };
+    $("btn-reset-sim").onclick = () => { if (!ensureEditableVersion()) return; const delIds = selectedPlan.map(p => p && p.meta && (p.meta.syncId || p.meta.sourceId)).filter(Boolean); resetSim(); selectedPlan = []; plannedSlotKeys.clear(); selectedSlot = null; saveDraft(); if (delIds.length && window.parent && window.parent.TwoWaySync && typeof window.parent.TwoWaySync.recordTombstones === "function") window.parent.TwoWaySync.recordTombstones(delIds, 0); renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats(); showToast("Đã hoàn tác toàn bộ đợt này!"); };
 
     (function initSwapSessionModal() {
       const modal = $("swap-session-modal");
@@ -8117,7 +8175,7 @@
         showToast(`✓ Đã hoán đổi ${lblA} ⇄ ${lblB}!`);
       };
     })();
-    $("btn-clear-plan").onclick = () => { if (!ensureEditableVersion()) return; resetSim(); selectedPlan = []; plannedSlotKeys.clear(); selectedSlot = null; saveDraft(); renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats(); showToast("Đã xóa hết và hoàn tác lịch của đợt này!"); };
+    $("btn-clear-plan").onclick = () => { if (!ensureEditableVersion()) return; const delIds = selectedPlan.map(p => p && p.meta && (p.meta.syncId || p.meta.sourceId)).filter(Boolean); resetSim(); selectedPlan = []; plannedSlotKeys.clear(); selectedSlot = null; saveDraft(); if (delIds.length && window.parent && window.parent.TwoWaySync && typeof window.parent.TwoWaySync.recordTombstones === "function") window.parent.TwoWaySync.recordTombstones(delIds, 0); renderPlan(); renderBoard(); renderSlotDetail(); renderAbsencesAndStats(); showToast("Đã xóa hết và hoàn tác lịch của đợt này!"); };
     $("btn-copy-plan").onclick = () => navigator.clipboard.writeText(`📋 PHƯƠNG ÁN DẠY THAY / ĐỔI TIẾT (${getActiveVersionLabel()}):\n` + selectedPlan.map(p => p.text).join("\n")).then(() => showToast("Đã copy báo cáo!"));
     $("btn-export-word").onclick = exportReportWord;
     $("btn-export-excel").onclick = exportReportExcel;

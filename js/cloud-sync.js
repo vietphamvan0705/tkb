@@ -287,6 +287,11 @@
 
     // 3) Tự động làm mới các giao diện đang mở sau khi kéo Cloud
     try {
+      if (global.TwoWaySync && typeof global.TwoWaySync.schedulePush === 'function') {
+        global.TwoWaySync.schedulePush();
+      }
+    } catch (_) {}
+    try {
       if (global.TodaySummary && typeof global.TodaySummary.refresh === 'function') {
         global.TodaySummary.refresh();
       }
