@@ -6863,6 +6863,31 @@
       }
       let plan = [];
       let absencesList = [];
+      const targetWeekIsoPlan = getDefaultAuditLeaveWeekIso();
+      const extractWeekIsoFromAny = (txt) => {
+        const s = String(txt || '').trim();
+        if (!s) return '';
+        const iso = parseAnyDateToIso(s) || parseAnyDateToIso(extractEffectiveDateFromFileName(s));
+        return iso ? getWeekMondayIsoFromDate(iso) : '';
+      };
+      const collectVersionForWeek = (v) => {
+        if (!v) return;
+        const vWk = extractWeekIsoFromAny(v.weekStart || v.startDate || v.date || v.name || v.label || '');
+        if (Array.isArray(v.plan)) {
+          v.plan.forEach((p) => {
+            if (!p) return;
+            const m = p.meta || {};
+            const pWk = extractWeekIsoFromAny(m.weekStart || m.date || '') || vWk;
+            if (targetWeekIsoPlan && pWk && pWk !== targetWeekIsoPlan) return;
+            plan.push(p);
+          });
+        }
+        if (Array.isArray(v.absences)) {
+          if (!targetWeekIsoPlan || !vWk || vWk === targetWeekIsoPlan) {
+            absencesList.push(...v.absences);
+          }
+        }
+      };
       if (activeItem && !skipOldSubStore) {
         if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
           const mode = activeItem.lastVersionMode || '';
@@ -6870,20 +6895,13 @@
             plan = [];
             absencesList = [];
           } else if (mode === 'combined' || !mode) {
-            activeItem.versions.forEach((v) => {
-              if (v && Array.isArray(v.plan)) plan.push(...v.plan);
-              if (v && Array.isArray(v.absences)) absencesList.push(...v.absences);
-            });
+            activeItem.versions.forEach(collectVersionForWeek);
           } else {
             const hitV = activeItem.versions.find((v) => v && v.id === mode);
             if (hitV) {
-              if (Array.isArray(hitV.plan)) plan = hitV.plan.slice();
-              if (Array.isArray(hitV.absences)) absencesList = hitV.absences.slice();
+              collectVersionForWeek(hitV);
             } else {
-              activeItem.versions.forEach((v) => {
-                if (v && Array.isArray(v.plan)) plan.push(...v.plan);
-                if (v && Array.isArray(v.absences)) absencesList.push(...v.absences);
-              });
+              activeItem.versions.forEach(collectVersionForWeek);
             }
           }
         } else if (Array.isArray(activeItem.plan)) {

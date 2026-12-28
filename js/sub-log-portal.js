@@ -1349,6 +1349,12 @@
     }
     const effectiveWeek = effectiveIso ? mondayIso(effectiveIso) : mondayIso(todayIso());
 
+    // Lưu bản TKB gốc sạch trước khi áp đổi buổi/đổi tiết để tuần kế tiếp không bị kế thừa nhầm
+    const baseSlots = {};
+    Object.keys(slots).forEach((k) => {
+      baseSlots[k] = (slots[k] || []).map((arr) => arr.slice());
+    });
+
     // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết) từ substitute.html
     const webPushMode = (() => {
       try { return localStorage.getItem('tkb_web_push_mode_v1') || 'applied_tagged'; } catch (_) { return 'applied_tagged'; }
@@ -1557,6 +1563,7 @@
       appliedStructCount,
       matchedScheduleName,
       effectiveIso,
+      baseSlots,
       tkbSnapshot: {
         effectiveWeek,
         sessionName,
@@ -2677,7 +2684,22 @@
     async function pushAdminSubsFromLocal(payload) {
       let subStore = null;
       try { subStore = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {}; } catch (_) {}
-      const curSch = (subStore && subStore.items && subStore.activeId) ? subStore.items[subStore.activeId] : null;
+      const itemsMap = (subStore && subStore.items && typeof subStore.items === 'object') ? subStore.items : {};
+      const allSch = Object.values(itemsMap).filter((x) => x && Array.isArray(x.versions));
+      const targetWk = (payload && payload.tkbSnapshot && payload.tkbSnapshot.effectiveWeek) || '';
+      const targetWkSat = targetWk ? addDays(targetWk, 5) : '';
+      const schEffWeek = (x) => {
+        if (!x) return '';
+        const iso = extractIsoFromText(x.effectiveDate || (x.settings && (x.settings.effectiveDate || x.settings.weekStart)) || x.name || '');
+        return iso ? mondayIso(iso) : '';
+      };
+      let curSch = null;
+      if (targetWk) curSch = allSch.find((x) => schEffWeek(x) === targetWk) || null;
+      if (!curSch && subStore && subStore.activeId && itemsMap[subStore.activeId]) {
+        const actItem = itemsMap[subStore.activeId];
+        const actWk = schEffWeek(actItem);
+        if (!targetWk || !actWk || actWk === targetWk) curSch = actItem;
+      }
       if (!curSch || !Array.isArray(curSch.versions)) return { found: 0, pushed: 0 };
       const roster = (payload && payload.teachers) || [];
       const fm = (curSch.teacherFullNames && typeof curSch.teacherFullNames === 'object') ? curSch.teacherFullNames : {};
@@ -2719,6 +2741,7 @@
             ? String(m.date)
             : (dow >= 2 && dow <= 7 ? addDays(itemWk, dow - 2) : '');
           if (!dateIso) return;
+          if (targetWk && targetWkSat && (dateIso < targetWk || dateIso > targetWkSat)) return;
           const session = (stripVi(act.session || m.session || '').includes('chieu')) ? 'Chiều' : 'Sáng';
           const sessCode = session === 'Chiều' ? 'C' : 'S';
           const period = Number(act.period || m.period || 0);
@@ -2770,6 +2793,21 @@
           action: 'subLogAdminConfig',
           tkbSnapshot: payload.tkbSnapshot
         };
+        // Nếu tuần đang đẩy có đổi buổi/đổi tiết, tự chèn mốc TKB gốc sạch cho tuần kế tiếp (nếu tuần kế tiếp chưa có mốc riêng)
+        if (payload.appliedStructCount > 0 && payload.baseSlots && payload.tkbSnapshot && payload.tkbSnapshot.effectiveWeek) {
+          const nextWk = addDays(payload.tkbSnapshot.effectiveWeek, 7);
+          const hasNextHist = Array.isArray(st.tkbHistoryMeta) && st.tkbHistoryMeta.some((h) => h && h.effectiveWeek === nextWk);
+          if (!hasNextHist) {
+            apiBody.tkbHistoryBatch = [{
+              effectiveWeek: nextWk,
+              sessionName: (payload.tkbSnapshot.sessionName || 'TKB') + ' (gốc)',
+              classes: payload.tkbSnapshot.classes,
+              subjects: payload.tkbSnapshot.subjects,
+              teacherSubjects: payload.tkbSnapshot.teacherSubjects,
+              slots: payload.baseSlots
+            }];
+          }
+        }
         if (withPhoneCnt > 0 || st.teachersWithPhoneCount === 0) {
           apiBody.teachers = payload.teachers;
         }
