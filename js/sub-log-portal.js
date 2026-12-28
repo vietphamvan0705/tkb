@@ -810,6 +810,106 @@
       }
     });
 
+    // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/xóa tiết) từ substitute.html
+    try {
+      const rawSubStore = localStorage.getItem(SUB_STORE_KEY);
+      const subStore = rawSubStore ? JSON.parse(rawSubStore) : null;
+      const curSch = (subStore && subStore.items && subStore.activeId) ? subStore.items[subStore.activeId] : null;
+      if (curSch && Array.isArray(curSch.versions) && curSch.versions.length) {
+        const dayCodeMap = { HAI: 2, BA: 3, 'TƯ': 4, 'TU': 4, 'NĂM': 5, NAM: 5, 'SÁU': 6, SAU: 6, 'BẢY': 7, BAY: 7 };
+        const toDow = (d) => dayCodeMap[String(d || '').trim().toUpperCase()] || 0;
+        const toSc = (s) => (stripVi(s || '').includes('chieu') || String(s || '').toUpperCase() === 'C') ? 'C' : 'S';
+        const structActions = [];
+        curSch.versions.forEach((v) => {
+          (Array.isArray(v && v.plan) ? v.plan : []).forEach((p) => {
+            if (!p || !p.action) return;
+            if (p.meta && p.meta.source === 'sublog') return;
+            const tp = String(p.action.type || '');
+            if (tp === 'swapSession' || tp === 'swapPeriod' || tp === 'swap' || tp === 'clear' || tp === 'add') {
+              structActions.push(p.action);
+            }
+          });
+        });
+        if (structActions.length) {
+          const allItems = [];
+          Object.keys(slots).forEach((tName) => {
+            (slots[tName] || []).forEach((arr) => {
+              allItems.push({ teacher: tName, dow: Number(arr[0]), sess: String(arr[1]), period: Number(arr[2]), cls: String(arr[3] || '').toUpperCase(), subj: String(arr[4] || '') });
+            });
+          });
+          const resolveFullTea = (shortOrFull) => {
+            const kA = stripVi(shortOrFull || '');
+            if (!kA) return '';
+            const fm = (curSch.teacherFullNames && typeof curSch.teacherFullNames === 'object') ? curSch.teacherFullNames : {};
+            const fullTarget = fm[shortOrFull] || shortOrFull;
+            const kB = stripVi(fullTarget);
+            for (let i = 0; i < roster.length; i++) {
+              const r = roster[i];
+              if (stripVi(r.name) === kA || stripVi(r.displayName) === kA || stripVi(r.name) === kB || stripVi(r.displayName) === kB) return r.name;
+            }
+            return '';
+          };
+          structActions.forEach((act) => {
+            if (act.type === 'swapSession' && act.a && act.b) {
+              const dA = toDow(act.a.day), sA = toSc(act.a.session);
+              const dB = toDow(act.b.day), sB = toSc(act.b.session);
+              if (!dA || !dB) return;
+              const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => String(c || '').toUpperCase())) : null;
+              allItems.forEach((it) => {
+                if (clsSet && !clsSet.has(it.cls)) return;
+                if (it.dow === dA && it.sess === sA) { it.dow = dB; it.sess = sB; }
+                else if (it.dow === dB && it.sess === sB) { it.dow = dA; it.sess = sA; }
+              });
+            } else if (act.type === 'swapPeriod' && act.a && act.b) {
+              const dA = toDow(act.a.day), sA = toSc(act.a.session), pA = Number(act.a.period);
+              const dB = toDow(act.b.day), sB = toSc(act.b.session), pB = Number(act.b.period);
+              if (!dA || !dB || !pA || !pB) return;
+              const clsSet = Array.isArray(act.classes) && act.classes.length ? new Set(act.classes.map((c) => String(c || '').toUpperCase())) : null;
+              allItems.forEach((it) => {
+                if (clsSet && !clsSet.has(it.cls)) return;
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; }
+              });
+            } else if (act.type === 'swap' && act.a && act.b && act.className) {
+              const cU = String(act.className).toUpperCase();
+              const dA = toDow(act.a.day), sA = toSc(act.a.session), pA = Number(act.a.period);
+              const dB = toDow(act.b.day), sB = toSc(act.b.session), pB = Number(act.b.period);
+              if (!dA || !dB || !pA || !pB) return;
+              allItems.forEach((it) => {
+                if (it.cls !== cU) return;
+                if (it.dow === dA && it.sess === sA && it.period === pA) { it.dow = dB; it.sess = sB; it.period = pB; }
+                else if (it.dow === dB && it.sess === sB && it.period === pB) { it.dow = dA; it.sess = sA; it.period = pA; }
+              });
+            } else if (act.type === 'clear' && act.className) {
+              const cU = String(act.className).toUpperCase();
+              const dC = toDow(act.day), sC = toSc(act.session), pC = Number(act.period);
+              for (let i = allItems.length - 1; i >= 0; i--) {
+                const it = allItems[i];
+                if (it.cls === cU && it.dow === dC && it.sess === sC && it.period === pC) allItems.splice(i, 1);
+              }
+            } else if (act.type === 'add' && act.className) {
+              const cU = String(act.className).toUpperCase();
+              const dN = toDow(act.day), sN = toSc(act.session), pN = Number(act.period);
+              const tName = resolveFullTea(act.toTeacher || act.teacher);
+              if (dN && pN && tName) {
+                allItems.push({ teacher: tName, dow: dN, sess: sN, period: pN, cls: cU, subj: String(act.subject || '') });
+              }
+            }
+          });
+          Object.keys(slots).forEach((k) => { delete slots[k]; });
+          const seenRe = new Set();
+          allItems.forEach((it) => {
+            if (!it.teacher || it.dow < 2 || it.dow > 7 || it.period < 1 || it.period > 5) return;
+            const rk = `${it.teacher}|${it.dow}|${it.sess}|${it.period}|${it.cls}`;
+            if (seenRe.has(rk)) return;
+            seenRe.add(rk);
+            if (!slots[it.teacher]) slots[it.teacher] = [];
+            slots[it.teacher].push([it.dow, it.sess, it.period, it.cls, it.subj]);
+          });
+        }
+      }
+    } catch (_) {}
+
     if (!roster.length && staffList.length) {
       staffList.forEach((s) => {
         if (!s || !s.name) return;
@@ -1699,8 +1799,11 @@
       <div class="sl-cfg-card">
         <h4>⚡ Đồng bộ Danh sách GV, Lớp &amp; TKB tuần lên Form</h4>
         <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT).</div>
-        <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">🔄 Đồng bộ GV, Lớp &amp; TKB tuần lên Form</button>
-        <p style="margin:6px 0 0;font-size:11.8px;color:#475569;">Muốn bổ sung TKB các tuần trước: chỉ cần chọn phiên TKB cũ ở thanh chọn phía trên rồi bấm <strong>Đồng bộ</strong> — hệ thống tự lưu thêm đúng mốc tuần cũ (không ghi đè tuần mới).</p>
+        <div class="sl-actions-bar" style="margin-top:4px;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">Đồng bộ GV, Lớp &amp; TKB (gồm đổi buổi/tiết)</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlPushAdminSubs" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Đẩy dạy thay từ PM lên Web</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:11.8px;color:#475569;">Các tiết xếp dạy thay trực tiếp trên phần mềm khi đẩy lên Web sẽ tự vào mục <strong>Đã gửi</strong> của cả GV nghỉ &amp; GV thay và <strong>khóa chống nhập trùng</strong>.</p>
       </div>
 
       <div class="sl-cfg-card">
@@ -1765,13 +1868,102 @@
         if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
         if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
         saveCache();
-        if (global.showAppToast) global.showAppToast(`✅ Đã đồng bộ ${st.teacherCount} GV (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT), ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB!`);
+        if (global.showAppToast) global.showAppToast(`Đã đồng bộ ${st.teacherCount} GV (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT), ${st.tkbMeta.classCount} lớp, ${st.tkbMeta.slotCount} tiết TKB (đã gồm đổi buổi/tiết)!`);
         renderModalBody();
       } catch (err) {
         if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');
         btn.disabled = false;
-        btn.textContent = '🔄 Đồng bộ GV, Lớp & TKB tuần lên Form';
+        btn.textContent = 'Đồng bộ GV, Lớp & TKB (gồm đổi buổi/tiết)';
       }
+    });
+
+    body.querySelector('#btnSlPushAdminSubs')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      let subStore = null;
+      try { subStore = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {}; } catch (_) {}
+      const curSch = (subStore && subStore.items && subStore.activeId) ? subStore.items[subStore.activeId] : null;
+      if (!curSch || !Array.isArray(curSch.versions)) {
+        if (global.showAppToast) global.showAppToast('Chưa có dữ liệu Xếp dạy thay trên máy.');
+        return;
+      }
+      const payload = buildRosterAndTkbPayload();
+      const roster = payload.teachers || [];
+      const fm = (curSch.teacherFullNames && typeof curSch.teacherFullNames === 'object') ? curSch.teacherFullNames : {};
+      const matchRoster = (raw) => {
+        const sA = stripVi(raw || '');
+        const sB = stripVi(fm[raw] || raw || '');
+        if (!sA && !sB) return { name: String(raw || '').trim(), displayName: String(raw || '').trim() };
+        for (let i = 0; i < roster.length; i++) {
+          const r = roster[i];
+          if (stripVi(r.name) === sA || stripVi(r.displayName) === sA || stripVi(r.name) === sB || stripVi(r.displayName) === sB) return r;
+        }
+        return { name: String(fm[raw] || raw || '').trim(), displayName: String(fm[raw] || raw || '').trim() };
+      };
+      const dayCodeMap = { HAI: 2, BA: 3, 'TƯ': 4, TU: 4, 'NĂM': 5, NAM: 5, 'SÁU': 6, SAU: 6, 'BẢY': 7, BAY: 7, 'THỨ HAI': 2, 'THỨ BA': 3, 'THỨ TƯ': 4, 'THỨ NĂM': 5, 'THỨ SÁU': 6, 'THỨ BẢY': 7 };
+      const existingKeys = new Set();
+      (st.entries || []).forEach((it) => {
+        if (!it || it.status === 'rejected') return;
+        existingKeys.add(`${it.date}|${it.session === 'Chiều' ? 'C' : 'S'}|${Number(it.period)}|${String(it.className || '').trim().toUpperCase()}`);
+      });
+
+      const toPush = [];
+      const defWkMon = mondayIso(todayIso());
+      curSch.versions.forEach((v) => {
+        const vWk = (v && v.weekStart) || (curSch.settings && curSch.settings.weekStart) || defWkMon;
+        (Array.isArray(v && v.plan) ? v.plan : []).forEach((p) => {
+          if (!p || !p.action) return;
+          const m = p.meta || {};
+          if (m.source === 'sublog') return;
+          const act = p.action;
+          if (act.type !== 'sub' && act.type !== 'clear') return;
+          const dow = dayCodeMap[String(act.day || m.day || '').trim().toUpperCase()] || 0;
+          const dateIso = /^\d{4}-\d{2}-\d{2}$/.test(String(m.date || ''))
+            ? String(m.date)
+            : (dow >= 2 && dow <= 7 ? addDays(mondayIso(vWk), dow - 2) : '');
+          if (!dateIso) return;
+          const session = (stripVi(act.session || m.session || '').includes('chieu')) ? 'Chiều' : 'Sáng';
+          const sessCode = session === 'Chiều' ? 'C' : 'S';
+          const period = Number(act.period || m.period || 0);
+          const className = String(act.className || m.className || '').trim().toUpperCase();
+          if (!period || !className) return;
+          const sig = `${dateIso}|${sessCode}|${period}|${className}`;
+          if (existingKeys.has(sig)) return;
+          const absR = matchRoster(m.fromTeacher || '');
+          if (!absR.name) return;
+          const isClear = act.type === 'clear';
+          const subR = isClear ? { name: '', displayName: '' } : matchRoster(act.toTeacher || m.toTeacher || '');
+          const absSubj = String(m.origSubject || m.subject || '').trim();
+          const subSubj = isClear ? '' : String(act.subject || m.subject || absSubj).trim();
+          const cat = isClear ? 'absent_only' : (stripVi(absSubj) && stripVi(subSubj) && stripVi(absSubj) !== stripVi(subSubj) ? 'swap_subject' : 'paid_sub');
+          existingKeys.add(sig);
+          toPush.push({
+            date: dateIso, session, period, className,
+            absentTeacher: absR.name, absentDisplay: absR.displayName || absR.name, absentSubject: absSubj,
+            subTeacher: subR.name, subDisplay: subR.displayName || subR.name, subSubject: subSubj,
+            category: cat, status: 'verified', appliedToTkb: true,
+            note: m.note ? `Admin xếp: ${String(m.note).slice(0, 160)}` : 'Admin đã xếp trên phần mềm'
+          });
+        });
+      });
+
+      if (!toPush.length) {
+        if (global.showAppToast) global.showAppToast('Không có tiết dạy thay mới nào trên phần mềm cần đẩy lên Web.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = `Đang đẩy ${toPush.length} tiết...`;
+      let okCnt = 0;
+      for (let i = 0; i < toPush.length; i++) {
+        try {
+          const r = await callAdminApi({ action: 'subLogAdminSaveEntry', entry: toPush[i] });
+          if (r && r.entry) st.entries.unshift(r.entry);
+          okCnt++;
+        } catch (_) {}
+      }
+      saveCache();
+      updateBadges();
+      renderModalBody();
+      if (global.showAppToast) global.showAppToast(`Đã đẩy ${okCnt}/${toPush.length} tiết dạy thay lên Web (đã khóa chống nhập trùng)!`);
     });
 
     body.querySelector('#btnSlSaveCfg')?.addEventListener('click', async (e) => {
