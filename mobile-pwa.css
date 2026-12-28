@@ -6639,9 +6639,14 @@ body.mp-kb-open #pmvPresetWrap {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
-    max-width: calc(100vw - 24px) !important;
-    font-size: 12.5px !important;
+    width: max-content !important;
+    max-width: calc(100vw - 28px) !important;
+    padding: 8px 14px !important;
+    border-radius: 14px !important;
+    font-size: 12.2px !important;
+    line-height: 1.35 !important;
     text-align: center !important;
+    text-wrap: balance !important;
     white-space: normal !important;
     z-index: 100050 !important;
   }

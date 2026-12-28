@@ -508,12 +508,12 @@
       stEl.id = 'tkbSyncPillCss';
       stEl.textContent = `
         .tkb-sync-pill {
-          position: fixed; left: 50%; bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+          position: fixed; left: 50%; top: calc(66px + env(safe-area-inset-top, 0px));
           transform: translateX(-50%); z-index: 9600; pointer-events: none;
           display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-          padding: 4px 12px; border-radius: 999px; background: rgba(239, 246, 255, 0.96);
+          padding: 4px 12px; border-radius: 999px; background: rgba(239, 246, 255, 0.97);
           border: 1px solid #bfdbfe; color: #1e40af; font-size: 11.4px; font-weight: 700;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
         }
         .tkb-sync-pill.is-ok { background: rgba(240, 253, 250, 0.97); border-color: #99f6e4; color: #0f766e; }
         .tkb-sync-dot {
