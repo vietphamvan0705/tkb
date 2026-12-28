@@ -1318,6 +1318,26 @@
       }
     } catch (_) {}
 
+    // Nhận diện ngày áp dụng thực tế theo bản PC (ưu tiên actSess.effectiveDate → settings.effectiveDate → tên phiên/tệp)
+    const actSess = (appSt && Array.isArray(appSt.savedSessions) && appSt.activeSessionId)
+      ? appSt.savedSessions.find((s) => s && s.id === appSt.activeSessionId)
+      : null;
+    const rawEffCandidates = [
+      actSess && actSess.effectiveDate,
+      actSess && actSess.settings && actSess.settings.effectiveDate,
+      appSt && appSt.settings && appSt.settings.effectiveDate,
+      actSess && actSess.name,
+      actSess && actSess.sourceFileName,
+      sessionName,
+      appSt && appSt.loadedFileName
+    ];
+    let effectiveIso = '';
+    for (let i = 0; i < rawEffCandidates.length; i++) {
+      const iso = extractIsoFromText(rawEffCandidates[i]);
+      if (iso) { effectiveIso = iso; break; }
+    }
+    const effectiveWeek = effectiveIso ? mondayIso(effectiveIso) : mondayIso(todayIso());
+
     // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết) từ substitute.html
     const webPushMode = (() => {
       try { return localStorage.getItem('tkb_web_push_mode_v1') || 'applied_tagged'; } catch (_) { return 'applied_tagged'; }
@@ -1328,19 +1348,30 @@
       const rawSubStore = localStorage.getItem(SUB_STORE_KEY);
       const subStore = rawSubStore ? JSON.parse(rawSubStore) : null;
       const itemsMap = (subStore && subStore.items && typeof subStore.items === 'object') ? subStore.items : {};
+      const allSch = Object.values(itemsMap).filter((x) => x && Array.isArray(x.versions));
+      const schEffWeek = (x) => {
+        if (!x) return '';
+        const iso = extractIsoFromText(x.effectiveDate || (x.settings && (x.settings.effectiveDate || x.settings.weekStart)) || x.name || '');
+        return iso ? mondayIso(iso) : '';
+      };
       let curSch = null;
-      if (sessionName) {
+      // Ưu tiên khớp đúng NGÀY ÁP DỤNG (tuần hiệu lực) của bản PC trước
+      if (effectiveWeek) {
+        curSch = allSch.find((x) => schEffWeek(x) === effectiveWeek) || null;
+      }
+      if (!curSch && sessionName) {
         const sNorm = stripVi(sessionName);
-        const allSch = Object.values(itemsMap).filter((x) => x && Array.isArray(x.versions));
-        curSch = allSch.find((x) => stripVi(x.name || '') === sNorm)
+        curSch = allSch.find((x) => stripVi(x.name || '') === sNorm && (!schEffWeek(x) || schEffWeek(x) === effectiveWeek))
           || allSch.find((x) => {
             const xn = stripVi(x.name || '');
-            return xn && (sNorm.includes(xn) || xn.includes(sNorm));
+            return xn && (sNorm.includes(xn) || xn.includes(sNorm)) && (!schEffWeek(x) || schEffWeek(x) === effectiveWeek);
           })
           || null;
       }
       if (!curSch && subStore && subStore.activeId && itemsMap[subStore.activeId]) {
-        curSch = itemsMap[subStore.activeId];
+        const actItem = itemsMap[subStore.activeId];
+        const actWk = schEffWeek(actItem);
+        if (!actWk || actWk === effectiveWeek) curSch = actItem;
       }
       if (curSch && Array.isArray(curSch.versions) && curSch.versions.length) {
         matchedScheduleName = String(curSch.name || '').trim();
@@ -1501,18 +1532,11 @@
     const classes = Array.from(classesSet).sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
     const subjects = Array.from(subjectsSet).sort((a, b) => a.localeCompare(b, 'vi'));
 
-    let effectiveWeek = '';
-    const effM = String(sessionName || '').match(/(\d{2})\/(\d{2})\/(\d{4})|(\d{4})[.\-\/](\d{2})[.\-\/](\d{2})/);
-    if (effM) {
-      const effIso = effM[1] ? `${effM[3]}-${effM[2]}-${effM[1]}` : `${effM[4]}-${effM[5]}-${effM[6]}`;
-      effectiveWeek = mondayIso(effIso);
-    }
-    if (!effectiveWeek) effectiveWeek = mondayIso(todayIso());
-
     return {
       teachers: roster,
       appliedStructCount,
       matchedScheduleName,
+      effectiveIso,
       tkbSnapshot: {
         effectiveWeek,
         sessionName,
