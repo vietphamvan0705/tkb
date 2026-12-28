@@ -15505,7 +15505,8 @@
           lunchStart: (document.getElementById('inpLunchStart')?.value) || DEFAULT_PERIOD_TIMES.lunchStart,
           lunchEnd: (document.getElementById('inpLunchEnd')?.value) || DEFAULT_PERIOD_TIMES.lunchEnd,
           eveningStart: (document.getElementById('inpEveningStart')?.value) || DEFAULT_PERIOD_TIMES.eveningStart,
-          eveningEnd: (document.getElementById('inpEveningEnd')?.value) || DEFAULT_PERIOD_TIMES.eveningEnd
+          eveningEnd: (document.getElementById('inpEveningEnd')?.value) || DEFAULT_PERIOD_TIMES.eveningEnd,
+          updatedAt: Date.now()
         };
         for (let i = 0; i < 5; i++) {
           const mEl = els['inpMorningP' + (i + 1)];

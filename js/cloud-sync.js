@@ -257,12 +257,25 @@
     if (!bundle || typeof bundle !== 'object') {
       throw new Error('Dữ liệu đồng bộ không hợp lệ.');
     }
-    // 1) Khôi phục localStorage
+    // 1) Khôi phục localStorage (bảo vệ khung giờ từng tiết khỏi bị bản Cloud cũ hơn ghi đè)
     const lsData = bundle.localStorage && typeof bundle.localStorage === 'object' ? bundle.localStorage : {};
     Object.keys(lsData).forEach((k) => {
       if (EXCLUDE_LS_KEYS.has(k)) return;
       if (!SYNC_PREFIXES.some((p) => k.startsWith(p))) return;
       try {
+        if (k === 'fet_period_start_times_v1') {
+          const curRaw = localStorage.getItem(k);
+          if (curRaw) {
+            if (lsData[k] === null || lsData[k] === undefined) return;
+            try {
+              const curObj = JSON.parse(curRaw) || {};
+              const remObj = JSON.parse(String(lsData[k])) || {};
+              const curTs = Number(curObj.updatedAt) || 0;
+              const remTs = Number(remObj.updatedAt) || 0;
+              if (curTs > 0 && remTs <= curTs) return;
+            } catch (_) {}
+          }
+        }
         if (lsData[k] === null || lsData[k] === undefined) localStorage.removeItem(k);
         else localStorage.setItem(k, String(lsData[k]));
       } catch (_) {}
