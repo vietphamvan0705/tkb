@@ -4466,18 +4466,25 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
   }
   .studio-toolbar .nav-stepper .btn-icon-only {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    border-radius: 8px !important;
+    width: 54px !important;
+    height: 40px !important;
+    min-width: 54px !important;
+    border-radius: 10px !important;
+    background: #eff6ff !important;
+    border: 1px solid #93c5fd !important;
+    color: #1d4ed8 !important;
+  }
+  .studio-toolbar .nav-stepper .btn-icon-only svg {
+    width: 20px !important;
+    height: 20px !important;
   }
   .current-entity-label {
-    font-size: 13px !important;
+    font-size: 13.5px !important;
     font-weight: 700 !important;
-    min-height: 36px !important;
-    height: 36px !important;
+    min-height: 40px !important;
+    height: 40px !important;
     padding: 0 10px !important;
-    border-radius: 8px !important;
+    border-radius: 10px !important;
   }
   .zoom-select {
     font-size: 12px !important;
