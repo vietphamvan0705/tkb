@@ -1349,8 +1349,6 @@
       <div class="sl-actions-bar sl-actions-compact">
         <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
         ${primarySyncBtn}
-        <button type="button" class="btn btn-sm btn-soft" id="btnSlExportWk" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">Excel</button>
-        <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyZalo">Zalo</button>
       </div>
 
       ${uncoveredHtml}
