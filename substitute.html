@@ -1559,11 +1559,11 @@
             <button class="btn btn-outline btn-sm" id="btn-ver-original" title="Xem TKB gốc vừa nạp vào (trước dạy thay)" style="padding:4px 9px; font-size:12px;">📌 Bản gốc (TKB nạp vào)</button>
             <select id="version-select" style="width:auto; min-width:190px; max-width:260px; padding:4px 8px; font-size:12.5px; font-weight:700;"></select>
             <button class="btn btn-outline btn-sm" id="btn-ver-combined" title="Tổng hợp tất cả các đợt nhật ký (Sau khi dạy thay)" style="padding:4px 9px; font-size:12px;">🌐 Tổng hợp tất cả (Sau dạy thay)</button>
-            <button class="btn btn-primary btn-sm" id="btn-ver-new" style="padding:4px 9px; font-size:12px; background:#059669;">+ Tạo đợt mới</button>
+            <button class="btn btn-primary btn-sm" id="btn-ver-new" style="display:none; padding:4px 9px; font-size:12px; background:#059669;">+ Tạo đợt mới</button>
             <button class="btn btn-primary btn-sm" id="btn-import-tiendo" style="padding:4px 9px; font-size:12px; background:#0284c7;" title="Nạp dạy thay, học bù, đổi môn, đổi giờ, đổi buổi từ file JSON sao lưu của phần mềm Tiến độ – Giờ dạy">📥 Nạp Tiến độ GD</button>
             <input type="file" id="tiendo-file-input" accept=".json" class="hidden" />
-            <button class="btn btn-outline btn-sm" id="btn-ver-rename" style="padding:4px 8px; font-size:12px;" title="Đổi tên đợt nhật ký đang chọn">✏️ Đổi tên</button>
-            <button class="btn btn-outline btn-sm" id="btn-ver-delete" style="padding:4px 8px; font-size:12px; color:var(--danger); border-color:#fecaca;" title="Xóa đợt nhật ký đang chọn">🗑️ Xóa đợt</button>
+            <button class="btn btn-outline btn-sm" id="btn-ver-rename" style="display:none; padding:4px 8px; font-size:12px;" title="Đổi tên đợt nhật ký đang chọn">✏️ Đổi tên</button>
+            <button class="btn btn-outline btn-sm" id="btn-ver-delete" style="padding:4px 8px; font-size:12px; color:var(--danger); border-color:#fecaca;" title="Xóa toàn bộ nhật ký của tuần đang chọn">🗑️ Xóa tuần</button>
             <div id="ver-rename-wrap" class="hidden" style="display:flex; align-items:center; gap:4px;">
               <input type="text" id="ver-rename-inp" style="width:180px; padding:3px 7px; font-size:12.5px;" />
               <button class="btn btn-primary btn-sm" id="btn-ver-rename-save" style="padding:3px 8px; font-size:12px;">Lưu</button>

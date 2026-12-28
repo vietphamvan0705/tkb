@@ -762,8 +762,13 @@
       if (!keepSubLogByWeek[wkMon]) keepSubLogByWeek[wkMon] = new Set();
       const wkSat = addDays(wkMon, 5);
       const verId = 'sl_wk_' + wkMon;
-      const verName = `Web Dạy thay - Tuần ${fmtDdMm(wkMon)}–${fmtDdMm(wkSat)}`;
-      let ver = sch.versions.find((v) => v && (v.id === verId || (v.source === 'sublog' && v.weekStart === wkMon)));
+      const verName = `Tuần ${fmtDdMm(wkMon)}–${fmtDdMm(wkSat)}`;
+      // Ưu tiên ghi thẳng vào đợt duy nhất của tuần đó (wk_* hoặc đã khớp weekStart), tránh sinh thêm đợt riêng
+      let ver = sch.versions.find((v) => v && (
+        (v.weekStart && v.weekStart === wkMon) ||
+        v.id === verId ||
+        (v.source === 'sublog' && v.weekStart === wkMon)
+      ));
       if (!ver) {
         ver = {
           id: verId,
@@ -2366,10 +2371,9 @@
         <h4>⚡ Đồng bộ Danh sách GV, Lớp &amp; TKB tuần lên Form</h4>
         <div class="sl-box is-info" style="margin-bottom:8px;">${tkbDesc}<br>👥 Danh bạ trên Form: <strong>${st.teacherCount} GV</strong> (${st.teachersWithPhoneCount} GV có 4 số cuối SĐT).</div>
         <div class="sl-actions-bar" style="margin-top:4px;">
-          <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">Đồng bộ GV, Lớp &amp; TKB (gồm đổi buổi/tiết)</button>
-          <button type="button" class="btn btn-sm btn-soft" id="btnSlPushAdminSubs" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Đẩy dạy thay từ PM lên Web</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnSlSyncTkb" style="background:#0f766e;border-color:#0f766e;">Đồng bộ GV, TKB &amp; Dạy thay lên Web</button>
         </div>
-        <p style="margin:6px 0 0;font-size:11.8px;color:#475569;">Các tiết xếp dạy thay trực tiếp trên phần mềm khi đẩy lên Web sẽ tự vào mục <strong>Đã gửi</strong> của cả GV nghỉ &amp; GV thay và <strong>khóa chống nhập trùng</strong>.</p>
+        <p style="margin:6px 0 0;font-size:11.8px;color:#475569;">1 lần bấm tự đồng bộ cả <strong>TKB sau đổi buổi/tiết</strong> lẫn các tiết <strong>dạy thay xếp tay trên phần mềm</strong> (tự vào mục <strong>Đã gửi</strong> và khóa chống nhập trùng).</p>
       </div>
 
       <div class="sl-cfg-card">
@@ -2408,58 +2412,12 @@
     });
     body.querySelector('#btnSlOpenLink')?.addEventListener('click', () => global.open(link, '_blank', 'noopener'));
 
-    body.querySelector('#btnSlSyncTkb')?.addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      const payload = buildRosterAndTkbPayload();
-      if (!payload.teachers.length) {
-        if (global.showAppAlert) global.showAppAlert('Chưa có danh sách Giáo viên trên máy. Hãy nạp TKB trước.', 'Đồng bộ lên Form', 'warning');
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = '⏳ Đang đồng bộ lên Google Drive...';
-      try {
-        const withPhoneCnt = payload.teachers.filter((t) => t && t.phoneLast4 && t.phoneLast4.length === 4).length;
-        const apiBody = {
-          action: 'subLogAdminConfig',
-          tkbSnapshot: payload.tkbSnapshot
-        };
-        // Chỉ ghi cập nhật danh bạ GV lên Drive khi có SĐT hoặc trên Drive chưa từng có SĐT (tránh xóa nhầm 4 số cuối SĐT)
-        if (withPhoneCnt > 0 || st.teachersWithPhoneCount === 0) {
-          apiBody.teachers = payload.teachers;
-        }
-        const res = await callAdminApi(apiBody);
-        st.teacherCount = Number(res.teacherCount) || payload.teachers.length;
-        st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
-        if (res.formKey) st.formKey = res.formKey;
-        if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
-        if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
-        saveCache();
-        if (global.showAppToast) {
-          const effTxt = fmtDdMmYyyy(payload.tkbSnapshot.effectiveWeek);
-          const swapInfo = payload.appliedStructCount > 0
-            ? ` • áp dụng ${payload.appliedStructCount} lệnh đổi buổi/tiết/học bù`
-            : ' • chưa có lệnh đổi buổi/tiết trong đợt đang chọn';
-          global.showAppToast(`Đã đồng bộ ${st.tkbMeta.slotCount} tiết (từ ${effTxt}${swapInfo})!`);
-        }
-        renderModalBody();
-      } catch (err) {
-        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');
-        btn.disabled = false;
-        btn.textContent = 'Đồng bộ GV, Lớp & TKB (gồm đổi buổi/tiết)';
-      }
-    });
-
-    body.querySelector('#btnSlPushAdminSubs')?.addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
+    async function pushAdminSubsFromLocal(payload) {
       let subStore = null;
       try { subStore = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {}; } catch (_) {}
       const curSch = (subStore && subStore.items && subStore.activeId) ? subStore.items[subStore.activeId] : null;
-      if (!curSch || !Array.isArray(curSch.versions)) {
-        if (global.showAppToast) global.showAppToast('Chưa có dữ liệu Xếp dạy thay trên máy.');
-        return;
-      }
-      const payload = buildRosterAndTkbPayload();
-      const roster = payload.teachers || [];
+      if (!curSch || !Array.isArray(curSch.versions)) return { found: 0, pushed: 0 };
+      const roster = (payload && payload.teachers) || [];
       const fm = (curSch.teacherFullNames && typeof curSch.teacherFullNames === 'object') ? curSch.teacherFullNames : {};
       const matchRoster = (raw) => {
         const sA = stripVi(raw || '');
@@ -2477,12 +2435,10 @@
         if (!it || it.status === 'rejected') return;
         existingKeys.add(`${it.date}|${it.session === 'Chiều' ? 'C' : 'S'}|${Number(it.period)}|${String(it.className || '').trim().toUpperCase()}`);
       });
-
       const toPush = [];
       const defWkMon = mondayIso(todayIso());
       curSch.versions.forEach((v) => {
         if (!v) return;
-        // Bỏ qua toàn bộ phiên nhật ký có nguồn gốc từ Sổ Web (chống đẩy ngược gây trùng lặp)
         if (v.source === 'sublog' || String(v.id || '').startsWith('sl_wk_')) return;
         const vEffIso = extractIsoFromText(v.weekStart || v.startDate || v.date || v.name || v.label || '')
           || extractIsoFromText(curSch.settings && curSch.settings.weekStart)
@@ -2492,7 +2448,6 @@
           if (!p || !p.action) return;
           const m = p.meta || {};
           const mSyncId = String(m.syncId || m.sourceId || '');
-          // Chống đẩy ngược mọi tiết có nguồn từ Sổ Web (kể cả sau khi đồng bộ 2 chiều qua TienDo)
           if (m.source === 'sublog' || m.subLogId || mSyncId.startsWith('sublog_') || /sổ\s*web/i.test(String(m.kind || ''))) return;
           const act = p.action;
           if (act.type !== 'sub' && act.type !== 'clear') return;
@@ -2526,13 +2481,7 @@
           });
         });
       });
-
-      if (!toPush.length) {
-        if (global.showAppToast) global.showAppToast('Không có tiết dạy thay mới nào trên phần mềm cần đẩy lên Web.');
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = `Đang đẩy ${toPush.length} tiết...`;
+      if (!toPush.length) return { found: 0, pushed: 0 };
       let okCnt = 0;
       for (let i = 0; i < toPush.length; i++) {
         try {
@@ -2541,10 +2490,52 @@
           okCnt++;
         } catch (_) {}
       }
-      saveCache();
-      updateBadges();
-      renderModalBody();
-      if (global.showAppToast) global.showAppToast(`Đã đẩy ${okCnt}/${toPush.length} tiết dạy thay lên Web (đã khóa chống nhập trùng)!`);
+      return { found: toPush.length, pushed: okCnt };
+    }
+
+    body.querySelector('#btnSlSyncTkb')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const payload = buildRosterAndTkbPayload();
+      if (!payload.teachers.length) {
+        if (global.showAppAlert) global.showAppAlert('Chưa có danh sách Giáo viên trên máy. Hãy nạp TKB trước.', 'Đồng bộ lên Form', 'warning');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Đang đồng bộ TKB & dạy thay...';
+      try {
+        const withPhoneCnt = payload.teachers.filter((t) => t && t.phoneLast4 && t.phoneLast4.length === 4).length;
+        const apiBody = {
+          action: 'subLogAdminConfig',
+          tkbSnapshot: payload.tkbSnapshot
+        };
+        if (withPhoneCnt > 0 || st.teachersWithPhoneCount === 0) {
+          apiBody.teachers = payload.teachers;
+        }
+        const res = await callAdminApi(apiBody);
+        st.teacherCount = Number(res.teacherCount) || payload.teachers.length;
+        st.teachersWithPhoneCount = Number(res.teachersWithPhoneCount) || 0;
+        if (res.formKey) st.formKey = res.formKey;
+        if (res.tkbMeta) st.tkbMeta = Object.assign({}, st.tkbMeta, res.tkbMeta);
+        if (Array.isArray(res.tkbHistoryMeta)) st.tkbHistoryMeta = res.tkbHistoryMeta;
+        const subRes = await pushAdminSubsFromLocal(payload);
+        saveCache();
+        updateBadges();
+        if (global.showAppToast) {
+          const effTxt = fmtDdMmYyyy(payload.tkbSnapshot.effectiveWeek);
+          const swapInfo = payload.appliedStructCount > 0
+            ? ` • áp dụng ${payload.appliedStructCount} lệnh đổi buổi/tiết`
+            : '';
+          const subInfo = subRes.found > 0
+            ? ` • đẩy ${subRes.pushed}/${subRes.found} tiết dạy thay PM`
+            : '';
+          global.showAppToast(`Đã đồng bộ ${st.tkbMeta.slotCount} tiết TKB (từ ${effTxt}${swapInfo}${subInfo})!`);
+        }
+        renderModalBody();
+      } catch (err) {
+        if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi đồng bộ TKB lên Form', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Đồng bộ GV, TKB & Dạy thay lên Web';
+      }
     });
 
     body.querySelector('#btnSlSaveCfg')?.addEventListener('click', async (e) => {

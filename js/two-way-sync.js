@@ -441,11 +441,38 @@
       let applied = 0;
       const toRemove = new Set();
 
+      function findOrCreateTargetVer(itemWeek) {
+        if (!itemWeek || itemWeek <= 0) return null;
+        const wkId = `wk_${itemWeek}`;
+        let match = allVers.find((v) => v && (v.id === wkId || inferWeekNum(act, v, null, cachedWeekRanges) === itemWeek));
+        if (match) {
+          if (!Array.isArray(match.plan)) match.plan = [];
+          return match;
+        }
+        const r = (cachedWeekRanges || []).find((x) => x && Number(x.weekNum) === itemWeek);
+        const wkStart = r && r.startIso ? r.startIso : '';
+        const ddmm = wkStart ? `${wkStart.slice(8, 10)}/${wkStart.slice(5, 7)}/${wkStart.slice(0, 4)}` : '';
+        const verObj = {
+          id: wkId,
+          name: `Tuần ${itemWeek}${ddmm ? ` (${ddmm})` : ''}`,
+          createdAt: new Date().toLocaleDateString('vi-VN'),
+          source: 'week',
+          weekStart: wkStart,
+          weekNum: itemWeek,
+          plan: [],
+          absences: []
+        };
+        if (!Array.isArray(act.versions)) act.versions = [];
+        act.versions.push(verObj);
+        allVers.push(verObj);
+        return verObj;
+      }
+
       bridgeItems.forEach((it) => {
         if (!it || !it.syncId) return;
         const sid = String(it.syncId);
         const itemWeek = Number(it.weekNum) || 0;
-        // Strict week matching when both sides know weekNum
+        // Chỉ nhận các mục thuộc đúng tuần của bộ TKB đang mở (tránh dồn tuần 4/17/18/19 vào 1 đợt)
         if (activeWeekNum > 0 && itemWeek > 0 && itemWeek !== activeWeekNum) return;
 
         const existing = bySyncId.get(sid);
@@ -466,15 +493,19 @@
             }
           }
         } else if (!it.deleted) {
+          const effWeek = itemWeek || activeWeekNum;
+          if (!effWeek) return;
+          const targetVer = findOrCreateTargetVer(effWeek);
+          if (!targetVer) return;
           const sk = (it.kind === 'sub' || it.kind === 'edit')
-            ? makeSubSlotKey(itemWeek || activeWeekNum, it.className, it.day || (it.a && it.a.day), it.session || (it.a && it.a.session), it.period || (it.a && it.a.period), it.toTeacher, teacherCanonMap)
+            ? makeSubSlotKey(effWeek, it.className, it.day || (it.a && it.a.day), it.session || (it.a && it.a.session), it.period || (it.a && it.a.period), it.toTeacher, teacherCanonMap)
             : '';
           if (sk && bySubSlot.has(sk)) return; // Đã tồn tại ở 1 đợt khác (khớp tên ngắn/dài chuẩn)
           const converted = syncItemToPlanEntry(it);
           if (converted) {
-            activeVer.plan.push(converted);
-            bySyncId.set(sid, { v: activeVer, p: converted, idx: activeVer.plan.length - 1 });
-            if (sk) bySubSlot.set(sk, { v: activeVer, p: converted, idx: activeVer.plan.length - 1 });
+            targetVer.plan.push(converted);
+            bySyncId.set(sid, { v: targetVer, p: converted, idx: targetVer.plan.length - 1 });
+            if (sk) bySubSlot.set(sk, { v: targetVer, p: converted, idx: targetVer.plan.length - 1 });
             applied++;
           }
         }
@@ -518,6 +549,7 @@
       const curJson = curResp.ok ? await curResp.json() : null;
       const remoteRanges = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.weekRanges)) ? curJson.data.weekRanges : [];
       if (remoteRanges.length) cachedWeekRanges = remoteRanges;
+      consolidateByWeek(store, cachedWeekRanges);
       const remoteItems = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.items))
         ? curJson.data.items
         : [];
@@ -597,9 +629,144 @@
     pushTimer = setTimeout(() => { pushTimer = null; pushNow(); }, 900);
   }
 
+  function clearTombstones(syncIds) {
+    if (!Array.isArray(syncIds) || !syncIds.length) return;
+    syncIds.forEach((raw) => {
+      const sid = String(raw || '').trim();
+      if (sid) pendingTombstones.delete(sid);
+    });
+  }
+
+  // Gộp toàn bộ đợt phân công (Đợt 1, Đợt 2, Tiến độ GD 27/12, sl_wk_*, tiendo_wk_*) về đúng 1 Tuần = 1 Đợt duy nhất
+  function consolidateByWeek(storeOpt, rangesOpt) {
+    let store = storeOpt;
+    let shouldSave = false;
+    if (!store) {
+      try { store = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { store = null; }
+      shouldSave = true;
+    }
+    if (!store || !store.items || typeof store.items !== 'object') return false;
+    const ranges = Array.isArray(rangesOpt) && rangesOpt.length ? rangesOpt : cachedWeekRanges;
+    const canonMap = buildTeacherCanonMap(store);
+    let changed = false;
+
+    Object.keys(store.items).forEach((schKey) => {
+      const sch = store.items[schKey];
+      if (!sch || !Array.isArray(sch.versions) || sch.versions.length === 0) return;
+      const buckets = new Map(); // wkKey -> { wkNum, wkStart, name, plan, absences, seenSync, seenSub, seenSwap }
+      const getBucket = (wkNum, fallbackVer) => {
+        const key = wkNum > 0 ? `wk_${wkNum}` : 'wk_0';
+        if (!buckets.has(key)) {
+          const r = wkNum > 0 ? (ranges || []).find((x) => x && Number(x.weekNum) === wkNum) : null;
+          const wkStart = (r && r.startIso) || (fallbackVer && fallbackVer.weekStart) || '';
+          const ddmm = wkStart && wkStart.length >= 10 ? `${wkStart.slice(8, 10)}/${wkStart.slice(5, 7)}/${wkStart.slice(0, 4)}` : '';
+          buckets.set(key, {
+            id: key,
+            wkNum: wkNum || 0,
+            wkStart,
+            name: wkNum > 0 ? `Tuần ${wkNum}${ddmm ? ` (${ddmm})` : ''}` : 'Chưa rõ tuần',
+            plan: [],
+            absences: [],
+            seenSync: new Map(),
+            seenSub: new Map(),
+            seenSwap: new Set(),
+            seenAbs: new Set()
+          });
+        }
+        return buckets.get(key);
+      };
+
+      const schWeek = inferWeekNum(sch, null, null, ranges);
+      sch.versions.forEach((v) => {
+        if (!v) return;
+        const vWk = inferWeekNum(sch, v, null, ranges) || schWeek || 0;
+        (Array.isArray(v.plan) ? v.plan : []).forEach((p) => {
+          if (!p || !p.action) return;
+          const pWk = inferWeekNum(sch, v, p.meta, ranges) || vWk || 0;
+          const bk = getBucket(pWk, v);
+          const sid = String((p.meta && (p.meta.syncId || p.meta.sourceId)) || '');
+          if (sid && bk.seenSync.has(sid)) {
+            const prevIdx = bk.seenSync.get(sid);
+            const prevTs = Number(bk.plan[prevIdx].meta && bk.plan[prevIdx].meta.updatedAt) || 0;
+            const curTs = Number(p.meta && p.meta.updatedAt) || 0;
+            if (curTs >= prevTs) bk.plan[prevIdx] = p;
+            return;
+          }
+          if (p.action.type === 'sub' || p.action.type === 'edit') {
+            const sk = makeSubSlotKey(
+              pWk,
+              p.action.className || (p.meta && p.meta.className),
+              p.action.day || (p.meta && p.meta.day),
+              p.action.session || (p.meta && p.meta.session),
+              p.action.period || (p.meta && p.meta.period),
+              p.action.toTeacher || (p.meta && p.meta.toTeacher),
+              canonMap
+            );
+            if (sk && bk.seenSub.has(sk)) return;
+            if (sk) bk.seenSub.set(sk, bk.plan.length);
+          } else if (p.action.type === 'swapSession' && p.action.a && p.action.b) {
+            const p1 = `${normDayToken(p.action.a.day)}:${String(p.action.a.session || '').toLowerCase().includes('chi') ? 'C' : 'S'}`;
+            const p2 = `${normDayToken(p.action.b.day)}:${String(p.action.b.session || '').toLowerCase().includes('chi') ? 'C' : 'S'}`;
+            const skSwap = `swapSession|${p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`}`;
+            if (bk.seenSwap.has(skSwap)) return;
+            bk.seenSwap.add(skSwap);
+          }
+          const newIdx = bk.plan.length;
+          bk.plan.push(p);
+          if (sid) bk.seenSync.set(sid, newIdx);
+        });
+        (Array.isArray(v.absences) ? v.absences : []).forEach((ab) => {
+          if (!ab) return;
+          const bk = getBucket(vWk, v);
+          const ak = `${canonicalTeacherKey(ab.teacher, canonMap)}|${normDayToken(ab.day)}|${ab.session || ''}`;
+          if (bk.seenAbs.has(ak)) return;
+          bk.seenAbs.add(ak);
+          bk.absences.push(ab);
+        });
+      });
+
+      const allMergedVers = Array.from(buckets.values())
+        .sort((a, b) => (a.wkNum || 999) - (b.wkNum || 999))
+        .map((bk) => ({
+          id: bk.id,
+          name: bk.name,
+          createdAt: new Date().toLocaleDateString('vi-VN'),
+          source: 'week',
+          weekStart: bk.wkStart,
+          weekNum: bk.wkNum,
+          plan: bk.plan,
+          absences: bk.absences
+        }));
+      const nonEmptyVers = allMergedVers.filter((x) => (x.plan && x.plan.length > 0) || (x.absences && x.absences.length > 0));
+      const mergedVers = nonEmptyVers.length > 0 ? nonEmptyVers : allMergedVers;
+
+      if (mergedVers.length > 0) {
+        sch.versions = mergedVers;
+        const keepMode = mergedVers.find((x) => x.weekNum === schWeek) || mergedVers[mergedVers.length - 1];
+        if (sch.lastVersionMode !== 'original' && sch.lastVersionMode !== 'combined') {
+          sch.lastVersionMode = keepMode.id;
+        }
+        changed = true;
+      }
+    });
+
+    if (changed && shouldSave) {
+      isApplyingRemote = true;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } finally { isApplyingRemote = false; }
+      try {
+        const sf = document.getElementById('substituteFrame');
+        if (sf && sf.contentWindow && typeof sf.contentWindow.SubReloadFromSync === 'function') {
+          sf.contentWindow.SubReloadFromSync();
+        }
+      } catch (_) {}
+    }
+    return changed;
+  }
+
   function init() {
     if (!(global.location && global.location.protocol && global.location.protocol.startsWith('http'))) return;
-    setTimeout(() => pullNow(true), 1600);
+    try { consolidateByWeek(); } catch (_) {}
+    setTimeout(() => { consolidateByWeek(); pullNow(true); }, 1600);
     setTimeout(() => pushNow(), 3200);
     setInterval(() => { if (!document.hidden) pullNow(false); }, POLL_MS);
   }
@@ -610,7 +777,9 @@
     pullNow,
     pushNow,
     schedulePush,
-    recordTombstones
+    recordTombstones,
+    clearTombstones,
+    consolidateByWeek
   };
 
   if (document.readyState === 'loading') {
