@@ -3267,10 +3267,10 @@
         display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; width: 100%;
       }
       .sl-wk-strip {
-        display: flex; align-items: center; gap: 5px; width: 100%; flex-wrap: nowrap;
+        display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; flex-wrap: nowrap;
       }
       .sl-wk-step {
-        display: inline-flex; align-items: center; gap: 0; flex: 1 1 auto; min-width: 0;
+        display: inline-flex; align-items: center; gap: 0; flex: 0 1 250px; min-width: 190px;
         border: 1.5px solid #93c5fd; border-radius: 999px; background: #ffffff; overflow: hidden;
       }
       .sl-step-btn {
@@ -3414,6 +3414,8 @@
       }
       .mp-web-sublog-top-btn:hover { background: rgba(255,255,255,0.3) !important; }
       @media (max-width: 768px) {
+        .sl-wk-strip { justify-content: flex-start; gap: 5px; }
+        .sl-wk-step { flex: 1 1 auto; min-width: 0; }
         .sl-backdrop { padding: 6px; }
         .sl-panel { max-height: 94vh; border-radius: 14px; }
         .sl-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
