@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=769" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=769" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=769" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=769" />
-  <link rel="stylesheet" href="styles.css?v=769" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=769" />
+  <link rel="manifest" href="manifest.json?v=770" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=770" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=770" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=770" />
+  <link rel="stylesheet" href="styles.css?v=770" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=770" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=769" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=770" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.769 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.770 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -239,7 +239,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=769" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=770" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -461,46 +461,59 @@
             <button type="button" class="btn btn-sm btn-primary" id="btnSavePeriodTimes" style="font-size: 11.5px;">💾 Lưu giờ tiết</button>
           </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px;">
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 10px;">
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px;">
             <div style="font-size: 12px; font-weight: 700; color: #1d4ed8; margin-bottom: 6px;">☀️ Buổi Sáng</div>
-            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
-              <label style="font-size: 11px; color: #475569;">Tiết 1<input type="time" id="inpMorningP1" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 2<input type="time" id="inpMorningP2" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 3<input type="time" id="inpMorningP3" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 4<input type="time" id="inpMorningP4" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 5<input type="time" id="inpMorningP5" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px;">
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 1<input type="time" id="inpMorningP1" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 2<input type="time" id="inpMorningP2" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 3<input type="time" id="inpMorningP3" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 4<input type="time" id="inpMorningP4" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 5<input type="time" id="inpMorningP5" class="sc-filter-select pt-time-inp" /></label>
             </div>
           </div>
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px;">
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px;">
             <div style="font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px;">🌇 Buổi Chiều</div>
-            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;">
-              <label style="font-size: 11px; color: #475569;">Tiết 1<input type="time" id="inpAfternoonP1" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 2<input type="time" id="inpAfternoonP2" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 3<input type="time" id="inpAfternoonP3" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 4<input type="time" id="inpAfternoonP4" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-              <label style="font-size: 11px; color: #475569;">Tiết 5<input type="time" id="inpAfternoonP5" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px;">
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 1<input type="time" id="inpAfternoonP1" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 2<input type="time" id="inpAfternoonP2" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 3<input type="time" id="inpAfternoonP3" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 4<input type="time" id="inpAfternoonP4" class="sc-filter-select pt-time-inp" /></label>
+              <label style="font-size: 11px; color: #475569; min-width: 0;">Tiết 5<input type="time" id="inpAfternoonP5" class="sc-filter-select pt-time-inp" /></label>
             </div>
           </div>
-          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; grid-column: 1 / -1;">
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; grid-column: 1 / -1;">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px;">
               <div>
                 <div style="font-size: 12px; font-weight: 700; color: #0f766e; margin-bottom: 5px;">🍜 Giờ Nghỉ trưa</div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                  <label style="font-size: 11px; color: #475569;">Bắt đầu nghỉ trưa<input type="time" id="inpLunchStart" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-                  <label style="font-size: 11px; color: #475569;">Kết thúc nghỉ trưa<input type="time" id="inpLunchEnd" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
+                  <label style="font-size: 11px; color: #475569; min-width: 0;">Bắt đầu nghỉ trưa<input type="time" id="inpLunchStart" class="sc-filter-select pt-time-inp" /></label>
+                  <label style="font-size: 11px; color: #475569; min-width: 0;">Kết thúc nghỉ trưa<input type="time" id="inpLunchEnd" class="sc-filter-select pt-time-inp" /></label>
                 </div>
               </div>
               <div>
                 <div style="font-size: 12px; font-weight: 700; color: #4338ca; margin-bottom: 5px;">🌙 Giờ Nghỉ tối / Ngoài giờ</div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                  <label style="font-size: 11px; color: #475569;">Bắt đầu nghỉ tối<input type="time" id="inpEveningStart" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
-                  <label style="font-size: 11px; color: #475569;">Kết thúc (sáng hôm sau)<input type="time" id="inpEveningEnd" class="sc-filter-select" style="width:100%; padding:4px; font-size:12px;" /></label>
+                  <label style="font-size: 11px; color: #475569; min-width: 0;">Bắt đầu nghỉ tối<input type="time" id="inpEveningStart" class="sc-filter-select pt-time-inp" /></label>
+                  <label style="font-size: 11px; color: #475569; min-width: 0;">Kết thúc (sáng hôm sau)<input type="time" id="inpEveningEnd" class="sc-filter-select pt-time-inp" /></label>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        <style>
+          #periodTimesConfigPanel .pt-time-inp {
+            width: 100%; min-width: 0; padding: 4px 5px; font-size: 12.5px; font-weight: 700;
+            box-sizing: border-box; text-align: center; letter-spacing: -0.2px;
+          }
+          #periodTimesConfigPanel .pt-time-inp::-webkit-calendar-picker-indicator {
+            margin-left: 1px; padding: 0; width: 13px; height: 13px; cursor: pointer; opacity: 0.72;
+          }
+          @media (max-width: 640px) {
+            #periodTimesConfigPanel > div:nth-child(2) { grid-template-columns: 1fr !important; }
+            #periodTimesConfigPanel .pt-time-inp { font-size: 16px; padding: 5px 4px; }
+          }
+        </style>
       </div>
 
       <div id="freeResultContainer"></div>
@@ -3029,27 +3042,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=769"></script>
-  <script src="js/sample-fet.js?v=769"></script>
-  <script src="js/canvas-renderer.js?v=769"></script>
-  <script src="js/zip-exporter.js?v=769"></script>
-  <script src="js/docx-helper.js?v=769"></script>
-  <script src="js/xlsx-helper.js?v=769"></script>
-  <script src="js/excel-tkb-importer.js?v=769"></script>
-  <script src="js/session-store.js?v=769"></script>
-  <script src="js/sender-assistant.js?v=769"></script>
-  <script src="js/tkb-bridge.js?v=769"></script>
-  <script src="js/to-chuyen-mon.js?v=769"></script>
-  <script src="js/proctoring.js?v=769"></script>
-  <script src="js/tkb-editor-fet.js?v=769"></script>
-  <script src="js/cloud-sync.js?v=769"></script>
-  <script src="js/monthly-report.js?v=769"></script>
-  <script src="js/sub-log-portal.js?v=769"></script>
-  <script src="js/today-summary.js?v=769"></script>
-  <script src="js/two-way-sync.js?v=769"></script>
-  <script src="js/proc-mobile-view.js?v=769"></script>
-  <script src="js/mobile-pwa.js?v=769"></script>
-  <script src="js/app.js?v=769"></script>
+  <script src="js/fet-parser.js?v=770"></script>
+  <script src="js/sample-fet.js?v=770"></script>
+  <script src="js/canvas-renderer.js?v=770"></script>
+  <script src="js/zip-exporter.js?v=770"></script>
+  <script src="js/docx-helper.js?v=770"></script>
+  <script src="js/xlsx-helper.js?v=770"></script>
+  <script src="js/excel-tkb-importer.js?v=770"></script>
+  <script src="js/session-store.js?v=770"></script>
+  <script src="js/sender-assistant.js?v=770"></script>
+  <script src="js/tkb-bridge.js?v=770"></script>
+  <script src="js/to-chuyen-mon.js?v=770"></script>
+  <script src="js/proctoring.js?v=770"></script>
+  <script src="js/tkb-editor-fet.js?v=770"></script>
+  <script src="js/cloud-sync.js?v=770"></script>
+  <script src="js/monthly-report.js?v=770"></script>
+  <script src="js/sub-log-portal.js?v=770"></script>
+  <script src="js/today-summary.js?v=770"></script>
+  <script src="js/two-way-sync.js?v=770"></script>
+  <script src="js/proc-mobile-view.js?v=770"></script>
+  <script src="js/mobile-pwa.js?v=770"></script>
+  <script src="js/app.js?v=770"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
