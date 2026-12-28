@@ -210,6 +210,226 @@
     } catch (_) {}
   }
 
+  const SUB_STORE_KEY = 'tkb_tool_schedules_v2';
+  const SUB_DAY_CODES = { 1: 'HAI', 2: 'BA', 3: 'TƯ', 4: 'NĂM', 5: 'SÁU', 6: 'BẢY' };
+  const SUB_DAY_LABELS = { HAI: 'Thứ Hai', BA: 'Thứ Ba', TƯ: 'Thứ Tư', NĂM: 'Thứ Năm', SÁU: 'Thứ Sáu', BẢY: 'Thứ Bảy' };
+
+  function isoToSubDayCode(iso) {
+    const d = parseIso(iso);
+    return d ? (SUB_DAY_CODES[d.getDay()] || '') : '';
+  }
+
+  function resolveSubTeacherName(sch, rawName, dispName) {
+    const targetA = stripVi(rawName || '');
+    const targetB = stripVi(dispName || '');
+    const fullMap = (sch && sch.teacherFullNames && typeof sch.teacherFullNames === 'object') ? sch.teacherFullNames : {};
+    const keys = Object.keys(fullMap);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (stripVi(k) === targetA || stripVi(fullMap[k] || '') === targetA) return k;
+      if (targetB && (stripVi(k) === targetB || stripVi(fullMap[k] || '') === targetB)) return k;
+    }
+    const list = (sch && Array.isArray(sch.teacherList)) ? sch.teacherList : [];
+    for (let i = 0; i < list.length; i++) {
+      const k = String(list[i] || '');
+      if (stripVi(k) === targetA || (targetB && stripVi(k) === targetB)) return k;
+    }
+    return String(dispName || rawName || '').trim();
+  }
+
+  function buildSubJournalPlanItem(sch, e) {
+    const dayCode = isoToSubDayCode(e.date);
+    if (!dayCode) return null;
+    const wkMon = e.weekStart || mondayIso(e.date);
+    const dayLabel = SUB_DAY_LABELS[dayCode] || dayCode;
+    const session = e.session === 'Chiều' ? 'Chiều' : 'Sáng';
+    const period = Number(e.period) || 1;
+    const className = String(e.className || '').trim();
+    const absShort = resolveSubTeacherName(sch, e.absentTeacher, e.absentDisplay);
+    const subShort = e.category === 'absent_only' ? '' : resolveSubTeacherName(sch, e.subTeacher, e.subDisplay);
+    const syncId = 'sublog_' + String(e.id || `${e.date}_${session}_${period}_${className}`);
+    const absSubj = String(e.absentSubject || '').trim();
+    const subSubj = String(e.subSubject || '').trim();
+    const timeTxt = `${dayLabel} ${fmtDdMm(e.date)} ${session} T${period}`;
+    const noteClean = String(e.note || '').trim();
+
+    let kind, text, action;
+    if (e.category === 'absent_only') {
+      kind = 'Nghỉ dạy (Sổ Web)';
+      text = `Nghỉ dạy (${timeTxt}): Lớp ${className} — ${absShort}${absSubj ? ` (${absSubj})` : ''}${noteClean ? ` • ${noteClean}` : ''}`;
+      action = { type: 'clear', day: dayCode, session, period, className };
+    } else if (e.category === 'swap_subject') {
+      kind = 'Thay môn (Sổ Web)';
+      const useSubj = subSubj || absSubj;
+      text = `Thay môn (${timeTxt}): ${subShort}${subSubj ? ` (${subSubj})` : ''} thay ${absShort}${absSubj ? ` (${absSubj})` : ''} lớp ${className}`;
+      action = { type: 'sub', day: dayCode, session, period, className, toTeacher: subShort, subject: useSubj };
+    } else {
+      kind = 'Dạy thay cùng môn (Sổ Web)';
+      const useSubj = subSubj || absSubj;
+      text = `Dạy thay (${timeTxt}): ${subShort}${subSubj ? ` (${subSubj})` : ''} thay ${absShort}${absSubj ? ` (${absSubj})` : ''} lớp ${className}`;
+      action = { type: 'sub', day: dayCode, session, period, className, toTeacher: subShort, subject: useSubj };
+    }
+
+    return {
+      text,
+      meta: {
+        syncId,
+        sourceId: syncId,
+        source: 'sublog',
+        subLogId: String(e.id || ''),
+        date: e.date,
+        weekStart: wkMon,
+        category: e.category || 'paid_sub',
+        kind,
+        day: dayLabel,
+        session,
+        period,
+        className,
+        subject: e.category === 'absent_only' ? absSubj : (subSubj || absSubj),
+        origSubject: absSubj,
+        fromTeacher: absShort,
+        toTeacher: subShort,
+        reason: noteClean || catLabel(e.category),
+        note: noteClean || catLabel(e.category),
+        updatedAt: Date.now()
+      },
+      action
+    };
+  }
+
+  function notifySubStoreChanged(silent) {
+    try {
+      if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty();
+      if (global.TodaySummary && typeof global.TodaySummary.refreshHomeCard === 'function') global.TodaySummary.refreshHomeCard();
+      if (global.TwoWaySync && typeof global.TwoWaySync.schedulePush === 'function') global.TwoWaySync.schedulePush();
+      const fr = document.getElementById('substituteFrame');
+      if (fr && fr.contentWindow) {
+        fr.contentWindow.postMessage({ type: 'tkb-sync-reload', goToBoard: false }, '*');
+      }
+    } catch (_) {}
+    if (!silent && global.dispatchEvent) {
+      global.dispatchEvent(new CustomEvent('tkb-sub-journal-synced'));
+    }
+  }
+
+  function syncEntriesToSubstituteJournal(entries, opts) {
+    const silent = !!(opts && opts.silent);
+    const list = (Array.isArray(entries) ? entries : []).filter((e) => e && e.status !== 'rejected' && e.date);
+    if (!list.length) return { ok: false, reason: 'empty', count: 0, weeks: [] };
+    let store;
+    try {
+      store = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {};
+    } catch (_) {
+      store = {};
+    }
+    const sch = (store.items && store.activeId) ? store.items[store.activeId] : null;
+    if (!sch) {
+      if (!silent && global.showAppToast) global.showAppToast('Chưa có bộ TKB đang mở trong mục Xếp dạy thay!');
+      return { ok: false, reason: 'no_schedule', count: 0, weeks: [] };
+    }
+    if (!Array.isArray(sch.versions)) sch.versions = [];
+
+    let synced = 0;
+    let added = 0;
+    let updated = 0;
+    const touchedWeeks = [];
+    const seenWeeks = new Set();
+
+    list.forEach((e) => {
+      const wkMon = e.weekStart || mondayIso(e.date);
+      const wkSat = addDays(wkMon, 5);
+      const verId = 'sl_wk_' + wkMon;
+      const verName = `Web Dạy thay - Tuần ${fmtDdMm(wkMon)}–${fmtDdMm(wkSat)}`;
+      let ver = sch.versions.find((v) => v && (v.id === verId || (v.source === 'sublog' && v.weekStart === wkMon)));
+      if (!ver) {
+        ver = {
+          id: verId,
+          name: verName,
+          createdAt: new Date().toLocaleDateString('vi-VN'),
+          source: 'sublog',
+          weekStart: wkMon,
+          plan: [],
+          absences: []
+        };
+        sch.versions.push(ver);
+      }
+      if (!Array.isArray(ver.plan)) ver.plan = [];
+      if (!Array.isArray(ver.absences)) ver.absences = [];
+
+      const planItem = buildSubJournalPlanItem(sch, e);
+      if (!planItem) return;
+
+      const syncId = planItem.meta.syncId;
+      const subLogId = planItem.meta.subLogId;
+      const slotSig = `${e.date}|${planItem.meta.session}|${planItem.meta.period}|${planItem.meta.className.toUpperCase()}|${stripVi(planItem.meta.fromTeacher)}`;
+      const existIdx = ver.plan.findIndex((p) => {
+        const m = (p && p.meta) || {};
+        if (subLogId && m.subLogId && String(m.subLogId) === subLogId) return true;
+        if (m.syncId && String(m.syncId) === syncId) return true;
+        if (m.source === 'sublog') {
+          const mSig = `${m.date || ''}|${m.session || ''}|${m.period || ''}|${String(m.className || '').toUpperCase()}|${stripVi(m.fromTeacher || '')}`;
+          if (mSig === slotSig) return true;
+        }
+        return false;
+      });
+      if (existIdx >= 0) {
+        ver.plan[existIdx] = planItem;
+        updated++;
+      } else {
+        ver.plan.push(planItem);
+        added++;
+      }
+      synced++;
+      if (!seenWeeks.has(verName)) {
+        seenWeeks.add(verName);
+        touchedWeeks.push(verName);
+      }
+    });
+
+    try {
+      localStorage.setItem(SUB_STORE_KEY, JSON.stringify(store));
+    } catch (_) {
+      return { ok: false, reason: 'storage_error', count: 0, weeks: [] };
+    }
+    notifySubStoreChanged(silent);
+    return { ok: true, count: synced, added, updated, weeks: touchedWeeks };
+  }
+
+  function removeEntryFromSubstituteJournal(entry) {
+    if (!entry || !entry.id) return false;
+    let store;
+    try {
+      store = JSON.parse(localStorage.getItem(SUB_STORE_KEY) || '{}') || {};
+    } catch (_) {
+      return false;
+    }
+    const sch = (store.items && store.activeId) ? store.items[store.activeId] : null;
+    if (!sch || !Array.isArray(sch.versions)) return false;
+
+    const targetId = String(entry.id);
+    const targetSyncId = 'sublog_' + targetId;
+    let removed = false;
+    sch.versions.forEach((v) => {
+      if (!v || !Array.isArray(v.plan)) return;
+      const before = v.plan.length;
+      v.plan = v.plan.filter((p) => {
+        const m = (p && p.meta) || {};
+        return String(m.subLogId || '') !== targetId && String(m.syncId || '') !== targetSyncId;
+      });
+      if (v.plan.length !== before) removed = true;
+    });
+    if (removed) {
+      try {
+        localStorage.setItem(SUB_STORE_KEY, JSON.stringify(store));
+        if (global.TwoWaySync && typeof global.TwoWaySync.recordTombstones === 'function') {
+          global.TwoWaySync.recordTombstones([targetSyncId], 0);
+        }
+      } catch (_) {}
+      notifySubStoreChanged(true);
+    }
+    return removed;
+  }
+
   function classifyLeaveReason(reason) {
     const r = stripVi(reason);
     if (!r) return '';
@@ -958,6 +1178,7 @@
       : `Tuần ${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}${isLocked ? ' 🔒' : ''}`;
     const uncovered = st.weekMode === 'week' ? computeUncoveredLeaveSlots(wkMon) : [];
     const pendingApplyCnt = active.filter((e) => !e.appliedToTkb).length;
+    const appliedCnt = active.filter((e) => e.appliedToTkb).length;
 
     const uncoveredHtml = uncovered.length
       ? `<div class="sl-uncov-box">`
@@ -1112,11 +1333,12 @@
       </div>
 
       <div class="sl-actions-bar">
-        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">➕ Thêm tiết</button>
-        ${pendingApplyCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlApplyAllTkb" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">⚡ Duyệt &amp; Áp lên TKB (${pendingApplyCnt})</button>` : ''}
-        ${st.weekMode === 'week' ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlToggleLock">${isLocked ? '🔓 Mở khóa tuần' : '🔒 Khóa tuần này'}</button>` : ''}
-        <button type="button" class="btn btn-sm btn-soft" id="btnSlExportWk" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">📊 Xuất Excel</button>
-        <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyZalo">📋 Copy Zalo</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">Thêm tiết</button>
+        ${pendingApplyCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlApplyAllTkb" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Duyệt &amp; Áp TKB (${pendingApplyCnt})</button>` : ''}
+        ${appliedCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlPushJournal" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">Đẩy Nhật ký (${appliedCnt})</button>` : ''}
+        ${st.weekMode === 'week' ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlToggleLock">${isLocked ? 'Mở khóa tuần' : 'Khóa tuần này'}</button>` : ''}
+        <button type="button" class="btn btn-sm btn-soft" id="btnSlExportWk" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">Xuất Excel</button>
+        <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyZalo">Copy Zalo</button>
       </div>
 
       ${uncoveredHtml}
@@ -1178,8 +1400,9 @@
       const targets = getFilteredListEntries().filter((e) => e && e.status !== 'rejected' && !e.appliedToTkb);
       if (!targets.length) return;
       btn.disabled = true;
-      btn.textContent = `⏳ Đang áp ${targets.length} tiết...`;
+      btn.textContent = `Đang áp ${targets.length} tiết...`;
       let done = 0;
+      const appliedItems = [];
       for (let i = 0; i < targets.length; i++) {
         const it = targets[i];
         try {
@@ -1189,12 +1412,25 @@
           });
           if (res.entry) Object.assign(it, res.entry);
           else { it.status = 'verified'; it.appliedToTkb = true; }
+          appliedItems.push(it);
           done++;
         } catch (_) {}
       }
       saveCache();
+      const jRes = syncEntriesToSubstituteJournal(appliedItems, { silent: false });
       renderModalBody();
-      if (global.showAppToast) global.showAppToast(`⚡ Đã duyệt & áp ${done}/${targets.length} tiết lên TKB tuần!`);
+      if (global.showAppToast) {
+        const wkNote = (jRes.ok && jRes.weeks.length) ? ` → Nhật ký: ${jRes.weeks.join(', ')}` : '';
+        global.showAppToast(`Đã duyệt & áp ${done}/${targets.length} tiết lên TKB${wkNote}!`);
+      }
+    });
+
+    body.querySelector('#btnSlPushJournal')?.addEventListener('click', () => {
+      const targets = getFilteredListEntries().filter((e) => e && e.status !== 'rejected' && e.appliedToTkb);
+      const jRes = syncEntriesToSubstituteJournal(targets, { silent: false });
+      if (jRes.ok && global.showAppToast) {
+        global.showAppToast(`Đã đẩy ${jRes.count} tiết (thêm ${jRes.added}, cập nhật ${jRes.updated}) vào ${jRes.weeks.join(', ')}!`);
+      }
     });
 
     body.querySelectorAll('[data-sl-apply-tkb]').forEach((btn) => {
@@ -1214,8 +1450,15 @@
           if (res.entry) Object.assign(item, res.entry);
           else item.appliedToTkb = nextApp;
           saveCache();
+          let jMsg = '';
+          if (nextApp) {
+            const jRes = syncEntriesToSubstituteJournal([item], { silent: false });
+            if (jRes.ok && jRes.weeks.length) jMsg = ` → ${jRes.weeks[0]}`;
+          } else {
+            removeEntryFromSubstituteJournal(item);
+          }
           renderModalBody();
-          if (global.showAppToast) global.showAppToast(nextApp ? '⚡ Đã duyệt & áp tiết lên TKB!' : '↩️ Đã gỡ tiết khỏi TKB.');
+          if (global.showAppToast) global.showAppToast(nextApp ? `Đã duyệt & áp tiết lên TKB${jMsg}!` : 'Đã gỡ tiết khỏi TKB & Nhật ký.');
         } catch (err) {
           if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi áp lên TKB', 'danger');
           btn.disabled = false;
@@ -1284,6 +1527,7 @@
         try {
           await callAdminApi({ action: 'subLogAdminDeleteEntry', entryId: id });
           st.entries = st.entries.filter((x) => x.id !== id);
+          removeEntryFromSubstituteJournal({ id });
           saveCache();
           updateBadges();
           renderModalBody();
