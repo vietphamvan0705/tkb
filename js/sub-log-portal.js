@@ -1280,22 +1280,23 @@
         + list.map((e) => {
           const catCls = e.category === 'paid_sub' ? 'is-paid' : (e.category === 'swap_subject' ? 'is-swap' : 'is-abs');
           const verTag = e.appliedToTkb
-            ? '<span class="sl-pill is-tkb">⚡ Đã áp TKB</span>'
-            : (e.status === 'verified' ? '<span class="sl-pill is-ok">✓ Đã duyệt</span>' : '<span class="sl-pill">Chờ duyệt</span>');
+            ? ''
+            : (e.status === 'verified' ? '<span class="sl-pill is-ok">Đã duyệt</span>' : '<span class="sl-pill">Chờ duyệt</span>');
           const lvTag = renderLeaveCrossBadge(e);
           const pair = e.category === 'absent_only'
-            ? `<div><strong>GV nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} (${esc(e.absentSubject || '—')})</div>`
-            : `<div><strong>Nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} (${esc(e.absentSubject || '—')})</div>`
-              + `<div><strong>Thay:</strong> ${esc(e.subDisplay || e.subTeacher)} (${esc(e.subSubject || '—')})</div>`;
+            ? `<div class="sl-mc-line is-abs"><strong>Nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} <span class="sl-mc-subj">(${esc(e.absentSubject || '—')})</span></div>`
+            : `<div class="sl-mc-line is-abs"><strong>Nghỉ:</strong> ${esc(e.absentDisplay || e.absentTeacher)} <span class="sl-mc-subj">(${esc(e.absentSubject || '—')})</span></div>`
+              + `<div class="sl-mc-line is-sub"><strong>Thay:</strong> ${esc(e.subDisplay || e.subTeacher)} <span class="sl-mc-subj">(${esc(e.subSubject || '—')})</span></div>`;
+          const shortCat = e.category === 'absent_only' ? 'Nghỉ dạy' : (e.category === 'swap_subject' ? 'Thay môn' : 'Cùng môn (tính giờ)');
           return `<div class="sl-mcard">`
             + `<div class="sl-mcard-head ${catCls}"><span>${DAY_SHORT[(e.dow || 2) - 1]} ${fmtDdMm(e.date)} • ${esc(e.session)} (tiết ${e.period}) • ${esc(e.className)}</span>${verTag}</div>`
             + `<div class="sl-mcard-body">${pair}`
-            + `<div class="sl-mcard-meta" style="display:flex;flex-wrap:wrap;gap:4px;"><span class="sl-pill ${catCls}">${esc(catLabel(e.category))}</span>${lvTag}</div>`
-            + (e.note ? `<div class="sl-note-sm">📝 ${esc(e.note)}</div>` : '')
-            + `<div class="sl-mcard-foot"><span class="sl-by-sm">👤 ${esc(e.submittedByDisplay || e.submittedBy)}</span>`
-            + `<div style="display:flex;gap:5px;flex-wrap:wrap;">`
-            + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}">${e.appliedToTkb ? '✓ Đã áp TKB' : '⚡ Áp TKB'}</button>`
-            + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}">${e.status === 'verified' ? 'Bỏ duyệt' : '✓ Duyệt'}</button>`
+            + `<div class="sl-mcard-meta" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span class="sl-pill ${catCls}">${esc(shortCat)}</span>${lvTag}</div>`
+            + (e.note ? `<div class="sl-note-sm">${esc(e.note)}</div>` : '')
+            + `<div class="sl-mcard-foot"><span class="sl-by-sm">${esc(e.submittedByDisplay || e.submittedBy)}</span>`
+            + `<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">`
+            + `<button type="button" class="sl-act-btn${e.appliedToTkb ? ' is-applied' : ''}" data-sl-apply-tkb="${esc(e.id)}">${e.appliedToTkb ? '✓ Đã áp TKB' : 'Áp TKB'}</button>`
+            + `<button type="button" class="sl-act-btn" data-sl-verify="${esc(e.id)}">${e.status === 'verified' ? 'Bỏ duyệt' : 'Duyệt'}</button>`
             + `<button type="button" class="sl-act-btn" data-sl-edit="${esc(e.id)}">Sửa</button>`
             + `<button type="button" class="sl-act-btn is-del" data-sl-del="${esc(e.id)}">Xóa</button>`
             + `</div></div></div></div>`;
@@ -1305,7 +1306,10 @@
       <div class="sl-toolbar">
         <div class="sl-wk-nav">
           <button type="button" class="btn btn-sm btn-soft" id="btnSlPrevWk">‹ Trước</button>
-          <strong class="sl-wk-title">${esc(weekTitle)}</strong>
+          <div class="sl-wk-center">
+            <strong class="sl-wk-title">${esc(weekTitle)}</strong>
+            ${st.weekMode === 'week' ? `<button type="button" class="sl-lock-inline${isLocked ? ' is-locked' : ''}" id="btnSlToggleLock" title="${isLocked ? 'Mở khóa tuần này' : 'Khóa tuần này'}">${isLocked ? 'Mở khóa' : 'Khóa tuần'}</button>` : ''}
+          </div>
           <button type="button" class="btn btn-sm btn-soft" id="btnSlNextWk">Sau ›</button>
         </div>
         <div class="sl-scope-pills">
@@ -1316,27 +1320,26 @@
       </div>
 
       <div class="sl-kpi-grid">
-        <div class="sl-kpi is-blue"><span>Tổng tiết</span><strong>${active.length}</strong></div>
-        <div class="sl-kpi is-teal"><span>Cùng môn (công tác)</span><strong>${cPaid}</strong></div>
-        <div class="sl-kpi is-violet"><span>Thay môn (đổi giờ)</span><strong>${cSwap}</strong></div>
+        <div class="sl-kpi is-blue"><span>Tổng</span><strong>${active.length}</strong></div>
+        <div class="sl-kpi is-teal"><span>Cùng môn</span><strong>${cPaid}</strong></div>
+        <div class="sl-kpi is-violet"><span>Thay môn</span><strong>${cSwap}</strong></div>
         <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
       </div>
 
       <div class="sl-filter-row">
+        <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="Tìm GV, lớp, môn..." />
         <select id="selSlCatFilter" class="sl-input">
           <option value="all"${st.catFilter === 'all' ? ' selected' : ''}>Tất cả loại</option>
-          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Công tác, nghỉ có chế độ tính giờ dạy</option>
+          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Cùng môn (tính giờ)</option>
           <option value="swap_subject"${st.catFilter === 'swap_subject' ? ' selected' : ''}>Thay môn</option>
-          <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy (không thay)</option>
+          <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy</option>
         </select>
-        <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="🔍 Tìm GV, lớp, môn..." />
       </div>
 
       <div class="sl-actions-bar">
         <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">Thêm tiết</button>
-        ${pendingApplyCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlApplyAllTkb" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Duyệt &amp; Áp TKB (${pendingApplyCnt})</button>` : ''}
+        ${pendingApplyCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlApplyAllTkb" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Duyệt &amp; Áp (${pendingApplyCnt})</button>` : ''}
         ${appliedCnt > 0 ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlPushJournal" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">Đẩy Nhật ký (${appliedCnt})</button>` : ''}
-        ${st.weekMode === 'week' ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlToggleLock">${isLocked ? 'Mở khóa tuần' : 'Khóa tuần này'}</button>` : ''}
         <button type="button" class="btn btn-sm btn-soft" id="btnSlExportWk" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">Xuất Excel</button>
         <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyZalo">Copy Zalo</button>
       </div>
@@ -1591,13 +1594,13 @@
           <label><span>Từ ngày</span><input type="date" id="inpSlSumFrom" class="sl-input" value="${esc(fromIso)}" /></label>
           <label><span>Đến ngày</span><input type="date" id="inpSlSumTo" class="sl-input" value="${esc(toIsoVal)}" /></label>
         </div>
-        <div class="sl-scope-pills">
+        <div class="sl-scope-pills sl-sum-pills">
           <button type="button" class="sl-pill-btn" id="btnSlSumThisWk">Tuần này</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumThisMon">Tháng này</button>
           <button type="button" class="sl-pill-btn" id="btnSlSumSem">Học kỳ</button>
           <button type="button" class="sl-pill-btn${isAllActive ? ' active' : ''}" id="btnSlSumAll">Tất cả</button>
         </div>
-        <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="width:100%;justify-content:center;background:#0f766e;border-color:#0f766e;">📊 Xuất Excel 2 Sheet</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlExportSum" style="width:100%;justify-content:center;background:#0f766e;border-color:#0f766e;">Xuất Excel 2 Sheet</button>
       </div>
       ${tableHtml}
     `;
@@ -1946,13 +1949,20 @@
       .sl-tab.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
       .sl-body {
         padding: 8px 10px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+        background: #e8eef6;
         overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
       }
-      .sl-toolbar { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+      .sl-toolbar { display: flex; flex-direction: column; gap: 6px; width: 100%; }
       .sl-wk-nav {
-        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%;
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; width: 100%;
       }
-      .sl-wk-title { font-size: 13.5px; color: #1e3a8a; text-align: center; }
+      .sl-wk-center { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+      .sl-wk-title { font-size: 13px; color: #1e3a8a; text-align: center; }
+      .sl-lock-inline {
+        padding: 2px 7px; border-radius: 999px; border: 1px solid #94a3b8; background: #ffffff;
+        color: #334155; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      }
+      .sl-lock-inline.is-locked { background: #fee2e2; border-color: #f87171; color: #991b1b; }
       .sl-scope-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; width: 100%; }
       .sl-pill-btn {
         flex: 1 1 0; min-width: 0; padding: 5px 8px; border-radius: 999px; border: 1px solid #cbd5e1;
@@ -1977,7 +1987,7 @@
       .sl-kpi.is-teal { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
       .sl-kpi.is-violet { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
       .sl-kpi.is-rose { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
-      .sl-filter-row { display: grid; grid-template-columns: 220px 1fr; gap: 8px; }
+      .sl-filter-row { display: grid; grid-template-columns: 1fr 185px; gap: 6px; }
       .sl-actions-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: stretch; width: 100%; }
       .sl-actions-bar > .btn {
         flex: 1 1 0; min-width: max-content; justify-content: center; text-align: center; white-space: nowrap;
@@ -2020,7 +2030,7 @@
       .sl-pill.is-ok { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
       .sl-pill.is-tkb { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
       .sl-pill.is-lv-ok { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
-      .sl-pill.is-lv-muted { background: transparent; border: none; color: #64748b; padding: 0; font-size: 11px; font-weight: 600; }
+      .sl-pill.is-lv-muted { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; padding: 2px 6px; font-size: 10.6px; font-weight: 600; }
       .sl-pill.is-warn-pers { background: #fff1f2; border-color: #fda4af; color: #be123c; }
       .sl-act-btn.is-applied { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
       .sl-uncov-box { border: 1px solid #bfdbfe; border-radius: 11px; background: #f8fbff; overflow: hidden; }
@@ -2034,16 +2044,21 @@
         color: #1e293b; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-right: 3px;
       }
       .sl-act-btn.is-del { border-color: #fecdd3; color: #be123c; background: #fff1f2; }
-      .sl-cards-wrap { display: none; flex-direction: column; gap: 8px; }
-      .sl-mcard { border: 1px solid #cbd5e1; border-radius: 11px; overflow: hidden; background: #ffffff; }
+      .sl-cards-wrap { display: none; flex-direction: column; gap: 9px; }
+      .sl-mcard { border: 1.5px solid #94a3b8; border-radius: 11px; overflow: hidden; background: #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
       .sl-mcard-head {
-        padding: 7px 10px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        padding: 6px 10px; font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px;
       }
-      .sl-mcard-head.is-paid { background: #e6f7f5; color: #0f766e; border-bottom: 1px solid #99f6e4; }
-      .sl-mcard-head.is-swap { background: #f3efff; color: #5b21b6; border-bottom: 1px solid #ddd6fe; }
-      .sl-mcard-head.is-abs { background: #fff1f2; color: #9f1239; border-bottom: 1px solid #fecdd3; }
-      .sl-mcard-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.8px; }
-      .sl-mcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid #f1f5f9; }
+      .sl-mcard-head.is-paid { background: #ccfbf1; color: #0f766e; border-bottom: 1px solid #5eead4; }
+      .sl-mcard-head.is-swap { background: #ede9fe; color: #5b21b6; border-bottom: 1px solid #c4b5fd; }
+      .sl-mcard-head.is-abs { background: #ffe4e6; color: #9f1239; border-bottom: 1px solid #fda4af; }
+      .sl-mcard-body { padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12.6px; }
+      .sl-mc-line { line-height: 1.3; font-weight: 600; }
+      .sl-mc-line strong { font-weight: 700; }
+      .sl-mc-line.is-abs { color: #9f1239; }
+      .sl-mc-line.is-sub { color: #15803d; }
+      .sl-mc-subj { font-size: 11.8px; opacity: 0.88; font-weight: 600; }
+      .sl-mcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 3px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
       .sl-box { padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; font-size: 13px; line-height: 1.45; }
       .sl-box.is-info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
       .sl-box.is-warn { background: #f5f3ff; border-color: #ddd6fe; color: #4c1d95; }
@@ -2067,10 +2082,15 @@
       @media (max-width: 768px) {
         .sl-backdrop { padding: 6px; }
         .sl-panel { max-height: 94vh; border-radius: 14px; }
-        .sl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .sl-filter-row { grid-template-columns: 1fr; }
-        .sl-date-pair { grid-template-columns: 1fr; gap: 6px; }
+        .sl-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .sl-kpi { flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 2px; }
+        .sl-kpi span { font-size: 10px; }
+        .sl-kpi strong { font-size: 14px; line-height: 1.1; }
+        .sl-filter-row { grid-template-columns: minmax(0, 1fr) 128px; gap: 5px; }
+        .sl-date-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .sl-date-pair input { font-size: 13px !important; padding: 4px 6px; }
         .sl-scope-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+        .sl-scope-pills.sl-sum-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
         .sl-pill-btn { padding: 5px 2px; font-size: 11px; }
         .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
         .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 5px 6px; font-size: 11.8px; }
@@ -2111,18 +2131,18 @@
       <div class="sl-panel" role="dialog" aria-modal="true" aria-label="Sổ Dạy thay & Đổi giờ">
         <div class="sl-head">
           <div>
-            <strong>🔄 Sổ Dạy thay &amp; Đổi giờ (GV kê khai)</strong>
-            <span class="sl-head-sub">Đối chiếu Báo nghỉ • Duyệt &amp; Áp lên TKB • Tổng hợp GV &amp; Xuất Excel</span>
+            <strong>Sổ Dạy thay &amp; Đổi giờ</strong>
+            <span class="sl-head-sub">Đối chiếu • Duyệt áp TKB • Tổng hợp &amp; Excel</span>
           </div>
           <div class="sl-head-acts">
-            <button type="button" class="sl-icon-btn" id="btnSlRefresh" title="Tải mới từ Google Drive">🔄</button>
+            <button type="button" class="sl-icon-btn" id="btnSlRefresh" title="Tải mới từ Google Drive">↻</button>
             <button type="button" class="sl-icon-btn" id="btnSlClose" aria-label="Đóng">✕</button>
           </div>
         </div>
         <div class="sl-tabs">
-          <button type="button" class="sl-tab active" data-sl-tab="list">📋 Theo tuần</button>
-          <button type="button" class="sl-tab" data-sl-tab="summary">📊 Tổng hợp GV</button>
-          <button type="button" class="sl-tab" data-sl-tab="settings">🔗 Link &amp; TKB</button>
+          <button type="button" class="sl-tab active" data-sl-tab="list">Theo tuần</button>
+          <button type="button" class="sl-tab" data-sl-tab="summary">Tổng hợp GV</button>
+          <button type="button" class="sl-tab" data-sl-tab="settings">Link &amp; TKB</button>
         </div>
         <div class="sl-body" id="slModalBody"></div>
       </div>

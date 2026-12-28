@@ -13,6 +13,28 @@
   let isBusy = false;
   let isApplyingRemote = false;
   let pendingTombstones = new Map(); // syncId -> { syncId, updatedAt, weekNum }
+  let cachedWeekRanges = [];
+
+  function toIsoDate(s) {
+    const str = String(s || '').trim();
+    if (!str) return '';
+    let m = str.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+    m = str.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+    if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+    return '';
+  }
+
+  function resolveWeekByDate(dateStr, ranges) {
+    const iso = toIsoDate(dateStr);
+    const list = Array.isArray(ranges) && ranges.length ? ranges : cachedWeekRanges;
+    if (!iso || !list.length) return 0;
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (r && r.startIso && r.endIso && iso >= r.startIso && iso <= r.endIso) return Number(r.weekNum) || 0;
+    }
+    return 0;
+  }
 
   function isEnabled() {
     if (!(global.location && global.location.protocol && global.location.protocol.startsWith('http'))) return false;
@@ -22,6 +44,47 @@
   function setEnabled(flag) {
     try { localStorage.setItem(ENABLED_KEY, flag ? '1' : '0'); } catch (_) {}
     if (flag) pullNow(true);
+  }
+
+  function normTeacherStr(name) {
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function buildTeacherCanonMap(store) {
+    const map = new Map();
+    if (!store || !store.items) return map;
+    Object.keys(store.items).forEach((k) => {
+      const sch = store.items[k];
+      const tn = (sch && sch.teacherNames && typeof sch.teacherNames === 'object') ? sch.teacherNames : null;
+      if (!tn) return;
+      Object.keys(tn).forEach((shortK) => {
+        const sNorm = normTeacherStr(shortK);
+        const fNorm = normTeacherStr(tn[shortK] || shortK);
+        if (sNorm && fNorm) {
+          map.set(sNorm, fNorm);
+          map.set(fNorm, fNorm);
+        }
+      });
+    });
+    return map;
+  }
+
+  function canonicalTeacherKey(name, canonMap) {
+    const n = normTeacherStr(name);
+    if (!n) return '';
+    if (canonMap && canonMap.has(n)) return canonMap.get(n);
+    return n;
+  }
+
+  function makeSubSlotKey(weekNum, className, day, session, period, toTeacher, canonMap) {
+    const wk = Number(weekNum) || 0;
+    const cls = String(className || '').trim().toUpperCase();
+    const d = String(day || '').trim().toUpperCase();
+    const s = String(session || '').trim().toLowerCase().includes('chi') ? 'C' : 'S';
+    const p = Number(period) || 0;
+    const t = canonicalTeacherKey(toTeacher, canonMap);
+    if (!wk || !cls || !d || !p || !t) return '';
+    return `${wk}|${cls}|${d}|${s}|${p}|${t}`;
   }
 
   function genSyncId(prefix) {
@@ -78,11 +141,27 @@
     return act;
   }
 
-  function inferWeekNum(act, ver) {
+  function inferWeekNum(act, ver, itemMeta, ranges) {
+    const rList = Array.isArray(ranges) && ranges.length ? ranges : cachedWeekRanges;
+    // 1) Prefer exact date range match (applyDate / weekStart / date)
+    if (itemMeta) {
+      const byMeta = resolveWeekByDate(itemMeta.weekStart || itemMeta.date, rList);
+      if (byMeta > 0) return byMeta;
+    }
+    if (ver) {
+      const byVerDate = resolveWeekByDate(ver.weekStart || ver.startDate || ver.date || ver.name || ver.label, rList);
+      if (byVerDate > 0) return byVerDate;
+    }
+    if (act) {
+      const byActDate = resolveWeekByDate(act.weekStart || act.startDate || act.applyDate || act.effectiveDate || act.name, rList);
+      if (byActDate > 0) return byActDate;
+    }
+    // 2) Explicit numeric weekNum
     if (ver && Number(ver.weekNum) > 0) return Number(ver.weekNum);
     if (act && Number(act.weekNum) > 0) return Number(act.weekNum);
+    // 3) Fallback regex (ignore dd/mm dates like "Tuần 21/12")
     const hay = `${(act && (act.name || act.label || '')) || ''} ${(ver && (ver.name || ver.label || '')) || ''}`;
-    const m = hay.match(/\btu[ầa]n\s*(\d{1,2})\b/i) || hay.match(/\bl[ầa]n\s*(\d{1,2})\b/i);
+    const m = hay.match(/\btu[ầa]n\s*(\d{1,2})(?!\s*\/)\b/i) || hay.match(/\bl[ầa]n\s*(\d{1,2})(?!\s*\/)\b/i);
     if (m) return Number(m[1]);
     return 0;
   }
@@ -105,7 +184,10 @@
     const period = Number(a.period || (a.a && a.a.period) || meta.period || 0);
     const sIdx = slotToIdx(day, session, period);
     const tIdx = a.b ? slotToIdx(a.b.day, a.b.session, a.b.period) : -1;
-    const weekNum = Number(meta.weekNum) || Number(activeWeekNum) || 0;
+    const dateIso = toIsoDate(meta.date || '');
+    const weekStartIso = toIsoDate(meta.weekStart || '');
+    const byDate = resolveWeekByDate(weekStartIso || dateIso, cachedWeekRanges);
+    const weekNum = byDate > 0 ? byDate : ((Number(activeWeekNum) > 0) ? Number(activeWeekNum) : (Number(meta.weekNum) || 0));
 
     return {
       syncId: String(meta.syncId),
@@ -113,6 +195,8 @@
       updatedAt,
       deleted: false,
       weekNum,
+      date: dateIso,
+      weekStart: weekStartIso,
       kind,
       className: String(a.className || meta.className || ''),
       classes: Array.isArray(a.classes) ? a.classes.slice() : (Array.isArray(meta.classes) ? meta.classes.slice() : []),
@@ -293,6 +377,7 @@
       if (!force && json.mtimeMs && json.mtimeMs === lastMtimeMs) return;
       lastMtimeMs = json.mtimeMs || Date.now();
 
+      if (Array.isArray(json.data.weekRanges)) cachedWeekRanges = json.data.weekRanges;
       const bridgeItems = Array.isArray(json.data.items) ? json.data.items : [];
       if (!bridgeItems.length) return;
 
@@ -304,9 +389,23 @@
       const activeWeekNum = inferWeekNum(act, activeVer);
 
       const bySyncId = new Map();
+      const bySubSlot = new Map();
+      const teacherCanonMap = buildTeacherCanonMap(store);
       activeVer.plan.forEach((p, idx) => {
         const sid = p && p.meta && (p.meta.syncId || p.meta.sourceId);
         if (sid) bySyncId.set(String(sid), { p, idx });
+        if (p && p.action && (p.action.type === 'sub' || p.action.type === 'edit')) {
+          const sk = makeSubSlotKey(
+            inferWeekNum(act, activeVer, p.meta, cachedWeekRanges),
+            p.action.className || (p.meta && p.meta.className),
+            p.action.day || (p.meta && p.meta.day),
+            p.action.session || (p.meta && p.meta.session),
+            p.action.period || (p.meta && p.meta.period),
+            p.action.toTeacher || (p.meta && p.meta.toTeacher),
+            teacherCanonMap
+          );
+          if (sk) bySubSlot.set(sk, { p, idx });
+        }
       });
 
       let applied = 0;
@@ -337,10 +436,15 @@
             }
           }
         } else if (!it.deleted) {
+          const sk = (it.kind === 'sub' || it.kind === 'edit')
+            ? makeSubSlotKey(itemWeek || activeWeekNum, it.className, it.day || (it.a && it.a.day), it.session || (it.a && it.a.session), it.period || (it.a && it.a.period), it.toTeacher, teacherCanonMap)
+            : '';
+          if (sk && bySubSlot.has(sk)) return; // Already have this exact substitute slot under another syncId
           const converted = syncItemToPlanEntry(it);
           if (converted) {
             activeVer.plan.push(converted);
             bySyncId.set(sid, { p: converted, idx: activeVer.plan.length - 1 });
+            if (sk) bySubSlot.set(sk, { p: converted, idx: activeVer.plan.length - 1 });
             applied++;
           }
         }
@@ -379,6 +483,8 @@
 
       const curResp = await fetch('/__read-sync-bridge', { cache: 'no-store' });
       const curJson = curResp.ok ? await curResp.json() : null;
+      const remoteRanges = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.weekRanges)) ? curJson.data.weekRanges : [];
+      if (remoteRanges.length) cachedWeekRanges = remoteRanges;
       const remoteItems = (curJson && curJson.ok && curJson.data && Array.isArray(curJson.data.items))
         ? curJson.data.items
         : [];
@@ -389,18 +495,28 @@
       let mutatedLocal = false;
       const now = Date.now();
 
-      if (activeVer && Array.isArray(activeVer.plan)) {
-        activeVer.plan.forEach((p) => {
-          if (!p || !p.action) return;
-          const hadSyncId = Boolean(p.meta && p.meta.syncId);
-          const item = planEntryToSyncItem(p, activeWeekNum);
-          if (!item) return;
-          if (!hadSyncId) mutatedLocal = true;
-          const prev = merged.get(item.syncId);
-          if (!prev || Number(item.updatedAt) > Number(prev.updatedAt || 0)) {
-            merged.set(item.syncId, item);
-            changed = true;
-          }
+      if (store && store.items && typeof store.items === 'object') {
+        Object.keys(store.items).forEach((schId) => {
+          const sch = store.items[schId];
+          if (!sch) return;
+          const vers = Array.isArray(sch.versions) && sch.versions.length ? sch.versions : [sch];
+          vers.forEach((ver) => {
+            if (!ver || !Array.isArray(ver.plan)) return;
+            const schWeek = inferWeekNum(sch, ver, null, cachedWeekRanges);
+            ver.plan.forEach((p) => {
+              if (!p || !p.action) return;
+              const hadSyncId = Boolean(p.meta && p.meta.syncId);
+              const itemWeek = inferWeekNum(sch, ver, p.meta, cachedWeekRanges) || schWeek;
+              const item = planEntryToSyncItem(p, itemWeek);
+              if (!item) return;
+              if (!hadSyncId) mutatedLocal = true;
+              const prev = merged.get(item.syncId);
+              if (!prev || Number(item.updatedAt) > Number(prev.updatedAt || 0)) {
+                merged.set(item.syncId, item);
+                changed = true;
+              }
+            });
+          });
         });
       }
 
@@ -424,6 +540,7 @@
       const payload = {
         schema: 'tkb-two-way-sync-v2',
         updatedAt: now,
+        weekRanges: cachedWeekRanges,
         items: Array.from(merged.values())
       };
       const wr = await fetch('/__write-sync-bridge', {
