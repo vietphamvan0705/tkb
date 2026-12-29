@@ -4710,7 +4710,7 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
   }
   #groupFreeCard .group-toolbar-cluster:last-child {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: 1fr !important;
     gap: 6px !important;
   }
   #groupFreeCard .group-toolbar-cluster > span,
@@ -4767,21 +4767,19 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: center !important;
     box-sizing: border-box !important;
   }
-  #groupFreeCard #groupTeacherDropdownPanel,
-  #freeSubjDropdownPanel {
-    position: fixed !important;
-    left: 10px !important;
-    right: 10px !important;
-    top: auto !important;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-    width: auto !important;
-    max-width: none !important;
-    max-height: 62dvh !important;
-    z-index: 10030 !important;
-    box-sizing: border-box !important;
-  }
   #groupFreeCard #btnGroupClear {
     grid-column: auto !important;
+  }
+  #freeTeachersSection #obsSuggestResultContainer,
+  #freeTeachersSection #groupFreeResultContainer,
+  #freeTeachersSection #freeResultContainer,
+  #auditDutySection #dutyResultContainer,
+  #auditDutySection select,
+  #auditDutySection input {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
   }
 
   /* 3) GV trống tiết: #selFreeDay / #selFreeSession / #selFreePeriod / các nút */

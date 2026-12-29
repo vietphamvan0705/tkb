@@ -15382,17 +15382,50 @@
       });
     }
     if (els.btnFreeSubjDropdown && els.freeSubjDropdownPanel) {
+      const closeFreeSubjPanel = () => {
+        els.freeSubjDropdownPanel.style.display = 'none';
+        els.freeSubjDropdownPanel.classList.remove('mp-portal-panel');
+      };
+      if (!els.freeSubjDropdownPanel.querySelector('.mp-obs-panel-hdr')) {
+        const hdr = document.createElement('div');
+        hdr.className = 'mp-obs-panel-hdr';
+        hdr.innerHTML = '<span>📚 Chọn môn lọc GV trống</span><button type="button" class="mp-obs-panel-close" aria-label="Đóng">✕</button>';
+        hdr.querySelector('.mp-obs-panel-close')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeFreeSubjPanel();
+        });
+        els.freeSubjDropdownPanel.insertBefore(hdr, els.freeSubjDropdownPanel.firstChild);
+      }
       els.btnFreeSubjDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = els.freeSubjDropdownPanel.style.display !== 'none';
-        els.freeSubjDropdownPanel.style.display = isOpen ? 'none' : 'block';
-        if (!isOpen && els.inpFreeSubjSearch) {
-          setTimeout(() => els.inpFreeSubjSearch.focus(), 20);
+        if (isOpen) {
+          closeFreeSubjPanel();
+        } else {
+          if (window.innerWidth <= 900) {
+            if (els.freeSubjDropdownPanel.parentElement !== document.body) {
+              document.body.appendChild(els.freeSubjDropdownPanel);
+            }
+            els.freeSubjDropdownPanel.classList.add('mp-portal-panel');
+          } else {
+            if (els.freeSubjDropdownWrap && els.freeSubjDropdownPanel.parentElement !== els.freeSubjDropdownWrap) {
+              els.freeSubjDropdownWrap.appendChild(els.freeSubjDropdownPanel);
+            }
+            els.freeSubjDropdownPanel.classList.remove('mp-portal-panel');
+          }
+          els.freeSubjDropdownPanel.style.display = 'block';
+          if (els.inpFreeSubjSearch) {
+            setTimeout(() => els.inpFreeSubjSearch.focus(), 40);
+          }
         }
       });
       document.addEventListener('click', (e) => {
-        if (els.freeSubjDropdownWrap && !els.freeSubjDropdownWrap.contains(e.target)) {
-          els.freeSubjDropdownPanel.style.display = 'none';
+        if (
+          els.freeSubjDropdownPanel.style.display !== 'none'
+          && (!els.freeSubjDropdownWrap || !els.freeSubjDropdownWrap.contains(e.target))
+          && !els.freeSubjDropdownPanel.contains(e.target)
+        ) {
+          closeFreeSubjPanel();
         }
       });
     }
@@ -15773,17 +15806,50 @@
       });
     }
     if (els.btnGroupTeacherDropdown && els.groupTeacherDropdownPanel) {
+      const closeGroupTeaPanel = () => {
+        els.groupTeacherDropdownPanel.style.display = 'none';
+        els.groupTeacherDropdownPanel.classList.remove('mp-portal-panel');
+      };
+      if (!els.groupTeacherDropdownPanel.querySelector('.mp-obs-panel-hdr')) {
+        const hdr = document.createElement('div');
+        hdr.className = 'mp-obs-panel-hdr';
+        hdr.innerHTML = '<span>👥 Chọn giáo viên họp tổ</span><button type="button" class="mp-obs-panel-close" aria-label="Đóng">✕</button>';
+        hdr.querySelector('.mp-obs-panel-close')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeGroupTeaPanel();
+        });
+        els.groupTeacherDropdownPanel.insertBefore(hdr, els.groupTeacherDropdownPanel.firstChild);
+      }
       els.btnGroupTeacherDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = els.groupTeacherDropdownPanel.style.display !== 'none';
-        els.groupTeacherDropdownPanel.style.display = isOpen ? 'none' : 'block';
-        if (!isOpen && els.inpGroupTeacherSearch) {
-          setTimeout(() => els.inpGroupTeacherSearch.focus(), 20);
+        if (isOpen) {
+          closeGroupTeaPanel();
+        } else {
+          if (window.innerWidth <= 900) {
+            if (els.groupTeacherDropdownPanel.parentElement !== document.body) {
+              document.body.appendChild(els.groupTeacherDropdownPanel);
+            }
+            els.groupTeacherDropdownPanel.classList.add('mp-portal-panel');
+          } else {
+            if (els.groupTeaDropdownWrap && els.groupTeacherDropdownPanel.parentElement !== els.groupTeaDropdownWrap) {
+              els.groupTeaDropdownWrap.appendChild(els.groupTeacherDropdownPanel);
+            }
+            els.groupTeacherDropdownPanel.classList.remove('mp-portal-panel');
+          }
+          els.groupTeacherDropdownPanel.style.display = 'block';
+          if (els.inpGroupTeacherSearch) {
+            setTimeout(() => els.inpGroupTeacherSearch.focus(), 40);
+          }
         }
       });
       document.addEventListener('click', (e) => {
-        if (els.groupTeaDropdownWrap && !els.groupTeaDropdownWrap.contains(e.target)) {
-          els.groupTeacherDropdownPanel.style.display = 'none';
+        if (
+          els.groupTeacherDropdownPanel.style.display !== 'none'
+          && (!els.groupTeaDropdownWrap || !els.groupTeaDropdownWrap.contains(e.target))
+          && !els.groupTeacherDropdownPanel.contains(e.target)
+        ) {
+          closeGroupTeaPanel();
         }
       });
     }
