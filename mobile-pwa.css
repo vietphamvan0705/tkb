@@ -7131,6 +7131,13 @@ body.mp-kb-open #pmvPresetWrap {
   #quickExportSmasWrap,
   #btnQuickExportSmasLbg,
   #btnQuickConfigSmasSub,
+  #freeTeachersSection details.proc-mini-menu,
+  #auditDutySection details.proc-mini-menu,
+  #btnTogglePeriodTimes,
+  #btnTogglePeriodTimesDuty,
+  #auditLbgFold,
+  #btnExportWeeklyDutyWord,
+  #btnClearWeeklyDuty,
   .batch-export-block,
   .free-subtab-all,
   #btnExportGroupFreeExcel,
@@ -8069,6 +8076,17 @@ body.mp-kb-open #pmvPresetWrap {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
     text-align: center !important;
+  }
+  #auditCardWeeklyDuty .ui-fold-card-body > div:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  #auditCardWeeklyDuty .ui-fold-card-body > div:first-child > button {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 36px !important;
   }
   #auditCardWeeklyDuty > .free-card-title > div {
     display: grid !important;
