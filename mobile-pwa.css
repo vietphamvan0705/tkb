@@ -1034,6 +1034,25 @@
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
+  /* Căn đều nút trong thanh công cụ Trực ban (.duty-tools-strip) trọn chiều rộng */
+  .duty-tools-strip {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  .duty-tools-right {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .duty-tools-right > button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    min-height: 34px !important;
+  }
   /* Ma trận 2 cột chẵn đều trên mobile — siêu mảnh 2 dòng (Lớp + Môn·GV) */
   .duty-matrix-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -8039,11 +8058,17 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: center !important;
   }
 
-  /* Căn đều lưới 2×2 cho khối Lịch Trực ban tuần (#auditCardWeeklyDuty) trên Mobile */
+  /* Căn đều 1 hàng gọn cho tiêu đề Lịch Trực ban tuần (#auditCardWeeklyDuty) trên Mobile */
   #auditCardWeeklyDuty > .free-card-title {
-    flex-direction: column !important;
-    align-items: stretch !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     gap: 8px !important;
+  }
+  #auditCardWeeklyDuty > .free-card-title > .ui-fold-pill {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
   }
   #auditCardWeeklyDuty > .free-card-title > div {
     display: grid !important;

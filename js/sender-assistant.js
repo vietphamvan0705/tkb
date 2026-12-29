@@ -2431,32 +2431,45 @@ function escapeHtml(str) {
     if (dom.chkEmailInlineImage) dom.chkEmailInlineImage.checked = modState.cfg.emailInlineImage !== false;
     if (dom.chkSaveSmtpPass) dom.chkSaveSmtpPass.checked = modState.cfg.saveSmtpPassword !== false;
     syncEmailModeUI();
-    const smtpWrapEl = document.getElementById('emailSmtpConfigWrap');
-    if (smtpWrapEl && smtpWrapEl.tagName === 'DETAILS') {
+    const syncAccountFoldState = () => {
+      const mode = modState.cfg.emailSendMode === 'gas' ? 'gas' : 'smtp';
       const hasSmtp = !!(modState.cfg.smtpEmail && modState.cfg.smtpPassword);
-      smtpWrapEl.open = !hasSmtp;
-      const sumEl = smtpWrapEl.querySelector('summary');
-      if (sumEl) {
-        sumEl.textContent = hasSmtp
-          ? `⚙️ Tài khoản gửi: ${modState.cfg.smtpEmail} (bấm để chỉnh sửa)`
-          : '⚙️ Tài khoản Gmail / SMTP gửi đi';
+      const hasGas = !!(modState.cfg.gasUrl && modState.cfg.gasUrl.trim());
+      const isReady = mode === 'gas' ? hasGas : hasSmtp;
+      const acctFold = document.getElementById('emailAccountFold');
+      const acctSum = document.getElementById('emailAccountFoldSummary');
+      if (acctFold && acctFold.tagName === 'DETAILS') {
+        acctFold.open = !isReady;
       }
-    }
+      if (acctSum) {
+        if (mode === 'gas') {
+          acctSum.textContent = hasGas
+            ? '1️⃣ Tài khoản gửi: Google Apps Script (đã kết nối • bấm chỉnh sửa)'
+            : '1️⃣ Tài khoản & Phương thức gửi (chưa nhập link Apps Script)';
+        } else {
+          acctSum.textContent = hasSmtp
+            ? `1️⃣ Tài khoản gửi: ${modState.cfg.smtpEmail} • SMTP (bấm chỉnh sửa)`
+            : '1️⃣ Tài khoản & Phương thức gửi (chưa cấu hình SMTP)';
+        }
+      }
+      const smtpWrapEl = document.getElementById('emailSmtpConfigWrap');
+      if (smtpWrapEl && smtpWrapEl.tagName === 'DETAILS') {
+        smtpWrapEl.open = true;
+        const sumEl = smtpWrapEl.querySelector('summary');
+        if (sumEl) {
+          sumEl.textContent = hasSmtp
+            ? `⚙️ Tài khoản gửi: ${modState.cfg.smtpEmail}`
+            : '⚙️ Tài khoản Gmail / SMTP gửi đi';
+        }
+      }
+    };
+    syncAccountFoldState();
     restoreSmtpCfgFromDiskIfNeeded().then(() => {
       if (dom.inpSmtpEmail && !dom.inpSmtpEmail.value && modState.cfg.smtpEmail) dom.inpSmtpEmail.value = modState.cfg.smtpEmail;
       if (dom.inpSmtpPassword && !dom.inpSmtpPassword.value && modState.cfg.smtpPassword) dom.inpSmtpPassword.value = modState.cfg.smtpPassword;
       if (dom.inpEmailCc && !dom.inpEmailCc.value && modState.cfg.emailCc) dom.inpEmailCc.value = modState.cfg.emailCc;
       if (dom.inpEmailBcc && !dom.inpEmailBcc.value && modState.cfg.emailBcc) dom.inpEmailBcc.value = modState.cfg.emailBcc;
-      if (smtpWrapEl && smtpWrapEl.tagName === 'DETAILS') {
-        const hasSmtp = !!(modState.cfg.smtpEmail && modState.cfg.smtpPassword);
-        smtpWrapEl.open = !hasSmtp;
-        const sumEl = smtpWrapEl.querySelector('summary');
-        if (sumEl) {
-          sumEl.textContent = hasSmtp
-            ? `⚙️ Tài khoản gửi: ${modState.cfg.smtpEmail} (bấm để chỉnh sửa)`
-            : '⚙️ Tài khoản Gmail / SMTP gửi đi';
-        }
-      }
+      syncAccountFoldState();
     });
 
     dom.inpSenderName.value = modState.cfg.senderName || '';
@@ -2796,14 +2809,21 @@ function escapeHtml(str) {
     if (dom.btnSaveSmtpCfg) {
       dom.btnSaveSmtpCfg.addEventListener('click', () => {
         syncSenderCfgInputsToState();
+        const hasSmtp = !!(modState.cfg.smtpEmail && modState.cfg.smtpPassword);
+        const acctFold = document.getElementById('emailAccountFold');
+        const acctSum = document.getElementById('emailAccountFoldSummary');
+        if (acctFold && acctFold.tagName === 'DETAILS') acctFold.open = !hasSmtp;
+        if (acctSum) {
+          acctSum.textContent = hasSmtp
+            ? `1️⃣ Tài khoản gửi: ${modState.cfg.smtpEmail} • SMTP (bấm chỉnh sửa)`
+            : '1️⃣ Tài khoản & Phương thức gửi (chưa cấu hình SMTP)';
+        }
         const smtpWrapEl = document.getElementById('emailSmtpConfigWrap');
         if (smtpWrapEl && smtpWrapEl.tagName === 'DETAILS') {
-          const hasSmtp = !!(modState.cfg.smtpEmail && modState.cfg.smtpPassword);
-          smtpWrapEl.open = !hasSmtp;
           const sumEl = smtpWrapEl.querySelector('summary');
           if (sumEl) {
             sumEl.textContent = hasSmtp
-              ? `⚙️ Tài khoản gửi: ${modState.cfg.smtpEmail} (bấm để chỉnh sửa)`
+              ? `⚙️ Tài khoản gửi: ${modState.cfg.smtpEmail}`
               : '⚙️ Tài khoản Gmail / SMTP gửi đi';
           }
         }

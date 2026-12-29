@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=802" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=802" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=802" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=802" />
-  <link rel="stylesheet" href="styles.css?v=802" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=802" />
+  <link rel="manifest" href="manifest.json?v=803" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=803" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=803" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=803" />
+  <link rel="stylesheet" href="styles.css?v=803" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=803" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=802" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=803" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.802 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.803 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=802" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=803" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -2169,19 +2169,20 @@
       <!-- TAB 3: BATCH EMAIL SENDER -->
       <div class="sc-pane" id="scPaneEmail" style="display: none;">
         <div class="sc-email-config-box">
-          <div style="background: #dbeafe; border: 1px solid #93c5fd; border-left: 4px solid #2563eb; border-radius: 10px; padding: 8px 10px;">
-            <div style="font-size: 11px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.3px; margin-bottom: 5px;">1️⃣ TÀI KHOẢN &amp; PHƯƠNG THỨC GỬI</div>
-            <div class="field-row" style="margin-bottom: 5px; align-items: end;">
+          <details id="emailAccountFold" style="background: #dbeafe; border: 1px solid #93c5fd; border-left: 4px solid #2563eb; border-radius: 8px; padding: 5px 8px;">
+            <summary id="emailAccountFoldSummary" style="font-size: 11.5px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.2px; cursor: pointer; user-select: none;">1️⃣ Tài khoản &amp; Phương thức gửi</summary>
+            <div style="margin-top: 5px; display: flex; flex-direction: column; gap: 5px;">
+            <div class="field-row" style="margin-bottom: 0; align-items: end;">
               <div class="field" style="margin-bottom: 0;">
                 <label for="selEmailSendMode" style="font-size: 11px; color: #1e3a8a;">Phương thức gửi Email</label>
-                <select id="selEmailSendMode" style="height: 34px; padding: 5px 8px; font-size: 12.5px;">
+                <select id="selEmailSendMode">
                   <option value="smtp">⚡ Gửi trực tiếp qua SMTP (Gmail / App Password)</option>
                   <option value="gas">🌐 Gửi qua Google Apps Script (Web App)</option>
                 </select>
               </div>
               <div class="field" id="emailSmtpProviderWrap" style="margin-bottom: 0;">
                 <label for="selSmtpPreset" style="font-size: 11px; color: #1e3a8a;">Máy chủ Mail</label>
-                <select id="selSmtpPreset" style="height: 34px; padding: 5px 8px; font-size: 12.5px;">
+                <select id="selSmtpPreset">
                   <option value="gmail">Gmail (smtp.gmail.com:587)</option>
                   <option value="outlook">Outlook / Office 365 (smtp.office365.com:587)</option>
                   <option value="yahoo">Yahoo Mail (smtp.mail.yahoo.com:587)</option>
@@ -2190,26 +2191,26 @@
               </div>
             </div>
 
-            <details id="emailSmtpConfigWrap" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 9px;">
-              <summary style="font-size: 12px; font-weight: 700; color: #1e293b; cursor: pointer; user-select: none;">⚙️ Tài khoản Gmail / SMTP gửi đi</summary>
-            <div class="field-row" style="margin-bottom: 5px; align-items: end;">
+            <details id="emailSmtpConfigWrap" open style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 8px;">
+              <summary style="font-size: 11.5px; font-weight: 700; color: #1e293b; cursor: pointer; user-select: none;">⚙️ Tài khoản Gmail / SMTP gửi đi</summary>
+            <div class="field-row" style="margin-top: 4px; margin-bottom: 4px; align-items: end;">
               <div class="field" style="margin-bottom: 0;">
                 <label for="inpSmtpEmail" style="font-size: 11px;">Email gửi đi</label>
-                <input type="text" id="inpSmtpEmail" placeholder="email-gui@gmail.com" style="height: 34px; padding: 5px 8px; font-size: 12.5px;" />
+                <input type="text" id="inpSmtpEmail" placeholder="email-gui@gmail.com" />
               </div>
               <div class="field" style="margin-bottom: 0;">
                 <label for="inpSmtpPassword" style="font-size: 11px;">
                   App Password
-                  <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="font-size: 11px; color: #2563eb; margin-left: 4px; text-decoration: underline;">Tạo ↗</a>
+                  <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="font-size: 10.5px; color: #2563eb; margin-left: 4px; text-decoration: underline;">Tạo ↗</a>
                 </label>
                 <div style="display: flex; gap: 4px; align-items: center;">
-                  <input type="text" id="inpSmtpPassword" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-masked="1" placeholder="16 ký tự App Password" style="flex: 1; height: 34px; padding: 5px 8px; font-size: 12.5px; -webkit-text-security: disc;" />
-                  <button type="button" class="btn btn-sm btn-soft" id="btnToggleSmtpPass" title="Hiện / Ẩn mật khẩu" style="height: 34px; box-sizing: border-box; padding: 0 9px;">👁️</button>
+                  <input type="text" id="inpSmtpPassword" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-masked="1" placeholder="16 ký tự App Password" style="flex: 1; -webkit-text-security: disc;" />
+                  <button type="button" class="btn btn-sm btn-soft" id="btnToggleSmtpPass" title="Hiện / Ẩn mật khẩu" style="height: 30px; box-sizing: border-box; padding: 0 8px;">👁️</button>
                 </div>
               </div>
             </div>
 
-            <div class="field-row" id="smtpCustomHostRow" style="grid-template-columns: 2fr 0.8fr 1fr; margin-bottom: 5px; display: none; align-items: end;">
+            <div class="field-row" id="smtpCustomHostRow" style="grid-template-columns: 2fr 0.8fr 1fr; margin-bottom: 4px; display: none; align-items: end;">
               <div class="field" style="margin-bottom: 0; flex: 2;">
                 <label for="inpSmtpHost">Máy chủ SMTP</label>
                 <input type="text" id="inpSmtpHost" value="smtp.gmail.com" placeholder="smtp.gmail.com" />
@@ -2218,7 +2219,7 @@
                 <label for="inpSmtpPort">Cổng</label>
                 <input type="number" id="inpSmtpPort" value="587" min="1" max="65535" />
               </div>
-              <div class="field" style="margin-bottom: 0; flex: 0.8; display: flex; align-items: center; padding-top: 18px;">
+              <div class="field" style="margin-bottom: 0; flex: 0.8; display: flex; align-items: center; padding-top: 16px;">
                 <label style="display: inline-flex; align-items: center; gap: 5px; margin: 0; cursor: pointer;">
                   <input type="checkbox" id="chkSmtpSsl" checked style="accent-color: #2563eb;" /> Bật SSL/TLS
                 </label>
@@ -2226,24 +2227,24 @@
             </div>
 
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
-              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <label title="Hiển thị trực tiếp ảnh TKB ngay trong nội dung Email" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #0f766e; cursor: pointer;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <label title="Hiển thị trực tiếp ảnh TKB ngay trong nội dung Email" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #0f766e; cursor: pointer;">
                   <input type="checkbox" id="chkEmailInlineImage" checked style="accent-color: #0d9488;" /> Ảnh trong thân thư
                 </label>
-                <label title="Tự động lưu Email &amp; Mật khẩu ứng dụng trên máy tính này" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #1e40af; cursor: pointer;">
+                <label title="Tự động lưu Email &amp; Mật khẩu ứng dụng trên máy tính này" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #1e40af; cursor: pointer;">
                   <input type="checkbox" id="chkSaveSmtpPass" checked style="accent-color: #2563eb;" /> Lưu mật khẩu
                 </label>
               </div>
               <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-                <button type="button" class="btn btn-sm btn-soft" id="btnSaveSmtpCfg" style="border-color: #86efac; background: #f0fdf4; color: #166534; font-weight: 700; padding: 3px 8px; font-size: 11.5px;">💾 Lưu</button>
-                <button type="button" class="btn btn-sm btn-soft" id="btnTestSmtp" style="border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; padding: 3px 8px; font-size: 11.5px;">🔌 Gửi thử</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnSaveSmtpCfg" style="border-color: #86efac; background: #f0fdf4; color: #166534; font-weight: 700; padding: 2px 8px; font-size: 11px;">💾 Lưu</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnTestSmtp" style="border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; padding: 2px 8px; font-size: 11px;">🔌 Gửi thử</button>
               </div>
             </div>
             <div class="sc-test-note" id="smtpTestResult"></div>
           </details>
 
-          <div class="field" id="emailGasConfigWrap" style="margin-bottom: 8px; display: none;">
-            <label for="inpGasUrl">Link Google Apps Script gửi Gmail (tạo miễn phí trong Tab Danh bạ &amp; Cài đặt)</label>
+          <div class="field" id="emailGasConfigWrap" style="margin-bottom: 2px; display: none;">
+            <label for="inpGasUrl">Link Google Apps Script gửi Gmail</label>
             <div class="sc-gas-row">
               <input type="text" id="inpGasUrl" placeholder="https://script.google.com/macros/s/.../exec" />
               <button type="button" class="btn btn-sm btn-soft" id="btnTestGasUrl">Kiểm tra kết nối</button>
@@ -2251,60 +2252,56 @@
             </div>
             <div class="sc-test-note" id="gasTestResult"></div>
           </div>
-          </div>
+            </div>
+          </details>
 
-          <div style="background: #ffffff; border: 1.5px solid #94a3b8; border-left: 4px solid #4f46e5; border-radius: 10px; padding: 7px 10px; display: flex; flex-direction: column; gap: 6px;">
-            <div style="font-size: 12px; font-weight: 700; color: #312e81; letter-spacing: 0.3px; padding-bottom: 4px; border-bottom: 1.5px solid #c7d2fe;">2️⃣ TIÊU ĐỀ &amp; NỘI DUNG THƯ</div>
+          <div style="background: #ffffff; border: 1px solid #94a3b8; border-left: 4px solid #4f46e5; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px;">
+            <div style="font-size: 11.5px; font-weight: 700; color: #312e81; letter-spacing: 0.2px; padding-bottom: 3px; border-bottom: 1px solid #c7d2fe;">2️⃣ TIÊU ĐỀ &amp; NỘI DUNG THƯ</div>
 
-            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 3px solid #2563eb; border-radius: 8px; padding: 6px 9px;">
-              <div style="font-size: 11px; font-weight: 700; color: #1d4ed8; margin-bottom: 4px;">✉️ Người gửi &amp; Tiêu đề</div>
-              <div class="field-row" style="grid-template-columns: 1fr 1.6fr; align-items: end; gap: 8px;">
-                <div class="field" style="margin-bottom: 0;">
-                  <label for="inpSenderName" style="color: #1e3a8a; font-weight: 700; font-size: 11px;">Tên người gửi hiển thị</label>
-                  <input type="text" id="inpSenderName" placeholder="Ban Giám hiệu Nhà trường" style="background: #ffffff; padding: 5px 8px;" />
-                </div>
-                <div class="field" style="margin-bottom: 0;">
-                  <label for="inpEmailSubject" style="color: #1e3a8a; font-weight: 700; font-size: 11px;" title="Hỗ trợ: {xungho}, {loai}, {ten}, {ngayapdung}, {hocky}">Tiêu đề Email <span style="font-weight: 500; font-size: 10px; color: #475569;">({xungho}, {loai}, {ten}...)</span></label>
-                  <input type="text" id="inpEmailSubject" style="background: #ffffff; padding: 5px 8px;" />
-                </div>
+            <div class="field-row" style="grid-template-columns: 1fr 1.55fr; align-items: end; gap: 6px;">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="inpSenderName" style="color: #1e3a8a; font-weight: 700;">Tên người gửi</label>
+                <input type="text" id="inpSenderName" placeholder="Ban Giám hiệu Nhà trường" style="background: #f8fafc;" />
+              </div>
+              <div class="field" style="margin-bottom: 0;">
+                <label for="inpEmailSubject" style="color: #1e3a8a; font-weight: 700;" title="Biến hỗ trợ: {xungho}, {loai}, {ten}, {ngayapdung}, {hocky}">Tiêu đề Email <span style="font-weight: 500; font-size: 10px; color: #64748b;">({loai}, {ten}...)</span></label>
+                <input type="text" id="inpEmailSubject" style="background: #f8fafc;" />
               </div>
             </div>
 
-            <details style="background: #fffbeb; border: 1px dashed #f59e0b; border-left: 3px solid #d97706; border-radius: 8px; padding: 4px 9px;">
-              <summary style="font-size: 11.5px; font-weight: 700; color: #92400e; cursor: pointer; user-select: none;">👥 + CC / BCC đồng thời (tùy chọn)</summary>
-              <div class="field-row" style="margin-top: 6px;">
+            <details style="background: #fffbeb; border: 1px dashed #f59e0b; border-left: 3px solid #d97706; border-radius: 7px; padding: 3px 8px;">
+              <summary style="font-size: 11px; font-weight: 700; color: #92400e; cursor: pointer; user-select: none;">👥 + CC / BCC đồng thời (tùy chọn)</summary>
+              <div class="field-row" style="margin-top: 5px;">
                 <div class="field" style="margin-bottom: 2px;">
                   <label for="inpEmailCc" style="font-size: 11px; color: #78350f; font-weight: 700;">CC (cách nhau dấu phẩy)</label>
-                  <input type="text" id="inpEmailCc" placeholder="bgh@truong.edu.vn" style="padding: 4px 8px; font-size: 12px; background: #ffffff;" />
+                  <input type="text" id="inpEmailCc" placeholder="bgh@truong.edu.vn" style="background: #ffffff;" />
                 </div>
                 <div class="field" style="margin-bottom: 2px;">
                   <label for="inpEmailBcc" style="font-size: 11px; color: #78350f; font-weight: 700;">BCC (ẩn danh)</label>
-                  <input type="text" id="inpEmailBcc" placeholder="luutru@truong.edu.vn" style="padding: 4px 8px; font-size: 12px; background: #ffffff;" />
+                  <input type="text" id="inpEmailBcc" placeholder="luutru@truong.edu.vn" style="background: #ffffff;" />
                 </div>
               </div>
             </details>
 
-            <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-left: 3px solid #7c3aed; border-radius: 8px; padding: 6px 9px;">
-              <div class="field" style="margin-bottom: 0;">
-                <label for="inpEmailBody" style="font-size: 11.5px; font-weight: 700; color: #5b21b6; margin-bottom: 3px;">📝 Nội dung thư <span style="font-weight: 500; font-size: 10px; color: #64748b;">({kinhgui}, {xungho}, {loai}, {ten}, {truong}, {ngayapdung}, {tongtiet}...)</span></label>
-                <textarea id="inpEmailBody" rows="3" style="min-height: 76px; background: #ffffff; padding: 6px 8px;"></textarea>
-              </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="inpEmailBody" style="font-size: 11px; font-weight: 700; color: #5b21b6; margin-bottom: 2px;" title="Biến hỗ trợ: {kinhgui}, {xungho}, {loai}, {ten}, {truong}, {ngayapdung}, {tongtiet}">📝 Nội dung thư <span style="font-weight: 500; font-size: 10px; color: #64748b;">({kinhgui}, {ngayapdung}, {tongtiet}...)</span></label>
+              <textarea id="inpEmailBody" rows="3" style="background: #f8fafc;"></textarea>
             </div>
           </div>
 
-          <div class="sc-email-actions-bar" style="gap: 6px;">
-            <div style="background: #dcfce7; border: 1px solid #86efac; border-left: 4px solid #059669; border-radius: 10px; padding: 6px 9px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; margin-bottom: 0;">
-              <span style="font-size: 12px; font-weight: 700; color: #334155;">Đính kèm:</span>
-              <label title="Đính kèm ảnh Thời khóa biểu (.PNG)" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #1e293b; cursor: pointer; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px;">
+          <div class="sc-email-actions-bar">
+            <div style="background: #dcfce7; border: 1px solid #86efac; border-left: 4px solid #059669; border-radius: 8px; padding: 5px 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; margin-bottom: 0;">
+              <span style="font-size: 11.5px; font-weight: 700; color: #334155;">Đính kèm:</span>
+              <label title="Đính kèm ảnh Thời khóa biểu (.PNG)" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #1e293b; cursor: pointer; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 999px;">
                 <input type="checkbox" id="chkEmailAttachImage" checked style="accent-color: #2563eb; cursor: pointer;" /> Ảnh (.PNG)
               </label>
-              <label title="Đính kèm file Excel (.xlsx) của Lớp / Giáo viên" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #065f46; cursor: pointer; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 999px;">
+              <label title="Đính kèm file Excel (.xlsx) của Lớp / Giáo viên" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #065f46; cursor: pointer; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 999px;">
                 <input type="checkbox" id="chkEmailAttachExcel" style="accent-color: #059669; cursor: pointer;" /> Excel (.xlsx)
               </label>
-              <label title="Đính kèm file PDF khổ A4 ngang (.pdf) của Lớp / Giáo viên" style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: #991b1b; cursor: pointer; background: #fef2f2; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 999px;">
+              <label title="Đính kèm file PDF khổ A4 ngang (.pdf) của Lớp / Giáo viên" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: #991b1b; cursor: pointer; background: #fef2f2; border: 1px solid #fecaca; padding: 2px 7px; border-radius: 999px;">
                 <input type="checkbox" id="chkEmailAttachPdf" style="accent-color: #dc2626; cursor: pointer;" /> PDF (.pdf)
               </label>
-              <select id="selEmailAttachGroupTkb" class="sc-filter-select" style="width: auto; max-width: 270px; padding: 3px 7px; font-size: 11.5px; font-weight: 700; color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe;" title="Chọn đính kèm TKB Tổ CM hoặc TKB Toàn trường cho người nhận">
+              <select id="selEmailAttachGroupTkb" class="sc-filter-select" style="flex: 1; min-width: 170px; max-width: 260px; font-size: 11px; font-weight: 700; color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe;" title="Chọn đính kèm TKB Tổ CM hoặc TKB Toàn trường cho người nhận">
                 <option value="auto">🏫 Mặc định (BGH &amp; TTCM: Toàn trường • TPCM: Tổ CM)</option>
                 <option value="auto_dept">🏢 Theo chức vụ (BGH: Toàn trường • TTCM/TPCM: Tổ CM)</option>
                 <option value="school">🏫 Kèm TKB Toàn trường (cho mọi người đang gửi)</option>
@@ -2312,28 +2309,28 @@
                 <option value="both">📦 Kèm CẢ 2 (TKB Tổ CM + Toàn trường)</option>
                 <option value="none">— Không kèm TKB Tổ / Toàn trường —</option>
               </select>
-              <button type="button" class="btn btn-sm btn-soft" id="btnPickCommonEmailFile" title="Chọn 1 file thông báo/kế hoạch chung để gửi kèm tất cả các thư" style="font-size: 11.5px; padding: 3px 8px;">📎 Kèm file chung...</button>
-              <span id="commonEmailFileBadge" style="display: none; font-size: 11.5px; font-weight: 700; color: #7c2d12; background: #ffedd5; border: 1px solid #fdba74; padding: 2px 8px; border-radius: 999px;"></span>
-              <button type="button" class="btn btn-sm btn-ghost" id="btnClearCommonEmailFile" style="display: none; color: #dc2626; padding: 2px 6px; font-size: 11.5px;">✕ Bỏ file chung</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnPickCommonEmailFile" title="Chọn 1 file thông báo/kế hoạch chung để gửi kèm tất cả các thư" style="font-size: 11px; padding: 3px 7px; height: 28px;">📎 Kèm file chung...</button>
+              <span id="commonEmailFileBadge" style="display: none; font-size: 11px; font-weight: 700; color: #7c2d12; background: #ffedd5; border: 1px solid #fdba74; padding: 2px 7px; border-radius: 999px;"></span>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnClearCommonEmailFile" style="display: none; color: #dc2626; padding: 2px 6px; font-size: 11px;">✕ Bỏ file chung</button>
               <input type="file" id="commonEmailFileInput" style="display: none;" />
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnSendEmailAll" style="background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); border-color: #2563eb; color: #ffffff; font-weight: 700; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);">
-                📤 Gửi tất cả mục có Email
+            <div>
+              <button type="button" class="btn btn-sm btn-primary" id="btnSendEmailAll" style="background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); border-color: #2563eb; color: #ffffff; font-weight: 700; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);">
+                📤 Gửi tất cả có Email
               </button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnSendEmailChecked" style="background: #059669; border-color: #059669; color: #ffffff; font-weight: 700; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);">
-                ✓ Chỉ gửi mục đang tích chọn
+              <button type="button" class="btn btn-sm btn-primary" id="btnSendEmailChecked" style="background: #059669; border-color: #059669; color: #ffffff; font-weight: 700; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);">
+                ✓ Gửi mục đang tích
               </button>
               <button type="button" class="btn btn-sm btn-soft" id="btnRetryFailedEmails" style="display: none; border-color: #f87171; background: #fef2f2; color: #b91c1c; font-weight: 700;">
-                🔄 Gửi lại các mục lỗi (<span id="retryFailedEmailCount">0</span>)
+                🔄 Gửi lại lỗi (<span id="retryFailedEmailCount">0</span>)
               </button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnPreviewEmail" title="Xem trước nội dung thư mẫu với dữ liệu thật trước khi gửi" style="background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: 700; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.24);">
-                👁️ Xem trước thư mẫu
+              <button type="button" class="btn btn-sm btn-primary" id="btnPreviewEmail" title="Xem trước nội dung thư mẫu với dữ liệu thật trước khi gửi" style="background: #0284c7; border-color: #0284c7; color: #ffffff; font-weight: 700;">
+                👁️ Xem trước thư
               </button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnResetEmailTemplate" title="Đặt lại Tiêu đề và Nội dung thư về mặc định ban đầu" style="background: #475569; border-color: #475569; color: #ffffff; font-weight: 700; box-shadow: 0 2px 6px rgba(71, 85, 105, 0.2);">
-                ↺ Đưa về mặc định
+              <button type="button" class="btn btn-sm btn-primary" id="btnResetEmailTemplate" title="Đặt lại Tiêu đề và Nội dung thư về mặc định ban đầu" style="background: #475569; border-color: #475569; color: #ffffff; font-weight: 700;">
+                ↺ Mặc định
               </button>
-              <select id="selEmailDelayMs" title="Tốc độ gửi Email hàng loạt" style="font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600;">
+              <select id="selEmailDelayMs" title="Tốc độ gửi Email hàng loạt" style="font-size: 11.5px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; font-weight: 600;">
                 <option value="200" selected>⚡ Nhanh &amp; Ổn định (Giữ kết nối - Khuyên dùng)</option>
                 <option value="600">⚖️ Vừa (0.6s/thư)</option>
                 <option value="1500">🛡️ Chậm an toàn (1.5s/thư)</option>
@@ -3120,27 +3117,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=802"></script>
-  <script src="js/sample-fet.js?v=802"></script>
-  <script src="js/canvas-renderer.js?v=802"></script>
-  <script src="js/zip-exporter.js?v=802"></script>
-  <script src="js/docx-helper.js?v=802"></script>
-  <script src="js/xlsx-helper.js?v=802"></script>
-  <script src="js/excel-tkb-importer.js?v=802"></script>
-  <script src="js/session-store.js?v=802"></script>
-  <script src="js/sender-assistant.js?v=802"></script>
-  <script src="js/tkb-bridge.js?v=802"></script>
-  <script src="js/to-chuyen-mon.js?v=802"></script>
-  <script src="js/proctoring.js?v=802"></script>
-  <script src="js/tkb-editor-fet.js?v=802"></script>
-  <script src="js/cloud-sync.js?v=802"></script>
-  <script src="js/monthly-report.js?v=802"></script>
-  <script src="js/sub-log-portal.js?v=802"></script>
-  <script src="js/today-summary.js?v=802"></script>
-  <script src="js/two-way-sync.js?v=802"></script>
-  <script src="js/proc-mobile-view.js?v=802"></script>
-  <script src="js/mobile-pwa.js?v=802"></script>
-  <script src="js/app.js?v=802"></script>
+  <script src="js/fet-parser.js?v=803"></script>
+  <script src="js/sample-fet.js?v=803"></script>
+  <script src="js/canvas-renderer.js?v=803"></script>
+  <script src="js/zip-exporter.js?v=803"></script>
+  <script src="js/docx-helper.js?v=803"></script>
+  <script src="js/xlsx-helper.js?v=803"></script>
+  <script src="js/excel-tkb-importer.js?v=803"></script>
+  <script src="js/session-store.js?v=803"></script>
+  <script src="js/sender-assistant.js?v=803"></script>
+  <script src="js/tkb-bridge.js?v=803"></script>
+  <script src="js/to-chuyen-mon.js?v=803"></script>
+  <script src="js/proctoring.js?v=803"></script>
+  <script src="js/tkb-editor-fet.js?v=803"></script>
+  <script src="js/cloud-sync.js?v=803"></script>
+  <script src="js/monthly-report.js?v=803"></script>
+  <script src="js/sub-log-portal.js?v=803"></script>
+  <script src="js/today-summary.js?v=803"></script>
+  <script src="js/two-way-sync.js?v=803"></script>
+  <script src="js/proc-mobile-view.js?v=803"></script>
+  <script src="js/mobile-pwa.js?v=803"></script>
+  <script src="js/app.js?v=803"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

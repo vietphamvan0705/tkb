@@ -2916,17 +2916,30 @@ body:not(.is-mobile-ui) .main-nav-tab {
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-config-box {
-  width: 540px;
-  max-width: 48vw;
+  width: 530px;
+  max-width: 47vw;
   background: #e2e8f0;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 9px 10px;
+  border-radius: 10px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   overflow-y: auto;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+#sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-config-box input[type="text"],
+#sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-config-box input[type="number"],
+#sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-config-box select {
+  height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+#sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-config-box .field label {
+  font-size: 11px;
+  margin-bottom: 2px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-gas-row {
@@ -2940,16 +2953,17 @@ body:not(.is-mobile-ui) .main-nav-tab {
 #sendCenterModal.inline-tab-mode #scPaneEmail .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail #inpEmailBody {
-  min-height: 112px !important;
-  max-height: 190px;
+  min-height: 66px !important;
+  height: 74px;
+  max-height: 170px;
   resize: vertical;
-  line-height: 1.45;
-  padding: 7px 9px;
-  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 5px 8px;
+  font-size: 12px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-actions-bar {
@@ -2959,36 +2973,38 @@ body:not(.is-mobile-ui) .main-nav-tab {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 5px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-actions-bar > div:first-child {
   display: flex !important;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-actions-bar > div:last-child {
   display: grid !important;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 5px;
   background: #fef9c3;
   border: 1px solid #fde047;
-  border-left: 1px solid #d97706;
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+  padding: 6px 8px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-actions-bar > div:last-child select {
   grid-column: 1 / -1;
-  height: 34px;
+  height: 30px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-email-actions-bar > div:last-child .btn {
   width: 100%;
   justify-content: center;
-  height: 36px;
+  height: 31px;
+  font-size: 12px;
+  padding: 4px 8px;
 }
 
 #sendCenterModal.inline-tab-mode #scPaneEmail .sc-list {
@@ -5676,9 +5692,10 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 /* Channel Segmented Pill sub-tabs (Zalo PC | Email) inside Gửi tin */
 .sc-channel-pills {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 3px;
   background: #e2e8f0;
   border-radius: 10px;
@@ -5687,15 +5704,17 @@ body:not(.is-mobile-ui) .main-nav-tab {
 }
 
 .sc-channel-pill {
+  min-width: 136px;
   border: 1px solid transparent;
   background: transparent;
   color: #334155;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 4px 12px;
+  padding: 5px 18px;
   border-radius: 7px;
   cursor: pointer;
   white-space: nowrap;
+  text-align: center;
   transition: all 0.15s ease;
 }
 

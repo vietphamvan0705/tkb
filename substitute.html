@@ -573,7 +573,25 @@
         line-height: 1.2 !important;
         box-sizing: border-box !important;
       }
-      /* Căn đều khối Phương án đã chọn (#plan-actions) sau khi ẩn nút xuất Excel/Word PC */
+      /* Căn đều khối Phương án đã chọn (.plan-card & #plan-actions) */
+      .plan-card > .card-title {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 7px !important;
+      }
+      .plan-card > .card-title > div:last-child {
+        display: flex !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      .plan-card > .card-title > div:last-child > .btn:not(.hidden) {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        min-height: 36px !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
       #plan-actions > div:first-child {
         grid-template-columns: 1fr !important;
       }
@@ -634,10 +652,23 @@
       }
       #tab-history .card-title > .hist-head-row {
         display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
         width: 100% !important;
+      }
+      #tab-history .card-title > .hist-head-row > span:last-child:has(button) {
+        display: flex !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #tab-history .card-title > .hist-head-row > span:last-child:has(button) > .btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        min-height: 34px !important;
+        justify-content: center !important;
+        text-align: center !important;
       }
       #tab-history .card-title > .hist-batches-controls {
         display: flex !important;
