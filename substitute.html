@@ -922,6 +922,8 @@
       body.in-iframe .nav-tab[data-tab="data"],
       body.in-iframe .nav-tab[data-tab="free"],
       body.in-iframe .nav-tab[data-tab="settings"],
+      body.in-iframe #btnNavSubLogPortal,
+      #btnNavSubLogPortal,
       body.in-iframe #active-schedule-select,
       body.in-iframe .sub-synced-field { display: none !important; }
       /* Lược bỏ các nút xuất file Word/Excel nặng trên PC khi mở bằng ĐT */
@@ -6061,6 +6063,8 @@
     document.querySelectorAll(".nav-tab[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
     const btnNavSubLog = document.getElementById("btnNavSubLogPortal");
     if (btnNavSubLog) {
+      const isPublicWebHost = typeof window !== "undefined" && window.location && window.location.protocol !== "file:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname || "");
+      if (isPublicWebHost) btnNavSubLog.style.display = "none";
       btnNavSubLog.onclick = () => {
         try {
           const p = (window.parent && window.parent.SubLogPortal) ? window.parent.SubLogPortal : window.SubLogPortal;
