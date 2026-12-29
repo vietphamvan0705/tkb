@@ -11500,7 +11500,7 @@
     }
     if (step2Lich) step2Lich.style.display = showSchedule ? '' : 'none';
     const scheduleFooterBar = $('procScheduleFooterBar');
-    if (scheduleFooterBar) scheduleFooterBar.style.display = 'none';
+    if (scheduleFooterBar) scheduleFooterBar.style.display = showSchedule ? 'flex' : 'none';
     if (step3Gv) step3Gv.style.display = showTeachers ? '' : 'none';
     const teachersFooterBar = $('procTeachersFooterBar');
     if (teachersFooterBar) teachersFooterBar.style.display = showTeachers ? 'flex' : 'none';

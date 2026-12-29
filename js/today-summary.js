@@ -2921,6 +2921,17 @@
     _pinPickerEl.classList.add('open');
   }
 
+  let _lastRenderedHomeHtml = '';
+  let _homeRenderDebounceTimer = null;
+
+  function scheduleHomeCardRender(delayMs) {
+    if (_homeRenderDebounceTimer) clearTimeout(_homeRenderDebounceTimer);
+    _homeRenderDebounceTimer = setTimeout(() => {
+      _homeRenderDebounceTimer = null;
+      renderHomeCard();
+    }, typeof delayMs === 'number' ? delayMs : 70);
+  }
+
   function renderHomeCard() {
     const heroContainer = document.querySelector('#heroLanding .hero-container');
     if (!heroContainer) return;
@@ -3405,10 +3416,15 @@
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
-    card.innerHTML = `
+    const nextHomeHtml = `
       ${heroTopZoneHtml}
       <div class="thc-scope-pane-wrap${animCls}">${paneBodyHtml}</div>
     `;
+    if (!animCls && nextHomeHtml === _lastRenderedHomeHtml && card.childElementCount > 0) {
+      return;
+    }
+    _lastRenderedHomeHtml = nextHomeHtml;
+    card.innerHTML = nextHomeHtml;
     card.querySelectorAll('.thc-scope-btn[data-thc-scope]').forEach((sBtn) => {
       sBtn.addEventListener('click', () => {
         const nextScope = sBtn.dataset.thcScope === 'personal' ? 'personal' : 'school';
@@ -5732,21 +5748,32 @@
   function init() {
     injectGradeChips();
     wireSessionChangeRefresh();
-    renderHomeCard();
-    refreshFallbackCounts().then(() => renderHomeCard());
+    // Chờ đọc xong phiên TKB trong máy (~30-80ms) mới vẽ lần đầu để không bị hiện thiếu rồi giật nở ra
+    let initialRendered = false;
+    const bootFallbackTimer = setTimeout(() => {
+      if (!initialRendered) {
+        initialRendered = true;
+        renderHomeCard();
+      }
+    }, 260);
+    refreshFallbackCounts().then(() => {
+      clearTimeout(bootFallbackTimer);
+      initialRendered = true;
+      renderHomeCard();
+    });
     setTimeout(checkHomeTiendoHintAsync, 900);
     setTimeout(() => {
       wireSessionChangeRefresh();
-      refreshFallbackCounts().then(() => renderHomeCard());
-    }, 600);
+      refreshFallbackCounts().then(() => scheduleHomeCardRender(60));
+    }, 650);
     setTimeout(() => {
       wireSessionChangeRefresh();
-      refreshFallbackCounts().then(() => renderHomeCard());
-    }, 1500);
+      refreshFallbackCounts().then(() => scheduleHomeCardRender(60));
+    }, 1600);
     const refreshIfIdle = () => {
       const ae = document.activeElement;
       if (_todoAdding || (ae && ae.id === 'inpThcQuickNote')) return;
-      renderHomeCard();
+      scheduleHomeCardRender(50);
     };
     setInterval(refreshIfIdle, 15000);
     // Tự cập nhật tức thì giờ/tiết thực khi mở lại app từ nền trên iPhone / mở lại cửa sổ PC sau Sleep

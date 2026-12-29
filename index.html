@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=798" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=798" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=798" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=798" />
-  <link rel="stylesheet" href="styles.css?v=798" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=798" />
+  <link rel="manifest" href="manifest.json?v=799" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=799" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=799" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=799" />
+  <link rel="stylesheet" href="styles.css?v=799" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=799" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=798" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=799" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.798 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.799 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=798" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=799" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1056,13 +1056,6 @@
               <span style="background: #0284c7; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;">1</span>
               <strong style="font-size: 13px; color: #0369a1;">🗓️ Lịch thi &amp; Buổi thi</strong>
             </span>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnProcOpenWavesModal" title="Mở cửa sổ cài đặt Các Đợt thi, Thông số chung, Phòng thi &amp; Giờ làm việc" style="font-weight:700; padding:5px 12px; font-size:11.5px; border-radius:8px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; box-shadow:0 2px 6px rgba(37,99,235,0.22);">⚙️ Đợt thi &amp; Thông số</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnProcImportExcelSchedule" title="Nhập hoặc cập nhật Lịch thi từ file Excel (Lich_Thi) — tự tách đợt, khóa cứng 100% các buổi đã thi/đã xếp, giữ nguyên cấu hình &amp; danh sách bận" style="font-size: 11.5px; padding: 5px 10px; border-radius: 8px; color:#047857; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;">📊 Nhập Lịch Excel</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnProcSortSlots" style="font-size: 11px; padding: 4px 8px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff; font-weight:700;" title="Sắp xếp các buổi thi theo thứ tự Ngày → Buổi (Sáng/Chiều) → Giờ (giữ nguyên toàn bộ phòng &amp; GV đã xếp)">⇅ Sắp xếp</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnProcNowSlot" style="display:none !important;" title="Điền nhanh ngày &amp; buổi hiện tại">🕒</button>
-              <button type="button" class="btn btn-sm btn-ghost" id="btnProcClearSlots" style="font-size: 11px; padding: 4px 7px; color:#dc2626; font-weight:700;" title="Xóa hết danh sách buổi thi để nhập mới">🗑</button>
-            </div>
           </div>
           <div style="display:flex;gap:10px;flex:1;min-height:0;overflow:hidden;align-items:stretch;">
             <div style="width:274px;flex-shrink:0;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:11px 12px;box-sizing:border-box;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
@@ -1365,7 +1358,13 @@
       <!-- TẦNG 3: Thanh cố định mép dưới (Chuyển bước + Cụm nút Phân công / Xuất & Gửi ở giữa) -->
       <div id="procNextStepFooter" class="proc-next-step-footer">
         <button type="button" class="btn btn-sm btn-primary" id="btnProcPrevSubTab" style="font-weight:700;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#1d4ed8;display:none;"></button>
-        <div id="procScheduleFooterBar" class="proc-footer-assign-bar" style="display:none;"></div>
+        <div id="procScheduleFooterBar" class="proc-footer-assign-bar" style="display:none;">
+          <button type="button" class="btn btn-sm btn-primary" id="btnProcOpenWavesModal" title="Mở cửa sổ cài đặt Các Đợt thi, Thông số chung, Phòng thi &amp; Giờ làm việc" style="font-weight:700; padding:5px 12px; font-size:11.5px; border-radius:8px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; border:none; box-shadow:0 2px 6px rgba(37,99,235,0.22);">⚙️ Đợt thi &amp; Thông số</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnProcImportExcelSchedule" title="Nhập hoặc cập nhật Lịch thi từ file Excel (Lich_Thi) — tự tách đợt, khóa cứng 100% các buổi đã thi/đã xếp, giữ nguyên cấu hình &amp; danh sách bận" style="font-size: 11.5px; padding: 5px 10px; border-radius: 8px; color:#047857; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;">📊 Nhập Lịch Excel</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnProcSortSlots" style="font-size: 11.5px; padding: 5px 9px; border-radius: 8px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff; font-weight:700;" title="Sắp xếp các buổi thi theo thứ tự Ngày → Buổi (Sáng/Chiều) → Giờ (giữ nguyên toàn bộ phòng &amp; GV đã xếp)">⇅ Sắp xếp</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnProcNowSlot" style="display:none !important;" title="Điền nhanh ngày &amp; buổi hiện tại">🕒</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnProcClearSlots" style="font-size: 11.5px; padding: 5px 8px; color:#dc2626; font-weight:700;" title="Xóa hết danh sách buổi thi để nhập mới">🗑</button>
+        </div>
         <div id="procTeachersFooterBar" class="proc-footer-assign-bar" style="display:none;">
           <button type="button" class="btn btn-sm proc-pop-btn is-blue" id="btnProcJumpCouncil" title="Mở cửa sổ khai báo Lãnh đạo hội đồng coi thi" style="font-weight:700; padding:5px 12px;">🏛️ Lãnh đạo hội đồng</button>
           <button type="button" class="btn btn-sm proc-pop-btn is-rose" id="btnProcExcludeList" title="Mở cửa sổ lập danh sách GV bận, nghỉ phép, miễn coi" style="font-weight:700; padding:5px 12px;">🚫 DS Miễn coi</button>
@@ -3115,27 +3114,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=798"></script>
-  <script src="js/sample-fet.js?v=798"></script>
-  <script src="js/canvas-renderer.js?v=798"></script>
-  <script src="js/zip-exporter.js?v=798"></script>
-  <script src="js/docx-helper.js?v=798"></script>
-  <script src="js/xlsx-helper.js?v=798"></script>
-  <script src="js/excel-tkb-importer.js?v=798"></script>
-  <script src="js/session-store.js?v=798"></script>
-  <script src="js/sender-assistant.js?v=798"></script>
-  <script src="js/tkb-bridge.js?v=798"></script>
-  <script src="js/to-chuyen-mon.js?v=798"></script>
-  <script src="js/proctoring.js?v=798"></script>
-  <script src="js/tkb-editor-fet.js?v=798"></script>
-  <script src="js/cloud-sync.js?v=798"></script>
-  <script src="js/monthly-report.js?v=798"></script>
-  <script src="js/sub-log-portal.js?v=798"></script>
-  <script src="js/today-summary.js?v=798"></script>
-  <script src="js/two-way-sync.js?v=798"></script>
-  <script src="js/proc-mobile-view.js?v=798"></script>
-  <script src="js/mobile-pwa.js?v=798"></script>
-  <script src="js/app.js?v=798"></script>
+  <script src="js/fet-parser.js?v=799"></script>
+  <script src="js/sample-fet.js?v=799"></script>
+  <script src="js/canvas-renderer.js?v=799"></script>
+  <script src="js/zip-exporter.js?v=799"></script>
+  <script src="js/docx-helper.js?v=799"></script>
+  <script src="js/xlsx-helper.js?v=799"></script>
+  <script src="js/excel-tkb-importer.js?v=799"></script>
+  <script src="js/session-store.js?v=799"></script>
+  <script src="js/sender-assistant.js?v=799"></script>
+  <script src="js/tkb-bridge.js?v=799"></script>
+  <script src="js/to-chuyen-mon.js?v=799"></script>
+  <script src="js/proctoring.js?v=799"></script>
+  <script src="js/tkb-editor-fet.js?v=799"></script>
+  <script src="js/cloud-sync.js?v=799"></script>
+  <script src="js/monthly-report.js?v=799"></script>
+  <script src="js/sub-log-portal.js?v=799"></script>
+  <script src="js/today-summary.js?v=799"></script>
+  <script src="js/two-way-sync.js?v=799"></script>
+  <script src="js/proc-mobile-view.js?v=799"></script>
+  <script src="js/mobile-pwa.js?v=799"></script>
+  <script src="js/app.js?v=799"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
