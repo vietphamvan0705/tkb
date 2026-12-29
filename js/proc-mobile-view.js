@@ -303,9 +303,6 @@
       </div>
     `;
     document.body.appendChild(wrap);
-    wrap.addEventListener('click', (e) => {
-      if (e.target === wrap) close();
-    });
     wrap.querySelector('#btnClosePmv').addEventListener('click', close);
     wrap.querySelectorAll('.pmv-mode-btn').forEach((b) => {
       b.addEventListener('click', () => {

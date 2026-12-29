@@ -10867,7 +10867,6 @@
 
     const close = () => backdrop.remove();
     document.getElementById('btnCloseGlobalSearch')?.addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
     const liveInfo = getExactLiveClockInfo();
@@ -18181,20 +18180,17 @@
           modal.style.display = 'none';
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
-          modal.removeEventListener('click', onBackdrop);
           document.removeEventListener('keydown', onKey);
           resolve(val);
         };
         const onOk = () => cleanup(true);
         const onCancel = () => cleanup(false);
-        const onBackdrop = (e) => { if (e.target === modal && !o.isConfirm) cleanup(true); };
         const onKey = (e) => {
           if (e.key === 'Escape') cleanup(false);
           else if (e.key === 'Enter') { e.preventDefault(); cleanup(true); }
         };
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
-        modal.addEventListener('click', onBackdrop);
         document.addEventListener('keydown', onKey);
         setTimeout(() => okBtn.focus(), 20);
       });
@@ -18492,6 +18488,59 @@
     document.body.classList.add('app-ready');
     if (window.SessionStore) {
       refreshSessionsUI().catch(() => {});
+    }
+  });
+
+  // Đóng popup trên cùng khi nhấn phím ESC (không cho tự tắt khi click vùng tối bên ngoài)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const isVis = (el) => {
+      if (!el || !document.body.contains(el)) return false;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const isOverlayCandidate = (el) => {
+      if (el.id === 'sendCenterModal' && el.classList.contains('inline-tab-mode')) return false;
+      if (el.classList.contains('modal-backdrop') && (el.classList.contains('visible') || el.classList.contains('open'))) return true;
+      if (el.classList.contains('mp-backdrop') && el.classList.contains('open')) return true;
+      if (el.classList.contains('pmv-backdrop') && el.classList.contains('open')) return true;
+      if (el.classList.contains('cloud-sync-backdrop') && el.classList.contains('open')) return true;
+      if (el.getAttribute('role') === 'dialog' && isVis(el)) {
+        const cs = window.getComputedStyle(el);
+        return cs.position === 'fixed';
+      }
+      const cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed' && (parseInt(cs.zIndex, 10) || 0) >= 1000 && el.parentElement === document.body) {
+        const r = el.getBoundingClientRect();
+        if (r.width >= window.innerWidth * 0.85 && r.height >= window.innerHeight * 0.85) return true;
+      }
+      return false;
+    };
+    const cands = [];
+    Array.from(document.body.children).forEach((el) => {
+      if (isVis(el) && isOverlayCandidate(el)) {
+        const z = parseInt(window.getComputedStyle(el).zIndex, 10) || 0;
+        cands.push({ el, z });
+      }
+    });
+    if (!cands.length) return;
+    cands.sort((a, b) => a.z - b.z);
+    const topEl = cands[cands.length - 1].el;
+    const closeSel = '.modal-close, [data-close-modal], [id*="Close"], [id*="close"], [aria-label*="Đóng" i], [aria-label*="Close" i]';
+    const closeBtn = Array.from(topEl.querySelectorAll(closeSel)).find((b) => {
+      if (!isVis(b) || b.tagName !== 'BUTTON') return false;
+      const t = (b.textContent || '').trim();
+      const id = (b.id || '').toLowerCase();
+      return t === '×' || t === '✕' || t === 'X' || b.matches('.modal-close, [data-close-modal]') || id.includes('close');
+    });
+    if (closeBtn) {
+      e.preventDefault();
+      closeBtn.click();
+    } else if (topEl.classList.contains('modal-backdrop') || topEl.classList.contains('open') || topEl.classList.contains('visible')) {
+      e.preventDefault();
+      topEl.classList.remove('visible', 'open');
     }
   });
 })();

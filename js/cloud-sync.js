@@ -732,9 +732,6 @@
     document.body.appendChild(wrap);
     _modalEl = wrap;
 
-    wrap.addEventListener('click', (e) => {
-      if (e.target === wrap) closeModal();
-    });
     wrap.querySelector('#btnCloseCloudSync').addEventListener('click', closeModal);
     wrap.querySelector('#btnCloudCheck').addEventListener('click', handleCheckStatus);
     wrap.querySelector('#btnCloudPush').addEventListener('click', () => handlePush(false));

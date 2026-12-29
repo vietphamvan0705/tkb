@@ -927,7 +927,6 @@
     const closeModal = () => modal.remove();
     modal.querySelector('#btnMrClose').addEventListener('click', closeModal);
     modal.querySelector('#btnMrCloseFoot').addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     modal.querySelectorAll('[data-mr-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
