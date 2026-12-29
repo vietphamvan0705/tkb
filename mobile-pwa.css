@@ -4059,6 +4059,9 @@ body.mp-kb-open #pmvPresetWrap {
     display: flex !important;
     align-items: center !important;
     gap: 6px !important;
+    border-left: none !important;
+    padding-left: 0 !important;
+    margin-right: 0 !important;
   }
   .sess-topbar-label {
     display: none !important;

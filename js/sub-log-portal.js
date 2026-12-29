@@ -2254,11 +2254,11 @@
         <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
       </div>
 
-      <div class="sl-actions-bar sl-actions-compact">
+      <div class="sl-actions-bar sl-actions-compact${primarySyncBtn ? '' : ' is-three-btns'}">
         <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
         ${primarySyncBtn}
-        <button type="button" class="sl-pill-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate" style="height:28px;padding:0 9px;font-size:11.5px;">Theo ngày</button>
-        <button type="button" class="sl-pill-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs" style="height:28px;padding:0 9px;font-size:11.5px;">Theo GV nghỉ</button>
+        <button type="button" class="sl-pill-btn sl-grp-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate">Theo ngày</button>
+        <button type="button" class="sl-pill-btn sl-grp-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs">Theo GV nghỉ</button>
       </div>
       </div>
 
@@ -3351,8 +3351,9 @@
         padding: 6px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
       }
       .sl-tab {
-        min-height: 30px; padding: 4px 6px; border-radius: 8px; border: 1px solid #cbd5e1;
+        height: 34px; padding: 0 6px; border-radius: 8px; border: 1px solid #cbd5e1;
         background: #ffffff; color: #334155; font-size: 11.8px; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
       }
       .sl-tab.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
       .sl-body {
@@ -3388,9 +3389,10 @@
         background: #ffffff; color: #334155; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
       }
       .sl-lock-inline.is-locked { background: #fee2e2; border-color: #f87171; color: #991b1b; }
-      .sl-all-tog, .sl-filt-tog { flex: 0 0 auto !important; height: 28px; padding: 0 9px !important; font-size: 11px !important; }
-      .sl-actions-compact { display: flex !important; flex-wrap: nowrap !important; gap: 5px !important; }
-      .sl-actions-compact > .btn { flex: 1 1 0 !important; min-width: 0 !important; padding: 5px 4px !important; font-size: 11.5px !important; }
+      .sl-all-tog, .sl-filt-tog { flex: 0 0 auto; height: 28px; padding: 0 9px; font-size: 11px; }
+      .sl-grp-btn { height: 28px; padding: 0 9px; font-size: 11.5px; }
+      .sl-actions-compact { display: flex; flex-wrap: nowrap; gap: 5px; }
+      .sl-actions-compact > .btn { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 11.5px; }
       .sl-mc-pair { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; font-size: 12.2px; line-height: 1.28; }
       .sl-mc-abs { color: #9f1239; font-weight: 700; }
       .sl-mc-sub { color: #15803d; font-weight: 700; }
@@ -3480,8 +3482,9 @@
       .sl-note-sm { font-size: 11.5px; color: #334155; margin-top: 2px; }
       .sl-by-sm { font-size: 11px; color: #64748b; }
       .sl-act-btn {
-        padding: 3px 7px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff;
+        padding: 3px 7px; min-height: 26px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff;
         color: #1e293b; font-size: 11.5px; font-weight: 700; cursor: pointer; margin-right: 3px;
+        display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
       }
       .sl-act-btn.is-del { border-color: #fecdd3; color: #be123c; background: #fff1f2; }
       .sl-cards-wrap { display: none; flex-direction: column; gap: 9px; }
@@ -3618,8 +3621,36 @@
       }
       @media (max-width: 768px) {
         .sl-pc-top-row { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-        .sl-wk-strip { justify-content: flex-start; gap: 5px; }
-        .sl-wk-step { flex: 1 1 auto; min-width: 0; }
+        .sl-wk-strip {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+          width: 100%;
+        }
+        .sl-wk-step {
+          grid-column: 1 / -1;
+          width: 100%;
+          min-width: 0;
+          height: 34px;
+          box-sizing: border-box;
+        }
+        .sl-step-btn,
+        .sl-wk-jump {
+          height: 100%;
+        }
+        .sl-lock-inline,
+        .sl-all-tog,
+        .sl-filt-tog {
+          width: 100% !important;
+          min-width: 0 !important;
+          height: 34px !important;
+          padding: 0 6px !important;
+          font-size: 11.8px !important;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
+        }
         .sl-backdrop { padding: 6px; }
         .sl-panel { max-height: 94vh; border-radius: 14px; }
         .sl-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -3631,10 +3662,43 @@
         .sl-date-pair input { font-size: 13px !important; padding: 4px 6px; }
         .sl-scope-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .sl-scope-pills.sl-sum-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-        .sl-pill-btn { padding: 5px 2px; font-size: 11px; }
-        .sl-actions-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-        .sl-actions-bar > .btn { width: 100%; min-width: 0; padding: 5px 6px; font-size: 11.8px; }
-        .sl-actions-bar > .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .sl-scope-pills > .sl-pill-btn { width: 100%; height: 34px; padding: 0 4px; font-size: 11.4px; box-sizing: border-box; }
+        .sl-actions-bar,
+        .sl-actions-bar.sl-actions-compact {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+          width: 100%;
+        }
+        .sl-actions-bar > button,
+        .sl-actions-bar > .btn,
+        .sl-actions-bar > .sl-pill-btn {
+          width: 100% !important;
+          min-width: 0 !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          padding: 0 8px !important;
+          margin: 0 !important;
+          border-radius: 9px !important;
+          font-size: 12px !important;
+          line-height: 1.15 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          box-sizing: border-box !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .sl-actions-bar:not(.is-three-btns) > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .sl-actions-bar.is-three-btns > button:first-child { grid-column: 1 / -1; }
+        .sl-mcard-foot .sl-act-btn {
+          height: 28px;
+          min-width: 46px;
+          padding: 0 8px;
+          margin-right: 0;
+          font-size: 11.5px;
+        }
         .sl-table-wrap,
         .sl-desk-groups { display: none; }
         .sl-cards-wrap { display: flex; }

@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=850" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=850" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=850" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=850" />
-  <link rel="stylesheet" href="styles.css?v=850" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=850" />
+  <link rel="manifest" href="manifest.json?v=854" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=854" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=854" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=854" />
+  <link rel="stylesheet" href="styles.css?v=854" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=854" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=850" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=854" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag" title="3K PNG • ZALO PC &amp; EMAIL">v1.0.850</span>
+          <span class="brand-tag" id="appVersionBrandTag" title="3K PNG • ZALO PC &amp; EMAIL">v1.0.854</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -58,8 +58,8 @@
         <span class="status-dot"></span>
         <span id="fileStatusText">Chưa nạp file</span>
       </div>
-      <button type="button" class="btn btn-sm btn-soft" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; cursor: pointer;">🔎 Tra cứu</button>
-      <button type="button" class="btn btn-sm btn-soft" id="btnGlobalDownloads" title="Xem danh sách tệp đã tải xuống &amp; mở nhanh file/thư mục" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 700; padding: 3px 7px 3px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"><span>📥 Tải xuống</span><span id="globalDownloadsBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #10b981; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;">0</span></button>
+      <button type="button" class="btn btn-sm btn-soft topbar-flat-btn" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)">🔎 Tra cứu</button>
+      <button type="button" class="btn btn-sm btn-soft topbar-flat-btn" id="btnGlobalDownloads" title="Xem danh sách tệp đã tải xuống &amp; mở nhanh file/thư mục"><span>📥 Tải xuống</span><span id="globalDownloadsBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 5px; background: rgba(16,185,129,0.92); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;">0</span></button>
       <button type="button" class="btn btn-sm btn-soft ui-compact-toggle" id="btnToggleUiCompact" title="Chuyển chế độ hiển thị Tối giản (ẩn mô tả phụ, thu gọn đệm) / Đầy đủ">✨ Gọn</button>
       <button type="button" class="btn btn-sm btn-soft topbar-settings-pill" id="btnTopbarSettings" title="Cài đặt Giao diện, Danh bạ &amp; Sao lưu hệ thống">⚙️ Cài đặt</button>
       <button type="button" class="btn btn-soft btn-sm" id="btnOpenSessionsModal" style="display: none !important;" title="Quản lý các phiên làm việc TKB theo tuần">
@@ -238,7 +238,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=850" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=854" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -3146,27 +3146,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=850"></script>
-  <script src="js/sample-fet.js?v=850"></script>
-  <script src="js/canvas-renderer.js?v=850"></script>
-  <script src="js/zip-exporter.js?v=850"></script>
-  <script src="js/docx-helper.js?v=850"></script>
-  <script src="js/xlsx-helper.js?v=850"></script>
-  <script src="js/excel-tkb-importer.js?v=850"></script>
-  <script src="js/session-store.js?v=850"></script>
-  <script src="js/sender-assistant.js?v=850"></script>
-  <script src="js/tkb-bridge.js?v=850"></script>
-  <script src="js/to-chuyen-mon.js?v=850"></script>
-  <script src="js/proctoring.js?v=850"></script>
-  <script src="js/tkb-editor-fet.js?v=850"></script>
-  <script src="js/cloud-sync.js?v=850"></script>
-  <script src="js/monthly-report.js?v=850"></script>
-  <script src="js/sub-log-portal.js?v=850"></script>
-  <script src="js/today-summary.js?v=850"></script>
-  <script src="js/two-way-sync.js?v=850"></script>
-  <script src="js/proc-mobile-view.js?v=850"></script>
-  <script src="js/mobile-pwa.js?v=850"></script>
-  <script src="js/app.js?v=850"></script>
+  <script src="js/fet-parser.js?v=854"></script>
+  <script src="js/sample-fet.js?v=854"></script>
+  <script src="js/canvas-renderer.js?v=854"></script>
+  <script src="js/zip-exporter.js?v=854"></script>
+  <script src="js/docx-helper.js?v=854"></script>
+  <script src="js/xlsx-helper.js?v=854"></script>
+  <script src="js/excel-tkb-importer.js?v=854"></script>
+  <script src="js/session-store.js?v=854"></script>
+  <script src="js/sender-assistant.js?v=854"></script>
+  <script src="js/tkb-bridge.js?v=854"></script>
+  <script src="js/to-chuyen-mon.js?v=854"></script>
+  <script src="js/proctoring.js?v=854"></script>
+  <script src="js/tkb-editor-fet.js?v=854"></script>
+  <script src="js/cloud-sync.js?v=854"></script>
+  <script src="js/monthly-report.js?v=854"></script>
+  <script src="js/sub-log-portal.js?v=854"></script>
+  <script src="js/today-summary.js?v=854"></script>
+  <script src="js/two-way-sync.js?v=854"></script>
+  <script src="js/proc-mobile-view.js?v=854"></script>
+  <script src="js/mobile-pwa.js?v=854"></script>
+  <script src="js/app.js?v=854"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

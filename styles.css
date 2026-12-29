@@ -140,12 +140,12 @@ body.app-ready {
 
 .brand-tag {
   font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fef08a;
-  border: 1px solid rgba(254, 240, 138, 0.45);
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   letter-spacing: 0.02em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -2506,9 +2506,10 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 130px;
-  max-width: 340px;
-  flex: 1 1 200px;
+  min-width: 160px;
+  max-width: 520px;
+  flex: 1 1 320px;
+  margin: 0 auto;
   overflow: hidden;
 }
 
@@ -2535,11 +2536,7 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
 }
 
 .sess-topbar-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #fef08a;
-  white-space: nowrap;
-  flex-shrink: 0;
+  display: none;
 }
 
 .sess-topbar-select {
@@ -2547,18 +2544,25 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
   min-width: 0;
   width: 100%;
   flex: 1 1 auto;
-  padding: 4px 8px;
-  border-radius: 9px;
-  border: 1px solid #facc15;
-  background: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  color: #1e3a8a;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #17324d;
+  box-shadow: none;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.sess-topbar-select:hover {
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 .sess-topbar-select option {
@@ -3758,29 +3762,78 @@ body:not(.is-mobile-ui) .main-nav-tab {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
 }
 
+.topbar-flat-btn,
 .topbar-settings-pill {
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-  font-weight: 700 !important;
-  padding: 4px 10px !important;
-  border-radius: 999px !important;
-  font-size: 11.5px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid transparent !important;
+  font-weight: 600 !important;
+  padding: 0 9px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.15s ease;
+  box-shadow: none !important;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
+.topbar-flat-btn:hover,
 .topbar-settings-pill:hover {
-  background: rgba(255, 255, 255, 0.32) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
 }
 
 .topbar-settings-pill.is-active {
   background: #ffffff !important;
-  color: #1d4ed8 !important;
+  color: #0b4f8a !important;
   border-color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14) !important;
+}
+
+body:not(.is-mobile-ui) .topbar-center {
+  gap: 4px;
+}
+
+body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop {
+  height: 28px !important;
+  padding: 0 9px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .topbar-center #btnCloudQuickRefresh {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .topbar-center #btnGlobalQuickSearch:hover,
+body:not(.is-mobile-ui) .topbar-center #btnGlobalDownloads:hover,
+body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop:hover,
+body:not(.is-mobile-ui) .topbar-center #btnCloudQuickRefresh:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
 }
 
 .free-subnav-bar.is-collapsed .obs-audit-switcher {
@@ -8308,27 +8361,33 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
 /* ==================== COMPACT / MINIMALIST UI MODE ==================== */
 .ui-compact-toggle {
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-  font-weight: 700 !important;
-  padding: 4px 10px !important;
-  border-radius: 999px !important;
-  font-size: 11.5px !important;
+  height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid transparent !important;
+  font-weight: 600 !important;
+  padding: 0 9px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  box-shadow: none !important;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .ui-compact-toggle.is-active {
-  background: #10b981 !important;
-  border-color: #6ee7b7 !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+  box-shadow: none !important;
 }
 
 .ui-compact-toggle:hover {
-  filter: brightness(1.06);
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Ẩn mô tả phụ dài, giữ nguyên 100% nút bấm, ô nhập và dữ liệu bảng */

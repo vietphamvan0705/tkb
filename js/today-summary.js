@@ -3103,8 +3103,8 @@
             <button type="button" id="btnCloseQuickSub" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           <div style="padding:8px 10px 6px;background:#f0fdfa;border-bottom:1px solid #99f6e4;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button type="button" data-qs-scope="today" style="padding:6px 8px;border-radius:8px;border:1px solid ${scope === 'today' ? '#0f766e' : '#cbd5e1'};background:${scope === 'today' ? '#0d9488' : '#ffffff'};color:${scope === 'today' ? '#ffffff' : '#0f766e'};font-size:12px;font-weight:700;cursor:pointer;">Hôm nay (${todaySub.items.length})</button>
-            <button type="button" data-qs-scope="week" style="padding:6px 8px;border-radius:8px;border:1px solid ${scope === 'week' ? '#0f766e' : '#cbd5e1'};background:${scope === 'week' ? '#0d9488' : '#ffffff'};color:${scope === 'week' ? '#ffffff' : '#0f766e'};font-size:12px;font-weight:700;cursor:pointer;">Cả tuần (${weekPlan.length})</button>
+            <button type="button" data-qs-scope="today" style="height:34px;padding:0 8px;border-radius:8px;border:1px solid ${scope === 'today' ? '#0f766e' : '#cbd5e1'};background:${scope === 'today' ? '#0d9488' : '#ffffff'};color:${scope === 'today' ? '#ffffff' : '#0f766e'};font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">Hôm nay (${todaySub.items.length})</button>
+            <button type="button" data-qs-scope="week" style="height:34px;padding:0 8px;border-radius:8px;border:1px solid ${scope === 'week' ? '#0f766e' : '#cbd5e1'};background:${scope === 'week' ? '#0d9488' : '#ffffff'};color:${scope === 'week' ? '#ffffff' : '#0f766e'};font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">Cả tuần (${weekPlan.length})</button>
           </div>
           <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;">
             ${scope === 'today' && todaySub.absences.length ? `<div style="padding:6px 9px;border-radius:8px;background:#fff7ed;border:1px solid #fdba74;font-size:11.8px;color:#9a3412;"><strong>GV báo nghỉ hôm nay (${todaySub.absences.length}):</strong> ${escapeHtml(todaySub.absences.map((a) => `${a.teacher}${a.session ? ` (${a.session})` : ''}`).join(', '))}</div>` : ''}
@@ -3117,8 +3117,8 @@
               : `<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">${scope === 'today' ? 'Chưa có tiết dạy thay / đổi giờ nào trong hôm nay.' : 'Chưa có tiết dạy thay / đổi giờ nào trong tuần này.'}</div>`}
           </div>
           <div style="padding:8px 10px;background:#f8fafc;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button type="button" id="btnQsOpenSubLog" style="padding:7px 8px;border-radius:9px;border:1px solid #5eead4;background:#f0fdfa;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer;">Sổ Dạy thay Web</button>
-            <button type="button" id="btnQsGoFull" style="padding:7px 8px;border-radius:9px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">Mở tab Dạy thay ›</button>
+            <button type="button" id="btnQsOpenSubLog" style="height:36px;padding:0 8px;border-radius:9px;border:1px solid #5eead4;background:#f0fdfa;color:#0f766e;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">Sổ Dạy thay Web</button>
+            <button type="button" id="btnQsGoFull" style="height:36px;padding:0 8px;border-radius:9px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">Mở tab Dạy thay ›</button>
           </div>
         </div>
       `;
