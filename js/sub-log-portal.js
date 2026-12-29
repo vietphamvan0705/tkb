@@ -1864,14 +1864,15 @@
   }
 
   // ==================== FILTER & RENDER ====================
-  function getFilteredListEntries() {
+  function getFilteredListEntries(opts) {
+    const ignoreCat = !!(opts && opts.ignoreCat);
     const wkMon = st.viewWeekMon || mondayIso(todayIso());
     const wkSat = addDays(wkMon, 5);
     const q = stripVi(st.searchQuery);
     return (st.entries || []).filter((e) => {
       if (!e) return false;
       if (st.weekMode === 'week' && (e.date < wkMon || e.date > wkSat)) return false;
-      if (st.catFilter !== 'all' && e.category !== st.catFilter) return false;
+      if (!ignoreCat && st.catFilter !== 'all' && effCatOf(e) !== st.catFilter) return false;
       if (q) {
         const hay = stripVi(`${e.absentDisplay || e.absentTeacher} ${e.subDisplay || e.subTeacher} ${e.className} ${e.absentSubject} ${e.subSubject} ${e.note}`);
         if (!hay.includes(q)) return false;
@@ -1958,19 +1959,25 @@
   function renderTabList() {
     const wkMon = st.viewWeekMon || mondayIso(todayIso());
     const wkSat = addDays(wkMon, 5);
+    const thisMon = mondayIso(todayIso());
+    const isThisWeek = st.weekMode === 'week' && wkMon === thisMon;
+    const isNextWeek = st.weekMode === 'week' && wkMon === addDays(thisMon, 7);
+    const isPrevWeek = st.weekMode === 'week' && wkMon === addDays(thisMon, -7);
     const isLocked = !!(st.lockedWeeks && st.lockedWeeks[wkMon]);
+    const listAllCat = getFilteredListEntries({ ignoreCat: true });
+    const activeAllCat = listAllCat.filter((e) => e.status !== 'rejected');
     const list = getFilteredListEntries();
     const active = list.filter((e) => e.status !== 'rejected');
-    const cPaid = active.filter((e) => effCatOf(e) === 'paid_sub').length;
-    const cSwap = active.filter((e) => effCatOf(e) === 'swap_subject').length;
-    const cAbs = active.filter((e) => e.category === 'absent_only').length;
+    const cPaid = activeAllCat.filter((e) => effCatOf(e) === 'paid_sub').length;
+    const cSwap = activeAllCat.filter((e) => effCatOf(e) === 'swap_subject').length;
+    const cAbs = activeAllCat.filter((e) => effCatOf(e) === 'absent_only').length;
 
     const weekTitle = st.weekMode === 'all'
       ? 'Tất cả các tuần'
-      : `Tuần ${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}${isLocked ? ' 🔒' : ''}`;
+      : `${isThisWeek ? 'Tuần này' : (isNextWeek ? 'Tuần sau' : (isPrevWeek ? 'Tuần trước' : 'Tuần'))} (${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)})${isLocked ? ' 🔒' : ''}`;
     const uncovered = st.weekMode === 'week' ? computeUncoveredLeaveSlots(wkMon) : [];
-    const pendingApplyCnt = active.filter((e) => !e.appliedToTkb).length;
-    const appliedCnt = active.filter((e) => e.appliedToTkb).length;
+    const pendingApplyCnt = activeAllCat.filter((e) => !e.appliedToTkb).length;
+    const appliedCnt = activeAllCat.filter((e) => e.appliedToTkb).length;
 
     const uncoveredHtml = uncovered.length
       ? `<div class="sl-uncov-box">`
@@ -2222,55 +2229,65 @@
               + `</div></div></div></div>`;
           }).join('') + `</div>`);
 
-    const hasFilterActive = st.filterOpen || st.catFilter !== 'all' || Boolean(String(st.searchQuery || '').trim());
+    const hasSearchOpen = st.filterOpen || Boolean(String(st.searchQuery || '').trim());
+    const wkPrefix = isThisWeek ? 'Tuần này' : (isNextWeek ? 'Tuần sau' : (isPrevWeek ? 'Tuần trước' : 'Tuần'));
     const shortWkLabel = st.weekMode === 'all'
-      ? 'Tất cả tuần'
-      : `${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}`;
+      ? 'Tất cả các tuần'
+      : `${wkPrefix} • ${fmtDdMm(wkMon)} – ${fmtDdMm(wkSat)}`;
     const primarySyncBtn = pendingApplyCnt > 0
-      ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlApplyAllTkb" style="color:#1e40af;border-color:#93c5fd;background:#eff6ff;">Áp (${pendingApplyCnt})</button>`
+      ? `<button type="button" class="btn btn-sm sl-btn-sync" id="btnSlApplyAllTkb">⚡ Áp TKB (${pendingApplyCnt})</button>`
       : (appliedCnt > 0
-        ? `<button type="button" class="btn btn-sm btn-soft" id="btnSlPushJournal" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">Đẩy NK (${appliedCnt})</button>`
+        ? `<button type="button" class="btn btn-sm sl-btn-journal" id="btnSlPushJournal">Đẩy NK (${appliedCnt})</button>`
         : '');
+    const lockBtnHtml = st.weekMode === 'week'
+      ? `<button type="button" class="sl-lock-inline${isLocked ? ' is-locked' : ''}" id="btnSlToggleLock" title="${isLocked ? 'Mở khóa tuần này' : 'Khóa chốt tuần này'}">${isLocked ? '🔓 Mở khóa' : '🔒 Khóa tuần'}</button>`
+      : `<button type="button" class="sl-lock-inline" id="btnSlMultiLock" title="Khóa hoặc mở khóa nhiều tuần cùng lúc">🔒 Khóa nhiều</button>`;
+    const primaryActCnt = primarySyncBtn ? 3 : 2;
 
     return `
-      <div class="sl-pc-top-row">
-      <div class="sl-wk-strip">
-        <div class="sl-wk-step">
-          <button type="button" class="sl-step-btn" id="btnSlPrevWk" aria-label="Tuần trước">‹</button>
-          <button type="button" class="sl-wk-jump${st.weekMode === 'week' && wkMon !== mondayIso(todayIso()) ? ' is-other' : ''}" id="btnSlThisWk" title="Bấm để về Tuần này">${esc(shortWkLabel)}</button>
-          <button type="button" class="sl-step-btn" id="btnSlNextWk" aria-label="Tuần sau">›</button>
+      <div class="sl-focus-shell">
+        <div class="sl-focus-row1">
+          <div class="sl-wk-group${isThisWeek ? '' : ' has-back'}">
+            <div class="sl-wk-step${isThisWeek ? ' is-current' : ' is-other'}">
+              <button type="button" class="sl-step-btn" id="btnSlPrevWk" aria-label="Tuần trước">‹</button>
+              <button type="button" class="sl-wk-jump${isThisWeek ? '' : ' is-other'}" id="btnSlThisWk" title="Bấm để về Tuần này">${esc(shortWkLabel)}${st.weekMode === 'week' && isLocked ? ' 🔒' : ''}</button>
+              <button type="button" class="sl-step-btn" id="btnSlNextWk" aria-label="Tuần sau">›</button>
+            </div>
+            ${isThisWeek ? '' : `<button type="button" class="sl-back-wk-btn" id="btnSlBackThisWk" title="Quay về tuần hiện tại">Về tuần này</button>`}
+          </div>
+
+          <div class="sl-primary-acts sl-cols-${primaryActCnt}">
+            ${primarySyncBtn}
+            <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Thêm tiết</button>
+            ${lockBtnHtml}
+          </div>
         </div>
-        ${st.weekMode === 'week'
-          ? `<button type="button" class="sl-lock-inline${isLocked ? ' is-locked' : ''}" id="btnSlToggleLock" title="${isLocked ? 'Mở khóa tuần này' : 'Khóa tuần này'}">${isLocked ? 'Mở khóa' : 'Khóa'}</button>`
-          : `<button type="button" class="sl-lock-inline" id="btnSlMultiLock" title="Khóa hoặc mở khóa nhiều tuần cùng lúc">Khóa nhiều</button>`}
-        <button type="button" class="sl-pill-btn sl-all-tog${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tổng hợp</button>
-        <button type="button" class="sl-pill-btn sl-filt-tog${hasFilterActive ? ' active' : ''}" id="btnSlToggleFilter">Lọc</button>
-      </div>
 
-      <div class="sl-kpi-grid">
-        <div class="sl-kpi is-blue"><span>Tổng</span><strong>${active.length}</strong></div>
-        <div class="sl-kpi is-teal"><span>Cùng môn</span><strong>${cPaid}</strong></div>
-        <div class="sl-kpi is-violet"><span>Thay môn</span><strong>${cSwap}</strong></div>
-        <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
-      </div>
+        <div class="sl-focus-row2">
+          <div class="sl-cat-chips" role="group" aria-label="Lọc nhanh theo loại">
+            <button type="button" class="sl-chip is-blue${st.catFilter === 'all' ? ' active' : ''}" data-sl-cat="all"><span>Tất cả</span><strong>${activeAllCat.length}</strong></button>
+            <button type="button" class="sl-chip is-teal${st.catFilter === 'paid_sub' ? ' active' : ''}" data-sl-cat="paid_sub"><span>Cùng môn</span><strong>${cPaid}</strong></button>
+            <button type="button" class="sl-chip is-violet${st.catFilter === 'swap_subject' ? ' active' : ''}" data-sl-cat="swap_subject"><span>Thay môn</span><strong>${cSwap}</strong></button>
+            <button type="button" class="sl-chip is-rose${st.catFilter === 'absent_only' ? ' active' : ''}" data-sl-cat="absent_only"><span>Nghỉ dạy</span><strong>${cAbs}</strong></button>
+          </div>
 
-      <div class="sl-actions-bar sl-actions-compact${primarySyncBtn ? '' : ' is-three-btns'}">
-        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
-        ${primarySyncBtn}
-        <button type="button" class="sl-pill-btn sl-grp-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate">Theo ngày</button>
-        <button type="button" class="sl-pill-btn sl-grp-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs">Theo GV nghỉ</button>
-      </div>
-      </div>
+          <div class="sl-sub-tools">
+            <div class="sl-seg-grp" role="group" aria-label="Kiểu hiển thị">
+              <button type="button" class="sl-seg-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate">Theo ngày</button>
+              <button type="button" class="sl-seg-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs">Theo GV nghỉ</button>
+            </div>
+            <div class="sl-util-grp">
+              <button type="button" class="sl-util-btn${hasSearchOpen ? ' active' : ''}" id="btnSlToggleFilter">🔍 Tìm</button>
+              <button type="button" class="sl-util-btn${st.weekMode === 'all' ? ' active' : ''}" id="btnSlAllWk">Tất cả tuần</button>
+            </div>
+          </div>
+        </div>
 
-      ${hasFilterActive ? `<div class="sl-filter-row">
-        <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="Tìm GV, lớp, môn..." />
-        <select id="selSlCatFilter" class="sl-input">
-          <option value="all"${st.catFilter === 'all' ? ' selected' : ''}>Tất cả loại</option>
-          <option value="paid_sub"${st.catFilter === 'paid_sub' ? ' selected' : ''}>Cùng môn (tính giờ)</option>
-          <option value="swap_subject"${st.catFilter === 'swap_subject' ? ' selected' : ''}>Thay môn</option>
-          <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy</option>
-        </select>
-      </div>` : ''}
+        ${hasSearchOpen ? `<div class="sl-search-bar">
+          <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="Tìm nhanh tên GV, lớp, môn, ghi chú..." />
+          <button type="button" class="sl-search-clr" id="btnSlClearSearch" aria-label="Đóng tìm kiếm">✕</button>
+        </div>` : ''}
+      </div>
 
       ${uncoveredHtml}
       ${rowsHtml}
@@ -2279,9 +2296,11 @@
 
   function wireTabList(body) {
     const wkMon = st.viewWeekMon || mondayIso(todayIso());
+    const goThisWeek = () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = mondayIso(todayIso()); renderModalBody(); };
     body.querySelector('#btnSlPrevWk')?.addEventListener('click', () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = addDays(wkMon, -7); renderModalBody(); });
     body.querySelector('#btnSlNextWk')?.addEventListener('click', () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = addDays(wkMon, 7); renderModalBody(); });
-    body.querySelector('#btnSlThisWk')?.addEventListener('click', () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = mondayIso(todayIso()); renderModalBody(); });
+    body.querySelector('#btnSlThisWk')?.addEventListener('click', goThisWeek);
+    body.querySelector('#btnSlBackThisWk')?.addEventListener('click', goThisWeek);
     body.querySelector('#btnSlNextWkPill')?.addEventListener('click', () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = addDays(mondayIso(todayIso()), 7); renderModalBody(); });
     body.querySelector('#btnSlLastWk')?.addEventListener('click', () => { st.userPickedWeek = true; st.weekMode = 'week'; st.viewWeekMon = addDays(mondayIso(todayIso()), -7); renderModalBody(); });
     body.querySelector('#btnSlAllWk')?.addEventListener('click', () => {
@@ -2289,16 +2308,27 @@
       st.weekMode = st.weekMode === 'all' ? 'week' : 'all';
       renderModalBody();
     });
+    body.querySelectorAll('[data-sl-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const nextCat = b.dataset.slCat || 'all';
+        st.catFilter = (st.catFilter === nextCat && nextCat !== 'all') ? 'all' : nextCat;
+        renderModalBody();
+      });
+    });
     body.querySelector('#btnSlToggleFilter')?.addEventListener('click', () => {
       st.filterOpen = !st.filterOpen;
-      if (!st.filterOpen) { st.searchQuery = ''; st.catFilter = 'all'; }
+      if (!st.filterOpen) st.searchQuery = '';
       renderModalBody();
       if (st.filterOpen) {
         const inp = st.modalEl && st.modalEl.querySelector('#inpSlSearch');
         if (inp) inp.focus();
       }
     });
-    body.querySelector('#selSlCatFilter')?.addEventListener('change', (e) => { st.catFilter = e.target.value; renderModalBody(); });
+    body.querySelector('#btnSlClearSearch')?.addEventListener('click', () => {
+      st.searchQuery = '';
+      st.filterOpen = false;
+      renderModalBody();
+    });
     body.querySelector('#inpSlSearch')?.addEventListener('input', (e) => {
       st.searchQuery = e.target.value;
       const pos = e.target.selectionStart;
@@ -3365,30 +3395,98 @@
       .sl-wk-nav {
         display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; width: 100%;
       }
-      .sl-wk-strip {
-        display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; flex-wrap: nowrap;
+      .sl-focus-shell {
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px;
+        padding: 8px 10px; display: flex; flex-direction: column; gap: 7px;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
       }
+      .sl-focus-row1,
+      .sl-focus-row2 {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .sl-wk-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
       .sl-wk-step {
-        display: inline-flex; align-items: center; gap: 0; flex: 0 1 250px; min-width: 190px;
-        border: 1.5px solid #93c5fd; border-radius: 999px; background: #ffffff; overflow: hidden;
+        display: inline-flex; align-items: center; gap: 0; height: 34px;
+        border: 1.5px solid #2563eb; border-radius: 9px; background: #ffffff; overflow: hidden; box-sizing: border-box;
       }
+      .sl-wk-step.is-other { border-color: #0d9488; }
       .sl-step-btn {
-        width: 28px; height: 28px; border: none; background: #eff6ff; color: #1e40af;
-        font-size: 16px; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;
+        width: 32px; height: 100%; border: none; background: #eff6ff; color: #1e40af;
+        font-size: 17px; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center;
       }
+      .sl-wk-step.is-other .sl-step-btn { background: #f0fdfa; color: #0f766e; }
       .sl-step-btn:active { background: #dbeafe; }
       .sl-wk-jump {
-        flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 6px; border: none; background: #ffffff;
-        color: #1e3a8a; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        flex: 1 1 auto; min-width: 0; height: 100%; padding: 0 10px; border: none; background: #ffffff;
+        color: #1e3a8a; font-size: 12.6px; font-weight: 700; cursor: pointer; white-space: nowrap;
         overflow: hidden; text-overflow: ellipsis;
       }
       .sl-wk-jump.is-other { color: #0f766e; background: #f0fdfa; }
+      .sl-back-wk-btn {
+        height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid #93c5fd;
+        background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700;
+        cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+      }
+      .sl-primary-acts { display: flex; align-items: center; gap: 6px; }
+      .sl-primary-acts > button {
+        height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+        cursor: pointer; box-sizing: border-box;
+      }
+      .sl-btn-sync { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1d4ed8; }
+      .sl-btn-sync:hover { background: #dbeafe; }
+      .sl-btn-journal { background: #f0f9ff; border: 1.5px solid #38bdf8; color: #0369a1; }
       .sl-lock-inline {
-        flex-shrink: 0; height: 28px; padding: 0 8px; border-radius: 999px; border: 1px solid #94a3b8;
-        background: #ffffff; color: #334155; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        flex-shrink: 0; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid #cbd5e1;
+        background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
       }
       .sl-lock-inline.is-locked { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+      .sl-cat-chips { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+      .sl-chip {
+        height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid #cbd5e1;
+        background: #f8fafc; color: #334155; font-size: 11.8px; font-weight: 600; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+        transition: all 0.14s; box-sizing: border-box;
+      }
+      .sl-chip strong { font-size: 12.6px; font-weight: 700; }
+      .sl-chip.is-blue { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+      .sl-chip.is-teal { background: #f0fdfa; border-color: #99f6e4; color: #0f766e; }
+      .sl-chip.is-violet { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+      .sl-chip.is-rose { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+      .sl-chip.active { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
+      .sl-chip.is-blue.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+      .sl-chip.is-teal.active { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+      .sl-chip.is-violet.active { background: #6d28d9; border-color: #6d28d9; color: #ffffff; }
+      .sl-chip.is-rose.active { background: #be123c; border-color: #be123c; color: #ffffff; }
+      .sl-sub-tools { display: flex; align-items: center; gap: 6px; }
+      .sl-seg-grp {
+        display: inline-flex; padding: 2px; border-radius: 9px; background: #f1f5f9; border: 1px solid #cbd5e1; gap: 2px;
+      }
+      .sl-seg-btn {
+        height: 26px; padding: 0 10px; border-radius: 7px; border: none; background: transparent;
+        color: #475569; font-size: 11.6px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .sl-seg-btn.active { background: #ffffff; color: #1e40af; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+      .sl-util-grp { display: inline-flex; align-items: center; gap: 5px; }
+      .sl-util-btn {
+        height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #334155; font-size: 11.6px; font-weight: 700; cursor: pointer;
+        white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+      }
+      .sl-util-btn.active { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+      .sl-search-bar { display: flex; align-items: center; gap: 6px; width: 100%; }
+      .sl-search-bar .sl-input { flex: 1 1 auto; min-width: 0; height: 34px; }
+      .sl-search-clr {
+        width: 34px; height: 34px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc;
+        color: #475569; font-size: 14px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .sl-wk-strip {
+        display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; flex-wrap: nowrap;
+      }
       .sl-all-tog, .sl-filt-tog { flex: 0 0 auto; height: 28px; padding: 0 9px; font-size: 11px; }
       .sl-grp-btn { height: 28px; padding: 0 9px; font-size: 11.5px; }
       .sl-actions-compact { display: flex; flex-wrap: nowrap; gap: 5px; }
@@ -3620,6 +3718,33 @@
         }
       }
       @media (max-width: 768px) {
+        .sl-focus-shell { padding: 7px 8px; gap: 6px; }
+        .sl-focus-row1,
+        .sl-focus-row2 { flex-direction: column; align-items: stretch; gap: 6px; }
+        .sl-wk-group { display: grid; grid-template-columns: 1fr; gap: 6px; width: 100%; }
+        .sl-wk-group.has-back { grid-template-columns: minmax(0, 1fr) auto; }
+        .sl-wk-step { width: 100%; min-width: 0; height: 34px; }
+        .sl-wk-jump { font-size: 12.2px; padding: 0 6px; }
+        .sl-back-wk-btn { height: 34px; padding: 0 9px; font-size: 11.5px; }
+        .sl-primary-acts { display: grid; gap: 6px; width: 100%; }
+        .sl-primary-acts.sl-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sl-primary-acts.sl-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .sl-primary-acts > button {
+          width: 100%; min-width: 0; height: 34px; padding: 0 6px; font-size: 11.8px;
+          overflow: hidden; text-overflow: ellipsis;
+        }
+        .sl-cat-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; }
+        .sl-chip {
+          width: 100%; min-width: 0; height: 42px; padding: 3px 2px; border-radius: 9px;
+          flex-direction: column; gap: 1px;
+        }
+        .sl-chip span { font-size: 10.2px; line-height: 1.1; }
+        .sl-chip strong { font-size: 13.5px; line-height: 1.1; }
+        .sl-sub-tools { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+        .sl-seg-grp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; box-sizing: border-box; }
+        .sl-seg-btn { width: 100%; height: 30px; padding: 0 6px; font-size: 11.8px; }
+        .sl-util-grp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+        .sl-util-btn { width: 100%; height: 32px; padding: 0 6px; font-size: 11.8px; }
         .sl-pc-top-row { display: flex; flex-direction: column; gap: 6px; width: 100%; }
         .sl-wk-strip {
           display: grid;
@@ -3782,8 +3907,7 @@
       <div class="sl-panel" role="dialog" aria-modal="${isInline ? 'false' : 'true'}" aria-label="Dạy thay (GV báo) & Đổi giờ">
         <div class="sl-head">
           <div>
-            <strong>Dạy thay (GV báo) &amp; Đổi giờ</strong>
-            <span class="sl-head-sub">Đối chiếu • Duyệt áp TKB • Tổng hợp &amp; Excel</span>
+            <strong>Sổ Dạy thay &amp; Đổi giờ</strong>
           </div>
           <div class="sl-head-acts">
             <button type="button" class="sl-icon-btn" id="btnSlRefresh" title="Tải mới từ Google Drive">↻</button>
@@ -3791,7 +3915,7 @@
           </div>
         </div>
         <div class="sl-tabs">
-          <button type="button" class="sl-tab active" data-sl-tab="list">Theo tuần</button>
+          <button type="button" class="sl-tab active" data-sl-tab="list">Tuần này</button>
           <button type="button" class="sl-tab" data-sl-tab="summary">Tổng hợp GV</button>
           <button type="button" class="sl-tab" data-sl-tab="settings">Link &amp; TKB</button>
         </div>
