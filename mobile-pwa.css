@@ -5459,6 +5459,8 @@ body.mp-kb-open #pmvPresetWrap {
   #proctoringSection,
   #heroDropCard,
   #heroSessionsCard,
+  #auditStickyNavBar,
+  #auditStickyNavBar .free-subtab-btn[data-audit-subtab="audit"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="load"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="tools"] {
     display: none !important;

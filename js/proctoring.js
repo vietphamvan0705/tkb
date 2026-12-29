@@ -10268,6 +10268,15 @@
         renderLockModal();
       });
     }
+    if ($('btnProcOpenAddSlotModal')) {
+      $('btnProcOpenAddSlotModal').addEventListener('click', () => {
+        openProcPopup('procAddSlotModal');
+        setTimeout(() => {
+          const inp = $('procNewSubject');
+          if (inp) inp.focus();
+        }, 60);
+      });
+    }
     if ($('btnProcOpenFormsModal')) {
       $('btnProcOpenFormsModal').addEventListener('click', () => openProcPopup('procFormsModal'));
     }
