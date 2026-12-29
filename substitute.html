@@ -1790,7 +1790,10 @@
                 <span>Phương án đã chọn (<span id="plan-count">0</span>)</span>
                 <span id="plan-version-pill" class="badge badge-blue" style="font-size:11px;"></span>
               </div>
-              <button class="btn btn-outline btn-sm" id="btn-clear-plan">Xóa hết</button>
+              <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm hist-collapse-btn hidden" id="btn-toggle-plan-list" aria-expanded="false">Chi tiết ▾</button>
+                <button class="btn btn-outline btn-sm" id="btn-clear-plan">Xóa hết</button>
+              </div>
             </div>
             <div id="plan-list" style="font-size:13px; color:var(--text-muted);">Chưa chọn phương án nào.</div>
             <div id="plan-orig-export" class="hidden" style="margin-top:10px;">
@@ -5008,6 +5011,12 @@
       });
     }
 
+    let planListCollapsed = null;
+    function isPlanListCollapsedNow() {
+      if (planListCollapsed !== null) return planListCollapsed;
+      return (typeof window !== "undefined" && window.innerWidth <= 900 && selectedPlan.length > 3);
+    }
+
     function renderPlan() {
       $("plan-count").textContent = selectedPlan.length;
       const isOrig = activeVersionMode === "original";
@@ -5020,13 +5029,36 @@
       }
       if ($("btn-clear-plan")) $("btn-clear-plan").classList.toggle("hidden", isOrig || isComb || !selectedPlan.length);
       if ($("plan-orig-export")) $("plan-orig-export").classList.toggle("hidden", !isOrig);
+      const tglBtn = $("btn-toggle-plan-list");
       if (isOrig) {
+        if (tglBtn) tglBtn.classList.add("hidden");
         $("plan-list").innerHTML = `<span style="color:var(--text-muted);">Đang xem <strong>Bản gốc (Trước khi dạy thay)</strong>. Chọn một Đợt nhật ký hoặc bấm <strong>+ Tạo đợt mới</strong> ở thanh trên để xếp dạy thay.</span>`;
         $("plan-actions").classList.add("hidden");
         return;
       }
-      if (!selectedPlan.length) { $("plan-list").innerHTML = `<span style="color:var(--text-muted);">Chưa chọn phương án nào trong phiên bản này.</span>`; $("plan-actions").classList.add("hidden"); return; }
+      if (!selectedPlan.length) {
+        if (tglBtn) tglBtn.classList.add("hidden");
+        $("plan-list").innerHTML = `<span style="color:var(--text-muted);">Chưa chọn phương án nào trong phiên bản này.</span>`;
+        $("plan-actions").classList.add("hidden");
+        return;
+      }
       $("plan-actions").classList.remove("hidden");
+      const collapsed = isPlanListCollapsedNow();
+      if (tglBtn) {
+        tglBtn.classList.remove("hidden");
+        tglBtn.textContent = collapsed ? "Chi tiết ▾" : "Thu gọn ▴";
+        tglBtn.setAttribute("aria-expanded", String(!collapsed));
+        tglBtn.onclick = () => {
+          planListCollapsed = !isPlanListCollapsedNow();
+          renderPlan();
+        };
+      }
+      if (collapsed) {
+        $("plan-list").innerHTML = `<button type="button" id="btn-expand-plan-inline" style="width:100%; text-align:left; padding:7px 10px; border-radius:8px; border:1px dashed #93c5fd; background:#f8fbff; color:#1e40af; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>Đang thu gọn ${selectedPlan.length} phương án</span><span style="white-space:nowrap;">Xem chi tiết ▾</span></button>`;
+        const inl = $("btn-expand-plan-inline");
+        if (inl) inl.onclick = () => { planListCollapsed = false; renderPlan(); };
+        return;
+      }
       $("plan-list").innerHTML = selectedPlan.map((p,i)=>`<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border);"><span>${isComb && p.versionName ? `<span class="badge badge-purple" style="font-size:10.5px; margin-right:4px;">${p.versionName}</span>` : ""}${p.text}</span>${isComb ? "" : `<button onclick="rmPlan(${i})" title="Xóa và hoàn tác tiết này" style="border:none; background:none; color:var(--danger); cursor:pointer; font-weight:700;">×</button>`}</div>`).join("") + `<div style="font-size:11px; color:${isComb ? '#6d28d9' : 'var(--success)'}; margin-top:6px;">${isComb ? '🌐 Chế độ Tổng hợp CHUNG: Xuất Word / Excel / Ảnh / Zalo sẽ gộp toàn bộ các đợt.' : '💾 Tự động lưu vào phiên bản nhật ký này — tắt app mở lại vẫn còn'}</div>`;
     }
     window.SubReloadFromSync = () => {
