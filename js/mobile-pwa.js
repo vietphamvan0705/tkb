@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v233';
+  const WEB_UI_VERSION = 'v234';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -4841,8 +4841,15 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         pill.style.transform = 'translate(-50%, -150%)';
         pill.style.opacity = '0';
       }
+      function isTodayTabActive() {
+        if (document.body.classList.contains('mp-exam-tab-active')) return false;
+        const act = document.querySelector('.main-nav-tab.active');
+        const k = act ? (act.dataset.mainTab || 'data') : 'data';
+        return k === 'data';
+      }
       document.addEventListener('touchstart', (e) => {
         if (busy || global.innerWidth > 900 || !e.touches || e.touches.length !== 1) { pulling = false; return; }
+        if (!isTodayTabActive()) { pulling = false; return; }
         const tgt = e.target;
         if (tgt && tgt.closest && tgt.closest('input,textarea,select,[contenteditable="true"],.canvas-stage')) { pulling = false; return; }
         if (hasOpenPopup() || anyAncestorScrolled(tgt)) { pulling = false; return; }
