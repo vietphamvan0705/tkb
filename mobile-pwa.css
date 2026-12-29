@@ -4687,6 +4687,9 @@ body.mp-kb-open #pmvPresetWrap {
   #groupFreeCard > div:first-child > div:last-child {
     width: 100% !important;
   }
+  #groupFreeCard > .free-card-title > div:last-child {
+    width: 100% !important;
+  }
   #groupFreeCard #btnSuggestAllDeptMeetings {
     width: 100% !important;
     min-height: 40px !important;
@@ -5270,10 +5273,28 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #auditCard1 .free-card-title > div:nth-child(2) {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-items: stretch !important;
     gap: 6px !important;
     width: 100% !important;
+  }
+  #freeStickyFilterBar .free-card-title > div:first-child {
+    width: 100% !important;
+    gap: 6px !important;
+  }
+  #freeStickyFilterBar .free-card-title > div:first-child > label {
+    flex: 1 1 calc(50% - 4px) !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #freeStickyFilterBar #btnFreeNow {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    min-height: 36px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
   }
   #auditCard1 #btnDutyNow,
   #auditCard1 #btnDutyNextSlot,

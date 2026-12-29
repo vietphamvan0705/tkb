@@ -10347,17 +10347,75 @@
     if ($('inpProcFairSearch')) $('inpProcFairSearch').addEventListener('input', renderFairnessTable);
     if ($('selProcFairFilter')) $('selProcFairFilter').addEventListener('change', renderFairnessTable);
     if ($('btnProcNowSlot')) $('btnProcNowSlot').addEventListener('click', fillNowSlotInputs);
-    if ($('btnProcSortSlots')) {
-      $('btnProcSortSlots').addEventListener('click', () => {
-        if (!Array.isArray(pState.slots) || pState.slots.length < 2) {
-          if (global.showAppToast) global.showAppToast('Cần ít nhất 2 buổi thi để sắp xếp.');
-          return;
+    const applyProcSlotsSort = (mode) => {
+      if (!Array.isArray(pState.slots) || pState.slots.length < 2) {
+        if (global.showAppToast) global.showAppToast('Cần ít nhất 2 buổi thi để sắp xếp.');
+        return;
+      }
+      const sortMode = mode || 'chrono_asc';
+      const waves = Array.isArray(pState.examWaves) ? pState.examWaves : [];
+      const getWaveRank = (s) => {
+        if (!s) return 9999;
+        const idx = waves.findIndex((w) =>
+          (s.waveId && w.id === s.waveId) ||
+          (s.waveName && w.name && String(w.name).trim() === String(s.waveName).trim())
+        );
+        return idx >= 0 ? idx : 9999;
+      };
+      const getGradeRank = (s) => {
+        const lbl = String(getSlotGradeLabel(s) || s?.waveName || s?.subject || '');
+        if (/12/.test(lbl)) return 1;
+        if (/11/.test(lbl)) return 2;
+        if (/10/.test(lbl)) return 3;
+        return 9;
+      };
+      const wrapped = pState.slots.map((s, idx) => ({
+        s,
+        k: getSlotChronoSortKey(s, idx),
+        w: getWaveRank(s),
+        g: getGradeRank(s)
+      }));
+      wrapped.sort((a, b) => {
+        const cmpChronoAsc = () =>
+          (a.k.dateNum - b.k.dateNum) ||
+          (a.k.sessNum - b.k.sessNum) ||
+          (a.k.timeMins - b.k.timeMins) ||
+          (a.k.idx - b.k.idx);
+        if (sortMode === 'chrono_desc') {
+          return (b.k.dateNum - a.k.dateNum) ||
+            (b.k.sessNum - a.k.sessNum) ||
+            (b.k.timeMins - a.k.timeMins) ||
+            (a.k.idx - b.k.idx);
         }
-        pState.slots = sortExamSlotsChronologically(pState.slots);
-        saveState();
-        refresh();
-        if (global.showAppToast) global.showAppToast('✓ Đã sắp xếp các buổi thi theo thứ tự Ngày → Buổi (Sáng/Chiều) → Giờ!');
+        if (sortMode === 'wave') {
+          return (a.w - b.w) || cmpChronoAsc();
+        }
+        if (sortMode === 'grade') {
+          return (a.g - b.g) || cmpChronoAsc();
+        }
+        return cmpChronoAsc();
       });
+      pState.slots = wrapped.map((x) => x.s);
+      saveState();
+      refresh();
+      const msgMap = {
+        chrono_asc: '✓ Đã sắp xếp các buổi thi theo Thời gian: Sớm → Muộn!',
+        chrono_desc: '✓ Đã sắp xếp các buổi thi theo Thời gian: Mới nhất lên đầu!',
+        wave: '✓ Đã gom & sắp xếp các buổi thi theo Đợt thi!',
+        grade: '✓ Đã gom & sắp xếp các buổi thi theo Khối (12 → 11 → 10)!'
+      };
+      if (global.showAppToast) global.showAppToast(msgMap[sortMode] || msgMap.chrono_asc);
+    };
+    const sortMenuEl = $('procSortSlotsMenu');
+    if (sortMenuEl) {
+      sortMenuEl.querySelectorAll('[data-proc-sort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyProcSlotsSort(btn.dataset.procSort);
+          sortMenuEl.removeAttribute('open');
+        });
+      });
+    } else if ($('btnProcSortSlots')) {
+      $('btnProcSortSlots').addEventListener('click', () => applyProcSlotsSort('chrono_asc'));
     }
     if ($('btnProcAutoWorkTimes')) $('btnProcAutoWorkTimes').addEventListener('click', autoCalcAllWorkTimes);
     ['procWorkPreMins', 'procWorkPostMins'].forEach((id) => {
