@@ -2994,9 +2994,13 @@
         if (list.length) {
           const e0 = list[0];
           const subj = String(e0.subject || '').trim();
-          const rawTea = String(e0.teacher || '').trim();
-          const teaInfo = ctx ? resolveTeacherEntry(ctx, rawTea) : { code: rawTea, displayName: rawTea };
-          const teaShort = teaInfo.code || compactShortTeacher(teaInfo.displayName, ctx);
+          const rawTeaArr = Array.isArray(e0.teachers) && e0.teachers.length
+            ? e0.teachers
+            : (e0.teacher ? [e0.teacher] : []);
+          const teaShort = rawTeaArr.map((rt) => {
+            const info = ctx ? resolveTeacherEntry(ctx, String(rt || '').trim()) : { code: rt, displayName: rt };
+            return info.code || compactShortTeacher(info.displayName, ctx);
+          }).filter(Boolean).join(', ');
           const changed = list.some((x) => !!(x && (x.changeTag || x.isSub || x.isAdded || x.isSwapped)));
           activeItems.push({ cls: clsLabel, subj, tea: teaShort, changed });
         } else {
@@ -3019,12 +3023,15 @@
             <button type="button" id="btnCloseQuickDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           <div style="padding:8px 10px 6px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px;">
-            ${ns ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" id="btnQdSlotNow" style="padding:6px 8px;border-radius:8px;border:1px solid ${isAtNow ? '#1d4ed8' : '#cbd5e1'};background:${isAtNow ? '#2563eb' : '#ffffff'};color:${isAtNow ? '#ffffff' : '#1e3a8a'};font-size:12px;font-weight:700;cursor:pointer;">🕒 Tiết này (${defaultSess === 1 ? 'C' : 'S'} T${(defaultPer >= 0 ? defaultPer : 0) + 1})</button>
-              <button type="button" id="btnQdSlotNext" style="padding:6px 8px;border-radius:8px;border:1px solid ${isAtNext ? '#047857' : '#cbd5e1'};background:${isAtNext ? '#059669' : '#ffffff'};color:${isAtNext ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum})</button>
-            </div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" data-qd-sess="0" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 0 ? '#1d4ed8' : '#cbd5e1'};background:${curSess === 0 ? '#2563eb' : '#ffffff'};color:${curSess === 0 ? '#ffffff' : '#1e3a8a'};font-size:12px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
+              <button type="button" data-qd-sess="1" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 1 ? '#b45309' : '#cbd5e1'};background:${curSess === 1 ? '#d97706' : '#ffffff'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;">
+              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qd-per="${pIdx}" style="height:30px;padding:0 2px;border-radius:7px;border:1px solid ${curPer === pIdx ? '#1d4ed8' : '#cbd5e1'};background:${curPer === pIdx ? '#1e40af' : '#ffffff'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
+            </div>
             <div style="display:grid;grid-template-columns:repeat(${grades.length},minmax(0,1fr));gap:5px;">
-              ${grades.map((g) => `<button type="button" data-qd-grade="${g}" style="padding:5px 4px;border-radius:8px;border:1px solid ${curGrade === g ? '#2563eb' : '#cbd5e1'};background:${curGrade === g ? '#eff6ff' : '#ffffff'};color:${curGrade === g ? '#1d4ed8' : '#475569'};font-size:11.5px;font-weight:700;cursor:pointer;">${g === 'ALL' ? 'Tất cả' : 'K' + g}</button>`).join('')}
+              ${grades.map((g) => `<button type="button" data-qd-grade="${g}" style="height:30px;padding:0 4px;border-radius:8px;border:1px solid ${curGrade === g ? '#2563eb' : '#cbd5e1'};background:${curGrade === g ? '#eff6ff' : '#ffffff'};color:${curGrade === g ? '#1d4ed8' : '#475569'};font-size:11.5px;font-weight:700;cursor:pointer;">${g === 'ALL' ? 'Tất cả' : 'K' + g}</button>`).join('')}
             </div>
           </div>
           <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;">
@@ -3052,12 +3059,11 @@
 
       backdrop.querySelector('#btnCloseQuickDuty')?.addEventListener('click', closeModal);
       backdrop.querySelector('#btnQdCloseFoot')?.addEventListener('click', closeModal);
-      backdrop.querySelector('#btnQdSlotNow')?.addEventListener('click', () => {
-        curCol = defaultCol; curSess = defaultSess; curPer = defaultPer >= 0 ? defaultPer : 0; renderBody();
+      backdrop.querySelectorAll('[data-qd-sess]').forEach((b) => {
+        b.addEventListener('click', () => { curSess = Number(b.dataset.qdSess) === 1 ? 1 : 0; renderBody(); });
       });
-      backdrop.querySelector('#btnQdSlotNext')?.addEventListener('click', () => {
-        if (!ns) return;
-        curCol = ns.colIdx; curSess = ns.sessIdx; curPer = ns.periodIdx; renderBody();
+      backdrop.querySelectorAll('[data-qd-per]').forEach((b) => {
+        b.addEventListener('click', () => { curPer = Math.max(0, Math.min(4, Number(b.dataset.qdPer) || 0)); renderBody(); });
       });
       backdrop.querySelectorAll('[data-qd-grade]').forEach((b) => {
         b.addEventListener('click', () => { curGrade = b.dataset.qdGrade || 'ALL'; renderBody(); });
@@ -3352,10 +3358,13 @@
             <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           <div style="padding:8px 10px 6px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;display:flex;flex-direction:column;gap:6px;">
-            ${ns ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" id="btnQfNow" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${isAtNow ? '#047857' : '#cbd5e1'};background:${isAtNow ? '#059669' : '#ffffff'};color:${isAtNow ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">🕒 Tiết này (${defaultSess === 1 ? 'C' : 'S'} T${defaultPer + 1})</button>
-              <button type="button" id="btnQfNext" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${isAtNext ? '#1d4ed8' : '#cbd5e1'};background:${isAtNext ? '#2563eb' : '#ffffff'};color:${isAtNext ? '#ffffff' : '#1e3a8a'};font-size:12px;font-weight:700;cursor:pointer;">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum})</button>
-            </div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" data-qf-sess="0" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 0 ? '#047857' : '#cbd5e1'};background:${curSess === 0 ? '#059669' : '#ffffff'};color:${curSess === 0 ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
+              <button type="button" data-qf-sess="1" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 1 ? '#b45309' : '#cbd5e1'};background:${curSess === 1 ? '#d97706' : '#ffffff'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;">
+              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qf-per="${pIdx}" style="height:30px;padding:0 2px;border-radius:7px;border:1px solid ${curPer === pIdx ? '#047857' : '#cbd5e1'};background:${curPer === pIdx ? '#047857' : '#ffffff'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
+            </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <button type="button" id="btnQfCampus" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${onlyOnCampus ? '#047857' : '#cbd5e1'};background:${onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
               <button type="button" id="btnQfAll" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${!onlyOnCampus ? '#047857' : '#cbd5e1'};background:${!onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${!onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
@@ -3387,12 +3396,11 @@
 
       backdrop.querySelector('#btnCloseQuickFree')?.addEventListener('click', closeModal);
       backdrop.querySelector('#btnQfCloseFoot')?.addEventListener('click', closeModal);
-      backdrop.querySelector('#btnQfNow')?.addEventListener('click', () => {
-        curCol = defaultCol; curSess = defaultSess; curPer = defaultPer; renderBody();
+      backdrop.querySelectorAll('[data-qf-sess]').forEach((b) => {
+        b.addEventListener('click', () => { curSess = Number(b.dataset.qfSess) === 1 ? 1 : 0; renderBody(); });
       });
-      backdrop.querySelector('#btnQfNext')?.addEventListener('click', () => {
-        if (!ns) return;
-        curCol = ns.colIdx; curSess = ns.sessIdx; curPer = ns.periodIdx; renderBody();
+      backdrop.querySelectorAll('[data-qf-per]').forEach((b) => {
+        b.addEventListener('click', () => { curPer = Math.max(0, Math.min(4, Number(b.dataset.qfPer) || 0)); renderBody(); });
       });
       backdrop.querySelector('#btnQfCampus')?.addEventListener('click', () => { onlyOnCampus = true; renderBody(); });
       backdrop.querySelector('#btnQfAll')?.addEventListener('click', () => { onlyOnCampus = false; renderBody(); });
