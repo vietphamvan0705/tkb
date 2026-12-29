@@ -4649,8 +4649,16 @@
       const s = stripVi(txt);
       if (!s) return false;
       if (dayLabelNorm && s.includes(dayLabelNorm)) return true;
-      if (dayNum && (s.includes(`thu ${dayNum}`) || new RegExp(`\\bt${dayNum}\\b`).test(s))) return true;
+      if (dayNum && s.includes(`thu ${dayNum}`)) return true;
       if (s.includes(shortDate)) return true;
+      if (dayNum) {
+        // Loại bỏ ký hiệu Tiết (T1..T5 đứng sau Sáng/Chiều) và tránh nhận nhầm khi văn bản đã ghi rõ thứ khác
+        const hasExplicitOtherDay = /\bthu\s+(?:hai|ba|tu|nam|sau|bay|[2-7])\b/.test(s);
+        if (!hasExplicitOtherDay) {
+          const cleaned = s.replace(/\b(?:sang|chieu)\s*[-–,:]?\s*t[1-5]\b/g, '');
+          if (new RegExp(`\\bt${dayNum}\\b`).test(cleaned)) return true;
+        }
+      }
       return false;
     };
 
@@ -4780,12 +4788,14 @@
             sessHint = side.session || sessHint;
             perHint = side.period || perHint;
           }
-        } else if (matchDayVal(m.day || a.day)) {
-          hit = true;
-          kind = (a.type === 'add' || m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù')
-            ? 'Học bù'
-            : (m.kind === 'Đổi môn' || a.isSubjectChange ? 'Đổi môn' : 'Dạy thay');
-          text = rawText || `${m.session || a.session || ''} T${m.period || a.period || ''} Lớp ${m.className || a.className || ''}: ${m.toTeacher || a.toTeacher || ''}`.trim();
+        } else if (m.day || a.day) {
+          if (matchDayVal(m.day || a.day)) {
+            hit = true;
+            kind = (a.type === 'add' || m.kind === 'Học bù / Dạy bù' || m.kind === 'Dạy bù')
+              ? 'Học bù'
+              : (m.kind === 'Đổi môn' || a.isSubjectChange ? 'Đổi môn' : 'Dạy thay');
+            text = rawText || `${m.session || a.session || ''} T${m.period || a.period || ''} Lớp ${m.className || a.className || ''}: ${m.toTeacher || a.toTeacher || ''}`.trim();
+          }
         } else if (rawText && textMentionsDay(rawText)) {
           hit = true;
           const low = stripVi(rawText);
