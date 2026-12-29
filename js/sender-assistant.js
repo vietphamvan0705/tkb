@@ -506,7 +506,12 @@ function escapeHtml(str) {
       ? 'Tự nhấn Enter gửi luôn (Đang BẬT = Sẽ tự động gửi ngay sau khi dán ảnh!)'
       : 'Tự nhấn Enter gửi luôn (Đang TẮT = An toàn: chỉ mở khung chat & dán sẵn ảnh để bạn kiểm tra)';
     if (dom.lblZaloAutoSendText) dom.lblZaloAutoSendText.textContent = txt;
-    if (dom.lblZaloAutoSendQuickText) dom.lblZaloAutoSendQuickText.textContent = txt;
+    if (dom.lblZaloAutoSendQuickText) {
+      dom.lblZaloAutoSendQuickText.textContent = flag
+        ? 'Tự nhấn Enter gửi (Đang BẬT)'
+        : 'Tự nhấn Enter gửi (Đang TẮT · An toàn)';
+    }
+    if (dom.gzAutoSendQuickWrap) dom.gzAutoSendQuickWrap.title = txt;
   }
 
   function updateZaloConfigSummary() {

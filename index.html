@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=845" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=845" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=845" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=845" />
-  <link rel="stylesheet" href="styles.css?v=845" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=845" />
+  <link rel="manifest" href="manifest.json?v=847" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=847" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=847" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=847" />
+  <link rel="stylesheet" href="styles.css?v=847" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=847" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=845" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=847" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.845 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag" title="3K PNG • ZALO PC &amp; EMAIL">v1.0.847</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -199,37 +199,37 @@
       </div>
       <div class="reports-cards-grid">
         <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
-          <div style="padding: 12px 16px; background: linear-gradient(90deg,#0f766e,#14b8a6); color: #fff; font-weight: 700; font-size: 14.5px;">📰 Bản tin điều hành ngày</div>
+          <div style="padding: 11px 16px; background: linear-gradient(90deg,#14b8a6,#2dd4bf); color: #ffffff; font-weight: 700; font-size: 14.5px;">📰 Bản tin điều hành ngày</div>
           <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
             <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Xem nhanh lịch dạy thay, báo nghỉ Web, coi thi &amp; trực ban hôm nay / ngày mai. Hỗ trợ xuất <strong>Ảnh Zalo</strong> và <strong>Word A4</strong>.</p>
-            <button type="button" class="btn btn-sm btn-primary" id="btnTopDailyBulletin" style="margin-top: auto; background: #0f766e; border-color: #0f766e; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📰 Mở Bản tin ngày</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnTopDailyBulletin" style="margin-top: auto; background: #0d9488; border-color: #0d9488; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📰 Mở Bản tin ngày</button>
           </div>
         </div>
 
         <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
-          <div style="padding: 12px 16px; background: linear-gradient(90deg,#1e40af,#3b82f6); color: #fff; font-weight: 700; font-size: 14.5px;">📊 Tổng hợp tháng / học kỳ</div>
+          <div style="padding: 11px 16px; background: linear-gradient(90deg,#3b82f6,#60a5fa); color: #ffffff; font-weight: 700; font-size: 14.5px;">📊 Tổng hợp tháng / học kỳ</div>
           <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
             <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Bảng tổng hợp toàn bộ <strong>Báo nghỉ, Dạy thay, Coi thi, Dự giờ</strong> theo tháng hoặc học kỳ — xuất <strong>Excel 5 sheet</strong> chuẩn báo cáo.</p>
-            <button type="button" class="btn btn-sm btn-primary" id="btnTopMonthlyReport" onclick="window.MonthlyReport && window.MonthlyReport.openModal()" style="margin-top: auto; background: #1e40af; border-color: #1e40af; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📊 Mở Tổng hợp tháng / HK</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnTopMonthlyReport" onclick="window.MonthlyReport && window.MonthlyReport.openModal()" style="margin-top: auto; background: #2563eb; border-color: #2563eb; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📊 Mở Tổng hợp tháng / HK</button>
           </div>
         </div>
 
         <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
-          <div style="padding: 12px 16px; background: linear-gradient(90deg,#6d28d9,#8b5cf6); color: #fff; font-weight: 700; font-size: 14.5px;">📌 Sổ ghi chú &amp; nhắc việc</div>
+          <div style="padding: 11px 16px; background: linear-gradient(90deg,#8b5cf6,#a78bfa); color: #ffffff; font-weight: 700; font-size: 14.5px;">📌 Sổ ghi chú &amp; nhắc việc</div>
           <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
             <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Lưu nhanh ghi chú công việc giáo vụ, nhắc lịch họp, hạn nộp báo cáo theo từng tuần làm việc.</p>
-            <button type="button" class="btn btn-sm btn-primary" id="btnQuickNotes" style="margin-top: auto; background: #6d28d9; border-color: #6d28d9; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📌 Mở Sổ ghi chú tuần</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnQuickNotes" style="margin-top: auto; background: #7c3aed; border-color: #7c3aed; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📌 Mở Sổ ghi chú tuần</button>
           </div>
         </div>
 
         <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
-          <div style="padding: 12px 16px; background: linear-gradient(90deg,#b91c1c,#ef4444); color: #fff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div style="padding: 11px 16px; background: linear-gradient(90deg,#ef4444,#f87171); color: #ffffff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <span>📝 Đơn báo nghỉ (Web)</span>
-            <span id="reportsCardLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,0.25); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1;">0</span>
+            <span id="reportsCardLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,0.28); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1;">0</span>
           </div>
           <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
             <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Xem, duyệt &amp; quản lý đơn báo nghỉ giáo viên gửi qua Web cho tuần tới và các ngày sắp tới (tự đồng bộ cảnh báo sang TKB, Dạy thay &amp; Coi thi).</p>
-            <button type="button" class="btn btn-sm btn-primary" id="btnReportsOpenLeave" onclick="window.LeavePlanner && window.LeavePlanner.openModal()" style="margin-top: auto; background: #b91c1c; border-color: #b91c1c; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📝 Mở Đơn báo nghỉ (Web)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnReportsOpenLeave" onclick="window.LeavePlanner && window.LeavePlanner.openModal()" style="margin-top: auto; background: #dc2626; border-color: #dc2626; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📝 Mở Đơn báo nghỉ (Web)</button>
           </div>
         </div>
       </div>
@@ -238,7 +238,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=845" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=847" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -246,7 +246,7 @@
       <!-- Thanh chuyển 3 phân hệ con của tab Dự giờ & Trống tiết (CỐ ĐỊNH TRÊN CÙNG) -->
       <div id="freeSubNavBar" class="free-subnav-bar">
         <div class="free-subnav-title">
-          <span class="free-subnav-title-txt">🔍 Dự giờ &amp; Trực ban</span>
+          <span class="free-subnav-title-txt">CHỌN MỤC</span>
           <button type="button" class="free-subnav-collapse-btn" title="Thu gọn / Mở rộng thanh điều hướng">◀</button>
         </div>
         <div class="obs-audit-switcher" role="tablist" aria-label="Chuyển giữa Dự giờ và Trực ban">
@@ -257,7 +257,7 @@
           <button type="button" class="free-subtab-btn active" data-free-subtab="obs" role="tab" aria-selected="true" title="1. Dự giờ &amp; Nhật ký"><span class="free-subtab-ico">🎯</span><span class="free-subtab-label">Dự giờ</span><span id="obsSubtabCountBadge" class="free-subtab-badge">0</span></button>
           <button type="button" class="free-subtab-btn" data-free-subtab="group" role="tab" aria-selected="false" title="2. Họp Tổ &amp; Tiết trống"><span class="free-subtab-ico">👥</span><span class="free-subtab-label">Họp tổ</span></button>
           <button type="button" class="free-subtab-btn" data-free-subtab="free" role="tab" aria-selected="false" title="3. Giáo viên trống tiết"><span class="free-subtab-ico">🔍</span><span class="free-subtab-label">Tiết trống</span></button>
-          <button type="button" class="free-subtab-btn free-subtab-all" data-free-subtab="all" role="tab" aria-selected="false" title="Hiển thị cả 3 khối theo chiều dọc để đối chiếu"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
+          <button type="button" class="free-subtab-btn free-subtab-all" data-free-subtab="all" role="tab" aria-selected="false" title="Hiển thị cả 3 khối theo chiều dọc để đối chiếu" style="display: none !important;"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
         </div>
         <div id="freeSidebarKpis" class="sidebar-kpi-box" style="display:none;"></div>
       </div>
@@ -551,7 +551,7 @@
       <!-- TẦNG 1: Thanh Sub-tab cố định trên cùng -->
       <div id="auditStickyNavBar" class="free-subnav-bar">
         <div class="free-subnav-title">
-          <span class="free-subnav-title-txt">🔍 Dự giờ &amp; Trực ban</span>
+          <span class="free-subnav-title-txt">CHỌN MỤC</span>
           <button type="button" class="free-subnav-collapse-btn" title="Thu gọn / Mở rộng thanh điều hướng">◀</button>
         </div>
         <div class="obs-audit-switcher" role="tablist" aria-label="Chuyển giữa Dự giờ và Trực ban">
@@ -565,7 +565,7 @@
           <button type="button" class="free-subtab-btn" data-audit-subtab="balance" role="tab" aria-selected="false" title="4. Bù trừ dạy thay &amp; Phân bố tải theo Thứ"><span class="free-subtab-ico">📈</span><span class="free-subtab-label">Phân tích tải</span></button>
           <button type="button" class="free-subtab-btn" data-audit-subtab="tools" role="tab" aria-selected="false" title="5. Tra cứu Phòng học trống"><span class="free-subtab-ico">🏫</span><span class="free-subtab-label">Phòng học</span></button>
           <button type="button" class="free-subtab-btn" data-audit-subtab="swap" role="tab" aria-selected="false" title="6. Tìm phương án Đổi tiết chéo 1-1"><span class="free-subtab-ico">🔀</span><span class="free-subtab-label">Đổi tiết 1–1</span></button>
-          <button type="button" class="free-subtab-btn free-subtab-all" data-audit-subtab="all" role="tab" aria-selected="false" title="Hiển thị tất cả các khối theo chiều dọc"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
+          <button type="button" class="free-subtab-btn free-subtab-all" data-audit-subtab="all" role="tab" aria-selected="false" title="Hiển thị tất cả các khối theo chiều dọc" style="display: none !important;"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
         </div>
         <div id="auditSidebarKpis" class="sidebar-kpi-box" style="display:none;"></div>
       </div>
@@ -797,7 +797,7 @@
           <button type="button" class="free-subtab-btn proc-subtab-btn" data-proc-subtab="teachers" title="2. Giáo viên &amp; Định mức"><span class="free-subtab-ico">👥</span><span class="free-subtab-label">Giáo viên</span></button>
           <button type="button" class="free-subtab-btn proc-subtab-btn" data-proc-subtab="assign" title="3. Phân công Phòng thi"><span class="free-subtab-ico">🎲</span><span class="free-subtab-label">Phòng thi</span></button>
           <button type="button" class="free-subtab-btn proc-subtab-btn" data-proc-subtab="stats" title="4. Xuất, Gửi &amp; Thống kê"><span class="free-subtab-ico">📤</span><span class="free-subtab-label">Xuất &amp; TK</span></button>
-          <button type="button" class="free-subtab-btn free-subtab-all proc-subtab-btn proc-subtab-all" data-proc-subtab="all" title="Hiển thị toàn bộ các bước trên cùng 1 trang cuộn"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
+          <button type="button" class="free-subtab-btn free-subtab-all proc-subtab-btn proc-subtab-all" data-proc-subtab="all" title="Hiển thị toàn bộ các bước trên cùng 1 trang cuộn" style="display: none !important;"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
         </div>
         <div id="procStickyMetricsBar" class="sidebar-kpi-box proc-side-kpi-wrap"></div>
         <div class="proc-side-presets-wrap" style="display:none !important;">
@@ -2125,9 +2125,9 @@
             </div>
 
             <div class="gz-right-col">
-              <label id="gzAutoSendQuickWrap" class="gz-autosend-box" style="margin: 0; padding: 7px 12px; font-size: 12.5px;">
+              <label id="gzAutoSendQuickWrap" class="gz-autosend-box" style="margin: 0; padding: 5px 10px; font-size: 12px;" title="Tự nhấn Enter gửi luôn (Đang TẮT = An toàn: chỉ mở khung chat &amp; dán sẵn ảnh để bạn kiểm tra)">
                 <input type="checkbox" id="chkZaloAutoSendQuick" />
-                <span id="lblZaloAutoSendQuickText">Tự nhấn Enter gửi luôn (Đang TẮT = An toàn: chỉ mở khung chat &amp; dán sẵn ảnh để bạn kiểm tra)</span>
+                <span id="lblZaloAutoSendQuickText">Tự nhấn Enter gửi (Đang TẮT · An toàn)</span>
               </label>
 
               <div class="gz-preview-card" style="flex: 1; min-height: 0;">
@@ -3143,27 +3143,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=845"></script>
-  <script src="js/sample-fet.js?v=845"></script>
-  <script src="js/canvas-renderer.js?v=845"></script>
-  <script src="js/zip-exporter.js?v=845"></script>
-  <script src="js/docx-helper.js?v=845"></script>
-  <script src="js/xlsx-helper.js?v=845"></script>
-  <script src="js/excel-tkb-importer.js?v=845"></script>
-  <script src="js/session-store.js?v=845"></script>
-  <script src="js/sender-assistant.js?v=845"></script>
-  <script src="js/tkb-bridge.js?v=845"></script>
-  <script src="js/to-chuyen-mon.js?v=845"></script>
-  <script src="js/proctoring.js?v=845"></script>
-  <script src="js/tkb-editor-fet.js?v=845"></script>
-  <script src="js/cloud-sync.js?v=845"></script>
-  <script src="js/monthly-report.js?v=845"></script>
-  <script src="js/sub-log-portal.js?v=845"></script>
-  <script src="js/today-summary.js?v=845"></script>
-  <script src="js/two-way-sync.js?v=845"></script>
-  <script src="js/proc-mobile-view.js?v=845"></script>
-  <script src="js/mobile-pwa.js?v=845"></script>
-  <script src="js/app.js?v=845"></script>
+  <script src="js/fet-parser.js?v=847"></script>
+  <script src="js/sample-fet.js?v=847"></script>
+  <script src="js/canvas-renderer.js?v=847"></script>
+  <script src="js/zip-exporter.js?v=847"></script>
+  <script src="js/docx-helper.js?v=847"></script>
+  <script src="js/xlsx-helper.js?v=847"></script>
+  <script src="js/excel-tkb-importer.js?v=847"></script>
+  <script src="js/session-store.js?v=847"></script>
+  <script src="js/sender-assistant.js?v=847"></script>
+  <script src="js/tkb-bridge.js?v=847"></script>
+  <script src="js/to-chuyen-mon.js?v=847"></script>
+  <script src="js/proctoring.js?v=847"></script>
+  <script src="js/tkb-editor-fet.js?v=847"></script>
+  <script src="js/cloud-sync.js?v=847"></script>
+  <script src="js/monthly-report.js?v=847"></script>
+  <script src="js/sub-log-portal.js?v=847"></script>
+  <script src="js/today-summary.js?v=847"></script>
+  <script src="js/two-way-sync.js?v=847"></script>
+  <script src="js/proc-mobile-view.js?v=847"></script>
+  <script src="js/mobile-pwa.js?v=847"></script>
+  <script src="js/app.js?v=847"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

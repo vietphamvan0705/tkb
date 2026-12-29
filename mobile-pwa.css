@@ -5503,6 +5503,8 @@ body.mp-kb-open #pmvPresetWrap {
   #heroDropCard,
   #heroSessionsCard,
   #auditStickyNavBar,
+  #freeSubNavBar .free-subnav-title,
+  #freeSubNavBar .obs-audit-switcher,
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="audit"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="load"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="balance"],

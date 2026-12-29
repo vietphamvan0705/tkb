@@ -13729,7 +13729,7 @@
         close();
         document.querySelector('.main-nav-tab[data-main-tab="audit"]')?.click();
         setTimeout(() => {
-          document.querySelector('[data-audit-subtab="rooms"]')?.click();
+          document.querySelector('[data-audit-subtab="tools"]')?.click();
         }, 60);
       });
       document.getElementById('btnWebLeaveGoSub')?.addEventListener('click', () => {

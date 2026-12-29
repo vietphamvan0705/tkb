@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v234';
+  const WEB_UI_VERSION = 'v235';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -4904,6 +4904,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     })();
 
     // Khôi phục đúng tab đang xem sau khi kéo xuống làm mới / bấm F5 trên điện thoại
+    // Chờ đến khi app nạp xong phiên TKB trong máy mới chuyển tab (tránh bật nhầm popup "Mở / Nạp nhanh TKB")
     (function restoreTabAfterReload() {
       if (global.innerWidth > 900) return;
       let savedTab = '';
@@ -4912,6 +4913,10 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         if (savedTab) sessionStorage.removeItem(RESTORE_TAB_KEY);
       } catch (_) {}
       if (!savedTab || savedTab === 'data' || savedTab === 'today') return;
+      const isTkbLoaded = () => {
+        const fText = document.getElementById('fileStatusText')?.textContent || '';
+        return !!(fText && /Lớp|GV/i.test(fText) && !/chưa nạp/i.test(fText));
+      };
       const applyRestore = () => {
         if (savedTab === 'exam') {
           if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
@@ -4921,14 +4926,16 @@ ${slotArr.map((s) => `    <Not_Available_Time>
           switchMainTab(savedTab);
         }
       };
-      setTimeout(applyRestore, 160);
-      setTimeout(() => {
-        const curExam = document.body.classList.contains('mp-exam-tab-active');
-        const curTab = document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data';
-        if ((savedTab === 'exam' && !curExam) || (savedTab !== 'exam' && curTab !== savedTab)) {
-          applyRestore();
+      let tries = 0;
+      const waitTimer = setInterval(() => {
+        tries++;
+        if (isTkbLoaded()) {
+          clearInterval(waitTimer);
+          setTimeout(applyRestore, 60);
+        } else if (tries >= 50) {
+          clearInterval(waitTimer);
         }
-      }, 650);
+      }, 90);
     })();
   }
 
