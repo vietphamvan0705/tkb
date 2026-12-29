@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=837" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=837" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=837" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=837" />
-  <link rel="stylesheet" href="styles.css?v=837" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=837" />
+  <link rel="manifest" href="manifest.json?v=845" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=845" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=845" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=845" />
+  <link rel="stylesheet" href="styles.css?v=845" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=845" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=837" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=845" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.837 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.845 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -238,7 +238,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=837" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=845" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -561,8 +561,10 @@
         <div class="free-subtabs-bar" role="tablist" aria-label="Phân hệ Kiểm tra và Trực ban">
           <button type="button" class="free-subtab-btn active" data-audit-subtab="duty" role="tab" aria-selected="true" title="1. Trực ban &amp; Giảng dạy"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Trực ban</span></button>
           <button type="button" class="free-subtab-btn" data-audit-subtab="audit" role="tab" aria-selected="false" title="2. Kiểm tra dữ liệu TKB"><span class="free-subtab-ico">🛡️</span><span class="free-subtab-label">Kiểm tra</span></button>
-          <button type="button" class="free-subtab-btn" data-audit-subtab="load" role="tab" aria-selected="false" title="3. Tải &amp; Định mức"><span class="free-subtab-ico">📊</span><span class="free-subtab-label">Định mức</span></button>
-          <button type="button" class="free-subtab-btn" data-audit-subtab="tools" role="tab" aria-selected="false" title="4. Phòng học &amp; Đổi tiết"><span class="free-subtab-ico">🏫</span><span class="free-subtab-label">Phòng học</span></button>
+          <button type="button" class="free-subtab-btn" data-audit-subtab="load" role="tab" aria-selected="false" title="3. Tải &amp; Định mức GV"><span class="free-subtab-ico">📊</span><span class="free-subtab-label">Định mức</span></button>
+          <button type="button" class="free-subtab-btn" data-audit-subtab="balance" role="tab" aria-selected="false" title="4. Bù trừ dạy thay &amp; Phân bố tải theo Thứ"><span class="free-subtab-ico">📈</span><span class="free-subtab-label">Phân tích tải</span></button>
+          <button type="button" class="free-subtab-btn" data-audit-subtab="tools" role="tab" aria-selected="false" title="5. Tra cứu Phòng học trống"><span class="free-subtab-ico">🏫</span><span class="free-subtab-label">Phòng học</span></button>
+          <button type="button" class="free-subtab-btn" data-audit-subtab="swap" role="tab" aria-selected="false" title="6. Tìm phương án Đổi tiết chéo 1-1"><span class="free-subtab-ico">🔀</span><span class="free-subtab-label">Đổi tiết 1–1</span></button>
           <button type="button" class="free-subtab-btn free-subtab-all" data-audit-subtab="all" role="tab" aria-selected="false" title="Hiển thị tất cả các khối theo chiều dọc"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Tất cả</span></button>
         </div>
         <div id="auditSidebarKpis" class="sidebar-kpi-box" style="display:none;"></div>
@@ -676,8 +678,6 @@
       </div>
 
       <div class="audit-sub-panel" data-audit-panel="tools">
-      <!-- Cặp A: Phòng học trống & Đổi tiết chéo 1-1 -->
-      <div class="audit-pair-split">
         <!-- Card 4: Tra cứu Phòng học / Phòng bộ môn trống & Chống trùng phòng -->
         <div id="auditCard4" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
@@ -690,7 +690,9 @@
           </div>
           <div id="roomLookupResultContainer"></div>
         </div>
+      </div>
 
+      <div class="audit-sub-panel" data-audit-panel="swap">
         <!-- Card 7: Tìm phương án Đổi tiết chéo 1-1 thông minh -->
         <div id="auditCardSwap11" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
@@ -702,7 +704,6 @@
           </div>
           <div id="swap11ResultContainer"></div>
         </div>
-      </div>
       </div>
 
       <div class="audit-sub-panel is-active" data-audit-panel="duty">
@@ -745,7 +746,7 @@
         </details>
       </div>
 
-      <div class="audit-sub-panel" data-audit-panel="load">
+      <div class="audit-sub-panel" data-audit-panel="balance">
         <!-- Card 9: Bảng Tổng hợp Bù trừ Nghỉ dạy & Dạy thay theo Tháng -->
         <div id="auditCardSubBalance" class="free-card" style="margin: 0; max-width: none;">
           <div class="free-card-title">
@@ -761,7 +762,7 @@
         </div>
       </div>
 
-      <div class="audit-sub-panel" data-audit-panel="load">
+      <div class="audit-sub-panel" data-audit-panel="balance">
       <!-- Card 8: Phân bố tải giảng dạy theo Thứ (T2 -> T7) -->
       <div id="auditCardDailyDist" class="free-card" style="margin: 0; max-width: none;">
         <div class="free-card-title">
@@ -2130,15 +2131,15 @@
               </label>
 
               <div class="gz-preview-card" style="flex: 1; min-height: 0;">
+                <div class="gz-preview-body" id="gzPreviewBody">
+                  <span style="font-size: 12.5px; color: #94a3b8;">Chưa chọn dòng nào</span>
+                </div>
                 <div class="gz-preview-header">
                   <div>
                     <div class="gz-preview-title" id="gzPreviewTitle">Xem trước Thời khóa biểu</div>
                     <div class="gz-preview-sub" id="gzPreviewSub">Chọn một Lớp hoặc Giáo viên bên trái để xem ảnh</div>
                   </div>
                   <button type="button" class="btn btn-sm btn-soft" id="btnGzZoomPreview" disabled>Phóng to</button>
-                </div>
-                <div class="gz-preview-body" id="gzPreviewBody">
-                  <span style="font-size: 12.5px; color: #94a3b8;">Chưa chọn dòng nào</span>
                 </div>
               </div>
             </div>
@@ -3142,27 +3143,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=837"></script>
-  <script src="js/sample-fet.js?v=837"></script>
-  <script src="js/canvas-renderer.js?v=837"></script>
-  <script src="js/zip-exporter.js?v=837"></script>
-  <script src="js/docx-helper.js?v=837"></script>
-  <script src="js/xlsx-helper.js?v=837"></script>
-  <script src="js/excel-tkb-importer.js?v=837"></script>
-  <script src="js/session-store.js?v=837"></script>
-  <script src="js/sender-assistant.js?v=837"></script>
-  <script src="js/tkb-bridge.js?v=837"></script>
-  <script src="js/to-chuyen-mon.js?v=837"></script>
-  <script src="js/proctoring.js?v=837"></script>
-  <script src="js/tkb-editor-fet.js?v=837"></script>
-  <script src="js/cloud-sync.js?v=837"></script>
-  <script src="js/monthly-report.js?v=837"></script>
-  <script src="js/sub-log-portal.js?v=837"></script>
-  <script src="js/today-summary.js?v=837"></script>
-  <script src="js/two-way-sync.js?v=837"></script>
-  <script src="js/proc-mobile-view.js?v=837"></script>
-  <script src="js/mobile-pwa.js?v=837"></script>
-  <script src="js/app.js?v=837"></script>
+  <script src="js/fet-parser.js?v=845"></script>
+  <script src="js/sample-fet.js?v=845"></script>
+  <script src="js/canvas-renderer.js?v=845"></script>
+  <script src="js/zip-exporter.js?v=845"></script>
+  <script src="js/docx-helper.js?v=845"></script>
+  <script src="js/xlsx-helper.js?v=845"></script>
+  <script src="js/excel-tkb-importer.js?v=845"></script>
+  <script src="js/session-store.js?v=845"></script>
+  <script src="js/sender-assistant.js?v=845"></script>
+  <script src="js/tkb-bridge.js?v=845"></script>
+  <script src="js/to-chuyen-mon.js?v=845"></script>
+  <script src="js/proctoring.js?v=845"></script>
+  <script src="js/tkb-editor-fet.js?v=845"></script>
+  <script src="js/cloud-sync.js?v=845"></script>
+  <script src="js/monthly-report.js?v=845"></script>
+  <script src="js/sub-log-portal.js?v=845"></script>
+  <script src="js/today-summary.js?v=845"></script>
+  <script src="js/two-way-sync.js?v=845"></script>
+  <script src="js/proc-mobile-view.js?v=845"></script>
+  <script src="js/mobile-pwa.js?v=845"></script>
+  <script src="js/app.js?v=845"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

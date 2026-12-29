@@ -71,7 +71,7 @@ body.app-ready {
   height: 44px;
   flex-shrink: 0;
   background: linear-gradient(180deg, #0078d4 0%, #0f80d8 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2336,8 +2336,9 @@ details.acc-card[open] summary {
 .gz-st-err { background: #fee2e2; color: #b91c1c; }
 
 .gz-preview-header {
-  padding: 4px 10px;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 5px 10px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2766,14 +2767,15 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
 
 /* ==================== MAIN FUNCTION TABS BAR ==================== */
 .main-nav-bar {
+  background-color: #0f80d8;
   background: linear-gradient(180deg, #0f80d8 0%, #1e8ce4 100%);
-  border-bottom: 1px solid #0b6ec0;
-  padding: 7px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 5px 16px 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-start;
   flex-shrink: 0;
-  box-shadow: 0 3px 12px rgba(0, 120, 212, 0.22);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 #fileStatusPill {
@@ -2796,11 +2798,12 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
 /* Bản PC: giãn đều thanh tab khớp đúng lề trái/phải với thanh tiêu đề trên */
 body:not(.is-mobile-ui) .main-nav-tabs {
   width: 100%;
-  gap: 6px;
+  gap: 2px;
+  align-items: flex-end;
 }
 
 body:not(.is-mobile-ui) .main-nav-tab {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2833,38 +2836,42 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .main-nav-tab {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  background: transparent;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 7px 14px 8px;
+  border-radius: 10px 10px 0 0;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: box-shadow 0.14s ease;
 }
 
 .main-nav-tab:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 
 .main-nav-tab.active {
-  background: #facc15;
-  border: 1px solid #fef08a;
-  color: #0f172a;
-  font-size: 12.5px;
+  background-color: #e0f0fe;
+  background: linear-gradient(180deg, #e0f0fe 0%, #f0f7ff 58%, #f8fafc 100%);
+  border: none;
+  color: #0b4f8a;
+  font-size: 13px;
   font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 9px;
-  box-shadow: inset 0 0 0 1px #fef08a, 0 3px 12px rgba(250, 204, 21, 0.45);
+  padding: 8px 14px 8px;
+  border-radius: 11px 11px 0 0;
+  box-shadow: 0 -2px 10px rgba(11, 79, 138, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  margin-bottom: -1px;
+  transition: none;
 }
 
 .main-nav-tab.active:hover {
-  background: #fde047;
-  color: #0f172a;
+  background-color: #d7ecfe;
+  background: linear-gradient(180deg, #d7ecfe 0%, #e9f4ff 58%, #f8fafc 100%);
+  color: #083e6e;
 }
 
 /* Inline full-page tab mode for Send Center panes */
@@ -3883,6 +3890,18 @@ body:not(.is-mobile-ui) .main-nav-tab {
   background: linear-gradient(135deg, #7c3aed, #5b21b6);
   border-color: #5b21b6;
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.34);
+}
+
+.free-subtab-btn[data-audit-subtab="balance"].active {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: #0f766e;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.34);
+}
+
+.free-subtab-btn[data-audit-subtab="swap"].active {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  border-color: #0369a1;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.34);
 }
 
 .free-subtab-btn.free-subtab-all {
@@ -8336,11 +8355,11 @@ body.ui-compact .topbar {
 }
 
 body.ui-compact .main-nav-bar {
-  padding: 5px 14px !important;
+  padding: 3px 14px 0 !important;
 }
 
 body.ui-compact .main-nav-tab {
-  padding: 6px 10px !important;
+  padding: 6px 12px 7px !important;
   font-size: 12.5px !important;
   white-space: nowrap;
 }

@@ -1091,6 +1091,11 @@
     } else {
       state.previewNeedsRender = true;
     }
+    if (window.__tkbTabPerf) {
+      window.__tkbTabPerf.rev += 1;
+      window.__tkbTabPerf.lastExportRev = -1;
+      window.__tkbTabPerf.lastSubSyncRev = -1;
+    }
   }
 
   let lastObsAuditTab = 'free';
@@ -15966,6 +15971,83 @@
       });
     }
 
+    // Bộ nhớ đệm nhẹ để chuyển tab chính & tab con tức thì (không render lại dữ liệu ẩn / chưa đổi)
+    const tabPerf = window.__tkbTabPerf = window.__tkbTabPerf || {
+      rev: 1,
+      token: 0,
+      freeFiltersKey: '',
+      freeSubKey: {},
+      auditSubKey: {},
+      lastExportFet: null,
+      lastExportRev: -1,
+      lastSubSyncFet: null,
+      lastSubSyncRev: -1,
+      lastContactsSyncAt: 0,
+    };
+    const getTabDataKey = () => `${tabPerf.rev}|${state.classesList ? state.classesList.length : 0}|${state.teachersList ? state.teachersList.length : 0}`;
+    const isTabDataFresh = (storedKey, fetRef) => Boolean(storedKey && storedKey.key === getTabDataKey() && storedKey.fet === state.fetData && fetRef === state.fetData);
+    const scheduleTabWork = (fn) => {
+      const myToken = ++tabPerf.token;
+      requestAnimationFrame(() => {
+        if (tabPerf.token !== myToken) return;
+        fn();
+      });
+    };
+    const ensureAuditSubtabRendered = (target, force) => {
+      const key = getTabDataKey();
+      const panels = target === 'all' ? ['duty', 'audit', 'load', 'balance', 'tools', 'swap'] : [target];
+      panels.forEach((p) => {
+        const cached = tabPerf.auditSubKey[p];
+        const fresh = !force && cached && cached.key === key && cached.fet === state.fetData;
+        if (p === 'duty') {
+          if (!fresh) {
+            populateDutyFilters();
+            populateLiveTeachFilters();
+            renderWeeklyDutyTable();
+          }
+          selectLiveTeachByClock(true);
+          if (els.chkDutyRealtime && els.chkDutyRealtime.checked) {
+            selectDutyByCurrentClock({ silent: true, forceRender: !fresh });
+          } else if (!fresh) {
+            updateDutyRealtimeBadge();
+            renderDutyTable();
+          }
+        } else if (p === 'audit') {
+          if (!fresh) {
+            renderAuditReport();
+            if (window.CloudSync && typeof window.CloudSync.fetchLeaveEntries === 'function') {
+              window.CloudSync.fetchLeaveEntries({ forceRefresh: false, maxAgeMs: 120000, timeoutMs: 6000 }).then((res) => {
+                if (res) {
+                  webLeaveLastSyncMeta = res;
+                  if (res.ok && !res.fromCache) renderAuditReport();
+                }
+              }).catch(() => {});
+            }
+          }
+        } else if (p === 'load') {
+          if (!fresh) {
+            renderTeachingLoadTable();
+            populateLbgTeacherSelect();
+          }
+        } else if (p === 'balance') {
+          if (!fresh) {
+            renderSubBalanceTable();
+            renderDailyLoadDistTable();
+          }
+        } else if (p === 'tools') {
+          if (!fresh) {
+            populateRoomFilters();
+            renderRoomLookup();
+          }
+        } else if (p === 'swap') {
+          if (!fresh) {
+            populateSwap11Filters();
+          }
+        }
+        tabPerf.auditSubKey[p] = { key, fet: state.fetData };
+      });
+    };
+
     // Sub-tab switcher for Tab 3 (Dự giờ & Trống tiết) — không lưu localStorage, luôn mở từ mục 1
     const freeWrap = document.querySelector('#freeTeachersSection .free-reconfigured-wrap');
     const setFreeSubtab = (subtab, scrollReset) => {
@@ -15984,10 +16066,12 @@
       });
       const sb = document.getElementById('freeScrollBody');
       if (sb && scrollReset) sb.scrollTop = 0;
-      if (target === 'free' || target === 'all') {
-        try { renderFreeTeachers(); } catch (_) {}
-      } else if (target === 'group') {
-        try { renderGroupFreeResult(); } catch (_) {}
+      if (els.freeTeachersSection && els.freeTeachersSection.style.display !== 'none') {
+        if (target === 'free' || target === 'all') {
+          try { renderFreeTeachers(); } catch (_) {}
+        } else if (target === 'group') {
+          try { renderGroupFreeResult(); } catch (_) {}
+        }
       }
       if (typeof syncSubtabStickyHeaderHeights === 'function') requestAnimationFrame(syncSubtabStickyHeaderHeights);
     };
@@ -16003,7 +16087,7 @@
     const auditShell = document.querySelector('#auditDutySection .audit-layout-shell');
     const setAuditSubtab = (subtab, scrollReset) => {
       if (!auditShell) return;
-      const valid = ['duty', 'audit', 'load', 'tools', 'all'];
+      const valid = ['duty', 'audit', 'load', 'balance', 'tools', 'swap', 'all'];
       const target = valid.includes(subtab) ? subtab : 'duty';
       auditShell.setAttribute('data-active-audit-subtab', target);
       auditShell.querySelectorAll('.free-subtab-btn[data-audit-subtab]').forEach((b) => {
@@ -16017,6 +16101,9 @@
       });
       const sb = document.getElementById('auditScrollBody');
       if (sb && scrollReset) sb.scrollTop = 0;
+      if (els.auditDutySection && els.auditDutySection.style.display !== 'none') {
+        requestAnimationFrame(() => ensureAuditSubtabRendered(target, false));
+      }
       if (typeof syncSubtabStickyHeaderHeights === 'function') requestAnimationFrame(syncSubtabStickyHeaderHeights);
     };
     if (auditShell) {
@@ -16169,38 +16256,59 @@
           }
           if (els.substituteSection) els.substituteSection.style.display = 'flex';
           setActiveMainNavTab('substitute');
-          try {
-            const slBtnInFrame = sf && sf.contentDocument && sf.contentDocument.getElementById('btnNavSubLogPortal');
-            if (slBtnInFrame && slBtnInFrame.classList.contains('active') && window.SubLogPortal && typeof window.SubLogPortal.openInline === 'function') {
-              requestAnimationFrame(() => window.SubLogPortal.openInline('list'));
+          scheduleTabWork(() => {
+            try {
+              const slBtnInFrame = sf && sf.contentDocument && sf.contentDocument.getElementById('btnNavSubLogPortal');
+              if (slBtnInFrame && slBtnInFrame.classList.contains('active') && window.SubLogPortal && typeof window.SubLogPortal.openInline === 'function') {
+                window.SubLogPortal.openInline('list');
+              }
+            } catch (_) {}
+            if (window.TKBBridge) {
+              const goToBoard = !window.__SKIP_SUB_GO_TO_BOARD_ONCE;
+              window.__SKIP_SUB_GO_TO_BOARD_ONCE = false;
+              const alreadySynced = state.fetData
+                && tabPerf.lastSubSyncFet === state.fetData
+                && tabPerf.lastSubSyncRev === tabPerf.rev
+                && !goToBoard;
+              if (state.fetData && !alreadySynced) {
+                window.TKBBridge.syncFetToSubstitute({ silent: true, activate: true, goToBoard });
+                tabPerf.lastSubSyncFet = state.fetData;
+                tabPerf.lastSubSyncRev = tabPerf.rev;
+              } else if (!state.fetData && (Date.now() - tabPerf.lastContactsSyncAt > 30000)) {
+                tabPerf.lastContactsSyncAt = Date.now();
+                window.TKBBridge.syncContactsTwoWay({ silent: true });
+              }
             }
-          } catch (_) {}
-          if (window.TKBBridge) {
-            const goToBoard = !window.__SKIP_SUB_GO_TO_BOARD_ONCE;
-            window.__SKIP_SUB_GO_TO_BOARD_ONCE = false;
-            if (state.fetData) window.TKBBridge.syncFetToSubstitute({ silent: true, activate: true, goToBoard });
-            else window.TKBBridge.syncContactsTwoWay({ silent: true });
-          }
+          });
         } else if (tab === 'proctoring') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';
           els.workspace.classList.remove('active');
           if (els.proctoringSection) els.proctoringSection.style.display = 'flex';
           setActiveMainNavTab('proctoring');
-          if (window.ProctoringManager) window.ProctoringManager.refresh();
+          scheduleTabWork(() => {
+            if (window.ProctoringManager) window.ProctoringManager.refresh();
+          });
         } else if (tab === 'export') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';
           els.workspace.classList.add('active');
           setActiveMainNavTab('export');
           syncQuickApplySubToggleUI();
-          requestAnimationFrame(() => {
-            renderEntitySidebar();
-            state.previewNeedsRender = false;
-            renderCurrentPreview();
+          scheduleTabWork(() => {
+            const needExportRender = state.previewNeedsRender
+              || tabPerf.lastExportFet !== state.fetData
+              || tabPerf.lastExportRev !== tabPerf.rev;
+            if (needExportRender) {
+              renderEntitySidebar();
+              state.previewNeedsRender = false;
+              renderCurrentPreview();
+              tabPerf.lastExportFet = state.fetData;
+              tabPerf.lastExportRev = tabPerf.rev;
+            }
           });
         } else if (tab === 'free') {
-          if (!forceExplicitObsAuditSwitch && lastObsAuditTab === 'audit') {
+          if (window.innerWidth > 900 && !forceExplicitObsAuditSwitch && lastObsAuditTab === 'audit') {
             const auditBtn = document.querySelector('.main-nav-tab[data-main-tab="audit"]');
             if (auditBtn) {
               forceExplicitObsAuditSwitch = true;
@@ -16215,16 +16323,31 @@
           els.workspace.classList.remove('active');
           if (els.freeTeachersSection) els.freeTeachersSection.style.display = 'flex';
           setActiveMainNavTab('free');
-          populateFreeTeacherFilters();
-          populateGroupFreeFilters();
-          renderGroupFreeResult();
-          if (els.chkFreeRealtime && els.chkFreeRealtime.checked) {
-            selectFreeByCurrentClock({ silent: true, forceRender: true });
-          } else {
-            updateFreeRealtimeBadge();
-            renderFreeTeachers();
-          }
-          requestAnimationFrame(syncSubtabStickyHeaderHeights);
+          scheduleTabWork(() => {
+            const key = getTabDataKey();
+            const needFreeFilters = tabPerf.freeFiltersKey !== key || tabPerf.freeFiltersFet !== state.fetData;
+            if (needFreeFilters) {
+              populateFreeTeacherFilters();
+              populateGroupFreeFilters();
+              tabPerf.freeFiltersKey = key;
+              tabPerf.freeFiltersFet = state.fetData;
+            }
+            const activeFreeSub = freeWrap ? (freeWrap.getAttribute('data-active-subtab') || 'obs') : 'all';
+            if (activeFreeSub === 'group' || activeFreeSub === 'all') {
+              if (needFreeFilters || !isTabDataFresh(tabPerf.freeSubKey.group, state.fetData)) {
+                renderGroupFreeResult();
+                tabPerf.freeSubKey.group = { key, fet: state.fetData };
+              }
+            }
+            if (els.chkFreeRealtime && els.chkFreeRealtime.checked) {
+              selectFreeByCurrentClock({ silent: true, forceRender: needFreeFilters });
+            } else if (needFreeFilters || activeFreeSub === 'free' || activeFreeSub === 'all') {
+              updateFreeRealtimeBadge();
+              renderFreeTeachers();
+            }
+            tabPerf.freeSubKey[activeFreeSub] = { key, fet: state.fetData };
+            syncSubtabStickyHeaderHeights();
+          });
         } else if (tab === 'audit') {
           lastObsAuditTab = 'audit';
           closeInlineSendCenterIfOpen();
@@ -16232,41 +16355,24 @@
           els.workspace.classList.remove('active');
           if (els.auditDutySection) els.auditDutySection.style.display = 'flex';
           setActiveMainNavTab('audit');
-          populateDutyFilters();
-          if (els.chkDutyRealtime && els.chkDutyRealtime.checked) {
-            selectDutyByCurrentClock({ silent: true, forceRender: true });
-          } else {
-            updateDutyRealtimeBadge();
-            renderDutyTable();
-          }
-          renderAuditReport();
-          if (window.CloudSync && typeof window.CloudSync.fetchLeaveEntries === 'function') {
-            window.CloudSync.fetchLeaveEntries({ forceRefresh: false, maxAgeMs: 120000, timeoutMs: 6000 }).then((res) => {
-              if (res) {
-                webLeaveLastSyncMeta = res;
-                if (res.ok && !res.fromCache) renderAuditReport();
-              }
-            }).catch(() => {});
-          }
-          renderTeachingLoadTable();
-          populateLbgTeacherSelect();
-          populateRoomFilters();
-          renderRoomLookup();
-          populateLiveTeachFilters();
-          selectLiveTeachByClock(true);
-          requestAnimationFrame(syncSubtabStickyHeaderHeights);
-          renderWeeklyDutyTable();
-          populateSwap11Filters();
-          renderDailyLoadDistTable();
-          renderSubBalanceTable();
+          scheduleTabWork(() => {
+            const activeAuditSub = auditShell ? (auditShell.getAttribute('data-active-audit-subtab') || 'duty') : 'duty';
+            ensureAuditSubtabRendered(activeAuditSub, false);
+            syncSubtabStickyHeaderHeights();
+          });
         } else if (tab === 'zalo' || tab === 'email' || tab === 'directory') {
-          if (window.TKBBridge) window.TKBBridge.syncContactsTwoWay({ silent: true });
           els.heroLanding.style.display = 'none';
           els.workspace.classList.remove('active');
           setActiveMainNavTab(tab);
           if (window.SenderAssistant) {
             const targetScTab = tab === 'zalo' ? 'send' : tab;
             window.SenderAssistant.openModal(targetScTab, false, true);
+          }
+          if (window.TKBBridge && (Date.now() - tabPerf.lastContactsSyncAt > 30000)) {
+            tabPerf.lastContactsSyncAt = Date.now();
+            setTimeout(() => {
+              try { window.TKBBridge.syncContactsTwoWay({ silent: true }); } catch (_) {}
+            }, 0);
           }
         }
       });
@@ -18289,7 +18395,18 @@
           window.TKBBridge.syncFetToSubstitute({ silent: true, activate: true, goToBoard: true });
         }
       });
-      // Lazy-load substitute.html chỉ khi người dùng bấm sang tab Phân công Dạy thay để khởi động tức thì
+      // Nạp ngầm substitute.html khi trình duyệt rảnh trên PC để lần đầu mở tab Dạy thay tức thì
+      const warmSubFrame = () => {
+        if (document.body.classList.contains('is-mobile-ui')) return;
+        if (!subFrame.getAttribute('src') && subFrame.dataset && subFrame.dataset.src) {
+          subFrame.setAttribute('src', subFrame.dataset.src);
+        }
+      };
+      if (typeof requestIdleCallback === 'function') {
+        setTimeout(() => requestIdleCallback(warmSubFrame, { timeout: 2000 }), 2200);
+      } else {
+        setTimeout(warmSubFrame, 2500);
+      }
     }
     const openDirectEdHandler = () => {
       if (window.TkbDirectEditor && typeof window.TkbDirectEditor.open === 'function') {

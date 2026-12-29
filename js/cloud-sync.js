@@ -535,6 +535,15 @@
         }
         .tkb-sync-pill.is-ok .tkb-sync-dot { background: #0d9488; animation: none; }
         @keyframes tkbSyncPulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+        @media (max-width: 900px) {
+          .tkb-sync-pill {
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+            max-width: calc(100vw - 24px);
+          }
+        }
       `;
       document.head.appendChild(stEl);
     }

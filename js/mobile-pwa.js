@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v232';
+  const WEB_UI_VERSION = 'v233';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -279,7 +279,22 @@
     triggerNativeAnchorDownload
   };
 
+  const RESTORE_TAB_KEY = 'tkb_mp_restore_tab_v1';
+
+  function saveActiveTabForReload() {
+    try {
+      if (document.body.classList.contains('mp-exam-tab-active')) {
+        sessionStorage.setItem(RESTORE_TAB_KEY, 'exam');
+        return;
+      }
+      const act = document.querySelector('.main-nav-tab.active');
+      const k = act ? (act.dataset.mainTab || 'data') : 'data';
+      sessionStorage.setItem(RESTORE_TAB_KEY, k);
+    } catch (_) {}
+  }
+
   async function forceHardReload(newCacheName) {
+    saveActiveTabForReload();
     if (isDesktopExe() || global.location.protocol === 'file:') {
       global.location.reload();
       return;
@@ -4879,6 +4894,34 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         armed = false;
       }, { passive: true });
       document.addEventListener('touchcancel', () => { pulling = false; armed = false; resetPill(); }, { passive: true });
+    })();
+
+    // Khôi phục đúng tab đang xem sau khi kéo xuống làm mới / bấm F5 trên điện thoại
+    (function restoreTabAfterReload() {
+      if (global.innerWidth > 900) return;
+      let savedTab = '';
+      try {
+        savedTab = sessionStorage.getItem(RESTORE_TAB_KEY) || '';
+        if (savedTab) sessionStorage.removeItem(RESTORE_TAB_KEY);
+      } catch (_) {}
+      if (!savedTab || savedTab === 'data' || savedTab === 'today') return;
+      const applyRestore = () => {
+        if (savedTab === 'exam') {
+          if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+            global.ProcMobileView.open('schedule');
+          }
+        } else {
+          switchMainTab(savedTab);
+        }
+      };
+      setTimeout(applyRestore, 160);
+      setTimeout(() => {
+        const curExam = document.body.classList.contains('mp-exam-tab-active');
+        const curTab = document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data';
+        if ((savedTab === 'exam' && !curExam) || (savedTab !== 'exam' && curTab !== savedTab)) {
+          applyRestore();
+        }
+      }, 650);
     })();
   }
 
