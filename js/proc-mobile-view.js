@@ -1146,17 +1146,20 @@
     else renderScheduleList(state, slots, body);
   }
 
-  function open(defaultTab) {
+  function open(defaultTab, opts) {
     if (defaultTab) _activeTab = defaultTab;
+    const asPopup = !!(opts && opts.asPopup);
     render();
     const modal = ensureModal();
     modal.classList.add('open');
-    if (global.innerWidth <= 900) {
+    if (global.innerWidth <= 900 && !asPopup) {
       document.body.classList.add('mp-exam-tab-active');
       if (global.MobilePWA && typeof global.MobilePWA.syncBottomNavActive === 'function') {
         global.MobilePWA.syncBottomNavActive('exam');
       }
       global.scrollTo(0, 0);
+    } else {
+      document.body.classList.remove('mp-exam-tab-active');
     }
     if (_refreshTimer) clearInterval(_refreshTimer);
     _refreshTimer = setInterval(() => {
