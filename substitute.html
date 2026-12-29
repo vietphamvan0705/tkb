@@ -4918,7 +4918,7 @@
       const t = selectedSlot, isOnTN = t.subject.startsWith("ÔNTN"), busyMap = getBusyMap(), tKey = slotKey(t.day, t.session, t.period), tNorm = normalizeSubject(t.subject);
       const classMap = new Map();
       simSchedule.forEach(x => classMap.set(`${x.className}__${slotKey(x.day, x.session, x.period)}`, x));
-      $("selected-slot-info").innerHTML = `<div class="sel-slot-line1">${DAY_LABELS[t.day]||t.day} • ${t.session} Tiết ${t.period} • Lớp <span class="sel-slot-cls">${t.className}</span>${isOnTN ? ' <span class="badge badge-amber" style="margin-left:4px;">ÔnTN</span>' : ''}</div><div class="sel-slot-line2">${t.subject} • GV: <strong>${getDisplayTeacherName(t.teacher)}</strong></div>`;
+      $("selected-slot-info").innerHTML = `<div class="sel-slot-line1">${DAY_LABELS[t.day]||t.day} • ${t.session} Tiết ${t.period} • Lớp <span class="sel-slot-cls">${t.className}</span>${isOnTN ? ' <span class="badge badge-amber" style="margin-left:4px;">ÔnTN</span>' : ''}</div><div class="sel-slot-line2">Môn: <strong>${t.subject}</strong> • GV: <strong>${getDisplayTeacherName(t.teacher)}</strong></div>`;
 
       const classTeachersMap = new Map(), ontnClassTeachersMap = new Map();
       simSchedule.filter(x => x.className === t.className && x.teacher !== t.teacher).forEach(x => {
