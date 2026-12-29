@@ -5421,6 +5421,11 @@ body.mp-kb-open #pmvPresetWrap {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
+  #freeTeachersSection .group-tea-dropdown-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+  }
   #freeTeachersSection .group-tea-trigger,
   #freeTeachersSection select,
   #freeTeachersSection input[type="text"],
@@ -5430,6 +5435,33 @@ body.mp-kb-open #pmvPresetWrap {
     min-width: 0 !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+  #freeTeachersSection .group-tea-trigger {
+    width: 100% !important;
+  }
+  #freeTeachersSection .group-tea-panel {
+    position: fixed !important;
+    top: calc(var(--mp-topbar-h, 54px) + 12px) !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 24px) !important;
+    z-index: 9960 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.34), 0 0 0 100vmax rgba(15, 23, 42, 0.42) !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+  #freeTeachersSection .group-tea-panel input[type="text"],
+  #freeTeachersSection .group-tea-panel input[type="search"] {
+    font-size: 16px !important;
+  }
+  #freeTeachersSection .group-tea-panel .group-tea-list {
+    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 104px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
   }
   #freeTeachersSection .obs-table-wrap,
   #freeTeachersSection .free-table-wrap,
