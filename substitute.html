@@ -548,13 +548,36 @@
       }
       /* Cân đối khu chọn GV / Lớp & các nút bên dưới bảng Dạy thay */
       #teacher-search { display: none !important; }
-      #view-teacher-controls,
-      #view-class-controls,
+      #view-teacher-controls:not(.hidden),
+      #view-class-controls:not(.hidden) {
+        display: grid !important;
+        grid-template-columns: 48px minmax(0, 1fr) 48px !important;
+        gap: 6px !important;
+        align-items: center !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #btn-prev-teacher,
+      #btn-next-teacher,
+      #btn-prev-class,
+      #btn-next-class {
+        width: 48px !important;
+        height: 38px !important;
+        font-size: 18px !important;
+        border-radius: 9px !important;
+        flex-shrink: 0 !important;
+      }
       #teacher-select,
       #class-select {
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
+        height: 38px !important;
+        font-size: 14px !important;
+        border-radius: 9px !important;
+        box-sizing: border-box !important;
       }
       .mode-pills {
         display: grid !important;
