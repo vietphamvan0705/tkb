@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v214';
+  const WEB_UI_VERSION = 'v215';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -322,15 +322,15 @@
     try {
       const origin = global.location.origin;
       const assetUrls = new Set();
-      document.querySelectorAll('link[rel="stylesheet"][href], script[src]').forEach((el) => {
-        const raw = el.getAttribute('href') || el.getAttribute('src') || '';
+      document.querySelectorAll('link[rel="stylesheet"][href], script[src], iframe[src], iframe[data-src]').forEach((el) => {
+        const raw = el.getAttribute('href') || el.getAttribute('src') || el.getAttribute('data-src') || '';
         if (!raw) return;
         try {
           const u = new URL(raw, global.location.href);
           if (u.origin === origin) assetUrls.add(u.href);
         } catch (_) {}
       });
-      ['./', './index.html', './mobile-pwa.css', './js/mobile-pwa.js', './js/today-summary.js', './js/proc-mobile-view.js'].forEach((p) => {
+      ['./', './index.html', './substitute.html', './mobile-pwa.css', './js/mobile-pwa.js', './js/today-summary.js', './js/proc-mobile-view.js', './js/sub-log-portal.js'].forEach((p) => {
         try { assetUrls.add(new URL(p, global.location.href).href); } catch (_) {}
       });
       await Promise.race([

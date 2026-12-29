@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=795" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=795" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=795" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=795" />
-  <link rel="stylesheet" href="styles.css?v=795" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=795" />
+  <link rel="manifest" href="manifest.json?v=798" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=798" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=798" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=798" />
+  <link rel="stylesheet" href="styles.css?v=798" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=798" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=795" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=798" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.795 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.798 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -166,9 +166,9 @@
               Chọn file .fet / Excel
             </button>
             <button type="button" class="btn btn-soft btn-lg" id="btnDownload13Templates">
-              ⬇ Tải Excel 13 mẫu TKB
+              ⬇ Tải 13 mẫu Excel
             </button>
-            <button type="button" class="btn btn-soft btn-lg" id="btnEmptySample">
+            <button type="button" class="btn btn-soft btn-lg" id="btnEmptySample" style="display: none !important;">
               Xem thử dữ liệu mẫu THPT
             </button>
           </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=795" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=798" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -326,9 +326,14 @@
             <span style="font-weight: 500; font-size: 11.5px; color: #d1fae5;">Họp Tổ • Sinh hoạt CM • Dự giờ nhóm</span>
           </div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnSuggestAllDeptMeetings" style="background: #f59e0b; border-color: #d97706; color: #1e1b4b; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.18);" title="Tự động gợi ý khung giờ sinh hoạt chuyên môn tối ưu (không trùng nhau) cho tất cả các Tổ CM">🏢 Lịch họp tất cả Tổ CM</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnExportGroupFreeExcel" style="background: #10b981; border-color: #34d399; color: #ffffff; font-weight: 700;">📊 Xuất Excel</button>
-            <button type="button" class="btn btn-soft btn-sm" id="btnExportGroupFreeWord" style="background: rgba(255,255,255,0.95); border-color: #d1fae5; color: #065f46; font-weight: 700;">📄 Xuất Word (In)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSuggestAllDeptMeetings" style="background: #f59e0b; border-color: #d97706; color: #1e1b4b; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.18);" title="Tự động gợi ý khung giờ sinh hoạt chuyên môn tối ưu (không trùng nhau) cho tất cả các Tổ CM">🏢 Lịch họp các Tổ CM</button>
+            <details class="proc-mini-menu">
+              <summary>⬇️ Xuất ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportGroupFreeExcel" style="background: #059669; border-color: #059669; color: #ffffff; font-weight: 700;">📊 Xuất Excel (.xlsx)</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnExportGroupFreeWord" style="background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 700;">📄 Xuất Word (In)</button>
+              </div>
+            </details>
           </div>
         </div>
         <div style="padding: 10px 14px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
@@ -359,9 +364,14 @@
             </div>
           </div>
           <div class="group-toolbar-cluster">
-            <button type="button" class="btn btn-sm btn-soft" id="btnEditGvcnGroup" title="Thêm / bớt thành viên cho nhóm đang chọn ở bên trái" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">✏️ Sửa nhóm</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnCreateCustomGroup" title="Tạo nhóm tự đặt mới (BGH, Đội HSG, Công đoàn...)" style="border-color:#6ee7b7;color:#065f46;background:#ecfdf5;font-weight:700;">➕ Tạo nhóm</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnGroupClear" style="border-color:#fca5a5;color:#b91c1c;background:#fff1f2;font-weight:700;">✕ Xóa chọn</button>
+            <details class="proc-mini-menu">
+              <summary>⚙️ Nhóm ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-sm btn-soft" id="btnEditGvcnGroup" title="Thêm / bớt thành viên cho nhóm đang chọn ở bên trái" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">✏️ Sửa nhóm</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnCreateCustomGroup" title="Tạo nhóm tự đặt mới (BGH, Đội HSG, Công đoàn...)" style="border-color:#6ee7b7;color:#065f46;background:#ecfdf5;font-weight:700;">➕ Tạo nhóm</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnGroupClear" style="border-color:#fca5a5;color:#b91c1c;background:#fff1f2;font-weight:700;">✕ Xóa chọn</button>
+              </div>
+            </details>
           </div>
         </div>
         <div style="padding: 10px 14px;">
@@ -408,13 +418,21 @@
             <button type="button" class="btn btn-sm btn-soft" id="btnTogglePeriodTimes" style="font-size: 11.5px; padding: 3px 9px;">⚙️ Giờ tiết</button>
           </div>
           <div class="free-export-group">
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeExcel" style="border-color: #99f6e4; color: #0f766e; background: #f0fdfa; font-weight: 700;">📊 Excel tiết này</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeWord" style="border-color: #bae6fd; color: #0369a1; background: #f0f9ff; font-weight: 700;">📄 Word tiết này</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnExportFreeMatrixExcel" style="background: #059669; border-color: #059669; color: #ffffff; font-weight: 700;">📊 Excel cả tuần</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeMatrixWord" style="border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; font-weight: 700;">📄 Word cả tuần</button>
+            <details class="proc-mini-menu">
+              <summary>⬇️ Xuất DS ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeExcel" style="border-color: #99f6e4; color: #0f766e; background: #f0fdfa; font-weight: 700;">📊 Excel tiết này</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeWord" style="border-color: #bae6fd; color: #0369a1; background: #f0f9ff; font-weight: 700;">📄 Word tiết này</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnExportFreeMatrixExcel" style="background: #059669; border-color: #059669; color: #ffffff; font-weight: 700;">📊 Excel cả tuần</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportFreeMatrixWord" style="border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; font-weight: 700;">📄 Word cả tuần</button>
+              </div>
+            </details>
           </div>
         </div>
-        <div id="freeMultiSubjWrap" style="width: 100%; border-top: 1px dashed #cbd5e1; padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+        <details class="ui-fold-bar" id="freeFilterFold" style="margin-top: 6px;">
+          <summary>🔎 Lọc nâng cao theo Môn / Tổ / Tên GV</summary>
+          <div class="ui-fold-bar-body">
+        <div id="freeMultiSubjWrap" style="width: 100%; display: flex; flex-direction: column; gap: 6px;">
           <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
             <span style="font-size: 12px; font-weight: 700; color: #0369a1;">📚 Lọc Môn / Tổ:</span>
             <div class="group-tea-dropdown-wrap" id="freeSubjDropdownWrap">
@@ -451,6 +469,8 @@
           </div>
           <div id="freeSubjSelectedTags" style="display: none; flex-wrap: wrap; gap: 5px;"></div>
         </div>
+          </div>
+        </details>
       </div>
 
       <div id="freePeriodTimesHost"></div>
@@ -555,12 +575,17 @@
               Thời gian thực
             </label>
           </div>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button type="button" class="btn btn-sm btn-soft" id="btnDutyNow" style="background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8;">🕒 Chọn theo giờ hiện tại</button>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="btn btn-sm btn-soft" id="btnDutyNow" style="background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8;">🕒 Hiện tại</button>
             <button type="button" class="btn btn-sm btn-soft" id="btnDutyNextSlot" style="background: #f0fdf4; border-color: #86efac; color: #047857; font-weight: 700;">⏭️ Tiết tới</button>
             <button type="button" class="btn btn-sm btn-soft" id="btnTogglePeriodTimesDuty" style="font-size: 11.5px; padding: 3px 9px;">⚙️ Giờ tiết</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnExportDutyExcel" style="background: #059669; border-color: #059669;">📊 Xuất Excel (.xlsx)</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnExportDutyWord" style="background: #2563eb; border-color: #2563eb;">📄 Xuất Word (In)</button>
+            <details class="proc-mini-menu">
+              <summary>⬇️ Xuất ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportDutyExcel" style="background: #059669; border-color: #059669;">📊 Xuất Excel (.xlsx)</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportDutyWord" style="background: #2563eb; border-color: #2563eb;">📄 Xuất Word (In)</button>
+              </div>
+            </details>
           </div>
           <div class="free-filters-grid" style="width: 100%; max-width: 780px; margin: 6px 0 0 0;">
             <select id="selDutyDay" class="sc-filter-select"></select>
@@ -598,30 +623,46 @@
       <div id="auditCard3" class="free-card" style="margin: 0; max-width: none;">
         <div class="free-card-title">
           <span>📊 Tải giảng dạy &amp; Phân công CM</span>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">GV chuẩn:<input type="number" id="inpTeacherQuota" value="17" min="1" max="40" style="width: 52px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
-            <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">TTCM:<input type="number" id="inpQuotaTtcm" value="14" min="0" max="40" style="width: 50px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
-            <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">TPCM:<input type="number" id="inpQuotaTpcm" value="15" min="0" max="40" style="width: 50px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
-            <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">PHT:<input type="number" id="inpQuotaPht" value="4" min="0" max="40" style="width: 48px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
-            <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">HT:<input type="number" id="inpQuotaHt" value="2" min="0" max="40" style="width: 48px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
-            <button type="button" class="btn btn-sm btn-soft" id="btnSaveTeacherQuota" title="Lưu &amp; bảo lưu định mức theo chức vụ">💾 Lưu định mức</button>
-            <label style="font-size: 12px; font-weight: 700; color: #0f766e; display: inline-flex; align-items: center; gap: 4px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 3px 8px; border-radius: 7px; cursor: pointer;" title="Cộng thêm số tiết quy đổi từ Phân công Coi thi vào tổng giờ &amp; đối chiếu định mức"><input type="checkbox" id="chkIncludeProcLoad" style="accent-color:#0d9488;" /> 📝 Cộng tiết coi thi quy đổi</label>
-            <label style="font-size: 12px; font-weight: 700; color: #9a3412; display: inline-flex; align-items: center; gap: 4px; background: #fff7ed; border: 1px solid #fdba74; padding: 3px 8px; border-radius: 7px; cursor: pointer;" title="Cộng thêm số tiết đã dạy thay (lưu trong Nhật ký Dạy thay)"><input type="checkbox" id="chkIncludeSubLoad" style="accent-color:#ea580c;" /> 🔄 Cộng tiết dạy thay</label>
-            <button type="button" class="btn btn-primary btn-sm" id="btnExportLoadExcel" style="background: #059669; border-color: #059669;">📊 Xuất Excel phân công</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btnExportOvertimeExcel" style="background: #b45309; border-color: #b45309; font-weight: 700;" title="Xuất bảng quyết toán vượt giờ tổng hợp: TKB + Dạy thay + Coi thi quy đổi - Định mức">💰 Quyết toán vượt giờ (.xlsx)</button>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <details class="proc-mini-menu">
+              <summary>⬇️ Xuất Excel ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportLoadExcel" style="background: #059669; border-color: #059669;">📊 Xuất Excel phân công</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnExportOvertimeExcel" style="background: #b45309; border-color: #b45309; font-weight: 700;" title="Xuất bảng quyết toán vượt giờ tổng hợp: TKB + Dạy thay + Coi thi quy đổi - Định mức">💰 Quyết toán vượt giờ (.xlsx)</button>
+              </div>
+            </details>
           </div>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 10px; margin-bottom: 12px;">
-          <span style="font-size: 12.5px; font-weight: 700; color: #0369a1;">📅 Xuất Lịch báo giảng tuần tự động (theo TKB &amp; ngày áp dụng):</span>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-            <select id="selLbgTeacher" class="sc-filter-select" style="width: auto; min-width: 220px; padding: 4px 8px; font-size: 12px;">
-              <option value="">-- Tất cả Giáo viên (gộp nhiều sheet / trang) --</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-primary" id="btnExportLbgExcel" style="background: #059669; border-color: #059669; padding: 4px 10px; font-size: 12px;">📊 Excel Lịch báo giảng</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnExportLbgSmas" style="background: #0284c7; border-color: #0284c7; padding: 4px 10px; font-size: 12px; font-weight: 700;" title="Xuất đúng mẫu Phiếu báo giảng SMAS (Import_Lich_Bao_Giang) có sheet ẩn validator, điền sẵn Môn/Phân môn/Lớp theo chuẩn PCGD THPT Sáng Sơn, để trống Tiết PPCT để tự điền">📥 Mẫu SMAS (.xlsx)</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnConfigSmasSubSubjects" style="padding: 4px 8px; font-size: 12px; font-weight: 700; color: #0369a1; border-color: #7dd3fc; background: #e0f2fe;" title="Cấu hình &amp; lưu ánh xạ Môn TKB → Môn SMAS &amp; Phân môn (tự nhớ cho mọi lần xuất sau)">⚙️ Phân môn</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportLbgWord" style="padding: 4px 10px; font-size: 12px;">📄 Word (In) Lịch báo giảng</button>
-          </div>
+        <div style="display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px;">
+          <details class="ui-fold-bar" id="auditQuotaConfigFold">
+            <summary>⚙️ Cấu hình Định mức chức vụ &amp; Cộng tiết dạy thay / coi thi</summary>
+            <div class="ui-fold-bar-body">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">GV chuẩn:<input type="number" id="inpTeacherQuota" value="17" min="1" max="40" style="width: 52px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
+                <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">TTCM:<input type="number" id="inpQuotaTtcm" value="14" min="0" max="40" style="width: 50px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
+                <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">TPCM:<input type="number" id="inpQuotaTpcm" value="15" min="0" max="40" style="width: 50px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
+                <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">PHT:<input type="number" id="inpQuotaPht" value="4" min="0" max="40" style="width: 48px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
+                <label style="font-size: 12px; font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px;">HT:<input type="number" id="inpQuotaHt" value="2" min="0" max="40" style="width: 48px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" /></label>
+                <button type="button" class="btn btn-sm btn-soft" id="btnSaveTeacherQuota" title="Lưu &amp; bảo lưu định mức theo chức vụ">💾 Lưu định mức</button>
+                <label style="font-size: 12px; font-weight: 700; color: #0f766e; display: inline-flex; align-items: center; gap: 4px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 3px 8px; border-radius: 7px; cursor: pointer;" title="Cộng thêm số tiết quy đổi từ Phân công Coi thi vào tổng giờ &amp; đối chiếu định mức"><input type="checkbox" id="chkIncludeProcLoad" style="accent-color:#0d9488;" /> 📝 Cộng tiết coi thi quy đổi</label>
+                <label style="font-size: 12px; font-weight: 700; color: #9a3412; display: inline-flex; align-items: center; gap: 4px; background: #fff7ed; border: 1px solid #fdba74; padding: 3px 8px; border-radius: 7px; cursor: pointer;" title="Cộng thêm số tiết đã dạy thay (lưu trong Nhật ký Dạy thay)"><input type="checkbox" id="chkIncludeSubLoad" style="accent-color:#ea580c;" /> 🔄 Cộng tiết dạy thay</label>
+              </div>
+            </div>
+          </details>
+          <details class="ui-fold-bar" id="auditLbgFold">
+            <summary>📅 Xuất Lịch báo giảng tuần &amp; Mẫu SMAS</summary>
+            <div class="ui-fold-bar-body">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <select id="selLbgTeacher" class="sc-filter-select" style="width: auto; min-width: 220px; padding: 4px 8px; font-size: 12px;">
+                  <option value="">-- Tất cả Giáo viên (gộp nhiều sheet / trang) --</option>
+                </select>
+                <button type="button" class="btn btn-sm btn-primary" id="btnExportLbgExcel" style="background: #059669; border-color: #059669; padding: 4px 10px; font-size: 12px;">📊 Excel LBG</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnExportLbgSmas" style="background: #0284c7; border-color: #0284c7; padding: 4px 10px; font-size: 12px; font-weight: 700;" title="Xuất đúng mẫu Phiếu báo giảng SMAS (Import_Lich_Bao_Giang) có sheet ẩn validator, điền sẵn Môn/Phân môn/Lớp theo chuẩn PCGD THPT Sáng Sơn, để trống Tiết PPCT để tự điền">📥 Mẫu SMAS (.xlsx)</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnConfigSmasSubSubjects" style="padding: 4px 8px; font-size: 12px; font-weight: 700; color: #0369a1; border-color: #7dd3fc; background: #e0f2fe;" title="Cấu hình &amp; lưu ánh xạ Môn TKB → Môn SMAS &amp; Phân môn (tự nhớ cho mọi lần xuất sau)">⚙️ Phân môn</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportLbgWord" style="padding: 4px 10px; font-size: 12px;">📄 Word LBG</button>
+              </div>
+            </div>
+          </details>
         </div>
         <div id="deptLoadSummaryBox" style="margin-bottom: 10px;"></div>
         <div id="teachingLoadContainer"></div>
@@ -659,37 +700,43 @@
       </div>
 
       <div class="audit-sub-panel is-active" data-audit-panel="duty">
-      <!-- Card 5: Ngay lúc này ai đang dạy gì? (Tra cứu tức thời cho BGH) -->
-      <div id="auditCardLiveTeach" class="free-card" style="margin: 0; max-width: none;">
-        <div class="free-card-title">
-          <span>⏱️ Ngay lúc này ai đang dạy gì? (Tra cứu lớp &amp; GV đang lên lớp)</span>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+      <!-- Card 5: Ngay lúc này ai đang dạy gì? (Thu gọn mặc định) -->
+      <details id="auditCardLiveTeach" class="free-card ui-fold-card" style="margin: 0; max-width: none;">
+        <summary class="free-card-title">
+          <span>⏱️ Ai đang dạy lúc này?</span>
+          <span class="ui-fold-pill">Mở / Ẩn ▾</span>
+        </summary>
+        <div class="ui-fold-card-body">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
             <select id="selLiveDay" class="sc-filter-select" style="width: auto;"></select>
             <select id="selLiveSession" class="sc-filter-select" style="width: auto;"></select>
             <select id="selLivePeriod" class="sc-filter-select" style="width: auto;"></select>
             <button type="button" class="btn btn-sm btn-soft" id="btnLiveNowClock" style="border-color:#0284c7;color:#0369a1;background:#e0f2fe;font-weight:700;" title="Tự động chọn Thứ / Buổi / Tiết theo đồng hồ hiện tại">🕒 Giờ hiện tại</button>
             <input type="text" id="inpLiveTeachSearch" placeholder="🔍 Lọc lớp, GV, môn..." style="padding: 4px 9px; font-size: 12px; width: 170px; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;" />
           </div>
+          <div id="liveTeachContainer"></div>
         </div>
-        <div id="liveTeachContainer"></div>
-      </div>
+      </details>
       </div>
 
       <div class="audit-sub-panel is-active" data-audit-panel="duty">
-        <!-- Card 6: Xếp Lịch Trực ban Tuần tự động -->
-        <div id="auditCardWeeklyDuty" class="free-card" style="margin: 0; max-width: none;">
-          <div class="free-card-title">
+        <!-- Card 6: Xếp Lịch Trực ban Tuần tự động (Thu gọn mặc định) -->
+        <details id="auditCardWeeklyDuty" class="free-card ui-fold-card" style="margin: 0; max-width: none;">
+          <summary class="free-card-title">
             <span>📅 Xếp lịch Trực ban tuần</span>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <span class="ui-fold-pill">Mở / Ẩn ▾</span>
+          </summary>
+          <div class="ui-fold-card-body">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
               <label style="font-size: 12px; font-weight: 700; color: #334155; display: inline-flex; align-items: center; gap: 4px;">Số GV / buổi:<select id="selWeeklyDutyCount" class="sc-filter-select" style="width:auto;padding:3px 7px;font-size:12px;"><option value="1" selected>1 GV</option><option value="2">2 GV</option></select></label>
-              <button type="button" class="btn btn-sm btn-primary" id="btnAutoWeeklyDuty" style="background:#059669;border-color:#059669;font-weight:700;">⚡ Tự động xếp lịch tuần</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnExportWeeklyDutyWord" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">📄 Xuất Word (A4)</button>
-              <button type="button" class="btn btn-sm btn-primary" id="btnSendWeeklyDutyNotify" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border-color:#6d28d9;font-weight:700;">📤 Gửi lịch trực (Zalo / Email)</button>
-              <button type="button" class="btn btn-sm btn-soft" id="btnClearWeeklyDuty" style="border-color:#fecaca;color:#dc2626;background:#fef2f2;font-weight:700;" title="Xóa trắng toàn bộ lịch trực ban tuần hiện tại">🗑️ Xóa tất cả</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnAutoWeeklyDuty" style="background:#059669;border-color:#059669;font-weight:700;">⚡ Xếp lịch tự động</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnExportWeeklyDutyWord" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;font-weight:700;">📄 Xuất Word</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnSendWeeklyDutyNotify" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border-color:#6d28d9;font-weight:700;">📤 Gửi lịch trực</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnClearWeeklyDuty" style="border-color:#fecaca;color:#dc2626;background:#fef2f2;font-weight:700;" title="Xóa trắng toàn bộ lịch trực ban tuần hiện tại">🗑️ Xóa</button>
             </div>
+            <div id="weeklyDutyContainer"></div>
           </div>
-          <div id="weeklyDutyContainer"></div>
-        </div>
+        </details>
       </div>
 
       <div class="audit-sub-panel" data-audit-panel="load">
@@ -1299,11 +1346,16 @@
               <option value="zero">0️⃣ Chưa xếp buổi nào</option>
               <option value="ok">✓ Đạt định mức (&gt;0)</option>
             </select>
-            <button type="button" class="btn btn-sm btn-soft" id="btnProcCumulativeStats" style="font-weight:700;">📊 Cộng dồn nhiều kỳ thi</button>
             <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#065f46;background:#ecfdf5;border:1px solid #6ee7b7;padding:3px 7px;border-radius:7px;" title="Đơn giá bồi dưỡng 1 buổi coi thi (VNĐ)">Đơn giá:<input type="number" id="inpProcPayPerDuty" value="50000" min="0" step="5000" style="width:70px;padding:2px 4px;font-size:11.5px;font-weight:700;text-align:right;border:1px solid #a7f3d0;border-radius:5px;background:#fff;color:#047857;" />đ</label>
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportProcExcludeFromStats" style="font-weight:700;color:#9a3412;border-color:#fdba74;background:#fff7ed;" title="Xuất Excel danh sách GV nghỉ / miễn coi cả kỳ và từng đợt">🚫 Xuất DS nghỉ/miễn (.xlsx)</button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnExportProcReviewFromStats" style="font-weight:700;color:#065f46;border-color:#6ee7b7;background:#ecfdf5;" title="Xuất trọn bộ Excel rà soát &amp; báo cáo (Lịch thi, Hội đồng, Định mức GV, DS nghỉ/miễn)">📑 Báo cáo rà soát (.xlsx)</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnExportProcPayroll" style="background:#059669;border-color:#059669;font-weight:700;" title="Xuất Bảng Chấm công &amp; Bồi dưỡng coi thi (Excel)">💵 Chấm công &amp; Bồi dưỡng (.xlsx)</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnExportProcPayroll" style="background:#059669;border-color:#059669;font-weight:700;" title="Xuất Bảng Chấm công &amp; Bồi dưỡng coi thi (Excel)">💵 Chấm công (.xlsx)</button>
+            <details class="proc-mini-menu">
+              <summary>📊 Báo cáo khác ▾</summary>
+              <div class="proc-mini-menu-pop">
+                <button type="button" class="btn btn-sm btn-soft" id="btnProcCumulativeStats" style="font-weight:700;">📊 Cộng dồn nhiều kỳ thi</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportProcExcludeFromStats" style="font-weight:700;color:#9a3412;border-color:#fdba74;background:#fff7ed;" title="Xuất Excel danh sách GV nghỉ / miễn coi cả kỳ và từng đợt">🚫 Xuất DS nghỉ/miễn (.xlsx)</button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnExportProcReviewFromStats" style="font-weight:700;color:#065f46;border-color:#6ee7b7;background:#ecfdf5;" title="Xuất trọn bộ Excel rà soát &amp; báo cáo (Lịch thi, Hội đồng, Định mức GV, DS nghỉ/miễn)">📑 Báo cáo rà soát (.xlsx)</button>
+              </div>
+            </details>
           </div>
         </div>
         <div id="procFairnessContainer" style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px;"></div>
@@ -1326,16 +1378,26 @@
           <span class="proc-flow-arrow">→</span>
           <button type="button" class="btn btn-sm proc-step-btn" id="btnProcAutoAssign" title="Bước 3: Tự động xếp phòng tối ưu (giữ nguyên GT hành lang đã cố định)">③ ⚡ Xếp phòng tự động</button>
           <span style="width:1px;height:20px;background:#cbd5e1;margin:0 4px;display:inline-block;" aria-hidden="true"></span>
-          <button type="button" class="btn btn-sm proc-step-btn" id="btnProcLockPastSlots" title="Khóa cố định toàn bộ vị trí trong các buổi có ngày thi trước hôm nay (chỉ khóa khi bạn bấm — vẫn mở khóa lại được bất cứ lúc nào)">🔒 Khóa buổi đã qua</button>
-          <button type="button" class="btn btn-sm proc-step-btn" id="btnProcLockByWave" title="Khóa hoặc mở khóa cố định toàn bộ các buổi theo từng Đợt thi">🔐 Khóa theo đợt</button>
+          <details class="proc-mini-menu is-dropup">
+            <summary>🔒 Khóa ▾</summary>
+            <div class="proc-mini-menu-pop">
+              <button type="button" class="btn btn-sm proc-step-btn" id="btnProcLockPastSlots" title="Khóa cố định toàn bộ vị trí trong các buổi có ngày thi trước hôm nay (chỉ khóa khi bạn bấm — vẫn mở khóa lại được bất cứ lúc nào)">🔒 Khóa buổi đã qua</button>
+              <button type="button" class="btn btn-sm proc-step-btn" id="btnProcLockByWave" title="Khóa hoặc mở khóa cố định toàn bộ các buổi theo từng Đợt thi">🔐 Khóa theo đợt</button>
+            </div>
+          </details>
           <span id="procCapacityBanner" style="display:none;"></span>
         </div>
         <div id="procExportFooterBar" class="proc-footer-assign-bar" style="display:none;">
-          <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcExcel">📊 Xuất Excel</button>
-          <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcWord">📄 Xuất Word</button>
-          <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcPng" title="Xuất ảnh lịch phân công coi thi sắc nét để gửi Zalo">🖼️ Xuất ảnh PNG</button>
+          <details class="proc-mini-menu is-dropup is-left">
+            <summary>⬇️ Xuất lịch ▾</summary>
+            <div class="proc-mini-menu-pop">
+              <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcExcel">📊 Xuất Excel (.xlsx)</button>
+              <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcWord">📄 Xuất Word (.docx)</button>
+              <button type="button" class="btn btn-sm proc-setup-trigger" id="btnExportProcPng" title="Xuất ảnh lịch phân công coi thi sắc nét để gửi Zalo">🖼️ Xuất ảnh PNG</button>
+            </div>
+          </details>
           <button type="button" class="btn btn-sm proc-pop-btn is-purple" id="btnProcOpenFormsModal" title="Mở cửa sổ chọn 12 biểu mẫu in, phiếu thi &amp; hồ sơ">🖨️ Biểu mẫu (12 mẫu)</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btnProcSendNotifyModal" style="background: linear-gradient(135deg,#7c3aed,#6d28d9); border-color: #6d28d9; font-weight:700; padding: 5px 12px; font-size: 12px;">📤 Gửi lịch GV (Zalo / Email)</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btnProcSendNotifyModal" style="background: linear-gradient(135deg,#7c3aed,#6d28d9); border-color: #6d28d9; font-weight:700; padding: 5px 12px; font-size: 12px;">📤 Gửi lịch GV</button>
         </div>
         <button type="button" class="btn btn-sm btn-primary" id="btnProcNextSubTab" style="font-weight:700;background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#1d4ed8;display:none;"></button>
       </div>
@@ -1414,11 +1476,6 @@
             <option value="125">Phóng to 125%</option>
           </select>
 
-          <label id="quickHideVirtualWrap" title="Tích chọn để ẩn các tiết ảo khi xem và xuất ảnh / Excel / PDF / Zalo; bỏ tích để hiện lại toàn bộ tiết ảo" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; user-select: none;">
-            <span>👁️ Ẩn tiết ảo <span id="quickVirtualBadge" style="font-size: 11px; font-weight: 700; color: #059669;"></span></span>
-            <input type="checkbox" id="chkQuickHideVirtual" checked style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
-          </label>
-
           <div id="quickApplySubGroup" style="display: flex; align-items: center; gap: 4px;">
             <label id="quickApplySubWrap" title="Ghép các tiết Dạy thay / Học bù / Đổi giờ từ Tab 5 vào bảng TKB khi xem, xuất ảnh/Excel/PDF và gửi Zalo/Email (không làm thay đổi TKB gốc)" style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 8px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 700; color: #0369a1; cursor: pointer; user-select: none; white-space: nowrap;">
               <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🔄 Dạy thay / Bù <span id="quickApplySubBadge" style="font-size: 10.5px; font-weight: 700; color: #0284c7;"></span></span>
@@ -1426,10 +1483,6 @@
             </label>
             <button type="button" id="btnOverlayDisplayMode" title="Chọn chế độ hiển thị Đổi buổi / Đổi tiết / Dạy thay / Học bù &amp; chế độ đẩy lên Web" style="flex-shrink: 0; padding: 5px 7px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.2;">⚙️</button>
           </div>
-
-          <button type="button" class="btn btn-sm btn-soft" id="btnViewVirtualLocations" style="display: none; border-color: #cbd5e1; background: #f8fafc; color: #334155;" title="Xem bảng liệt kê chi tiết các tiết ảo đang nằm ở Thứ, Buổi, Tiết, Lớp, GV nào">
-            🔍 Xem vị trí tiết ảo (<span id="virtualLocCountBadge">0</span>)
-          </button>
 
           <button type="button" class="btn btn-sm btn-soft" id="btnViewUnusualNames" style="display: none; border-color: #f87171; background: #fef2f2; color: #b91c1c; font-weight: 700;" title="Cảnh báo Môn học hoặc tên Giáo viên có kí tự lạ, lỗi font, chữ số hoặc khoảng trắng thừa">
             ⚠️ Kí tự bất thường (<span id="unusualNamesCountBadge">0</span>)
@@ -1439,27 +1492,31 @@
             ✏️ Sửa / Học bù &amp; Up .fet
           </button>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnOpenMergedEditor" style="display: none; border-color: #f59e0b; background: #fffbeb; color: #92400e;" title="Sửa thủ công tên Môn và tên Giáo viên cho các tiết ghép lớp / ghép GV">
-            ✏️ Sửa tiết ghép (<span id="mergedActivityCountBadge">0</span>)
-          </button>
+          <details class="ui-fold-bar" id="previewToolsFold">
+            <summary>⚙️ Tùy chọn &amp; Rà soát</summary>
+            <div class="ui-fold-bar-body">
+              <label id="quickHideVirtualWrap" title="Tích chọn để ẩn các tiết ảo khi xem và xuất ảnh / Excel / PDF / Zalo; bỏ tích để hiện lại toàn bộ tiết ảo" style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 7px; background: #f8fafc; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 700; color: #334155; cursor: pointer; user-select: none;">
+                <span>👁️ Ẩn tiết ảo <span id="quickVirtualBadge" style="font-size: 11px; font-weight: 700; color: #059669;"></span></span>
+                <input type="checkbox" id="chkQuickHideVirtual" checked style="accent-color: #2563eb; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0;" />
+              </label>
 
-          <button type="button" class="btn btn-sm btn-soft" id="btnOpenHidePeriodsModal" style="border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; font-weight: 700;" title="Ẩn tạm một số môn, buổi/thứ hoặc ô tiết lẻ khi Xem, Xuất ảnh/Excel/PDF và Gửi Zalo/Email (không ảnh hưởng Tab Dạy thay &amp; Coi thi)">
-            🙈 Ẩn tiết khi Xuất / Gửi
-          </button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnViewVirtualLocations" style="display: none; border-color: #cbd5e1; background: #f8fafc; color: #334155;" title="Xem bảng liệt kê chi tiết các tiết ảo đang nằm ở Thứ, Buổi, Tiết, Lớp, GV nào">
+                🔍 Xem vị trí tiết ảo (<span id="virtualLocCountBadge">0</span>)
+              </button>
+
+              <button type="button" class="btn btn-sm btn-soft" id="btnOpenMergedEditor" style="display: none; border-color: #f59e0b; background: #fffbeb; color: #92400e;" title="Sửa thủ công tên Môn và tên Giáo viên cho các tiết ghép lớp / ghép GV">
+                ✏️ Sửa tiết ghép (<span id="mergedActivityCountBadge">0</span>)
+              </button>
+
+              <button type="button" class="btn btn-sm btn-soft" id="btnOpenHidePeriodsModal" style="border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; font-weight: 700;" title="Ẩn tạm một số môn, buổi/thứ hoặc ô tiết lẻ khi Xem, Xuất ảnh/Excel/PDF và Gửi Zalo/Email (không ảnh hưởng Tab Dạy thay &amp; Coi thi)">
+                🙈 Ẩn tiết khi Xuất / Gửi
+              </button>
+            </div>
+          </details>
 
           <div class="toolbar-divider"></div>
 
           <div class="toolbar-section-label" id="singleExportSectionLabel">Xuất riêng (Lớp đang xem)</div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%;">
-            <button type="button" class="btn btn-sm btn-soft" id="btnCopyClipboard" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Copy ảnh vào bộ nhớ tạm để bấm Ctrl+V gửi vào Zalo">
-              🖼️ Copy ảnh
-            </button>
-
-            <button type="button" class="btn btn-sm btn-soft" id="btnCopyZaloText" title="Copy Thời khóa biểu dạng văn bản gọn đẹp để dán thẳng vào nhóm Zalo" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center; color: #0369a1; border-color: #7dd3fc; background: #f0f9ff; font-weight: 700;">
-              📝 Copy chữ
-            </button>
-          </div>
 
           <button type="button" class="btn btn-sm btn-primary" id="btnQuickSavePng">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -1470,24 +1527,34 @@
             Tải ảnh .PNG
           </button>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%;">
-            <button type="button" class="btn btn-sm btn-soft" id="btnQuickSaveExcel" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất TKB đang xem ra file Excel (.xlsx)">
-              📊 Excel
-            </button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnCopyClipboard" style="padding: 6px 8px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Copy ảnh vào bộ nhớ tạm để bấm Ctrl+V gửi vào Zalo">
+            🖼️ Copy ảnh
+          </button>
 
-            <button type="button" class="btn btn-sm btn-soft" id="btnQuickPrintPdf" style="padding: 6px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất thẳng file PDF khổ A4 ngang (không cần máy in ảo)">
-              📄 PDF (A4)
-            </button>
-          </div>
-
-          <div id="quickExportSmasWrap" style="display: none; grid-template-columns: 1fr auto; gap: 5px; width: 100%;">
-            <button type="button" class="btn btn-sm btn-soft" id="btnQuickExportSmasLbg" style="padding: 6px 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; justify-content: center; color: #0369a1; border-color: #7dd3fc; background: #e0f2fe;" title="Xuất Phiếu báo giảng chuẩn SMAS (Import_Lich_Bao_Giang) cho GV đang xem, điền sẵn Môn/Phân môn/Lớp theo PCGD, để trống Tiết PPCT để tự điền">
-              📥 Báo giảng SMAS
-            </button>
-            <button type="button" class="btn btn-sm btn-soft" id="btnQuickConfigSmasSub" style="padding: 6px 8px; font-size: 11.5px; font-weight: 700; color: #0369a1; border-color: #7dd3fc; background: #f0f9ff;" title="Cấu hình &amp; lưu Phân môn SMAS cho từng môn học">
-              ⚙️
-            </button>
-          </div>
+          <details class="ui-fold-bar" id="previewMoreExportFold">
+            <summary>📤 Xuất khác (Chữ, Excel, PDF)</summary>
+            <div class="ui-fold-bar-body">
+              <button type="button" class="btn btn-sm btn-soft" id="btnCopyZaloText" title="Copy Thời khóa biểu dạng văn bản gọn đẹp để dán thẳng vào nhóm Zalo" style="padding: 5px 8px; font-size: 11.5px; white-space: nowrap; justify-content: center; color: #0369a1; border-color: #7dd3fc; background: #f0f9ff; font-weight: 700;">
+                📝 Copy chữ Zalo
+              </button>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%;">
+                <button type="button" class="btn btn-sm btn-soft" id="btnQuickSaveExcel" style="padding: 5px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất TKB đang xem ra file Excel (.xlsx)">
+                  📊 Excel
+                </button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnQuickPrintPdf" style="padding: 5px 5px; font-size: 11.5px; white-space: nowrap; justify-content: center;" title="Xuất thẳng file PDF khổ A4 ngang (không cần máy in ảo)">
+                  📄 PDF (A4)
+                </button>
+              </div>
+              <div id="quickExportSmasWrap" style="display: none; grid-template-columns: 1fr auto; gap: 5px; width: 100%;">
+                <button type="button" class="btn btn-sm btn-soft" id="btnQuickExportSmasLbg" style="padding: 5px 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; justify-content: center; color: #0369a1; border-color: #7dd3fc; background: #e0f2fe;" title="Xuất Phiếu báo giảng chuẩn SMAS (Import_Lich_Bao_Giang) cho GV đang xem, điền sẵn Môn/Phân môn/Lớp theo PCGD, để trống Tiết PPCT để tự điền">
+                  📥 Báo giảng SMAS
+                </button>
+                <button type="button" class="btn btn-sm btn-soft" id="btnQuickConfigSmasSub" style="padding: 5px 8px; font-size: 11.5px; font-weight: 700; color: #0369a1; border-color: #7dd3fc; background: #f0f9ff;" title="Cấu hình &amp; lưu Phân môn SMAS cho từng môn học">
+                  ⚙️
+                </button>
+              </div>
+            </div>
+          </details>
 
           <div class="batch-export-block">
             <div class="batch-export-label">XUẤT CHUNG / HÀNG LOẠT</div>
@@ -2030,12 +2097,17 @@
 
               <div class="gz-bottom-bar">
                 <div class="gz-actions-row">
-                  <button type="button" class="btn btn-sm gz-btn-zalo" id="btnZaloSendSelected">Mở Zalo &amp; Dán ảnh dòng đang chọn</button>
-                  <button type="button" class="btn btn-sm gz-btn-emerald" id="btnZaloSendChecked">Gửi các mục đang tích chọn</button>
-                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloSendAll">Chạy tất cả dòng có SĐT</button>
+                  <button type="button" class="btn btn-sm gz-btn-zalo" id="btnZaloSendSelected" title="Mở Zalo &amp; Dán ảnh dòng đang chọn">📤 Gửi dòng chọn</button>
+                  <button type="button" class="btn btn-sm gz-btn-emerald" id="btnZaloSendChecked" title="Gửi các mục đang tích chọn">☑️ Gửi đã tích</button>
+                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloSendAll" title="Chạy tất cả dòng có SĐT">⚡ Chạy tất cả</button>
                   <button type="button" class="btn btn-sm btn-soft" id="btnZaloStopAll" style="display: none; color: #dc2626; font-weight: 700;">Dừng chạy</button>
-                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloCopySelected">Copy ảnh dòng chọn</button>
-                  <button type="button" class="btn btn-sm btn-ghost" id="btnResetZaloStatus" style="margin-left: auto;">Đặt lại trạng thái</button>
+                  <details class="proc-mini-menu is-dropup" style="margin-left: auto;">
+                    <summary>⋯ Thêm ▾</summary>
+                    <div class="proc-mini-menu-pop">
+                      <button type="button" class="btn btn-sm btn-soft" id="btnZaloCopySelected">🖼️ Copy ảnh dòng chọn</button>
+                      <button type="button" class="btn btn-sm btn-ghost" id="btnResetZaloStatus" style="color: #dc2626;">↺ Đặt lại trạng thái</button>
+                    </div>
+                  </details>
                 </div>
                 <div class="gz-progress-row">
                   <span id="scZaloBatchStatus">Sẵn sàng</span>
@@ -3043,27 +3115,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=795"></script>
-  <script src="js/sample-fet.js?v=795"></script>
-  <script src="js/canvas-renderer.js?v=795"></script>
-  <script src="js/zip-exporter.js?v=795"></script>
-  <script src="js/docx-helper.js?v=795"></script>
-  <script src="js/xlsx-helper.js?v=795"></script>
-  <script src="js/excel-tkb-importer.js?v=795"></script>
-  <script src="js/session-store.js?v=795"></script>
-  <script src="js/sender-assistant.js?v=795"></script>
-  <script src="js/tkb-bridge.js?v=795"></script>
-  <script src="js/to-chuyen-mon.js?v=795"></script>
-  <script src="js/proctoring.js?v=795"></script>
-  <script src="js/tkb-editor-fet.js?v=795"></script>
-  <script src="js/cloud-sync.js?v=795"></script>
-  <script src="js/monthly-report.js?v=795"></script>
-  <script src="js/sub-log-portal.js?v=795"></script>
-  <script src="js/today-summary.js?v=795"></script>
-  <script src="js/two-way-sync.js?v=795"></script>
-  <script src="js/proc-mobile-view.js?v=795"></script>
-  <script src="js/mobile-pwa.js?v=795"></script>
-  <script src="js/app.js?v=795"></script>
+  <script src="js/fet-parser.js?v=798"></script>
+  <script src="js/sample-fet.js?v=798"></script>
+  <script src="js/canvas-renderer.js?v=798"></script>
+  <script src="js/zip-exporter.js?v=798"></script>
+  <script src="js/docx-helper.js?v=798"></script>
+  <script src="js/xlsx-helper.js?v=798"></script>
+  <script src="js/excel-tkb-importer.js?v=798"></script>
+  <script src="js/session-store.js?v=798"></script>
+  <script src="js/sender-assistant.js?v=798"></script>
+  <script src="js/tkb-bridge.js?v=798"></script>
+  <script src="js/to-chuyen-mon.js?v=798"></script>
+  <script src="js/proctoring.js?v=798"></script>
+  <script src="js/tkb-editor-fet.js?v=798"></script>
+  <script src="js/cloud-sync.js?v=798"></script>
+  <script src="js/monthly-report.js?v=798"></script>
+  <script src="js/sub-log-portal.js?v=798"></script>
+  <script src="js/today-summary.js?v=798"></script>
+  <script src="js/two-way-sync.js?v=798"></script>
+  <script src="js/proc-mobile-view.js?v=798"></script>
+  <script src="js/mobile-pwa.js?v=798"></script>
+  <script src="js/app.js?v=798"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
@@ -3222,6 +3294,14 @@
             applyCompact(next);
           });
         }
+        // Tự đóng các menu thả gọn (.proc-mini-menu) khi chọn mục bên trong hoặc bấm ra ngoài
+        document.addEventListener('click', function (ev) {
+          const clickedMenu = ev.target && ev.target.closest ? ev.target.closest('details.proc-mini-menu') : null;
+          const clickedBtnInPop = ev.target && ev.target.closest ? ev.target.closest('details.proc-mini-menu .proc-mini-menu-pop button') : null;
+          document.querySelectorAll('details.proc-mini-menu[open]').forEach(function (m) {
+            if (m !== clickedMenu || clickedBtnInPop) m.removeAttribute('open');
+          });
+        });
       });
     })();
   </script>

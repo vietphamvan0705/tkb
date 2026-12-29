@@ -16044,13 +16044,23 @@
         '#auditCard3 > .free-card-title',
         '#auditCardDailyDist > .free-card-title',
         '#freeStickyFilterBar',
-        '#obsSuggestDetails > .obs-suggest-controls-bar',
+        '#obsSuggestCard > .obs-sticky-top',
         '#obsLogDetails > .obs-log-summary-bar',
         '#groupFreeCard > div:first-child'
       ].forEach((sel) => {
         const el = document.querySelector(sel);
         if (el) stickyRo.observe(el);
       });
+    }
+    ['auditDutySection', 'freeTeachersSection'].forEach((secId) => {
+      const secEl = document.getElementById(secId);
+      if (secEl) {
+        secEl.addEventListener('toggle', () => requestAnimationFrame(syncSubtabStickyHeaderHeights), true);
+      }
+    });
+    const btnCompactForSticky = document.getElementById('btnToggleUiCompact');
+    if (btnCompactForSticky) {
+      btnCompactForSticky.addEventListener('click', () => requestAnimationFrame(syncSubtabStickyHeaderHeights));
     }
     setTimeout(syncSubtabStickyHeaderHeights, 120);
 

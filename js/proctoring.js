@@ -6893,7 +6893,7 @@
       };
 
       const subExamTabsSplitHtml = hasSubAssignSplit
-        ? `<div style="display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;align-items:center;">
+        ? `<div class="proc-subexam-tabs-bar" style="display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;background:#f5f3ff;border-bottom:1px solid #ddd6fe;align-items:center;">
             <span style="font-size:11px;font-weight:700;color:#6d28d9;">🔄 Coi theo ca:</span>
             ${data.subExams.map((se, si) => `<button type="button" class="btn btn-sm proc-subexam-view-tab" data-slot="${esc(slot.id)}" data-se-idx="${si}" style="padding:2px 10px;font-size:11.5px;font-weight:700;border-radius:999px;${si === activeSeIdxSplit ? 'background:#7c3aed;color:#fff;border:1.5px solid #6d28d9;' : 'background:#fff;color:#5b21b6;border:1px solid #c4b5fd;'}">Ca ${si + 1}: ${esc(se.subject || '')}${se.startTime ? ` (${esc(se.startTime)}–${esc(se.collectTime || '')})` : ''}</button>`).join('')}
           </div>`
@@ -7764,44 +7764,73 @@
     const slotColsHtml = sortedSlots.map((slot, sIdx) => {
       const di = parseExamDateInfo(slot.date);
       const shortDate = (slot.date || '').replace(/\/\d{4}$/, '');
-      const sesShort = stripAccents(slot.session || '').includes('chieu') ? 'Chiều' : 'Sáng';
-      const sub = di.valid ? `${di.weekdayLabel.replace('Thứ ', 'T')} ${shortDate} ${sesShort}` : `${shortDate} ${sesShort}`;
-      const ignBadge = isSlotIgnoreQuota(slot) ? `<br><span style="font-size:9px;color:#6d28d9;font-weight:700;">(Ngoài ĐM)</span>` : '';
-      return `<th style="min-width:${isDense ? '58px' : '68px'};padding:${isDense ? '5px 3px' : '6px 5px'};text-align:center;font-size:${isDense ? '10.5px' : '11.5px'};">Buổi ${sIdx + 1}<br><span style="font-weight:500;font-size:${isDense ? '9px' : '10px'};color:#475569;white-space:nowrap;">${esc(sub)}</span>${ignBadge}</th>`;
+      const isChieu = stripAccents(slot.session || '').includes('chieu');
+      const sesShort = isChieu ? 'Chiều' : 'Sáng';
+      const sesChar = isChieu ? 'C' : 'S';
+      const fullSub = di.valid ? `${di.weekdayLabel.replace('Thứ ', 'T')} ${shortDate} ${sesShort}` : `${shortDate} ${sesShort}`;
+      const denseSub = `${shortDate} ${sesChar}`;
+      const isIgn = isSlotIgnoreQuota(slot);
+      const ignBadge = isIgn
+        ? `<div style="font-size:8.5px;color:#6d28d9;font-weight:700;line-height:1.05;">${isDense ? 'N.ĐM' : '(Ngoài ĐM)'}</div>`
+        : '';
+      const thTitle = `Buổi ${sIdx + 1}: ${fullSub}${isIgn ? ' (Ngoài định mức)' : ''}`;
+      return `<th title="${esc(thTitle)}" style="text-align:center;font-size:${isDense ? '10px' : '11.5px'};line-height:1.15;overflow:hidden;">${isDense ? `B${sIdx + 1}` : `Buổi ${sIdx + 1}`}<div style="font-weight:500;font-size:${isDense ? '8.8px' : '10px'};color:#475569;white-space:nowrap;">${esc(isDense ? denseSub : fullSub)}</div>${ignBadge}</th>`;
     }).join('');
 
     const rowsHtml = filteredStats.map((st, idx) => {
       const qTot = getQuotaTotal(st);
       const extraIgn = Math.max(0, st.total - qTot);
       const extraTxt = extraIgn > 0 ? ` +${extraIgn} ngoài ĐM` : '';
+      const extraShort = extraIgn > 0 ? `+${extraIgn}` : '';
       const rem = Math.max(0, st.maxAllowed - qTot);
       const hardExCnt = quotaOnlySlots.reduce((acc, sl) => acc + (getSlotHardExemptSet(sl.id).has(st.teacher.name) ? 1 : 0), 0);
-      let badge = `<span class="free-badge free-badge-green">✓ Đạt (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
+      const fullBadgeTip = `${qTot > st.maxAllowed ? 'Cao' : (qTot < st.maxAllowed ? 'Thấp' : 'Đạt')} (${qTot}/${st.maxAllowed}${extraTxt})`;
+      const badgeLbl = isDense
+        ? `${qTot}/${st.maxAllowed}${extraShort ? ` ${extraShort}` : ''}`
+        : `${qTot > st.maxAllowed ? '↑ Cao' : (qTot < st.maxAllowed ? '↓ Thấp' : '✓ Đạt')} (${qTot}/${st.maxAllowed}${extraTxt})`;
+      let badge = `<span class="free-badge free-badge-green" title="${esc(fullBadgeTip)}" style="${isDense ? 'font-size:9.5px;padding:1px 5px;' : ''}">${isDense ? `✓ ${badgeLbl}` : badgeLbl}</span>`;
       if (qTot > st.maxAllowed) {
-        badge = `<span class="free-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">↑ Cao (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
+        badge = `<span class="free-badge" title="${esc(fullBadgeTip)}" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;${isDense ? 'font-size:9.5px;padding:1px 5px;' : ''}">${isDense ? `↑ ${badgeLbl}` : badgeLbl}</span>`;
       } else if (qTot < st.maxAllowed) {
-        badge = `<span class="free-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">↓ Thấp (${qTot}/${st.maxAllowed}${extraTxt})</span>`;
+        badge = `<span class="free-badge" title="${esc(fullBadgeTip)}" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;${isDense ? 'font-size:9.5px;padding:1px 5px;' : ''}">${isDense ? `↓ ${badgeLbl}` : badgeLbl}</span>`;
       }
       const remBadge = qTot > st.maxAllowed
-        ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Cao +${qTot - st.maxAllowed}b</span>`
+        ? `<span style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:${isDense ? '9.5px' : '11px'};font-weight:700;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">+${qTot - st.maxAllowed}b</span>`
         : (rem > 0
-            ? `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:${rem >= 2 ? '#fef3c7;color:#92400e;border:1px solid #fcd34d' : '#e0f2fe;color:#0369a1;border:1px solid #bae6fd'};">Thấp -${rem}b${hardExCnt > 0 ? ` • nghỉ ${hardExCnt}b` : ''}</span>`
-            : `<span style="color:#15803d;font-weight:700;font-size:11px;">Đạt chuẩn${extraIgn > 0 ? ` (+${extraIgn})` : ''}</span>`);
+            ? `<span style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:${isDense ? '9.5px' : '11px'};font-weight:700;background:${rem >= 2 ? '#fef3c7;color:#92400e;border:1px solid #fcd34d' : '#e0f2fe;color:#0369a1;border:1px solid #bae6fd'};">-${rem}b${hardExCnt > 0 ? ` • ${hardExCnt}n` : ''}</span>`
+            : `<span style="color:#15803d;font-weight:700;font-size:${isDense ? '9.5px' : '11px'};">${isDense ? 'Đạt' : 'Đạt chuẩn'}${extraIgn > 0 ? ` (+${extraIgn})` : ''}</span>`);
       const isCustom = pState.teacherMaxMap && pState.teacherMaxMap[st.teacher.name] != null;
       const convPeriods = +(st.total * (cfg.periodsPerSession || 0)).toFixed(1);
       const perSlotTds = sortedSlots.map((slot) => {
         const txt = getTeacherSlotCellLabel(st.teacher.name, slot, getRoomsForSlot(slot), cfg, st.teacher);
-        const tdPad = isDense ? 'padding:4px 3px;font-size:10px;' : 'font-size:11px;';
+        const tdFont = isDense ? 'font-size:9.5px;line-height:1.15;' : 'font-size:11px;line-height:1.2;';
         if (txt === 'Có tiết buổi thi này') {
-          return `<td style="text-align:center;${tdPad}color:#9a3412;background:#fff7ed;font-weight:600;white-space:nowrap;" title="Có tiết buổi thi này">🟠 Có tiết</td>`;
+          return `<td style="text-align:center;${tdFont}color:#9a3412;background:#fff7ed;font-weight:600;" title="Có tiết buổi thi này">${isDense ? '🟠 Tiết' : '🟠 Có tiết'}</td>`;
         }
         if (txt === 'Nghỉ') {
-          return `<td style="text-align:center;${tdPad}color:#64748b;background:#f8fafc;">Nghỉ</td>`;
+          return `<td style="text-align:center;${tdFont}color:#64748b;background:#f8fafc;">Nghỉ</td>`;
         }
         if (txt === 'Coi buổi này') {
-          return `<td style="text-align:center;${tdPad}color:#15803d;background:#f0fdf4;font-weight:700;white-space:nowrap;" title="Coi buổi này">✓ Coi</td>`;
+          return `<td style="text-align:center;${tdFont}color:#15803d;background:#f0fdf4;font-weight:700;" title="Coi buổi này">✓ Coi</td>`;
         }
-        return `<td style="text-align:center;${tdPad}white-space:nowrap;${txt ? 'font-weight:700;color:#1e3a8a;background:#f8fafc;' : 'color:#94a3b8;'}">${esc(txt || '—')}</td>`;
+        if (txt === '⏳ Chờ TKB') {
+          return `<td style="text-align:center;${tdFont}color:#475569;background:#f8fafc;" title="Chờ TKB tuần sau">${isDense ? '⏳ Chờ' : '⏳ Chờ TKB'}</td>`;
+        }
+        if (txt === 'Hành lang' || txt === 'CBGS') {
+          return `<td style="text-align:center;${tdFont}font-weight:700;color:#1e3a8a;background:#f8fafc;" title="${esc(txt)}">${isDense ? (txt === 'Hành lang' ? 'HL' : 'GS') : esc(txt)}</td>`;
+        }
+        let cellHtml = esc(txt || '—');
+        if (isDense && txt) {
+          if (txt.includes(' / ')) {
+            cellHtml = txt.split(' / ').map((part) => esc(part.trim())).join('<br>');
+          } else {
+            const mRole = txt.match(/^(.+?)\s*\(([^)]+)\)$/);
+            if (mRole) {
+              cellHtml = `${esc(mRole[1].trim())}<div style="font-size:8.5px;font-weight:600;color:#475569;">${esc(mRole[2].trim())}</div>`;
+            }
+          }
+        }
+        return `<td title="${esc(txt || '')}" style="text-align:center;${tdFont}white-space:normal;word-break:break-word;${txt ? 'font-weight:700;color:#1e3a8a;background:#f8fafc;' : 'color:#94a3b8;'}">${cellHtml}</td>`;
       }).join('');
       const noLeaveVal = noLeaveMap.has(st.teacher.name) ? noLeaveMap.get(st.teacher.name) : st.maxAllowed;
       const diffNoLeave = st.maxAllowed - noLeaveVal;
@@ -7809,27 +7838,27 @@
         ? 'Giả lập không ai nghỉ/miễn: bằng định mức hiện tại'
         : `Giả lập không ai nghỉ/miễn: ${noLeaveVal} buổi (hiện tại ${diffNoLeave > 0 ? `+${diffNoLeave}` : diffNoLeave} buổi)`;
       const noLeaveHtml = diffNoLeave === 0
-        ? `<span style="color:#475569;font-weight:700;">${noLeaveVal}</span>`
-        : `<span style="color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${noLeaveVal}</span><div style="font-size:9.5px;color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${diffNoLeave > 0 ? `+${diffNoLeave}b` : `${diffNoLeave}b`}</div>`;
+        ? `<span style="color:#475569;font-weight:700;font-size:${isDense ? '10.5px' : '11.5px'};">${noLeaveVal}</span>`
+        : `<span style="color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;font-size:${isDense ? '10.5px' : '11.5px'};">${noLeaveVal}</span><div style="font-size:9px;color:${diffNoLeave > 0 ? '#b45309' : '#0369a1'};font-weight:700;">${diffNoLeave > 0 ? `+${diffNoLeave}b` : `${diffNoLeave}b`}</div>`;
       return `
         <tr>
-          <td style="text-align:center;position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e2e8f0;">${idx + 1}</td>
-          <td title="${esc(st.teacher.displayName)}" style="position:sticky;left:34px;z-index:2;background:#fff;border-right:1px solid #cbd5e1;padding:${isDense ? '4px 6px' : '5px 8px'};"><strong>${esc(st.teacher.name)}</strong>${st.teacher.dept ? `<br><span style="font-size:10px;color:#64748b;">${esc(st.teacher.dept)}</span>` : ''}</td>
-          <td style="text-align:center;font-weight:700;color:#1d4ed8;font-size:${isDense ? '12px' : '13px'};">${st.total}</td>
+          <td style="text-align:center;position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e2e8f0;font-size:${isDense ? '10.5px' : '12px'};">${idx + 1}</td>
+          <td title="${esc(st.teacher.displayName)}${st.teacher.dept ? ' • ' + esc(st.teacher.dept) : ''}" style="position:sticky;left:28px;z-index:2;background:#fff;border-right:1px solid #cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:${isDense ? '4px 5px' : '5px 7px'};"><strong style="font-size:${isDense ? '11px' : '12px'};">${esc(st.teacher.name)}</strong>${st.teacher.dept ? `<div style="font-size:9.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(st.teacher.dept)}</div>` : ''}</td>
+          <td style="text-align:center;font-weight:700;color:#1d4ed8;font-size:${isDense ? '11.5px' : '13px'};">${st.total}</td>
           ${perSlotTds}
-          <td style="text-align:center;font-weight:700;color:#0f766e;">${convPeriods}</td>
-          <td style="text-align:center;font-size:10.5px;white-space:nowrap;">${st.gt1}/${st.gt2}/${st.hall}</td>
+          <td style="text-align:center;font-weight:700;color:#0f766e;font-size:${isDense ? '10.5px' : '12px'};">${convPeriods}</td>
+          <td style="text-align:center;font-size:${isDense ? '9.5px' : '10.5px'};white-space:nowrap;">${st.gt1}/${st.gt2}/${st.hall}</td>
           <td style="text-align:center;" title="${esc(noLeaveTip)}">${noLeaveHtml}</td>
-          <td style="text-align:center;white-space:nowrap;">${badge}${isCustom ? ' <span title="Định mức riêng" style="font-size:10px;color:#b45309;">★</span>' : ''}<div style="margin-top:2px;">${remBadge}</div></td>
+          <td style="text-align:center;">${badge}${isCustom ? ' <span title="Định mức riêng" style="font-size:9.5px;color:#b45309;">★</span>' : ''}<div style="margin-top:2px;">${remBadge}</div></td>
         </tr>
       `;
     }).join('');
 
-    const roleRatioLabel = cfg.moet2026 ? 'CBCT1/2/GS' : 'GT1/2/HL';
+    const roleRatioLabel = cfg.moet2026 ? 'CBCT' : 'GT1/2/HL';
     box.innerHTML = `
       ${overList.length ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:700;font-size:12px;">⚠️ Cảnh báo: Có ${overList.length} giáo viên đang vượt quá định mức coi thi của mình: ${esc(overList.map((x) => `${x.teacher.displayName} (${x.total}/${x.maxAllowed})`).join(', '))}</div>` : ''}
-      <table class="free-tbl proc-fairness-tbl" style="margin:0;width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;">
-        <thead><tr><th style="width:34px;min-width:34px;position:sticky;left:0;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #cbd5e1;">STT</th><th style="min-width:${isDense ? '106px' : '118px'};position:sticky;left:34px;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #94a3b8;">Họ tên</th><th style="width:${isDense ? '42px' : '50px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Số buổi</th>${slotColsHtml}<th style="width:${isDense ? '44px' : '52px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Quy đổi</th><th style="width:${isDense ? '58px' : '68px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">${roleRatioLabel}</th><th style="width:${isDense ? '64px' : '74px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;" title="Giả lập định mức khi không có giáo viên nào nghỉ/miễn (Cách 2 — mô phỏng toàn trường)">Nếu không nghỉ</th><th style="min-width:92px;text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;">Định mức (${cfg.maxSessions})</th></tr></thead>
+      <table class="free-tbl proc-fairness-tbl${isDense ? ' is-dense' : ''}" style="margin:0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;">
+        <thead><tr><th style="width:28px;position:sticky;left:0;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #cbd5e1;font-size:${isDense ? '10px' : '11px'};text-align:center;">STT</th><th style="width:${isDense ? '96px' : '122px'};position:sticky;left:28px;top:0;z-index:20;background:#e2e8f0;border-right:1px solid #94a3b8;font-size:${isDense ? '10.5px' : '11.5px'};">Họ tên</th><th title="Tổng số buổi coi thi" style="width:${isDense ? '34px' : '46px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;font-size:${isDense ? '9.5px' : '11px'};">${isDense ? 'Buổi' : 'Số buổi'}</th>${slotColsHtml}<th title="Quy đổi sang tiết dạy" style="width:${isDense ? '32px' : '48px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;font-size:${isDense ? '9.5px' : '11px'};">${isDense ? 'QĐ' : 'Quy đổi'}</th><th title="${cfg.moet2026 ? 'CBCT1 / CBCT2 / CBGS' : 'GT1 / GT2 / Hành lang'}" style="width:${isDense ? '46px' : '64px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;font-size:${isDense ? '9.5px' : '10.5px'};">${roleRatioLabel}</th><th style="width:${isDense ? '42px' : '68px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;font-size:${isDense ? '9.5px' : '10.5px'};" title="Giả lập định mức khi không có giáo viên nào nghỉ/miễn (Cách 2 — mô phỏng toàn trường)">${isDense ? 'K.nghỉ' : 'Nếu không nghỉ'}</th><th title="Định mức coi thi (${cfg.maxSessions})" style="width:${isDense ? '80px' : '98px'};text-align:center;position:sticky;top:0;z-index:12;background:#f1f5f9;font-size:${isDense ? '9.5px' : '11px'};">${isDense ? `ĐM (${cfg.maxSessions})` : `Định mức (${cfg.maxSessions})`}</th></tr></thead>
         <tbody>${rowsHtml || `<tr><td colspan="${sortedSlots.length + 7}" style="text-align:center;color:#64748b;padding:12px;">Không có giáo viên khớp bộ lọc.</td></tr>`}</tbody>
       </table>
     `;
@@ -11168,6 +11197,12 @@
     }
     const step4H = hOf($('procStep4Box') ? $('procStep4Box').querySelector('.proc-step-sticky-hdr') : null);
     if (step4H > 0) sec.style.setProperty('--proc-step4-hdr-h', `${step4H}px`);
+    sec.querySelectorAll('.proc-slot-card').forEach((card) => {
+      const hdr = card.querySelector('.proc-slot-card-hdr');
+      if (hdr && hdr.offsetHeight > 0) {
+        card.style.setProperty('--slot-hdr-h', `${hdr.offsetHeight}px`);
+      }
+    });
   }
 
   function updateActiveProcStepPill() {

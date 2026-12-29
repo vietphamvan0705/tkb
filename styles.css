@@ -3959,7 +3959,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 }
 
 #freeTeachersSection #freeResultContainer .free-tbl th {
-  top: var(--free-filter-h, 88px);
+  top: 0;
   z-index: 14;
 }
 
@@ -4512,7 +4512,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 }
 
 #proctoringSection[data-proc-subtab="stats"] #procStep7Box .free-tbl thead th {
-  top: var(--proc-step7-hdr-h, 46px);
+  top: 0 !important;
   z-index: 14;
 }
 
@@ -5054,12 +5054,24 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 .proc-fairness-tbl {
   width: 100%;
-  table-layout: auto;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.proc-fairness-tbl.is-dense {
+  min-width: 900px;
 }
 
 .proc-fairness-tbl th,
 .proc-fairness-tbl td {
-  padding: 5px 5px !important;
+  padding: 5px 4px !important;
+  box-sizing: border-box;
+}
+
+.proc-fairness-tbl.is-dense th,
+.proc-fairness-tbl.is-dense td {
+  padding: 4px 2px !important;
 }
 
 #procScheduleContainer {
@@ -5142,7 +5154,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 #procFairnessContainer .free-tbl thead th:nth-child(2) {
   position: sticky !important;
-  left: 34px !important;
+  left: 28px !important;
   top: 0 !important;
   z-index: 16 !important;
   background: #e2e8f0 !important;
@@ -5151,7 +5163,7 @@ body:not(.is-mobile-ui) .main-nav-tab {
 
 #procFairnessContainer .free-tbl tbody td:nth-child(2) {
   position: sticky;
-  left: 34px;
+  left: 28px;
   z-index: 5;
   background: #ffffff;
   box-shadow: 2px 0 0 #e2e8f0;
@@ -5790,6 +5802,16 @@ body:not(.is-mobile-ui) .main-nav-tab {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.proc-mini-menu.is-dropup .proc-mini-menu-pop {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.proc-mini-menu.is-left .proc-mini-menu-pop {
+  right: auto;
+  left: 0;
 }
 
 .proc-mini-menu-pop .btn {
@@ -7173,6 +7195,18 @@ body:not(.is-mobile-ui) #heroLanding .hero-container {
   overflow-x: hidden;
 }
 
+#proctoringSection[data-proc-subtab="assign"] #procScheduleContainer .proc-split-right .proc-slot-table-wrap {
+  padding-top: 0 !important;
+}
+
+#proctoringSection[data-proc-subtab="assign"] #procScheduleContainer .proc-split-right .proc-slot-table-wrap .free-tbl thead th {
+  top: 0 !important;
+}
+
+#proctoringSection[data-proc-subtab="assign"] #procScheduleContainer .proc-split-right .proc-subexam-tabs-bar {
+  flex-shrink: 0;
+}
+
 /* ==================== THẺ SỨC KHỎE TKB & SOÁT BIẾN ĐỘNG PHIÊN (MỤC 3) ==================== */
 .audit-health-card {
   margin-bottom: 14px;
@@ -8038,6 +8072,7 @@ p, li, .dropzone-sub, .global-tkb-text, .audit-health-sub, .audit-sec-sub {
 
 /* Ẩn mô tả phụ dài, giữ nguyên 100% nút bấm, ô nhập và dữ liệu bảng */
 body.ui-compact .ui-hint,
+body.ui-compact .hero-compact-head,
 body.ui-compact .brand-info p,
 body.ui-compact .dropzone-sub,
 body.ui-compact .modal-sub,
@@ -8086,4 +8121,114 @@ body.ui-compact .free-subtab-btn,
 body.ui-compact .dir-subtab-btn {
   padding: 5px 10px !important;
   font-size: 12px !important;
+}
+
+/* Khối Thu gọn / Mở rộng gọn nhẹ dùng chung nhiều tab */
+.ui-fold-bar {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #f8fafc;
+  overflow: visible;
+}
+
+.ui-fold-bar > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+  border-radius: 8px;
+}
+
+.ui-fold-bar > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ui-fold-bar > summary::after {
+  content: '▾';
+  font-size: 11px;
+  color: #64748b;
+  transition: transform 0.16s ease;
+}
+
+.ui-fold-bar[open] > summary {
+  border-bottom: 1px dashed #cbd5e1;
+  border-radius: 8px 8px 0 0;
+  background: #eff6ff;
+}
+
+.ui-fold-bar[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.ui-fold-bar-body {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border-radius: 0 0 8px 8px;
+}
+
+.ui-fold-card {
+  padding: 0 !important;
+  overflow: visible;
+}
+
+.ui-fold-card > summary.free-card-title {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.ui-fold-card > summary.free-card-title::-webkit-details-marker {
+  display: none;
+}
+
+.ui-fold-card[open] > summary.free-card-title {
+  border-bottom: 1px solid #e2e8f0;
+  background: #eff6ff;
+  border-radius: 12px 12px 0 0;
+}
+
+.ui-fold-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ui-fold-card-body {
+  padding: 10px 14px;
+  background: #ffffff;
+  border-radius: 0 0 12px 12px;
+}
+
+/* Đảm bảo menu thả (.proc-mini-menu[open]) không bị tiêu đề bảng sticky khác đè lên */
+.free-card-title:has(.proc-mini-menu[open]),
+.obs-sticky-top:has(.proc-mini-menu[open]),
+#groupFreeCard > div:first-child:has(.proc-mini-menu[open]),
+#freeStickyFilterBar:has(.proc-mini-menu[open]),
+.proc-slot-card-hdr:has(.proc-mini-menu[open]) {
+  z-index: 60 !important;
 }
