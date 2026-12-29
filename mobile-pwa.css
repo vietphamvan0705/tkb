@@ -5560,9 +5560,7 @@ body.mp-kb-open #pmvPresetWrap {
     color: #1e3a8a !important;
     font-size: 11.4px !important;
     font-weight: 700 !important;
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 2 !important;
+    position: static !important;
   }
   .obs-dept-cnt {
     font-size: 10.8px !important;
