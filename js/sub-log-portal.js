@@ -1396,13 +1396,85 @@
       baseSlots[k] = (slots[k] || []).map((arr) => arr.slice());
     });
 
-    // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết) từ substitute.html
+    // Áp các thay đổi cấu trúc TKB (đổi buổi, đổi tiết, hoán đổi, thêm/học bù, sửa/xóa tiết)
     const webPushMode = (() => {
       try { return localStorage.getItem('tkb_web_push_mode_v1') || 'applied_tagged'; } catch (_) { return 'applied_tagged'; }
     })();
     let appliedStructCount = 0;
     let matchedScheduleName = '';
-    if (webPushMode !== 'base') try {
+    let usedLiveAdj = false;
+    if (webPushMode !== 'base' && typeof global.getSubstituteAdjustedTeacherCells === 'function') {
+      try {
+        const adjRes = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true, ignoreOverlayFilter: true });
+        if (adjRes && adjRes.teacherCellsMap && adjRes.planCount > 0 && gridSpec) {
+          const tagOn = webPushMode === 'applied_tagged';
+          const tagMap = { 'Học bù': 'Bù', 'Đổi buổi': 'Đổi buổi', 'Đổi giờ': 'Đổi giờ', 'Đổi môn': 'Đổi môn', 'Dạy thay': 'Thay' };
+          const adjSlots = {};
+          let adjChangedCnt = 0;
+          teachersList.forEach((t) => {
+            if (!t || !t.name) return;
+            const nm = String(t.name).trim();
+            if (!nm) return;
+            const tGrid = adjRes.teacherCellsMap.get(nm);
+            if (!tGrid) {
+              if (slots[nm] && slots[nm].length) adjSlots[nm] = slots[nm].slice();
+              return;
+            }
+            const teaSlots = [];
+            const seenSlot = new Set();
+            (gridSpec.sessions || []).forEach((sess, sIdx) => {
+              const isAft = stripVi(sess.key || sess.label || '').includes('chieu') || stripVi(sess.key || '').includes('afternoon') || sIdx === 1;
+              const sessCode = isAft ? 'C' : 'S';
+              (sess.rows || []).forEach((row, rIdx) => {
+                const pm = String((row && (row.label || row.name)) || (rIdx + 1)).match(/(\d+)/);
+                const pNum = pm ? Number(pm[1]) : (rIdx + 1);
+                if (pNum < 1 || pNum > 5) return;
+                const rowCells = (tGrid[sIdx] && tGrid[sIdx][rIdx]) || [];
+                for (let cIdx = 0; cIdx < rowCells.length; cIdx++) {
+                  const dow = colToDow[cIdx] || (cIdx + 2);
+                  if (dow < 2 || dow > 7) continue;
+                  const arr = rowCells[cIdx];
+                  if (!Array.isArray(arr) || !arr.length) continue;
+                  arr.forEach((cell) => {
+                    if (!cell) return;
+                    let subj = String(cell.subject || cell.subjectName || '').trim();
+                    const cTag = String(cell.changeTag || '').trim();
+                    if (cTag) {
+                      adjChangedCnt++;
+                      const shortTg = tagMap[cTag] || cTag;
+                      if (tagOn && shortTg && !subj.includes(`[${shortTg}]`)) {
+                        subj = subj ? `${subj} [${shortTg}]` : `[${shortTg}]`;
+                      }
+                    }
+                    const clsArr = Array.isArray(cell.students) && cell.students.length
+                      ? cell.students
+                      : (cell.className ? [cell.className] : []);
+                    clsArr.forEach((rawCls) => {
+                      const cls = String(rawCls || '').trim().toUpperCase();
+                      if (!cls) return;
+                      classesSet.add(cls);
+                      if (subj) addSubj(nm, subj);
+                      const sk = `${dow}|${sessCode}|${pNum}|${cls}`;
+                      if (seenSlot.has(sk)) return;
+                      seenSlot.add(sk);
+                      teaSlots.push([dow, sessCode, pNum, cls, subj]);
+                    });
+                  });
+                }
+              });
+            });
+            if (teaSlots.length) adjSlots[nm] = teaSlots;
+          });
+          if (Object.keys(adjSlots).length > 0) {
+            Object.keys(slots).forEach((k) => { delete slots[k]; });
+            Object.keys(adjSlots).forEach((k) => { slots[k] = adjSlots[k]; });
+            appliedStructCount = adjChangedCnt || adjRes.planCount;
+            usedLiveAdj = true;
+          }
+        }
+      } catch (_) {}
+    }
+    if (!usedLiveAdj && webPushMode !== 'base') try {
       const rawSubStore = localStorage.getItem(SUB_STORE_KEY);
       const subStore = rawSubStore ? JSON.parse(rawSubStore) : null;
       const itemsMap = (subStore && subStore.items && typeof subStore.items === 'object') ? subStore.items : {};
