@@ -4253,13 +4253,30 @@
     const hasMultiWaves = waveGroups.filter((g) => g.key !== '__none__').length >= 2;
     if (!hasMultiWaves) pState.slotsWaveFilter = '';
     const activeWaveFilter = pState.slotsWaveFilter || '';
-    const waveFilterBarHtml = hasMultiWaves
-      ? `<div style="flex-shrink:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;">
-          <span style="font-weight:700;color:#475569;">Lọc theo đợt:</span>
-          <button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="" style="padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;${!activeWaveFilter ? 'background:#1e3a8a;color:#fff;border-color:#1e3a8a;' : 'background:#fff;color:#334155;border:1px solid #cbd5e1;'}">Tất cả (${pState.slots.length} buổi)</button>
-          ${waveGroups.filter((g) => g.key !== '__none__').map((g) => `<button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="${esc(g.key)}" style="padding:2px 9px;font-size:11.5px;font-weight:700;border-radius:999px;${activeWaveFilter === g.key ? 'background:#0284c7;color:#fff;border-color:#0284c7;' : 'background:#fff;color:#0369a1;border:1px solid #bae6fd;'}">${esc(g.name || g.key)} (${g.count} buổi • ${g.turns} lượt)</button>`).join('')}
-        </div>`
-      : '';
+    const waveFilterHost = $('procSlotsWaveFilterHost');
+    if (waveFilterHost) {
+      if (hasMultiWaves) {
+        const pillBaseStyle = 'flex:1 1 0;min-width:0;justify-content:center;padding:3px 8px;font-size:11.5px;font-weight:700;border-radius:999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        const allPill = `<button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="" title="Tất cả (${pState.slots.length} buổi)" style="${pillBaseStyle}${!activeWaveFilter ? 'background:#1e3a8a;color:#fff;border-color:#1e3a8a;' : 'background:#fff;color:#334155;border:1px solid #cbd5e1;'}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Tất cả (${pState.slots.length}b)</span></button>`;
+        const groupPills = waveGroups.filter((g) => g.key !== '__none__').map((g) => {
+          const fullLbl = `${g.name || g.key} (${g.count} buổi • ${g.turns} lượt)`;
+          const shortLbl = `${g.name || g.key} (${g.count}b • ${g.turns}l)`;
+          return `<button type="button" class="btn btn-sm proc-slots-wave-filter" data-wave="${esc(g.key)}" title="${esc(fullLbl)}" style="${pillBaseStyle}${activeWaveFilter === g.key ? 'background:#0284c7;color:#fff;border-color:#0284c7;' : 'background:#fff;color:#0369a1;border:1px solid #bae6fd;'}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(shortLbl)}</span></button>`;
+        }).join('');
+        waveFilterHost.innerHTML = allPill + groupPills;
+        waveFilterHost.style.display = 'flex';
+        waveFilterHost.querySelectorAll('.proc-slots-wave-filter').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pState.slotsWaveFilter = btn.dataset.wave || '';
+            renderSlotsList();
+          });
+        });
+      } else {
+        waveFilterHost.innerHTML = '';
+        waveFilterHost.style.display = 'none';
+      }
+    }
+    const waveFilterBarHtml = '';
 
     let lastWaveKeyRendered = null;
     const sortModeSlots = getSlotDisplaySortMode();

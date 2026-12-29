@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=799" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=799" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=799" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=799" />
-  <link rel="stylesheet" href="styles.css?v=799" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=799" />
+  <link rel="manifest" href="manifest.json?v=800" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=800" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=800" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=800" />
+  <link rel="stylesheet" href="styles.css?v=800" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=800" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=799" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=800" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.799 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.800 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=799" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=800" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1051,37 +1051,38 @@
         <!-- BƯỚC 1: CHUẨN BỊ (Chia đôi Trái: Lịch thi | Phải: GV & Định mức) -->
         <div id="procPrepSplitWrap" class="proc-prep-split">
         <div id="procStep5Box" style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid #0284c7; border-radius: 10px; padding: 11px 12px; min-width: 0;">
-          <div class="proc-step-sticky-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-            <span style="display:flex;align-items:center;gap:6px;">
+          <div class="proc-step-sticky-hdr" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <span style="background: #0284c7; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;">1</span>
-              <strong style="font-size: 13px; color: #0369a1;">🗓️ Lịch thi &amp; Buổi thi</strong>
+              <strong style="font-size: 13px; color: #0369a1; white-space:nowrap;">🗓️ Lịch thi &amp; Buổi thi</strong>
             </span>
+            <div id="procSlotsWaveFilterHost" style="display:none;align-items:center;gap:6px;flex:1;min-width:0;"></div>
           </div>
           <div style="display:flex;gap:10px;flex:1;min-height:0;overflow:hidden;align-items:stretch;">
-            <div style="width:274px;flex-shrink:0;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:11px 12px;box-sizing:border-box;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
-              <div style="font-size:12px;font-weight:700;color:#0369a1;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">➕ Thêm buổi thi mới</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;flex:1;">
-                <div style="grid-column:span 2;"><div style="font-size:10.5px;font-weight:700;color:#0369a1;margin-bottom:3px;">Thuộc Đợt thi</div><select id="procNewWaveId" class="sc-filter-select" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;font-weight:700;color:#0c4a6e;background:#f0f9ff;border:1.5px solid #93c5fd;border-radius:8px;"><option value="">Tự động / Đợt 1</option></select></div>
-                <div style="grid-column:span 2;"><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Cách thêm</div><select id="procNewAddMode" class="sc-filter-select" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:11.5px;font-weight:700;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="merge_sub">Nối làm ca tiếp theo (nếu trùng Ngày+Buổi)</option><option value="new_slot">Luôn tạo buổi thi mới</option></select></div>
-                <div><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Ngày thi</div><input type="text" id="procNewDate" placeholder="22/12" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;color:#0f172a;" /></div>
-                <div><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Buổi</div><select id="procNewSession" class="sc-filter-select" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 7px;font-size:12px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="Sáng">Sáng</option><option value="Chiều">Chiều</option></select></div>
-                <div><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Tính giờ</div><input type="text" id="procNewTime" placeholder="07:30" title="Giờ tính giờ làm bài" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;color:#0f172a;" /></div>
-                <div><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Số phút</div><input type="number" id="procNewDuration" placeholder="90" min="5" max="300" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 6px;font-size:12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;text-align:center;color:#0f172a;" /></div>
-                <div style="grid-column:span 2;"><div style="font-size:10.5px;font-weight:700;color:#475569;margin-bottom:3px;">Môn thi</div><input type="text" id="procNewSubject" placeholder="Toán (hoặc Toán 90p, Tin 45p)" style="width:100%;height:32px;min-width:0;box-sizing:border-box;padding:4px 9px;font-size:12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;color:#0f172a;" /></div>
-                <div style="grid-column:span 2;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:7px 9px;">
-                  <div style="font-size:10.5px;font-weight:700;color:#0369a1;margin-bottom:6px;">⚙️ Tùy chỉnh riêng <span style="font-weight:600;color:#64748b;">(trống = theo chung)</span></div>
+            <div style="width:274px;flex-shrink:0;max-height:100%;display:flex;flex-direction:column;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;box-sizing:border-box;box-shadow:0 1px 4px rgba(15,23,42,0.05);">
+              <div style="flex-shrink:0;height:33px;display:flex;align-items:center;padding:0 12px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;font-size:12px;font-weight:700;color:#1e293b;box-sizing:border-box;">➕ Thêm buổi thi mới</div>
+              <div style="flex:1;min-height:0;overflow-y:auto;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;">
+                <div style="grid-column:span 2;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Thuộc Đợt thi</div><select id="procNewWaveId" class="sc-filter-select" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;font-weight:700;color:#1e3a8a;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;"><option value="">Tự động / Đợt 1</option></select></div>
+                <div style="grid-column:span 2;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Cách thêm</div><select id="procNewAddMode" class="sc-filter-select" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:11.5px;font-weight:600;color:#0f172a;border:1px solid #cbd5e1;border-radius:7px;background:#ffffff;"><option value="merge_sub">Nối làm ca tiếp theo (nếu trùng Ngày+Buổi)</option><option value="new_slot">Luôn tạo buổi thi mới</option></select></div>
+                <div><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Ngày thi</div><input type="text" id="procNewDate" placeholder="22/12" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;color:#0f172a;" /></div>
+                <div><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Buổi</div><select id="procNewSession" class="sc-filter-select" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 7px;font-size:12px;color:#0f172a;border:1px solid #cbd5e1;border-radius:7px;background:#ffffff;"><option value="Sáng">Sáng</option><option value="Chiều">Chiều</option></select></div>
+                <div><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Tính giờ</div><input type="text" id="procNewTime" placeholder="07:30" title="Giờ tính giờ làm bài" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 8px;font-size:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;color:#0f172a;" /></div>
+                <div><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Số phút</div><input type="number" id="procNewDuration" placeholder="90" min="5" max="300" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 6px;font-size:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;text-align:center;color:#0f172a;" /></div>
+                <div style="grid-column:span 2;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Môn thi</div><input type="text" id="procNewSubject" placeholder="Toán (hoặc Toán 90p, Tin 45p)" style="width:100%;height:31px;min-width:0;box-sizing:border-box;padding:4px 9px;font-size:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;color:#0f172a;" /></div>
+                <div style="grid-column:span 2;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;">
+                  <div style="font-size:11px;font-weight:700;color:#334155;margin-bottom:6px;">⚙️ Tùy chỉnh riêng <span style="font-weight:500;color:#64748b;">(trống = chung)</span></div>
                   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">Số phòng</div><input type="number" id="procNewRoomCount" placeholder="Chung" min="1" max="100" style="width:100%;height:30px;min-width:0;box-sizing:border-box;padding:3px 5px;font-size:11.5px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;text-align:center;color:#0f172a;" /></div>
-                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">GT/phòng</div><select id="procNewProctorsPerRoom" class="sc-filter-select" style="width:100%;height:30px;min-width:0;box-sizing:border-box;padding:2px 5px;font-size:11.5px;font-weight:700;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;"><option value="">Chung</option><option value="1">1 GT</option><option value="2">2 GT</option></select></div>
-                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">Hành lang</div><input type="number" id="procNewHallCount" placeholder="Chung" min="0" max="20" style="width:100%;height:30px;min-width:0;box-sizing:border-box;padding:3px 5px;font-size:11.5px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;text-align:center;color:#0f172a;" /></div>
+                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">Số phòng</div><input type="number" id="procNewRoomCount" placeholder="Chung" min="1" max="100" style="width:100%;height:29px;min-width:0;box-sizing:border-box;padding:3px 5px;font-size:11.5px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;text-align:center;color:#0f172a;" /></div>
+                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">GT/phòng</div><select id="procNewProctorsPerRoom" class="sc-filter-select" style="width:100%;height:29px;min-width:0;box-sizing:border-box;padding:2px 5px;font-size:11.5px;font-weight:600;color:#0f172a;border:1px solid #cbd5e1;border-radius:7px;background:#ffffff;"><option value="">Chung</option><option value="1">1 GT</option><option value="2">2 GT</option></select></div>
+                    <div><div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:3px;">Hành lang</div><input type="number" id="procNewHallCount" placeholder="Chung" min="0" max="20" style="width:100%;height:29px;min-width:0;box-sizing:border-box;padding:3px 5px;font-size:11.5px;background:#ffffff;border:1px solid #cbd5e1;border-radius:7px;text-align:center;color:#0f172a;" /></div>
                   </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-primary" id="btnProcAddSlot" style="grid-column:span 2;width:100%;height:34px;box-sizing:border-box;padding:0 14px;font-size:12.5px;font-weight:700;white-space:nowrap;border-radius:9px;margin-top:auto;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;box-shadow:0 2px 6px rgba(37,99,235,0.25);">+ Thêm buổi thi</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnProcAddSlot" style="grid-column:span 2;width:100%;height:34px;box-sizing:border-box;padding:0 14px;font-size:12.5px;font-weight:700;white-space:nowrap;border-radius:8px;margin-top:4px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;box-shadow:0 2px 6px rgba(37,99,235,0.22);">+ Thêm buổi thi</button>
               </div>
             </div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0;">
               <div id="procDupSessionBanner" style="display: none; flex-shrink:0; margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; font-size: 12px; font-weight: 700;"></div>
-              <div id="procSlotsList" style="flex:1; min-height:0; overflow: auto; background: #fff; border-radius: 8px; border: 1px solid #cbd5e1;"></div>
+              <div id="procSlotsList" style="flex:1; min-height:0; overflow: auto; background: #ffffff; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(15,23,42,0.05);"></div>
             </div>
           </div>
         </div>
@@ -3114,27 +3115,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=799"></script>
-  <script src="js/sample-fet.js?v=799"></script>
-  <script src="js/canvas-renderer.js?v=799"></script>
-  <script src="js/zip-exporter.js?v=799"></script>
-  <script src="js/docx-helper.js?v=799"></script>
-  <script src="js/xlsx-helper.js?v=799"></script>
-  <script src="js/excel-tkb-importer.js?v=799"></script>
-  <script src="js/session-store.js?v=799"></script>
-  <script src="js/sender-assistant.js?v=799"></script>
-  <script src="js/tkb-bridge.js?v=799"></script>
-  <script src="js/to-chuyen-mon.js?v=799"></script>
-  <script src="js/proctoring.js?v=799"></script>
-  <script src="js/tkb-editor-fet.js?v=799"></script>
-  <script src="js/cloud-sync.js?v=799"></script>
-  <script src="js/monthly-report.js?v=799"></script>
-  <script src="js/sub-log-portal.js?v=799"></script>
-  <script src="js/today-summary.js?v=799"></script>
-  <script src="js/two-way-sync.js?v=799"></script>
-  <script src="js/proc-mobile-view.js?v=799"></script>
-  <script src="js/mobile-pwa.js?v=799"></script>
-  <script src="js/app.js?v=799"></script>
+  <script src="js/fet-parser.js?v=800"></script>
+  <script src="js/sample-fet.js?v=800"></script>
+  <script src="js/canvas-renderer.js?v=800"></script>
+  <script src="js/zip-exporter.js?v=800"></script>
+  <script src="js/docx-helper.js?v=800"></script>
+  <script src="js/xlsx-helper.js?v=800"></script>
+  <script src="js/excel-tkb-importer.js?v=800"></script>
+  <script src="js/session-store.js?v=800"></script>
+  <script src="js/sender-assistant.js?v=800"></script>
+  <script src="js/tkb-bridge.js?v=800"></script>
+  <script src="js/to-chuyen-mon.js?v=800"></script>
+  <script src="js/proctoring.js?v=800"></script>
+  <script src="js/tkb-editor-fet.js?v=800"></script>
+  <script src="js/cloud-sync.js?v=800"></script>
+  <script src="js/monthly-report.js?v=800"></script>
+  <script src="js/sub-log-portal.js?v=800"></script>
+  <script src="js/today-summary.js?v=800"></script>
+  <script src="js/two-way-sync.js?v=800"></script>
+  <script src="js/proc-mobile-view.js?v=800"></script>
+  <script src="js/mobile-pwa.js?v=800"></script>
+  <script src="js/app.js?v=800"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

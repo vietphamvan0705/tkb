@@ -2050,8 +2050,9 @@
         }).join('');
         const wkSat = addDays(wk, 5);
         const showWkHead = st.weekMode === 'all' || wkKeys.length > 1;
-        return `<div class="sl-wk-block">`
-          + (showWkHead ? `<div class="sl-wk-block-head"><span>Tuần ${fmtDdMm(wk)} – ${fmtDdMm(wkSat)}</span><span class="sl-wk-block-cnt">${wkItems.length} tiết</span></div>` : '')
+        const isCollapsedWk = showWkHead && wkKeys.indexOf(wk) > 0;
+        return `<div class="sl-wk-block${isCollapsedWk ? ' is-collapsed' : ''}">`
+          + (showWkHead ? `<div class="sl-wk-block-head is-collapsible" role="button" tabindex="0"><span><span class="sl-wk-caret">▾</span> Tuần ${fmtDdMm(wk)} – ${fmtDdMm(wkSat)}</span><span class="sl-wk-block-cnt">${wkItems.length} tiết</span></div>` : '')
           + `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
           + `<th>Thứ<br>(ngày)</th><th>Buổi</th><th>Tiết</th><th>Lớp</th>`
           + `<th>GV nghỉ dạy</th><th>GV dạy thay</th><th>Ghi chú &amp; Đối chiếu</th><th>Thao tác</th>`
@@ -2134,7 +2135,7 @@
           }).join('');
         }).join('');
         return `<div class="sl-wk-block">`
-          + `<div class="sl-wk-block-head" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);"><span>${esc(g.name)}${g.subject ? ` (${esc(g.subject)})` : ''}</span><span class="sl-wk-block-cnt">${g.items.length} tiết</span></div>`
+          + `<div class="sl-wk-block-head is-collapsible" role="button" tabindex="0" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);"><span><span class="sl-wk-caret">▾</span> ${esc(g.name)}${g.subject ? ` (${esc(g.subject)})` : ''}</span><span class="sl-wk-block-cnt">${g.items.length} tiết</span></div>`
           + `<div class="sl-table-wrap"><table class="sl-table"><thead><tr>`
           + `<th>Thứ<br>(ngày)</th><th>Buổi</th><th>Tiết</th><th>Lớp</th><th>GV dạy thay</th><th>Ghi chú &amp; Đối chiếu</th><th>Thao tác</th>`
           + `</tr></thead><tbody>${tbodyHtml}</tbody></table></div></div>`;
@@ -2166,8 +2167,8 @@
             + `</div></div>`;
         }).join('');
         return `<div class="sl-mcard">`
-          + `<div class="sl-mcard-head" style="background:#dbeafe;color:#1e3a8a;border-bottom:1px solid #93c5fd;">`
-          + `<span style="color:#9f1239;">${esc(g.name)}${g.subject ? ` <span style="font-weight:600;color:#475569;">(${esc(g.subject)})</span>` : ''}</span>`
+          + `<div class="sl-mcard-head is-collapsible" role="button" tabindex="0" style="background:#dbeafe;color:#1e3a8a;border-bottom:1px solid #93c5fd;">`
+          + `<span style="color:#9f1239;"><span class="sl-wk-caret">▾</span> ${esc(g.name)}${g.subject ? ` <span style="font-weight:600;color:#475569;">(${esc(g.subject)})</span>` : ''}</span>`
           + `<span style="padding:1px 8px;border-radius:999px;background:#1e40af;color:#ffffff;font-size:11px;">${g.items.length} tiết</span>`
           + `</div><div class="sl-mcard-body">${subItemsHtml}</div></div>`;
       }).join('');
@@ -2498,6 +2499,13 @@
         } catch (err) {
           if (global.showAppAlert) global.showAppAlert(err.message || String(err), 'Lỗi xóa dòng', 'danger');
         }
+      });
+    });
+
+    body.querySelectorAll('.sl-wk-block-head.is-collapsible, .sl-mcard-head.is-collapsible').forEach((hd) => {
+      hd.addEventListener('click', () => {
+        const box = hd.closest('.sl-wk-block, .sl-mcard');
+        if (box) box.classList.toggle('is-collapsed');
       });
     });
   }
@@ -3393,6 +3401,14 @@
         padding: 5px 10px; background: linear-gradient(135deg, #1e40af, #2563eb); color: #ffffff;
         font-size: 12.2px; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
       }
+      .sl-wk-block-head.is-collapsible,
+      .sl-mcard-head.is-collapsible { cursor: pointer; user-select: none; }
+      .sl-wk-caret { display: inline-block; transition: transform 0.15s ease; margin-right: 3px; }
+      .sl-wk-block.is-collapsed .sl-wk-caret,
+      .sl-mcard.is-collapsed .sl-wk-caret { transform: rotate(-90deg); }
+      .sl-wk-block.is-collapsed .sl-table-wrap,
+      .sl-mcard.is-collapsed .sl-mcard-body { display: none !important; }
+      .sl-mcard.is-collapsed .sl-mcard-head { border-bottom: none !important; }
       .sl-wk-block-cnt {
         padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 11px;
       }

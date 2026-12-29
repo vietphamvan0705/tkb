@@ -158,6 +158,13 @@
     .card.hist-card-collapsed #history-batches-list {
       display: none !important;
     }
+    #history-fairness-table.hist-detail-compact table.history-fairness-tbl tbody tr:not(.hf-row-open) td:nth-child(7),
+    #history-fairness-table.hist-detail-compact table.history-fairness-tbl thead th:nth-child(7) {
+      display: none !important;
+    }
+    #history-fairness-table.hist-detail-compact table.history-fairness-tbl tbody tr {
+      cursor: pointer;
+    }
     .hist-batch-item {
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -1924,7 +1931,10 @@
         <div class="card-title">
           <div class="hist-head-row">
             <span>Thống kê công bằng số tiết dạy thay theo giáo viên <span id="hist-fairness-count" class="badge badge-blue" style="margin-left:4px; display:none;"></span></span>
-            <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-hist-fairness" aria-expanded="true">Thu gọn ▴</button>
+            <span style="display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-hist-detail" aria-expanded="false">Chi tiết ▾</button>
+              <button type="button" class="btn btn-outline btn-sm hist-collapse-btn" id="btn-toggle-hist-fairness" aria-expanded="true">Thu gọn ▴</button>
+            </span>
           </div>
           <div class="hist-toolbar-actions" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <select id="hist-month-filter" style="width:auto; min-width:150px;"></select>
@@ -7592,6 +7602,7 @@
     }
 
     let histFairnessCollapsed = false;
+    let histDetailCollapsed = typeof window !== "undefined" && window.innerWidth <= 900;
     let histBatchesCardCollapsed = false;
     let histBatchExpandedMap = {};
     let histLastTeacherFilter = "ALL";
@@ -7619,6 +7630,14 @@
         fCard.classList.toggle("hist-card-collapsed", histFairnessCollapsed);
         fBtn.textContent = histFairnessCollapsed ? "Mở rộng ▾" : "Thu gọn ▴";
         fBtn.setAttribute("aria-expanded", String(!histFairnessCollapsed));
+      }
+      const fTbl = $("history-fairness-table");
+      const dBtn = $("btn-toggle-hist-detail");
+      if (fTbl && dBtn) {
+        fTbl.classList.toggle("hist-detail-compact", histDetailCollapsed);
+        dBtn.textContent = histDetailCollapsed ? "Chi tiết ▾" : "Thu gọn chi tiết ▴";
+        dBtn.setAttribute("aria-expanded", String(!histDetailCollapsed));
+        dBtn.style.display = histFairnessCollapsed ? "none" : "inline-flex";
       }
       const bCard = $("hist-batches-card");
       const bBtn = $("btn-toggle-hist-batches");
@@ -7725,10 +7744,12 @@
       const curMonthVal = $("hist-month-filter") ? $("hist-month-filter").value : "ALL";
       const curSchForHist = (store && store.items && store.activeId) ? store.items[store.activeId] : null;
       const syncBatchesCount = { n: 0 };
+      const syncedVersionBatches = [];
       if (curSchForHist && Array.isArray(curSchForHist.versions)) {
         curSchForHist.versions.forEach(v => {
           if (!v || !Array.isArray(v.plan)) return;
           let addedInVer = false;
+          const verItems = [];
           v.plan.forEach(it => {
             if (!it) return;
             const m = it.meta || {};
@@ -7751,9 +7772,23 @@
             const lbl = dStr || v.name || "Đồng bộ";
             addRec(toT, v.id || v.name, `${lbl}: ${cls} (${day} ${sess} T${per})`);
             if (fromT) addAbsRec(fromT, `${lbl}: ${cls} (${m.reason || m.note || "Nghỉ"})`);
+            verItems.push({
+              text: it.text || `${day} ${sess} T${per} ${cls}: ${fromT || "—"} → ${toT || "—"}`,
+              meta: { fromTeacher: fromT, toTeacher: toT }
+            });
             addedInVer = true;
           });
-          if (addedInVer) syncBatchesCount.n++;
+          if (addedInVer) {
+            syncBatchesCount.n++;
+            syncedVersionBatches.push({
+              id: "syncver_" + String(v.id || v.name || syncBatchesCount.n),
+              date: v.weekStart || v.createdAt || "Đồng bộ Web",
+              time: "",
+              scheduleName: v.name || "Tuần dạy thay",
+              items: verItems,
+              isSyncedVersion: true
+            });
+          }
         });
       }
 
@@ -7794,6 +7829,12 @@
             </tbody>
           </table>
         `;
+        $("history-fairness-table").querySelectorAll("tbody tr").forEach(tr => {
+          tr.onclick = () => {
+            if (!histDetailCollapsed) return;
+            tr.classList.toggle("hf-row-open");
+          };
+        });
       }
 
       if (filterTea !== histLastTeacherFilter) {
@@ -7803,14 +7844,15 @@
 
       const bList = $("history-batches-list");
       const bCntBadge = $("hist-batches-count");
-      if (!filtered.length) {
+      const combinedBatches = filtered.concat(syncedVersionBatches.slice().reverse());
+      if (!combinedBatches.length) {
         histCurrentBatchIds = [];
         if (bCntBadge) bCntBadge.style.display = "none";
         bList.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Chưa có lịch sử nào.</div>`;
       } else {
         const displayBatches = filterTea === "ALL"
-          ? filtered
-          : filtered.map(b => ({
+          ? combinedBatches
+          : combinedBatches.map(b => ({
               ...b,
               items: (b.items || []).filter(x => {
                 const m = x.meta || {};
@@ -7839,7 +7881,7 @@
                 <span>• ${b.scheduleName}</span>
                 <span class="badge badge-blue">${(b.items||[]).length} tiết</span>
               </div>
-              <button type="button" class="btn btn-outline btn-sm del-hist-btn" data-id="${b.id}" style="color:var(--danger); flex-shrink:0;">Xóa đợt</button>
+              ${b.isSyncedVersion ? '' : `<button type="button" class="btn btn-outline btn-sm del-hist-btn" data-id="${b.id}" style="color:var(--danger); flex-shrink:0;">Xóa đợt</button>`}
             </div>
             <div class="hist-batch-body">${(b.items||[]).map(x => `<div>${x.text}</div>`).join("")}</div>
           </div>`;
@@ -8523,6 +8565,14 @@
     if ($("btn-toggle-hist-fairness")) {
       $("btn-toggle-hist-fairness").onclick = () => {
         histFairnessCollapsed = !histFairnessCollapsed;
+        applyHistCardCollapseUI();
+      };
+    }
+    if ($("btn-toggle-hist-detail")) {
+      $("btn-toggle-hist-detail").onclick = () => {
+        histDetailCollapsed = !histDetailCollapsed;
+        const fTbl = $("history-fairness-table");
+        if (fTbl) fTbl.querySelectorAll("tbody tr.hf-row-open").forEach(r => r.classList.remove("hf-row-open"));
         applyHistCardCollapseUI();
       };
     }
