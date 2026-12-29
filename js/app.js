@@ -15927,17 +15927,40 @@
     document.getElementById('selSubBalanceMonth')?.addEventListener('change', renderSubBalanceTable);
     document.getElementById('btnExportSubBalanceExcel')?.addEventListener('click', exportSubBalanceExcel);
     if (els.btnObsTargetDropdown && els.obsTargetDropdownPanel) {
+      const closeObsPanel = () => {
+        els.obsTargetDropdownPanel.style.display = 'none';
+        els.obsTargetDropdownPanel.classList.remove('mp-portal-panel');
+      };
       els.btnObsTargetDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = els.obsTargetDropdownPanel.style.display !== 'none';
-        els.obsTargetDropdownPanel.style.display = isOpen ? 'none' : 'block';
-        if (!isOpen && els.inpObsTargetSearch) {
-          setTimeout(() => els.inpObsTargetSearch.focus(), 20);
+        if (isOpen) {
+          closeObsPanel();
+        } else {
+          if (window.innerWidth <= 900) {
+            if (els.obsTargetDropdownPanel.parentElement !== document.body) {
+              document.body.appendChild(els.obsTargetDropdownPanel);
+            }
+            els.obsTargetDropdownPanel.classList.add('mp-portal-panel');
+          } else {
+            if (els.obsTargetDropdownWrap && els.obsTargetDropdownPanel.parentElement !== els.obsTargetDropdownWrap) {
+              els.obsTargetDropdownWrap.appendChild(els.obsTargetDropdownPanel);
+            }
+            els.obsTargetDropdownPanel.classList.remove('mp-portal-panel');
+          }
+          els.obsTargetDropdownPanel.style.display = 'block';
+          if (els.inpObsTargetSearch) {
+            setTimeout(() => els.inpObsTargetSearch.focus(), 40);
+          }
         }
       });
       document.addEventListener('click', (e) => {
-        if (els.obsTargetDropdownWrap && !els.obsTargetDropdownWrap.contains(e.target)) {
-          els.obsTargetDropdownPanel.style.display = 'none';
+        if (
+          els.obsTargetDropdownPanel.style.display !== 'none'
+          && (!els.obsTargetDropdownWrap || !els.obsTargetDropdownWrap.contains(e.target))
+          && !els.obsTargetDropdownPanel.contains(e.target)
+        ) {
+          closeObsPanel();
         }
       });
     }

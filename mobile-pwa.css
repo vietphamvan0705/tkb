@@ -4727,7 +4727,6 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
   }
   #groupFreeCard #groupTeacherDropdownPanel,
-  #obsTargetDropdownPanel,
   #freeSubjDropdownPanel {
     position: fixed !important;
     left: 10px !important;
@@ -5446,26 +5445,32 @@ body.mp-kb-open #pmvPresetWrap {
   #freeTeachersSection .group-tea-trigger {
     width: 100% !important;
   }
-  #freeTeachersSection .group-tea-panel {
+  #freeTeachersSection .group-tea-panel,
+  .group-tea-panel.mp-portal-panel {
     position: fixed !important;
-    top: calc(var(--mp-topbar-h, 54px) + 12px) !important;
+    top: calc(var(--mp-topbar-h, 54px) + 10px) !important;
+    bottom: auto !important;
     left: 10px !important;
     right: 10px !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: calc(100vw - 20px) !important;
-    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 24px) !important;
-    z-index: 9960 !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 20px) !important;
+    z-index: 10080 !important;
     border-radius: 14px !important;
-    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.34), 0 0 0 100vmax rgba(15, 23, 42, 0.42) !important;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.36), 0 0 0 100vmax rgba(15, 23, 42, 0.45) !important;
     overflow: hidden !important;
     background: #ffffff !important;
+    box-sizing: border-box !important;
   }
   #freeTeachersSection .group-tea-panel input[type="text"],
-  #freeTeachersSection .group-tea-panel input[type="search"] {
+  #freeTeachersSection .group-tea-panel input[type="search"],
+  .group-tea-panel.mp-portal-panel input[type="text"],
+  .group-tea-panel.mp-portal-panel input[type="search"] {
     font-size: 16px !important;
   }
-  #freeTeachersSection .group-tea-panel .group-tea-list {
+  #freeTeachersSection .group-tea-panel .group-tea-list,
+  .group-tea-panel.mp-portal-panel .group-tea-list {
     max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 104px) !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
