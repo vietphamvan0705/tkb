@@ -4609,13 +4609,30 @@ body.mp-kb-open #pmvPresetWrap {
   }
 
   /* ---- CĂN ĐỀU CHIỀU CAO, CHIỀU RỘNG & THẲNG HÀNG 2 MÉP CHO TẤT CẢ CÁC KHUNG ĐIỀU KHIỂN ---- */
-  /* 1) Dự giờ: #obsSuggestCard */
-  .obs-compact-toolbar {
+  /* 1) Dự giờ: #obsSuggestCard — đồng bộ tông xanh dịu gọn mắt */
+  #obsSuggestCard {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 13px !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+  #obsSuggestCard .obs-compact-header {
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    padding: 9px 12px !important;
+    border-radius: 0 !important;
+  }
+  #obsSuggestCard .obs-compact-header > div > span:first-child,
+  #obsSuggestCard .obs-compact-header > div > span:last-child {
+    display: none !important;
+  }
+  #obsSuggestCard .obs-compact-toolbar {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 7px !important;
     width: 100% !important;
+    padding: 10px !important;
+    background: #f8fafc !important;
     box-sizing: border-box !important;
   }
   .obs-compact-toolbar #obsTargetDropdownWrap,
@@ -4630,29 +4647,56 @@ body.mp-kb-open #pmvPresetWrap {
   .obs-compact-toolbar #btnObsTargetDropdown {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 42px !important;
+    min-height: 40px !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 13.5px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
     justify-content: space-between !important;
     box-sizing: border-box !important;
   }
   .obs-compact-toolbar .obs-filter-chip {
-    min-height: 40px !important;
+    min-height: 38px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    padding: 6px 12px !important;
+    padding: 6px 11px !important;
     margin: 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-size: 12.8px !important;
   }
   .obs-compact-toolbar #selObsSessionFilter {
-    min-height: 42px !important;
-    padding: 8px 12px !important;
+    min-height: 40px !important;
+    padding: 7px 11px !important;
     margin: 0 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
   }
   .obs-compact-toolbar #btnObsSuggestRun,
   .obs-compact-toolbar #btnObsSuggestClear {
     width: 100% !important;
-    height: 100% !important;
-    min-height: 42px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
     display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .obs-compact-toolbar #btnObsSuggestRun {
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    border-color: #1e40af !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+  }
     align-items: center !important;
     justify-content: center !important;
     box-sizing: border-box !important;
@@ -5457,23 +5501,101 @@ body.mp-kb-open #pmvPresetWrap {
     max-width: calc(100vw - 20px) !important;
     max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 20px) !important;
     z-index: 10080 !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 14px !important;
     box-shadow: 0 18px 48px rgba(15, 23, 42, 0.36), 0 0 0 100vmax rgba(15, 23, 42, 0.45) !important;
     overflow: hidden !important;
     background: #ffffff !important;
     box-sizing: border-box !important;
   }
+  .mp-obs-panel-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+  }
+  .mp-obs-panel-close {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .group-tea-panel.mp-portal-panel .group-tea-panel-head {
+    padding: 8px 10px !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
   #freeTeachersSection .group-tea-panel input[type="text"],
   #freeTeachersSection .group-tea-panel input[type="search"],
   .group-tea-panel.mp-portal-panel input[type="text"],
   .group-tea-panel.mp-portal-panel input[type="search"] {
     font-size: 16px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
   }
   #freeTeachersSection .group-tea-panel .group-tea-list,
   .group-tea-panel.mp-portal-panel .group-tea-list {
-    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 104px) !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - var(--mp-bnav-h, 66px) - 148px) !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
+  }
+  .obs-dept-hdr {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 5px 12px !important;
+    background: #eff6ff !important;
+    border-top: 1px solid #dbeafe !important;
+    border-bottom: 1px solid #dbeafe !important;
+    color: #1e3a8a !important;
+    font-size: 11.4px !important;
+    font-weight: 700 !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 2 !important;
+  }
+  .obs-dept-cnt {
+    font-size: 10.8px !important;
+    color: #2563eb !important;
+    font-weight: 700 !important;
+  }
+  .group-tea-panel.mp-portal-panel .group-tea-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    min-height: 42px !important;
+  }
+  .group-tea-panel.mp-portal-panel .obs-tea-name {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+  .group-tea-panel.mp-portal-panel .group-tea-row-meta {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #1d4ed8 !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
   #freeTeachersSection .obs-table-wrap,
   #freeTeachersSection .free-table-wrap,

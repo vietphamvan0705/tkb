@@ -6396,37 +6396,54 @@
       }
       if (els.obsTargetList) {
         const curVal = els.selObsTargetTeacher.value;
-        els.obsTargetList.innerHTML = state.teachersList.map((t) => {
+        const deptGroups = new Map();
+        state.teachersList.forEach((t) => {
           const subjs = getTeacherSubjectsSet(t);
-          const subjsStr = Array.from(subjs).join(', ');
+          const subjsArr = Array.from(subjs).filter((s) => !/^(?:cc|shl|chào cờ|sinh hoạt)$/i.test(String(s || '').trim()));
+          const subjsStr = subjsArr.join(', ');
+          const shortSubj = subjsArr.slice(0, 2).join(', ');
           const rec = window.ToChuyenMon && window.ToChuyenMon.findStaffForTeacher
             ? window.ToChuyenMon.findStaffForTeacher(t.name, t.displayName || t.name, subjs)
             : null;
-          const deptName = rec && rec.dept ? rec.dept : '';
-          const disp = t.displayName && t.displayName !== t.name ? `${t.name} — ${t.displayName}` : t.name;
-          const meta = [subjsStr, deptName].filter(Boolean).join(' • ');
-          const searchStr = `${disp} ${t.name} ${subjsStr} ${deptName}`.toLowerCase();
-          return `<button type="button" class="group-tea-row${curVal === t.name ? ' is-checked' : ''}" data-obs-tea="${escapeHtmlText(t.name)}" data-search="${escapeHtmlText(searchStr)}" style="width:100%;border:none;background:${curVal === t.name ? '#e0e7ff' : 'transparent'};text-align:left;">
-            <span class="group-tea-row-left"><span style="white-space:nowrap;">${escapeHtmlText(disp)}</span></span>
-            ${meta ? `<span class="group-tea-row-meta" title="${escapeHtmlText(meta)}">${escapeHtmlText(meta)}</span>` : ''}
-          </button>`;
-        }).join('');
+          const deptName = (rec && rec.dept) ? String(rec.dept).trim() : 'Khác';
+          const fullName = (t.displayName && t.displayName.trim()) ? t.displayName.trim() : t.name;
+          const searchStr = `${fullName} ${t.name} ${subjsStr} ${deptName}`.toLowerCase();
+          if (!deptGroups.has(deptName)) deptGroups.set(deptName, []);
+          deptGroups.get(deptName).push({ t, fullName, shortSubj, subjsStr, deptName, searchStr });
+        });
+        const grpHtml = [];
+        deptGroups.forEach((items, deptName) => {
+          grpHtml.push(`<div class="obs-dept-group" data-obs-dept="${escapeHtmlText(deptName)}">`
+            + `<div class="obs-dept-hdr"><span>${escapeHtmlText(deptName)}</span><span class="obs-dept-cnt">${items.length} GV</span></div>`
+            + items.map((it) => {
+                const isOn = curVal === it.t.name;
+                return `<button type="button" class="group-tea-row${isOn ? ' is-checked' : ''}" data-obs-tea="${escapeHtmlText(it.t.name)}" data-label="${escapeHtmlText(it.fullName)}" data-search="${escapeHtmlText(it.searchStr)}" style="width:100%;border:none;background:${isOn ? '#eff6ff' : 'transparent'};text-align:left;">
+                  <span class="group-tea-row-left"><span class="obs-tea-name">${escapeHtmlText(it.fullName)}</span></span>
+                  ${it.shortSubj ? `<span class="group-tea-row-meta" title="${escapeHtmlText(it.subjsStr)}">${escapeHtmlText(it.shortSubj)}</span>` : ''}
+                </button>`;
+              }).join('')
+            + `</div>`);
+        });
+        els.obsTargetList.innerHTML = grpHtml.join('');
         els.obsTargetList.querySelectorAll('button[data-obs-tea]').forEach((btn) => {
           btn.addEventListener('click', () => {
             els.selObsTargetTeacher.value = btn.dataset.obsTea;
-            if (els.obsTargetDropdownLabel) els.obsTargetDropdownLabel.textContent = btn.querySelector('.group-tea-row-left').textContent;
+            if (els.obsTargetDropdownLabel) els.obsTargetDropdownLabel.textContent = btn.dataset.label || btn.querySelector('.group-tea-row-left').textContent;
             els.obsTargetList.querySelectorAll('button[data-obs-tea]').forEach((b) => {
               const on = b === btn;
               b.classList.toggle('is-checked', on);
-              b.style.background = on ? '#e0e7ff' : 'transparent';
+              b.style.background = on ? '#eff6ff' : 'transparent';
             });
-            if (els.obsTargetDropdownPanel) els.obsTargetDropdownPanel.style.display = 'none';
+            if (els.obsTargetDropdownPanel) {
+              els.obsTargetDropdownPanel.style.display = 'none';
+              els.obsTargetDropdownPanel.classList.remove('mp-portal-panel');
+            }
             renderObsSuggestions();
           });
         });
         if (els.obsTargetDropdownLabel) {
-          const selOpt = els.selObsTargetTeacher.options[els.selObsTargetTeacher.selectedIndex];
-          els.obsTargetDropdownLabel.textContent = (curVal && selOpt) ? selOpt.textContent : '-- Chọn giáo viên được dự giờ --';
+          const hitTea = curVal ? state.teachersList.find((x) => x.name === curVal) : null;
+          els.obsTargetDropdownLabel.textContent = hitTea ? (hitTea.displayName || hitTea.name) : '-- Chọn giáo viên được dự giờ --';
         }
       }
     }
@@ -15931,6 +15948,16 @@
         els.obsTargetDropdownPanel.style.display = 'none';
         els.obsTargetDropdownPanel.classList.remove('mp-portal-panel');
       };
+      if (!els.obsTargetDropdownPanel.querySelector('.mp-obs-panel-hdr')) {
+        const hdr = document.createElement('div');
+        hdr.className = 'mp-obs-panel-hdr';
+        hdr.innerHTML = '<span>🎯 Chọn giáo viên dự giờ</span><button type="button" class="mp-obs-panel-close" aria-label="Đóng">✕</button>';
+        hdr.querySelector('.mp-obs-panel-close')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeObsPanel();
+        });
+        els.obsTargetDropdownPanel.insertBefore(hdr, els.obsTargetDropdownPanel.firstChild);
+      }
       els.btnObsTargetDropdown.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = els.obsTargetDropdownPanel.style.display !== 'none';
@@ -15969,6 +15996,10 @@
       const q = els.inpObsTargetSearch.value;
       els.obsTargetList.querySelectorAll('button[data-obs-tea]').forEach((row) => {
         row.style.display = matchesViSearch(row.dataset.search || '', q) ? 'flex' : 'none';
+      });
+      els.obsTargetList.querySelectorAll('.obs-dept-group').forEach((grp) => {
+        const anyVis = Array.from(grp.querySelectorAll('button[data-obs-tea]')).some((r) => r.style.display !== 'none');
+        grp.style.display = anyVis ? 'block' : 'none';
       });
     };
     if (els.inpObsTargetSearch && els.obsTargetList) {
