@@ -5421,6 +5421,13 @@ body.mp-kb-open #pmvPresetWrap {
     margin-left: 0 !important;
     margin-right: 0 !important;
   }
+  #freeTeachersSection #freeSubNavBar {
+    z-index: 10 !important;
+  }
+  #freeTeachersSection .obs-sticky-top {
+    position: static !important;
+    z-index: auto !important;
+  }
   #freeTeachersSection .group-tea-dropdown-wrap {
     width: 100% !important;
     max-width: 100% !important;
