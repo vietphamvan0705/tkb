@@ -1483,10 +1483,10 @@
   }
   /* Thẻ Điều hành trường hôm nay — tách rõ từng mục nền trắng nổi trên nền xám xanh */
   .thc-ops-body {
-    padding: 6px 8px 7px;
+    padding: 7px 8px 8px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     box-sizing: border-box;
   }
   .thc-ops-row {
@@ -1533,8 +1533,11 @@
   .thc-dual-tile:active { transform: scale(0.98); background: #f8fafc; }
   .thc-dual-tile.is-leave { border-top-color: #d97706; }
   .thc-dual-tile.is-sublog { border-top-color: #0f766e; }
+  .thc-dual-tile.is-free-tea { border-top-color: #059669; }
+  .thc-dual-tile.is-shift-sum { border-top-color: #4f46e5; }
   .thc-dual-tile.is-has-new { background: #fffdf5; border-color: #fcd34d; }
   .thc-dual-tile.is-sublog.is-has-new { background: #f0fdfa; border-color: #5eead4; }
+  .thc-dual-badge.is-ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
   .thc-dual-top {
     display: flex;
     align-items: center;

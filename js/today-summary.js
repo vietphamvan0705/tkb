@@ -3153,6 +3153,266 @@
     renderBody();
   }
 
+  function computeTodayShiftAndFreeStats(slot, liveDuty) {
+    const ctx = getLiveTimetableCtx();
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const appState = (bridge && typeof bridge.getState === 'function') ? bridge.getState() : null;
+    const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
+      ? appState.classesList
+      : ((ctx && Array.isArray(ctx.classesList)) ? ctx.classesList : []);
+    const teachersList = (appState && Array.isArray(appState.teachersList) && appState.teachersList.length)
+      ? appState.teachersList
+      : ((ctx && Array.isArray(ctx.teachersList)) ? ctx.teachersList : []);
+    if (!classesList.length && !teachersList.length) return null;
+
+    const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
+      ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
+      : null;
+
+    const now = new Date();
+    const todayDow = now.getDay();
+    let targetCol = (liveDuty && typeof liveDuty.colIdx === 'number' && liveDuty.colIdx >= 0)
+      ? liveDuty.colIdx
+      : (todayDow >= 1 && todayDow <= 6 ? todayDow - 1 : 0);
+    let targetSess = (liveDuty && liveDuty.isLive && typeof liveDuty.sessIdx === 'number')
+      ? liveDuty.sessIdx
+      : ((liveDuty && liveDuty.nextSlot) ? liveDuty.nextSlot.sessIdx : (slot && slot.session === 'Chiều' ? 1 : 0));
+    let targetPer = (liveDuty && liveDuty.isLive && typeof liveDuty.periodIdx === 'number' && liveDuty.periodIdx >= 0)
+      ? liveDuty.periodIdx
+      : ((liveDuty && liveDuty.nextSlot) ? liveDuty.nextSlot.periodIdx : 0);
+    if (liveDuty && !liveDuty.isLive && liveDuty.nextSlot && typeof liveDuty.nextSlot.colIdx === 'number') {
+      targetCol = liveDuty.nextSlot.colIdx;
+    }
+
+    const dayCol = (todayDow >= 1 && todayDow <= 6) ? (todayDow - 1) : targetCol;
+    let morningClasses = 0;
+    let afternoonClasses = 0;
+    classesList.forEach((cls) => {
+      const clsLabel = String(cls.displayName || cls.name || '').trim();
+      const k1 = clsLabel.toLowerCase();
+      const k2 = String(cls.name || '').trim().toLowerCase();
+      const adjGrid = (adjInfo && adjInfo.classCellsMap)
+        ? (adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2))
+        : null;
+      const hasAnyInSess = (sIdx) => {
+        for (let p = 0; p < 5; p++) {
+          let entries = adjGrid && adjGrid[sIdx] && adjGrid[sIdx][p] ? adjGrid[sIdx][p][dayCol] : null;
+          if (!entries) {
+            const c = cls.timetable && cls.timetable.cells && cls.timetable.cells[sIdx];
+            entries = (c && c[p] && c[p][dayCol]) || [];
+          }
+          if (Array.isArray(entries) && entries.filter(Boolean).length > 0) return true;
+        }
+        return false;
+      };
+      if (hasAnyInSess(0)) morningClasses++;
+      if (hasAnyInSess(1)) afternoonClasses++;
+    });
+
+    const getTeaEntries = (tea, sIdx, pIdx, cIdx) => {
+      const tName = String(tea.name || '').trim();
+      const tDisp = String(tea.displayName || tea.name || '').trim();
+      let entries = null;
+      if (adjInfo && adjInfo.teacherCellsMap) {
+        const tg = adjInfo.teacherCellsMap.get(tName.toLowerCase()) || adjInfo.teacherCellsMap.get(tDisp.toLowerCase());
+        if (tg && tg[sIdx] && tg[sIdx][pIdx]) entries = tg[sIdx][pIdx][cIdx];
+      }
+      if (!entries) {
+        const tc = tea.timetable && tea.timetable.cells && tea.timetable.cells[sIdx];
+        entries = (tc && tc[pIdx] && tc[pIdx][cIdx]) || [];
+      }
+      return Array.isArray(entries) ? entries.filter(Boolean) : [];
+    };
+
+    const freeList = [];
+    let onCampusFreeCount = 0;
+    teachersList.forEach((tea) => {
+      const curEntries = getTeaEntries(tea, targetSess, targetPer, targetCol);
+      if (curEntries.length > 0) return;
+      let sessBusy = 0;
+      let subj = '';
+      for (let p = 0; p < 5; p++) {
+        const es = getTeaEntries(tea, targetSess, p, targetCol);
+        if (es.length > 0) {
+          sessBusy++;
+          if (!subj && es[0] && es[0].subject) subj = String(es[0].subject).trim();
+        }
+      }
+      if (!subj) {
+        const allCells = tea.timetable && tea.timetable.cells;
+        if (Array.isArray(allCells)) {
+          outer: for (let s = 0; s < allCells.length; s++) {
+            for (let p = 0; p < (allCells[s] || []).length; p++) {
+              for (let d = 0; d < ((allCells[s][p]) || []).length; d++) {
+                const arr = allCells[s][p][d];
+                if (Array.isArray(arr) && arr[0] && arr[0].subject) {
+                  subj = String(arr[0].subject).trim();
+                  break outer;
+                }
+              }
+            }
+          }
+        }
+      }
+      if (sessBusy > 0) onCampusFreeCount++;
+      const tDisp = String(tea.displayName || tea.name || '').trim();
+      freeList.push({
+        name: tDisp,
+        shortName: compactShortTeacher(tDisp, ctx),
+        subject: subj || 'Khác',
+        sessBusy
+      });
+    });
+
+    const isLiveNow = !!(liveDuty && liveDuty.isLive);
+    const slotTag = `${targetSess === 1 ? 'Chiều' : 'Sáng'} T${targetPer + 1}`;
+    return {
+      colIdx: targetCol,
+      sessIdx: targetSess,
+      periodIdx: targetPer,
+      isLiveNow,
+      slotTag,
+      freeCount: freeList.length,
+      onCampusFreeCount,
+      totalTeachers: teachersList.length,
+      morningClasses,
+      afternoonClasses,
+      totalClasses: classesList.length,
+      freeList
+    };
+  }
+
+  function openQuickFreeTeachersModal(initColIdx, initSessIdx, initPeriodIdx) {
+    const old = document.getElementById('thcQuickFreeBackdrop');
+    if (old) old.remove();
+
+    const slotNow = computeCurrentSlotInfo();
+    const liveDuty = getLiveDutySummary(slotNow);
+    const ctx = getLiveTimetableCtx();
+    const now = new Date();
+    const defaultCol = typeof initColIdx === 'number' && initColIdx >= 0 ? initColIdx : (now.getDay() >= 1 && now.getDay() <= 6 ? now.getDay() - 1 : 0);
+    const defaultSess = typeof initSessIdx === 'number' ? initSessIdx : (slotNow.session === 'Chiều' ? 1 : 0);
+    const defaultPer = typeof initPeriodIdx === 'number' && initPeriodIdx >= 0 ? initPeriodIdx : 0;
+
+    let curCol = defaultCol;
+    let curSess = defaultSess;
+    let curPer = defaultPer;
+    let onlyOnCampus = true;
+    let qText = '';
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'thcQuickFreeBackdrop';
+    backdrop.className = 'mp-bulletin-backdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;';
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+    const renderBody = () => {
+      const fakeLive = { isLive: true, colIdx: curCol, sessIdx: curSess, periodIdx: curPer };
+      const stats = computeTodayShiftAndFreeStats(slotNow, fakeLive);
+      const allFree = stats ? stats.freeList : [];
+      const onCampusCnt = stats ? stats.onCampusFreeCount : 0;
+      if (onlyOnCampus && onCampusCnt === 0 && allFree.length > 0) onlyOnCampus = false;
+
+      const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+      const qn = norm(qText.trim());
+      const filtered = allFree.filter((t) => {
+        if (onlyOnCampus && t.sessBusy <= 0) return false;
+        if (qn && !norm(`${t.name} ${t.shortName} ${t.subject}`).includes(qn)) return false;
+        return true;
+      });
+
+      const bySubj = new Map();
+      filtered.forEach((t) => {
+        const k = t.subject || 'Khác';
+        if (!bySubj.has(k)) bySubj.set(k, []);
+        bySubj.get(k).push(t);
+      });
+      const subjKeys = Array.from(bySubj.keys()).sort((a, b) => a.localeCompare(b, 'vi'));
+
+      const dayLbl = (ctx && ctx.gridSpec && ctx.gridSpec.dayCols && ctx.gridSpec.dayCols[curCol])
+        ? ctx.gridSpec.dayCols[curCol].label
+        : (DAY_NAMES[now.getDay()] || 'Hôm nay');
+      const sessLbl = curSess === 1 ? 'Chiều' : 'Sáng';
+      const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
+      const isAtNow = curCol === defaultCol && curSess === defaultSess && curPer === defaultPer;
+      const isAtNext = !!(ns && curCol === ns.colIdx && curSess === ns.sessIdx && curPer === ns.periodIdx);
+
+      backdrop.innerHTML = `
+        <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
+          <div style="padding:10px 13px;background:linear-gradient(135deg,#047857,#059669);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:700;line-height:1.25;">👨‍🏫 GV trống tiết</div>
+              <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+            </div>
+            <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+          </div>
+          <div style="padding:8px 10px 6px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;display:flex;flex-direction:column;gap:6px;">
+            ${ns ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" id="btnQfNow" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${isAtNow ? '#047857' : '#cbd5e1'};background:${isAtNow ? '#059669' : '#ffffff'};color:${isAtNow ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">🕒 Tiết này (${defaultSess === 1 ? 'C' : 'S'} T${defaultPer + 1})</button>
+              <button type="button" id="btnQfNext" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${isAtNext ? '#1d4ed8' : '#cbd5e1'};background:${isAtNext ? '#2563eb' : '#ffffff'};color:${isAtNext ? '#ffffff' : '#1e3a8a'};font-size:12px;font-weight:700;cursor:pointer;">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum})</button>
+            </div>` : ''}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button type="button" id="btnQfCampus" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${onlyOnCampus ? '#047857' : '#cbd5e1'};background:${onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
+              <button type="button" id="btnQfAll" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${!onlyOnCampus ? '#047857' : '#cbd5e1'};background:${!onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${!onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
+            </div>
+            <input type="text" id="inpQfSearch" value="${escapeHtml(qText)}" placeholder="Tìm nhanh tên GV hoặc môn..." style="width:100%;height:34px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;font-size:16px;color:#0f172a;box-sizing:border-box;" />
+          </div>
+          <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;">
+            ${subjKeys.length
+              ? subjKeys.map((subj) => {
+                  const arr = bySubj.get(subj);
+                  return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
+                    <div style="padding:4px 9px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:#065f46;">
+                      <span>${escapeHtml(subj)}</span>
+                      <span>${arr.length} GV</span>
+                    </div>
+                    <div style="padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;">
+                      ${arr.map((t) => `<span style="padding:3px 8px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? '#6ee7b7' : '#cbd5e1'};background:${t.sessBusy > 0 ? '#f0fdf4' : '#f8fafc'};color:#0f172a;font-size:11.8px;font-weight:600;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="color:#059669;font-size:10.5px;font-weight:700;">(${t.sessBusy}t)</span>` : ''}</span>`).join('')}
+                    </div>
+                  </div>`;
+                }).join('')
+              : '<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">Không có GV trống phù hợp bộ lọc.</div>'}
+          </div>
+          <div style="padding:8px 10px;background:#f8fafc;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:6px;">
+            <button type="button" id="btnQfGoFull" style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #6ee7b7;background:#ecfdf5;color:#047857;font-size:12.2px;font-weight:700;cursor:pointer;">Mở tab Dự giờ / GV trống ›</button>
+            <button type="button" id="btnQfCloseFoot" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+          </div>
+        </div>
+      `;
+
+      backdrop.querySelector('#btnCloseQuickFree')?.addEventListener('click', closeModal);
+      backdrop.querySelector('#btnQfCloseFoot')?.addEventListener('click', closeModal);
+      backdrop.querySelector('#btnQfNow')?.addEventListener('click', () => {
+        curCol = defaultCol; curSess = defaultSess; curPer = defaultPer; renderBody();
+      });
+      backdrop.querySelector('#btnQfNext')?.addEventListener('click', () => {
+        if (!ns) return;
+        curCol = ns.colIdx; curSess = ns.sessIdx; curPer = ns.periodIdx; renderBody();
+      });
+      backdrop.querySelector('#btnQfCampus')?.addEventListener('click', () => { onlyOnCampus = true; renderBody(); });
+      backdrop.querySelector('#btnQfAll')?.addEventListener('click', () => { onlyOnCampus = false; renderBody(); });
+      const inp = backdrop.querySelector('#inpQfSearch');
+      if (inp) {
+        inp.addEventListener('input', (e) => {
+          qText = e.target.value;
+          const pos = e.target.selectionStart;
+          renderBody();
+          const inp2 = backdrop.querySelector('#inpQfSearch');
+          if (inp2) { inp2.focus(); try { inp2.setSelectionRange(pos, pos); } catch (_) {} }
+        });
+      }
+      backdrop.querySelector('#btnQfGoFull')?.addEventListener('click', () => {
+        closeModal();
+        goTab('free');
+      });
+    };
+
+    renderBody();
+  }
+
   function renderHomeCard() {
     const heroContainer = document.querySelector('#heroLanding .hero-container');
     if (!heroContainer) return;
@@ -3605,6 +3865,26 @@
       </div>
     `;
 
+    const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
+    const dualInsightRowHtml = freeShiftStats
+      ? `<div class="thc-ops-dual">
+          <button type="button" class="thc-dual-tile is-free-tea" id="btnThcOpenFreeTea">
+            <div class="thc-dual-top">
+              <span class="thc-dual-title">GV trống ${escapeHtml(freeShiftStats.slotTag)}</span>
+              <span class="thc-dual-badge is-ok">${freeShiftStats.freeCount} GV</span>
+            </div>
+            <div class="thc-dual-sub">${freeShiftStats.onCampusFreeCount > 0 ? `Có mặt buổi này: ${freeShiftStats.onCampusFreeCount} GV` : `Tổng ${freeShiftStats.totalTeachers} GV trong TKB`}</div>
+          </button>
+          <button type="button" class="thc-dual-tile is-shift-sum" id="btnThcOpenShiftSum">
+            <div class="thc-dual-top">
+              <span class="thc-dual-title">Tổng quan ca học</span>
+              <span class="thc-dual-arr">›</span>
+            </div>
+            <div class="thc-dual-sub">Sáng: ${freeShiftStats.morningClasses}/${freeShiftStats.totalClasses} • Chiều: ${freeShiftStats.afternoonClasses}/${freeShiftStats.totalClasses} lớp</div>
+          </button>
+        </div>`
+      : '';
+
     const schoolOpsCardHtml = `
       <div class="thc-card thc-ops-card">
         <div class="thc-sec-head is-school">
@@ -3615,6 +3895,7 @@
           ${dutyRowHtml}
           ${dualWebRowHtml}
           ${subRowHtml}
+          ${dualInsightRowHtml}
         </div>
       </div>
     `;
@@ -3768,6 +4049,20 @@
         if (global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
           global.SubLogPortal.openModal('list');
         }
+      });
+    }
+    const openFreeTeaBtn = card.querySelector('#btnThcOpenFreeTea');
+    if (openFreeTeaBtn) {
+      openFreeTeaBtn.addEventListener('click', () => {
+        if (freeShiftStats) openQuickFreeTeachersModal(freeShiftStats.colIdx, freeShiftStats.sessIdx, freeShiftStats.periodIdx);
+        else openQuickFreeTeachersModal();
+      });
+    }
+    const openShiftSumBtn = card.querySelector('#btnThcOpenShiftSum');
+    if (openShiftSumBtn) {
+      openShiftSumBtn.addEventListener('click', () => {
+        if (freeShiftStats) openQuickDutyModal(freeShiftStats.colIdx, freeShiftStats.sessIdx, freeShiftStats.periodIdx);
+        else openQuickDutyModal();
       });
     }
     const examToggleBtn = card.querySelector('#btnThcExamToggle');

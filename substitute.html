@@ -284,7 +284,7 @@
       }
       body.in-iframe .nav-tab {
         width: 100%;
-        min-height: 42px;
+        min-height: 40px;
         display: flex;
         align-items: center;
         justify-content: flex-start;
@@ -292,14 +292,29 @@
         text-align: left;
         white-space: nowrap;
         line-height: 1.2;
-        padding: 6px 9px;
+        padding: 6px 10px;
         font-size: 12.6px;
+        font-weight: 600;
+        border: 1px solid transparent;
+        border-left: 3px solid transparent;
+        background: transparent;
+        color: #26415c;
+        border-radius: 7px;
+        box-shadow: none;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      body.in-iframe .nav-tab:hover {
+        background: #f0f7ff;
+        color: #0b4f8a;
+        border-left-color: #93c5fd;
+      }
+      body.in-iframe .nav-tab.active {
+        background: #e0f0fe;
+        color: #0b4f8a;
         font-weight: 700;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
-        color: #1e293b;
-        border-radius: 10px;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+        border: 1px solid #c6e0fa;
+        border-left: 3px solid #0078d4;
+        box-shadow: none;
       }
       body.in-iframe .sub-nav-ico {
         width: 28px; height: 28px; border-radius: 8px;
@@ -309,19 +324,21 @@
         transition: background 0.14s ease, border-color 0.14s ease;
       }
       body.in-iframe .sub-nav-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-      body.in-iframe .nav-tab:hover { background: #ffffff; border-color: #3b82f6; color: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16); }
-      body.in-iframe .nav-tab:hover .sub-nav-ico { background: #dbeafe; border-color: #93c5fd; }
+      body.in-iframe .nav-tab:hover { background: #f0f7ff; border-color: transparent; border-left-color: #93c5fd; color: #0b4f8a; transform: none; box-shadow: none; }
+      body.in-iframe .nav-tab:hover .sub-nav-ico { background: #e0f0fe; border-color: #bfdbfe; }
       body.in-iframe .nav-tab.active {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        border-color: #1d4ed8;
-        color: #ffffff;
+        background: #e0f0fe;
+        border: 1px solid #c6e0fa;
+        border-left: 3px solid #0078d4;
+        color: #0b4f8a;
         padding: 6px 9px;
         font-size: 12.6px;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.34);
+        font-weight: 700;
+        box-shadow: none;
         transform: none;
       }
-      body.in-iframe .nav-tab.active .sub-nav-ico { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.35); }
-      body.in-iframe header.is-collapsed .nav-tab { justify-content: center; padding: 6px; min-height: 42px; position: relative; }
+      body.in-iframe .nav-tab.active .sub-nav-ico { background: #ffffff; border-color: #bfdbfe; }
+      body.in-iframe header.is-collapsed .nav-tab { justify-content: center; padding: 6px; min-height: 40px; position: relative; }
       body.in-iframe #nav-absent-badge { margin-left: auto !important; }
       body.in-iframe main { order: 2; flex: 1 1 auto; min-width: 0; min-height: 0; padding: 8px 12px 10px; }
       body.in-iframe #tab-absent .card-title,

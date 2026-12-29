@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v244';
+  const WEB_UI_VERSION = 'v245';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -1374,6 +1374,7 @@
   }
 
   function installDynamicLabelObserver() {
+    if (!document.body.classList.contains('is-mobile-ui')) return;
     const watchIds = ['freeTeachersSection', 'auditDutySection', 'previewToolbar'];
     let t = null;
     const schedule = () => {

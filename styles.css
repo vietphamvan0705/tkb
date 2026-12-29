@@ -2507,9 +2507,9 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
   align-items: center;
   gap: 6px;
   min-width: 160px;
-  max-width: 520px;
-  flex: 1 1 320px;
-  margin: 0 auto;
+  max-width: 460px;
+  flex: 1.5 1 240px;
+  margin: 0;
   overflow: hidden;
 }
 
@@ -2536,7 +2536,12 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
 }
 
 .sess-topbar-label {
-  display: none;
+  display: inline;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sess-topbar-select {
@@ -2545,29 +2550,40 @@ body:not(.is-mobile-ui) #btnWebLeaveManagerTop {
   width: 100%;
   flex: 1 1 auto;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 24px;
+  text-align: center;
+  text-align-last: center;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.94);
-  font-size: 12.5px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px 12px;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: 13px;
   font-weight: 600;
-  color: #17324d;
+  color: #ffffff;
   box-shadow: none;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
-.sess-topbar-select:hover {
-  background: #ffffff;
-  border-color: rgba(255, 255, 255, 0.55);
+.sess-topbar-select:hover,
+.sess-topbar-select:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.18);
+  outline: none;
 }
 
 .sess-topbar-select option {
   color: #17324d;
   background: #ffffff;
+  text-align: left;
 }
 
 .sess-hero-card {
@@ -3798,7 +3814,19 @@ body:not(.is-mobile-ui) .main-nav-tab {
 }
 
 body:not(.is-mobile-ui) .topbar-center {
-  gap: 4px;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+body:not(.is-mobile-ui) .topbar-center #btnGlobalQuickSearch,
+body:not(.is-mobile-ui) .topbar-center #btnGlobalDownloads,
+body:not(.is-mobile-ui) .topbar-center #btnToggleUiCompact,
+body:not(.is-mobile-ui) .topbar-center #btnTopbarSettings,
+body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop {
+  flex: 1 1 auto !important;
+  max-width: 145px !important;
+  min-width: max-content !important;
+  justify-content: center !important;
 }
 
 body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop {
@@ -3814,6 +3842,7 @@ body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop {
 }
 
 body:not(.is-mobile-ui) .topbar-center #btnCloudQuickRefresh {
+  flex: 0 0 28px !important;
   width: 28px !important;
   height: 28px !important;
   padding: 0 !important;
@@ -8457,11 +8486,14 @@ body.ui-compact .dir-subtab-btn {
   list-style: none;
   cursor: pointer;
   user-select: none;
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 6px 24px;
+  text-align: center;
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
   color: #1e3a8a;
@@ -8474,6 +8506,8 @@ body.ui-compact .dir-subtab-btn {
 
 .ui-fold-bar > summary::after {
   content: '▾';
+  position: absolute;
+  right: 10px;
   font-size: 11px;
   color: #64748b;
   transition: transform 0.16s ease;
@@ -8552,4 +8586,366 @@ body.ui-compact .dir-subtab-btn {
 #freeStickyFilterBar:has(.proc-mini-menu[open]),
 .proc-slot-card-hdr:has(.proc-mini-menu[open]) {
   z-index: 60 !important;
+}
+
+/* ==================== MICROSOFT 365 / OFFICE FLAT THEME (PC) ==================== */
+/* 1. Thu thấp tối đa phần đầu trang (~56–58px) nhưng vẫn sắc nét dấu tiếng Việt */
+body:not(.is-mobile-ui) .topbar {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+}
+
+body:not(.is-mobile-ui).ui-compact .topbar {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+}
+
+body:not(.is-mobile-ui) .brand {
+  gap: 8px;
+}
+
+body:not(.is-mobile-ui) .brand-logo.brand-logo-crest {
+  width: 24px;
+  height: 24px;
+}
+
+body:not(.is-mobile-ui) .brand-info h1 {
+  font-size: 14px;
+}
+
+body:not(.is-mobile-ui) .brand-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+}
+
+body:not(.is-mobile-ui) .topbar-flat-btn,
+body:not(.is-mobile-ui) .topbar-settings-pill,
+body:not(.is-mobile-ui) .ui-compact-toggle,
+body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop,
+body:not(.is-mobile-ui) .topbar-center #btnCloudQuickRefresh {
+  height: 24px !important;
+  font-size: 11.5px !important;
+  border-radius: 5px !important;
+}
+
+body:not(.is-mobile-ui) .topbar-center #btnCloudQuickRefresh {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+}
+
+body:not(.is-mobile-ui) #globalDownloadsBadge {
+  min-width: 16px !important;
+  height: 16px !important;
+  font-size: 10px !important;
+  padding: 0 4px !important;
+}
+
+body:not(.is-mobile-ui) .main-nav-bar {
+  padding: 2px 12px 0 !important;
+  box-shadow: none;
+}
+
+body:not(.is-mobile-ui) .main-nav-tab {
+  padding: 4px 12px 5px !important;
+  font-size: 12.5px !important;
+  border-radius: 8px 8px 0 0 !important;
+}
+
+body:not(.is-mobile-ui) .main-nav-tab.active {
+  padding: 5px 12px 5px !important;
+  border-radius: 8px 8px 0 0 !important;
+}
+
+body:not(.is-mobile-ui).ui-compact .main-nav-bar {
+  padding: 2px 12px 0 !important;
+}
+
+body:not(.is-mobile-ui).ui-compact .main-nav-tab {
+  padding: 3px 11px 4px !important;
+  font-size: 12px !important;
+}
+
+body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
+  padding: 4px 11px 4px !important;
+}
+
+/* 2. Menu xổ xuống phẳng kiểu Office cho Phiên TKB (thay thanh xám mặc định của Windows) */
+body:not(.is-mobile-ui) .sess-topbar-wrap.has-office-dd > #selActiveSession {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.sess-office-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 8px 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.sess-office-trigger:hover,
+.sess-office-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.sess-office-trigger-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.sess-office-trigger-ico {
+  flex-shrink: 0;
+  opacity: 0.9;
+  transition: transform 0.14s ease;
+}
+
+.sess-office-trigger[aria-expanded="true"] .sess-office-trigger-ico {
+  transform: rotate(180deg);
+}
+
+.sess-office-popover {
+  position: fixed;
+  z-index: 9990;
+  min-width: 240px;
+  max-width: min(440px, 92vw);
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #cbd9e8;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  display: none;
+}
+
+.sess-office-popover.open {
+  display: block;
+}
+
+.sess-office-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #17324d;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.sess-office-item:hover {
+  background: #f0f7ff;
+  color: #0b4f8a;
+}
+
+.sess-office-item.is-selected {
+  background: #e0f0fe;
+  color: #0b4f8a;
+  font-weight: 700;
+}
+
+.sess-office-item.is-selected:hover {
+  background: #d3e9fd;
+}
+
+.sess-office-item-check {
+  flex-shrink: 0;
+  color: #0078d4;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+}
+
+.sess-office-item.is-selected .sess-office-item-check {
+  opacity: 1;
+}
+
+/* 3. Đồng bộ thanh tab con (Dự giờ, Trực ban, Coi thi) — phẳng kiểu Outlook / Windows 11 */
+body:not(.is-mobile-ui) .free-subtab-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-left: 3px solid transparent !important;
+  color: #26415c !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 9px !important;
+  padding: 6px 10px !important;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
+}
+
+body:not(.is-mobile-ui) .btn,
+body:not(.is-mobile-ui) .obs-audit-switch-btn,
+body:not(.is-mobile-ui) .main-nav-tab,
+body:not(.is-mobile-ui) .sc-tab-btn,
+body:not(.is-mobile-ui) .dir-subtab-btn {
+  justify-content: center;
+  text-align: center;
+}
+
+body:not(.is-mobile-ui) .free-subtab-btn:hover {
+  background: #f0f7ff !important;
+  color: #0b4f8a !important;
+  border-color: transparent !important;
+  border-left-color: #93c5fd !important;
+  transform: none !important;
+}
+
+body:not(.is-mobile-ui) .free-subtab-btn.active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-free-subtab="obs"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-free-subtab="group"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-audit-subtab="load"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-audit-subtab="audit"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-audit-subtab="tools"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-audit-subtab="balance"].active,
+body:not(.is-mobile-ui) .free-subtab-btn[data-audit-subtab="swap"].active {
+  background: #e0f0fe !important;
+  color: #0b4f8a !important;
+  border: 1px solid #c6e0fa !important;
+  border-left: 3px solid #0078d4 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .free-subtab-btn.active .free-subtab-badge {
+  background: #0078d4 !important;
+  color: #ffffff !important;
+}
+
+/* 4. Đồng bộ thẻ nội dung & tiêu đề khối (viền mảnh, nền đầu thẻ xanh băng dịu) */
+body:not(.is-mobile-ui) .free-card,
+body:not(.is-mobile-ui) .obs-section-card {
+  border: 1px solid #d8e3f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  background: #ffffff !important;
+}
+
+body:not(.is-mobile-ui) .free-card-title,
+body:not(.is-mobile-ui) .ui-fold-card > summary.free-card-title {
+  background: #f3f8fe !important;
+  border-bottom: 1px solid #dbe6f3 !important;
+  color: #17324d !important;
+  border-radius: 9px 9px 0 0 !important;
+}
+
+body:not(.is-mobile-ui) .ui-fold-card:not([open]) > summary.free-card-title {
+  border-bottom: none !important;
+  border-radius: 9px !important;
+}
+
+body:not(.is-mobile-ui) .ui-fold-pill {
+  color: #0b4f8a !important;
+  border-color: #c5dcf5 !important;
+  background: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+/* 5. Đồng bộ nút bấm & ô nhập liệu kiểu Office phẳng (giữ nguyên nút xanh lá/đỏ chức năng đặc biệt) */
+body:not(.is-mobile-ui) .btn {
+  border-radius: 6px;
+}
+
+body:not(.is-mobile-ui) .btn-primary:not([style*="background"]) {
+  background: #0078d4 !important;
+  border-color: #0078d4 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .btn-primary:not([style*="background"]):hover:not(:disabled) {
+  background: #0067b8 !important;
+  border-color: #0067b8 !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .btn-soft:not(.topbar-flat-btn):not(.topbar-settings-pill):not(.ui-compact-toggle):not(#btnCloudSyncTop):not(#btnCloudQuickRefresh):not([style*="background"]) {
+  background: #eef5fc !important;
+  border-color: #c5dcf5 !important;
+  color: #0b4f8a !important;
+  box-shadow: none !important;
+}
+
+body:not(.is-mobile-ui) .btn-soft:not(.topbar-flat-btn):not(.topbar-settings-pill):not(.ui-compact-toggle):not(#btnCloudSyncTop):not(#btnCloudQuickRefresh):not([style*="background"]):hover:not(:disabled) {
+  background: #e0f0fe !important;
+  border-color: #9dc6f2 !important;
+}
+
+body:not(.is-mobile-ui) .sc-filter-select,
+body:not(.is-mobile-ui) input[type="text"],
+body:not(.is-mobile-ui) input[type="search"],
+body:not(.is-mobile-ui) input[type="number"],
+body:not(.is-mobile-ui) input[type="date"] {
+  border-color: #cbd9e8;
+  border-radius: 6px;
+}
+
+body:not(.is-mobile-ui) .sc-filter-select:focus,
+body:not(.is-mobile-ui) input[type="text"]:focus,
+body:not(.is-mobile-ui) input[type="search"]:focus,
+body:not(.is-mobile-ui) input[type="number"]:focus,
+body:not(.is-mobile-ui) input[type="date"]:focus {
+  border-color: #0078d4;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.14);
+}
+
+/* Căn giữa đồng bộ các nút & ô chọn trong cột công cụ Xem & Xuất */
+body:not(.is-mobile-ui) .zoom-select {
+  text-align: center;
+  text-align-last: center;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-color: #cbd9e8;
+  border-radius: 6px;
+}
+
+body:not(.is-mobile-ui) .zoom-select option {
+  text-align: left;
+}
+
+body:not(.is-mobile-ui) .ui-fold-bar {
+  border-color: #cbd9e8;
+  border-radius: 6px;
+  background: #f8fbff;
+}
+
+body:not(.is-mobile-ui) #previewToolsFold > summary,
+body:not(.is-mobile-ui) #previewMoreExportFold > summary {
+  font-size: 12px;
+  color: #17324d;
 }

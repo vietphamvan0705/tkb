@@ -18391,18 +18391,7 @@
           window.TKBBridge.syncFetToSubstitute({ silent: true, activate: true, goToBoard: true });
         }
       });
-      // Nạp ngầm substitute.html khi trình duyệt rảnh trên PC để lần đầu mở tab Dạy thay tức thì
-      const warmSubFrame = () => {
-        if (document.body.classList.contains('is-mobile-ui')) return;
-        if (!subFrame.getAttribute('src') && subFrame.dataset && subFrame.dataset.src) {
-          subFrame.setAttribute('src', subFrame.dataset.src);
-        }
-      };
-      if (typeof requestIdleCallback === 'function') {
-        setTimeout(() => requestIdleCallback(warmSubFrame, { timeout: 2000 }), 2200);
-      } else {
-        setTimeout(warmSubFrame, 2500);
-      }
+      // Chỉ nạp substitute.html khi người dùng bấm mở tab Dạy thay để tiết kiệm RAM & CPU nền trên PC
     }
     const openDirectEdHandler = () => {
       if (window.TkbDirectEditor && typeof window.TkbDirectEditor.open === 'function') {
@@ -18543,4 +18532,120 @@
       topEl.classList.remove('visible', 'open');
     }
   });
+
+  // Menu xổ xuống phẳng kiểu Microsoft 365 cho #selActiveSession trên PC
+  function initOfficeSessionDropdown() {
+    if (document.body.classList.contains('is-mobile-ui')) return;
+    const wrap = document.getElementById('sessTopbarWrap');
+    const sel = document.getElementById('selActiveSession');
+    if (!wrap || !sel || wrap.classList.contains('has-office-dd')) return;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = 'btnOfficeSessionTrigger';
+    trigger.className = 'sess-office-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<span class="sess-office-trigger-txt"></span><svg class="sess-office-trigger-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+    const pop = document.createElement('div');
+    pop.id = 'officeSessionPopover';
+    pop.className = 'sess-office-popover';
+    pop.setAttribute('role', 'listbox');
+
+    wrap.classList.add('has-office-dd');
+    wrap.appendChild(trigger);
+    document.body.appendChild(pop);
+
+    const txtEl = trigger.querySelector('.sess-office-trigger-txt');
+
+    const syncLabel = () => {
+      const opt = sel.options[sel.selectedIndex];
+      const lbl = opt ? (opt.textContent || '').trim() : 'Chọn phiên TKB';
+      txtEl.textContent = lbl;
+      trigger.title = lbl;
+    };
+
+    const renderList = () => {
+      pop.innerHTML = '';
+      Array.from(sel.options).forEach((opt) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'sess-office-item' + (opt.value === sel.value ? ' is-selected' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+        const span = document.createElement('span');
+        span.textContent = opt.textContent || '';
+        span.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
+        const chk = document.createElement('span');
+        chk.className = 'sess-office-item-check';
+        chk.textContent = '✓';
+        item.appendChild(span);
+        item.appendChild(chk);
+        item.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closePop();
+          if (sel.value !== opt.value) {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          syncLabel();
+        });
+        pop.appendChild(item);
+      });
+    };
+
+    const positionPop = () => {
+      const r = trigger.getBoundingClientRect();
+      const w = Math.max(240, Math.min(440, r.width));
+      let left = r.left + (r.width - w) / 2;
+      if (left < 8) left = 8;
+      if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
+      pop.style.width = `${Math.round(w)}px`;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(r.bottom + 4)}px`;
+    };
+
+    const closePop = () => {
+      pop.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    const openPop = () => {
+      renderList();
+      positionPop();
+      pop.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+
+    trigger.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (pop.classList.contains('open')) closePop();
+      else openPop();
+    });
+
+    sel.addEventListener('change', syncLabel);
+    new MutationObserver(syncLabel).observe(sel, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('click', (ev) => {
+      if (pop.classList.contains('open') && !pop.contains(ev.target) && !trigger.contains(ev.target)) {
+        closePop();
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && pop.classList.contains('open')) {
+        ev.preventDefault();
+        closePop();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (pop.classList.contains('open')) positionPop();
+    });
+    syncLabel();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initOfficeSessionDropdown);
+  } else {
+    initOfficeSessionDropdown();
+  }
 })();
