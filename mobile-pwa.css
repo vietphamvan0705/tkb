@@ -4794,7 +4794,8 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
   }
   .free-filter-row-top > div:first-child > span:first-child,
-  .free-filter-row-top #freeRealtimeClockBadge {
+  .free-filter-row-top #freeRealtimeClockBadge,
+  .free-filter-row-top #btnFreeNow {
     grid-column: span 2 !important;
     text-align: center !important;
     width: 100% !important;
