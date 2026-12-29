@@ -258,7 +258,9 @@
       if (rawStore) {
         const subStore = JSON.parse(rawStore);
         const activeItem = subStore && subStore.activeId && subStore.items ? subStore.items[subStore.activeId] : null;
-        const appSt = (typeof global.getAppBridgeState === 'function' ? global.getAppBridgeState() : null) || global.__APP_STATE__ || null;
+        const appSt = (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function' ? global.__TKB_APP_BRIDGE__.getState() : null)
+          || (typeof global.getAppBridgeState === 'function' ? global.getAppBridgeState() : null)
+          || global.__APP_STATE__ || null;
         const activeSessName = (appSt && appSt.activeSession && appSt.activeSession.name)
           || (appSt && appSt.settings && appSt.settings.fileName)
           || '';
@@ -3960,7 +3962,10 @@
         if (!list.length) return;
         const msg = [
           `🏫 NHẮC LỊCH DẠY THAY NGÀY MAI (${tmrData.dayLabel}, ${tmrData.dateStr}) — TRƯỜNG THPT SÁNG SƠN`,
-          ...list.map((c) => `• ${String(c).replace(/^\s*[•\-]\s*/, '')}`),
+          ...list.map((c) => {
+            const txt = (c && typeof c === 'object') ? (c.text || '') : String(c || '');
+            return `• ${String(txt).replace(/^\s*[•\-]\s*/, '')}`;
+          }).filter((s) => s !== '• '),
           'Trân trọng cảm ơn các Thầy/Cô!'
         ].join('\n');
         if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {

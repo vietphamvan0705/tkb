@@ -1105,6 +1105,9 @@
     if (tabName !== 'substitute' && window.SubLogPortal && typeof window.SubLogPortal.closeIfInline === 'function') {
       window.SubLogPortal.closeIfInline();
     }
+    if (tabName !== 'substitute' && window.Swap11Inline && typeof window.Swap11Inline.closeIfInline === 'function') {
+      window.Swap11Inline.closeIfInline();
+    }
     const visualTab = tabName === 'email' ? 'zalo' : (tabName === 'audit' ? 'free' : tabName);
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mainTab === visualTab);
@@ -18648,4 +18651,74 @@
   } else {
     initOfficeSessionDropdown();
   }
+
+  // Nút tắt "🛡️ Kiểm tra TKB" ở trang Nạp TKB
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('#btnHeroQuickAudit') : null;
+    if (!btn) return;
+    const auditMain = document.querySelector('.main-nav-tab[data-main-tab="audit"]');
+    if (auditMain) auditMain.click();
+    setTimeout(() => {
+      document.querySelector('.free-subtab-btn[data-audit-subtab="audit"]')?.click();
+    }, 40);
+  });
+
+  // Hiển thị inline panel "🔀 Đổi tiết 1–1" bên phải tab Dạy thay (tái sử dụng #auditCardSwap11)
+  (function initSwap11Inline() {
+    let overlay = null;
+    let homePlaceholder = null;
+    const getCard = () => document.getElementById('auditCardSwap11');
+
+    const syncInlineRect = () => {
+      if (!overlay || overlay.style.display === 'none') return;
+      const sf = document.getElementById('substituteFrame');
+      if (!sf) return;
+      const sfRect = sf.getBoundingClientRect();
+      let leftEdge = sfRect.left + 216;
+      try {
+        const hdr = sf.contentDocument && sf.contentDocument.querySelector('header');
+        if (hdr) leftEdge = sfRect.left + hdr.getBoundingClientRect().right;
+      } catch (_) {}
+      overlay.style.left = `${Math.round(leftEdge)}px`;
+      overlay.style.top = `${Math.round(sfRect.top)}px`;
+      overlay.style.width = `${Math.max(200, Math.round(sfRect.right - leftEdge))}px`;
+      overlay.style.height = `${Math.max(200, Math.round(sfRect.height))}px`;
+    };
+
+    const ensureOverlay = () => {
+      if (overlay) return overlay;
+      overlay = document.createElement('div');
+      overlay.id = 'swap11InlineOverlay';
+      overlay.style.cssText = 'position:fixed;display:none;overflow-y:auto;padding:12px 14px;background:#f8fafc;z-index:35;box-sizing:border-box;border-left:1px solid #d8e3f0;';
+      document.body.appendChild(overlay);
+      window.addEventListener('resize', syncInlineRect);
+      return overlay;
+    };
+
+    const closeIfInline = () => {
+      const card = getCard();
+      if (card && homePlaceholder && homePlaceholder.parentNode && overlay && overlay.contains(card)) {
+        homePlaceholder.parentNode.insertBefore(card, homePlaceholder.nextSibling);
+      }
+      if (overlay) overlay.style.display = 'none';
+    };
+
+    const openInline = () => {
+      const card = getCard();
+      if (!card) return;
+      if (!homePlaceholder) {
+        homePlaceholder = document.createComment('auditCardSwap11-home');
+        if (card.parentNode) card.parentNode.insertBefore(homePlaceholder, card);
+      }
+      const ov = ensureOverlay();
+      if (!ov.contains(card)) ov.appendChild(card);
+      ov.style.display = 'block';
+      syncInlineRect();
+      try {
+        if (typeof populateSwap11Filters === 'function') populateSwap11Filters();
+      } catch (_) {}
+    };
+
+    window.Swap11Inline = { openInline, closeIfInline, syncInlineRect };
+  })();
 })();

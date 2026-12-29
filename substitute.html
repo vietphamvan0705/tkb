@@ -941,6 +941,8 @@
       body.in-iframe .nav-tab[data-tab="settings"],
       body.in-iframe #btnNavSubLogPortal,
       #btnNavSubLogPortal,
+      body.in-iframe #btnNavSwap11,
+      #btnNavSwap11,
       body.in-iframe #active-schedule-select,
       body.in-iframe .sub-synced-field { display: none !important; }
       /* Lược bỏ các nút xuất file Word/Excel nặng trên PC khi mở bằng ĐT */
@@ -1822,6 +1824,7 @@
           <button class="nav-tab" data-tab="absent" title="Đánh dấu GV vắng/bận trong tuần này để tự loại khỏi gợi ý dạy thay"><span class="sub-nav-ico">🚫</span><span class="sub-nav-lbl">GV vắng tuần</span> <span id="nav-absent-badge" style="margin-left:4px; background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:11px; display:none;">0</span></button>
           <button class="nav-tab" data-tab="history" title="3. Nhật ký &amp; Công bằng"><span class="sub-nav-ico">📒</span><span class="sub-nav-lbl">Nhật ký</span></button>
           <button type="button" class="nav-tab" id="btnNavSubLogPortal" title="Quản lý các tiết dạy thay / đổi giờ do GV tự báo qua Web"><span class="sub-nav-ico">🌐</span><span class="sub-nav-lbl">Dạy thay (GV báo)</span> <span id="nav-sublog-badge" style="margin-left:auto; background:#0284c7; color:#fff; border-radius:999px; padding:1px 6px; font-size:11px; font-weight:700; display:none;">0</span></button>
+          <button type="button" class="nav-tab" id="btnNavSwap11" title="Tìm phương án Đổi tiết chéo 1–1 thông minh"><span class="sub-nav-ico">🔀</span><span class="sub-nav-lbl">Đổi tiết 1–1</span></button>
           <button class="nav-tab" data-tab="free" title="Tìm GV rảnh"><span class="sub-nav-ico">🔍</span><span class="sub-nav-lbl">GV rảnh</span></button>
           <button class="nav-tab" data-tab="settings" title="4. Cài đặt dạy thay"><span class="sub-nav-ico">⚙️</span><span class="sub-nav-lbl">Cài đặt</span></button>
         </div>
@@ -3663,6 +3666,13 @@
       } catch (_) {}
       const slBtn = document.getElementById("btnNavSubLogPortal");
       if (slBtn) slBtn.classList.remove("active");
+      const swBtn = document.getElementById("btnNavSwap11");
+      if (swBtn) swBtn.classList.remove("active");
+      try {
+        if (window.parent && window.parent.Swap11Inline && typeof window.parent.Swap11Inline.closeIfInline === "function") {
+          window.parent.Swap11Inline.closeIfInline();
+        }
+      } catch (_) {}
       document.querySelectorAll(".nav-tab[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === tabName));
       ["board","absent","history","free","data","settings"].forEach(t => { if ($(`tab-${t}`)) $(`tab-${t}`).classList.toggle("hidden", t !== tabName); });
       if (tabName === "absent") renderAbsencesAndStats();
@@ -6087,11 +6097,33 @@
         try {
           const p = (window.parent && window.parent.SubLogPortal) ? window.parent.SubLogPortal : window.SubLogPortal;
           if (p && typeof p.openInline === "function" && window.parent && window.parent !== window) {
+            try {
+              if (window.parent.Swap11Inline && typeof window.parent.Swap11Inline.closeIfInline === "function") {
+                window.parent.Swap11Inline.closeIfInline();
+              }
+            } catch (_) {}
             document.querySelectorAll(".nav-tab").forEach(x => x.classList.remove("active"));
             btnNavSubLog.classList.add("active");
             p.openInline("list");
           } else if (p && typeof p.openModal === "function") {
             p.openModal("list");
+          }
+        } catch (_) {}
+      };
+    }
+    const btnNavSwap11 = document.getElementById("btnNavSwap11");
+    if (btnNavSwap11) {
+      btnNavSwap11.onclick = () => {
+        try {
+          if (window.parent && window.parent.Swap11Inline && typeof window.parent.Swap11Inline.openInline === "function") {
+            try {
+              if (window.parent.SubLogPortal && typeof window.parent.SubLogPortal.closeIfInline === "function") {
+                window.parent.SubLogPortal.closeIfInline();
+              }
+            } catch (_) {}
+            document.querySelectorAll(".nav-tab").forEach(x => x.classList.remove("active"));
+            btnNavSwap11.classList.add("active");
+            window.parent.Swap11Inline.openInline();
           }
         } catch (_) {}
       };
@@ -6108,6 +6140,9 @@
         try {
           if (window.parent && window.parent.SubLogPortal && typeof window.parent.SubLogPortal.syncInlineRect === "function") {
             window.parent.SubLogPortal.syncInlineRect();
+          }
+          if (window.parent && window.parent.Swap11Inline && typeof window.parent.Swap11Inline.syncInlineRect === "function") {
+            window.parent.Swap11Inline.syncInlineRect();
           }
         } catch (_) {}
       }, 40);

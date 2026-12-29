@@ -403,11 +403,31 @@
       lastMtimeMs = json.mtimeMs || Date.now();
 
       if (Array.isArray(json.data.weekRanges)) cachedWeekRanges = json.data.weekRanges;
-      const bridgeItems = Array.isArray(json.data.items) ? json.data.items : [];
-      if (!bridgeItems.length) return;
-
       const store = readStore();
       let applied = 0;
+
+      // Đồng bộ 2 chiều #1 (Tên chuẩn GV & Tổ), #2 (GV vắng tuần), #3 (giữ bản mới nhất đơn báo nghỉ Web)
+      if (applyRemoteTeacherDirectory(json.data.teacherDirectory, store)) applied++;
+      if (applyRemoteWeeklyAbsences(json.data.weeklyAbsences, store, cachedWeekRanges)) applied++;
+      if (json.data.webLeaves && typeof json.data.webLeaves === 'object') {
+        try { localStorage.setItem('tkb_synced_web_leaves_v1', JSON.stringify(json.data.webLeaves)); } catch (_) {}
+      }
+
+      const bridgeItems = Array.isArray(json.data.items) ? json.data.items : [];
+      if (!bridgeItems.length) {
+        if (applied > 0) {
+          isApplyingRemote = true;
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } finally { isApplyingRemote = false; }
+          try {
+            const sf = document.getElementById('substituteFrame');
+            if (sf && sf.contentWindow && typeof sf.contentWindow.SubReloadFromSync === 'function') {
+              sf.contentWindow.SubReloadFromSync();
+            }
+          } catch (_) {}
+        }
+        return;
+      }
+
       if (consolidateByWeek(store, cachedWeekRanges, bridgeItems)) {
         applied++;
       }
@@ -656,12 +676,22 @@
         } catch (_) {}
       }
 
+      // Gộp #1 Tên chuẩn GV & Tổ, #2 GV vắng tuần, #3 Đơn báo nghỉ Web đã duyệt
+      const remoteData = (curJson && curJson.ok && curJson.data) ? curJson.data : {};
+      const dirRes = mergeTeacherDirectory(remoteData.teacherDirectory, collectLocalTeacherDirectory(store), now);
+      const absRes = mergeWeeklyAbsences(remoteData.weeklyAbsences, collectLocalWeeklyAbsences(store, cachedWeekRanges), now);
+      const webLeavesPayload = await collectLocalWebLeaves(remoteData.webLeaves, now);
+      if (dirRes.changed || absRes.changed || webLeavesPayload.changed) changed = true;
+
       if (!changed) return;
       const payload = {
         schema: 'tkb-two-way-sync-v2',
         updatedAt: now,
         weekRanges: cachedWeekRanges,
-        items: Array.from(merged.values())
+        items: Array.from(merged.values()),
+        teacherDirectory: dirRes.data,
+        weeklyAbsences: absRes.data,
+        webLeaves: webLeavesPayload.data
       };
       const wr = await fetch('/__write-sync-bridge', {
         method: 'POST',
@@ -850,6 +880,239 @@
       } catch (_) {}
     }
     return changed;
+  }
+
+  // ==================== #1 TÊN CHUẨN GV & TỔ · #2 GV VẮNG TUẦN · #3 ĐƠN BÁO NGHỈ WEB ====================
+  const DEPT_STORE_KEY = 'tkb_to_chuyen_mon_v1';
+  const WEB_LEAVES_SYNC_KEY = 'tkb_synced_web_leaves_v1';
+
+  function normDirKey(s) {
+    return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function collectLocalTeacherDirectory(store) {
+    const entries = {};
+    const now = Date.now();
+    let deptByTeacher = {};
+    try {
+      const rawDept = localStorage.getItem(DEPT_STORE_KEY);
+      const parsedDept = rawDept ? JSON.parse(rawDept) : null;
+      const groups = (parsedDept && Array.isArray(parsedDept.groups)) ? parsedDept.groups : [];
+      groups.forEach((g) => {
+        if (!g || !g.name) return;
+        const members = Array.isArray(g.members) ? g.members : (Array.isArray(g.teachers) ? g.teachers : []);
+        members.forEach((m) => {
+          const k = normDirKey(m);
+          if (k) deptByTeacher[k] = String(g.name).trim();
+        });
+      });
+    } catch (_) {}
+
+    const upsert = (shortName, fullName, dept, ts) => {
+      const sh = String(shortName || '').trim();
+      const fu = String(fullName || '').trim();
+      const k = normDirKey(sh || fu);
+      if (!k) return;
+      const d = String(dept || deptByTeacher[normDirKey(fu)] || deptByTeacher[k] || '').trim();
+      const prev = entries[k];
+      if (!prev) {
+        entries[k] = { shortName: sh || fu, fullName: fu || sh, dept: d, updatedAt: Number(ts) || now };
+      } else {
+        if (!prev.fullName && fu) prev.fullName = fu;
+        if (!prev.dept && d) prev.dept = d;
+        if (Number(ts) > Number(prev.updatedAt || 0)) prev.updatedAt = Number(ts);
+      }
+    };
+
+    try {
+      const bridge = global.__TKB_APP_BRIDGE__;
+      const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+      const tList = (appSt && Array.isArray(appSt.teachersList)) ? appSt.teachersList : [];
+      tList.forEach((t) => {
+        if (t) upsert(t.name, t.displayName || t.name, t.department || '', now);
+      });
+    } catch (_) {}
+
+    if (store && store.items && typeof store.items === 'object') {
+      Object.keys(store.items).forEach((schId) => {
+        const sch = store.items[schId];
+        if (!sch) return;
+        const tn = sch.teacherNames || {};
+        const tf = sch.teacherFullNames || {};
+        Object.keys(tn).forEach((code) => upsert(code, tn[code] || tf[code] || code, '', Number(sch.updatedAt) || now));
+        Object.keys(tf).forEach((code) => upsert(code, tf[code] || tn[code] || code, '', Number(sch.updatedAt) || now));
+      });
+    }
+    return { updatedAt: now, entries };
+  }
+
+  function mergeTeacherDirectory(remoteDir, localDir, now) {
+    const out = {};
+    let changed = false;
+    const remEntries = (remoteDir && remoteDir.entries && typeof remoteDir.entries === 'object') ? remoteDir.entries : {};
+    Object.keys(remEntries).forEach((k) => { out[k] = Object.assign({}, remEntries[k]); });
+    const locEntries = (localDir && localDir.entries && typeof localDir.entries === 'object') ? localDir.entries : {};
+    Object.keys(locEntries).forEach((k) => {
+      const loc = locEntries[k];
+      if (!loc) return;
+      const rem = out[k];
+      if (!rem) {
+        out[k] = Object.assign({}, loc);
+        changed = true;
+      } else {
+        let up = false;
+        const nextFull = (loc.fullName && (!rem.fullName || (Number(loc.updatedAt) >= Number(rem.updatedAt || 0) && loc.fullName !== rem.fullName))) ? loc.fullName : rem.fullName;
+        const nextDept = (loc.dept && (!rem.dept || (Number(loc.updatedAt) >= Number(rem.updatedAt || 0) && loc.dept !== rem.dept))) ? loc.dept : rem.dept;
+        if (nextFull !== rem.fullName || nextDept !== rem.dept) up = true;
+        if (up) {
+          out[k] = {
+            shortName: rem.shortName || loc.shortName,
+            fullName: nextFull || '',
+            dept: nextDept || '',
+            updatedAt: Math.max(Number(rem.updatedAt) || 0, Number(loc.updatedAt) || 0, now)
+          };
+          changed = true;
+        }
+      }
+    });
+    return { changed, data: { updatedAt: changed ? now : Number((remoteDir && remoteDir.updatedAt) || now), entries: out } };
+  }
+
+  function applyRemoteTeacherDirectory(remoteDir, store) {
+    const entries = (remoteDir && remoteDir.entries && typeof remoteDir.entries === 'object') ? remoteDir.entries : null;
+    if (!entries || !store || !store.items) return false;
+    let changed = false;
+    Object.keys(store.items).forEach((schId) => {
+      const sch = store.items[schId];
+      if (!sch) return;
+      if (!sch.teacherFullNames || typeof sch.teacherFullNames !== 'object') sch.teacherFullNames = {};
+      Object.keys(entries).forEach((k) => {
+        const e = entries[k];
+        if (!e || !e.shortName || !e.fullName) return;
+        const prev = sch.teacherFullNames[e.shortName];
+        if (!prev || prev !== e.fullName) {
+          sch.teacherFullNames[e.shortName] = e.fullName;
+          changed = true;
+        }
+      });
+    });
+    return changed;
+  }
+
+  function makeAbsenceSyncKey(weekNum, teacher, day, session) {
+    const wk = Number(weekNum) || 0;
+    const t = normDirKey(teacher);
+    const d = normDayToken(day || '');
+    const s = String(session || '').toLowerCase().includes('chi') ? 'C' : (session ? 'S' : 'ALL');
+    if (!wk || !t) return '';
+    return `${wk}|${t}|${d || 'ALL'}|${s}`;
+  }
+
+  function collectLocalWeeklyAbsences(store, ranges) {
+    const items = {};
+    const now = Date.now();
+    if (!store || !store.items) return { updatedAt: now, items };
+    Object.keys(store.items).forEach((schId) => {
+      const sch = store.items[schId];
+      if (!sch) return;
+      const vers = Array.isArray(sch.versions) && sch.versions.length ? sch.versions : [sch];
+      vers.forEach((ver) => {
+        if (!ver || !Array.isArray(ver.absences)) return;
+        const wk = inferWeekNum(sch, ver, null, ranges);
+        if (!wk) return;
+        ver.absences.forEach((ab) => {
+          if (!ab) return;
+          const teacher = typeof ab === 'string' ? ab : (ab.teacher || ab.name || '');
+          const day = (typeof ab === 'object' && ab.day) ? ab.day : '';
+          const session = (typeof ab === 'object' && ab.session) ? ab.session : '';
+          const note = (typeof ab === 'object' && ab.note) ? ab.note : '';
+          const key = makeAbsenceSyncKey(wk, teacher, day, session);
+          if (!key) return;
+          items[key] = {
+            syncKey: key,
+            weekNum: wk,
+            teacher: String(teacher).trim(),
+            day: String(day || '').trim(),
+            session: String(session || '').trim(),
+            note: String(note || '').trim(),
+            deleted: Boolean(ab && ab.deleted),
+            updatedAt: Number((ab && ab.updatedAt) || ver.updatedAt || now)
+          };
+        });
+      });
+    });
+    return { updatedAt: now, items };
+  }
+
+  function mergeWeeklyAbsences(remoteAbs, localAbs, now) {
+    const out = {};
+    let changed = false;
+    const remItems = (remoteAbs && remoteAbs.items && typeof remoteAbs.items === 'object') ? remoteAbs.items : {};
+    Object.keys(remItems).forEach((k) => { out[k] = Object.assign({}, remItems[k]); });
+    const locItems = (localAbs && localAbs.items && typeof localAbs.items === 'object') ? localAbs.items : {};
+    Object.keys(locItems).forEach((k) => {
+      const loc = locItems[k];
+      const rem = out[k];
+      if (!rem || Number(loc.updatedAt || 0) > Number(rem.updatedAt || 0)) {
+        out[k] = Object.assign({}, loc);
+        changed = true;
+      }
+    });
+    return { changed, data: { updatedAt: changed ? now : Number((remoteAbs && remoteAbs.updatedAt) || now), items: out } };
+  }
+
+  function applyRemoteWeeklyAbsences(remoteAbs, store, ranges) {
+    const items = (remoteAbs && remoteAbs.items && typeof remoteAbs.items === 'object') ? remoteAbs.items : null;
+    if (!items || !store || !store.items) return false;
+    let changed = false;
+    const allVers = [];
+    Object.keys(store.items).forEach((schId) => {
+      const sch = store.items[schId];
+      if (!sch) return;
+      const vers = Array.isArray(sch.versions) && sch.versions.length ? sch.versions : [sch];
+      vers.forEach((ver) => { if (ver) allVers.push({ sch, ver, wk: inferWeekNum(sch, ver, null, ranges) }); });
+    });
+    Object.keys(items).forEach((k) => {
+      const it = items[k];
+      if (!it || !it.weekNum || !it.teacher) return;
+      const target = allVers.find((x) => x.wk === Number(it.weekNum));
+      if (!target) return;
+      if (!Array.isArray(target.ver.absences)) target.ver.absences = [];
+      const idx = target.ver.absences.findIndex((ab) => {
+        const t = typeof ab === 'string' ? ab : (ab && (ab.teacher || ab.name) || '');
+        const d = (typeof ab === 'object' && ab && ab.day) ? ab.day : '';
+        const s = (typeof ab === 'object' && ab && ab.session) ? ab.session : '';
+        return makeAbsenceSyncKey(it.weekNum, t, d, s) === k;
+      });
+      if (it.deleted) {
+        if (idx >= 0) { target.ver.absences.splice(idx, 1); changed = true; }
+      } else if (idx < 0) {
+        target.ver.absences.push({
+          teacher: it.teacher,
+          day: it.day || '',
+          session: it.session || '',
+          note: it.note || '',
+          updatedAt: Number(it.updatedAt) || Date.now()
+        });
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  async function collectLocalWebLeaves(remoteLeaves, now) {
+    try {
+      if (global.CloudSync && typeof global.CloudSync.fetchLeaveEntries === 'function') {
+        const res = await global.CloudSync.fetchLeaveEntries({ forceRefresh: false, maxAgeMs: 120000, timeoutMs: 4000 });
+        if (res && res.ok && Array.isArray(res.entries)) {
+          const prevLen = (remoteLeaves && Array.isArray(remoteLeaves.entries)) ? remoteLeaves.entries.length : -1;
+          const payload = { updatedAt: now, source: 'allinone', entries: res.entries };
+          try { localStorage.setItem(WEB_LEAVES_SYNC_KEY, JSON.stringify(payload)); } catch (_) {}
+          return { changed: res.entries.length !== prevLen, data: payload };
+        }
+      }
+    } catch (_) {}
+    return { changed: false, data: remoteLeaves || { updatedAt: 0, source: 'allinone', entries: [] } };
   }
 
   function init() {

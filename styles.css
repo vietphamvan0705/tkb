@@ -8643,32 +8643,32 @@ body:not(.is-mobile-ui) #globalDownloadsBadge {
 }
 
 body:not(.is-mobile-ui) .main-nav-bar {
-  padding: 2px 12px 0 !important;
+  padding: 4px 12px 0 !important;
   box-shadow: none;
 }
 
 body:not(.is-mobile-ui) .main-nav-tab {
-  padding: 4px 12px 5px !important;
-  font-size: 12.5px !important;
-  border-radius: 8px 8px 0 0 !important;
+  padding: 6px 14px 7px !important;
+  font-size: 13.5px !important;
+  border-radius: 9px 9px 0 0 !important;
 }
 
 body:not(.is-mobile-ui) .main-nav-tab.active {
-  padding: 5px 12px 5px !important;
-  border-radius: 8px 8px 0 0 !important;
+  padding: 7px 14px 7px !important;
+  border-radius: 9px 9px 0 0 !important;
 }
 
 body:not(.is-mobile-ui).ui-compact .main-nav-bar {
-  padding: 2px 12px 0 !important;
+  padding: 3px 12px 0 !important;
 }
 
 body:not(.is-mobile-ui).ui-compact .main-nav-tab {
-  padding: 3px 11px 4px !important;
-  font-size: 12px !important;
+  padding: 5px 12px 6px !important;
+  font-size: 13px !important;
 }
 
 body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
-  padding: 4px 11px 4px !important;
+  padding: 6px 12px 6px !important;
 }
 
 /* 2. Menu xổ xuống phẳng kiểu Office cho Phiên TKB (thay thanh xám mặc định của Windows) */
@@ -8948,4 +8948,14 @@ body:not(.is-mobile-ui) #previewToolsFold > summary,
 body:not(.is-mobile-ui) #previewMoreExportFold > summary {
   font-size: 12px;
   color: #17324d;
+}
+
+.main-nav-tab .tab-extra-txt {
+  margin-left: 4px;
+}
+
+@media (max-width: 1360px) {
+  .main-nav-tab .tab-extra-txt {
+    display: none;
+  }
 }
