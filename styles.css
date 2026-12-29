@@ -2895,11 +2895,54 @@ body:not(.is-mobile-ui) .main-nav-tab {
   order: 2;
   flex-shrink: 0;
   z-index: 16;
+  overflow: visible;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   padding: 5px 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gz-slim-left,
+.gz-slim-right {
+  display: flex;
+  align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gz-stats-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #0068ff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gz-config-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.gz-cfg-summary-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 1px 7px;
 }
 
 /* ==================== TAB 4 (EMAIL): 2-COLUMN FULL-PAGE LAYOUT ==================== */

@@ -1502,25 +1502,86 @@
     .week-abs-cell:hover { background: #eff6ff; }
     .mob-t-short { display: none; }
 
+    /* Khung Đề xuất dạy thay — mục trọng tâm: nổi bật & phân tách rõ từng khối/nhóm/thẻ */
+    .detail-card {
+      background: #eef4fc !important;
+      border: 2px solid #2563eb !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14) !important;
+    }
+    .plan-card {
+      background: #f8fafc !important;
+      border: 1.5px solid #94a3b8 !important;
+    }
+    .detail-slot-banner {
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      border: 1px solid #1d4ed8;
+      border-radius: 9px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.22);
+      flex-shrink: 0;
+    }
+    .detail-slot-banner-lbl {
+      font-size: 10.5px;
+      color: #dbeafe;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .detail-slot-banner #selected-slot-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .detail-slot-banner #selected-slot-info > span:not(.badge) {
+      color: #fde047 !important;
+    }
+    .detail-slot-banner #btn-deselect-slot {
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+      border-radius: 999px;
+    }
+    .detail-slot-banner #btn-deselect-slot:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    #detail-empty {
+      background: #ffffff;
+      border: 1.5px dashed #60a5fa;
+      border-radius: 10px;
+      padding: 14px 12px !important;
+      color: #334155 !important;
+    }
     .sub-tabs {
-      display: inline-flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      align-items: stretch;
       gap: 6px;
       padding: 4px;
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      background: #dbeafe;
       border: 1.5px solid #93c5fd;
       border-radius: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      box-sizing: border-box;
     }
     .sub-tab {
-      padding: 5px 12px;
+      width: 100%;
+      padding: 6px 10px;
       font-size: 12.2px;
       font-weight: 700;
-      color: #1e293b;
-      border: 1px solid #cbd5e1;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
       border-radius: 7px;
       background: #ffffff;
       cursor: pointer;
+      text-align: center;
       box-shadow: 0 1px 2px rgba(15,23,42,0.06);
       transition: all 0.14s ease;
     }
@@ -1536,30 +1597,49 @@
       font-size: 12px;
       font-weight: 700;
       padding: 6px 10px;
-      border-radius: 7px;
+      border-radius: 8px;
       margin: 10px 0 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    .group-ontn { background: var(--warning-soft); color: #b45309; border: 1px solid #fde68a; }
-    .group-same { background: var(--success-soft); color: #047857; border: 1px solid #a7f3d0; }
-    .group-same-class { background: var(--purple-soft); color: #6d28d9; border: 1px solid #ddd6fe; }
-    .group-other { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
+    .group-header:first-child { margin-top: 2px; }
+    .group-header > span:last-child {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .group-ontn { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+    .group-same { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; }
+    .group-same-class { background: #ede9fe; color: #5b21b6; border: 1.5px solid #8b5cf6; }
+    .group-other { background: #e2e8f0; color: #334155; border: 1.5px solid #94a3b8; }
 
     .cand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
       margin-bottom: 6px;
-      background: var(--surface);
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07);
       transition: all 0.15s;
     }
-    .cand-row:hover { background: #fafcff; border-color: #93c5fd; box-shadow: var(--shadow-sm); }
+    .cand-row:hover { background: #f8fbff; border-color: #60a5fa; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14); }
+    .cand-row .pick-btn {
+      padding: 6px 13px;
+      font-size: 12.2px;
+      font-weight: 700;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
     .teacher-link {
       background: none;
       border: none;
@@ -1784,12 +1864,12 @@
             </div>
 
             <div id="detail-content" class="hidden">
-              <div style="background:linear-gradient(135deg, #eff6ff, #f8fafc); border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; margin-bottom:6px; flex-shrink:0;">
+              <div class="detail-slot-banner">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                  <div style="font-size:10.5px; color:var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:0.03em;">Tiết đang chọn</div>
-                  <button type="button" id="btn-deselect-slot" class="btn btn-outline btn-sm" style="padding:1px 7px; font-size:11px; border-color:#bfdbfe; color:#1d4ed8;" title="Bỏ chọn tiết này (hoặc bấm lại vào tiết / nhấn Esc)">✕ Bỏ chọn</button>
+                  <div class="detail-slot-banner-lbl">Tiết đang chọn — Đề xuất dạy thay</div>
+                  <button type="button" id="btn-deselect-slot" class="btn btn-outline btn-sm" title="Bỏ chọn tiết này (hoặc bấm lại vào tiết / nhấn Esc)">✕ Bỏ chọn</button>
                 </div>
-                <div id="selected-slot-info" style="font-size:12.5px; font-weight:700; margin-top:1px;"></div>
+                <div id="selected-slot-info"></div>
               </div>
 
               <div class="sub-tabs" style="margin-bottom:6px; flex-shrink:0;">

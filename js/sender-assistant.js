@@ -512,13 +512,13 @@ function escapeHtml(str) {
   function updateZaloConfigSummary() {
     if (!dom.gzConfigSummaryPill) return;
     const methodLabel = (dom.cmbZaloOpenMethod && dom.cmbZaloOpenMethod.value === 'zalome')
-      ? 'Link zalo.me'
+      ? 'zalo.me'
       : (dom.cmbZaloOpenMethod && dom.cmbZaloOpenMethod.value === 'direct')
-        ? 'App Zalo PC (Ctrl+F)'
-        : 'Mở thẳng zalo://';
+        ? 'Ctrl+F'
+        : 'zalo://';
     const delay = dom.numZaloDelayMs ? (parseInt(dom.numZaloDelayMs.value, 10) || 2000) : 2000;
     const auto = !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked);
-    dom.gzConfigSummaryPill.textContent = `${methodLabel} • ${delay}ms • ${auto ? 'Tự bấm Enter gửi' : 'An toàn (tự kiểm tra)'}`;
+    dom.gzConfigSummaryPill.textContent = `${methodLabel} • ${delay}ms • ${auto ? 'Tự Enter' : 'An toàn'}`;
   }
 
   function getZaloRowStatus(k) {
