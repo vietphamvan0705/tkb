@@ -1093,11 +1093,21 @@
     }
   }
 
+  let lastObsAuditTab = 'free';
+  let forceExplicitObsAuditSwitch = false;
+
   function setActiveMainNavTab(tabName) {
-    const visualTab = tabName === 'email' ? 'zalo' : tabName;
+    if (tabName !== 'substitute' && window.SubLogPortal && typeof window.SubLogPortal.closeIfInline === 'function') {
+      window.SubLogPortal.closeIfInline();
+    }
+    const visualTab = tabName === 'email' ? 'zalo' : (tabName === 'audit' ? 'free' : tabName);
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mainTab === visualTab);
     });
+    const topSettingsBtn = document.getElementById('btnTopbarSettings');
+    if (topSettingsBtn) {
+      topSettingsBtn.classList.toggle('is-active', tabName === 'directory');
+    }
     if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
       window.MobilePWA.syncBottomNavActive(visualTab === 'data' ? 'today' : visualTab);
     }
@@ -8595,7 +8605,10 @@
           state.activeTab = 'teacher';
           state.selectedType = 'teacher';
           state.selectedName = _quickViewTeacherName;
-          if (els.freeTeachersSection) els.freeTeachersSection.style.display = 'none';
+          if (window.SubLogPortal && typeof window.SubLogPortal.closeIfInline === 'function') {
+          window.SubLogPortal.closeIfInline();
+        }
+        if (els.freeTeachersSection) els.freeTeachersSection.style.display = 'none';
           els.heroLanding.style.display = 'none';
           els.workspace.classList.add('active');
           setActiveMainNavTab('export');
@@ -9111,7 +9124,10 @@
     if (changed || opts.forceRender) {
       renderDutyTable();
     }
-    if (!opts.silent) showToast('Đã chọn theo khung giờ hiện tại.');
+    if (!opts.silent) {
+      const isDutyVisible = Boolean(els.auditDutySection && els.auditDutySection.style.display !== 'none');
+      if (isDutyVisible) showToast('Đã chọn theo khung giờ hiện tại.');
+    }
   }
 
   function getFilteredDutyClasses() {
@@ -16120,6 +16136,9 @@
           });
           return;
         }
+        if (window.SubLogPortal && typeof window.SubLogPortal.closeIfInline === 'function') {
+          window.SubLogPortal.closeIfInline();
+        }
         if (els.freeTeachersSection) els.freeTeachersSection.style.display = 'none';
         if (els.auditDutySection) els.auditDutySection.style.display = 'none';
         if (els.substituteSection) els.substituteSection.style.display = 'none';
@@ -16150,6 +16169,12 @@
           }
           if (els.substituteSection) els.substituteSection.style.display = 'flex';
           setActiveMainNavTab('substitute');
+          try {
+            const slBtnInFrame = sf && sf.contentDocument && sf.contentDocument.getElementById('btnNavSubLogPortal');
+            if (slBtnInFrame && slBtnInFrame.classList.contains('active') && window.SubLogPortal && typeof window.SubLogPortal.openInline === 'function') {
+              requestAnimationFrame(() => window.SubLogPortal.openInline('list'));
+            }
+          } catch (_) {}
           if (window.TKBBridge) {
             const goToBoard = !window.__SKIP_SUB_GO_TO_BOARD_ONCE;
             window.__SKIP_SUB_GO_TO_BOARD_ONCE = false;
@@ -16175,6 +16200,16 @@
             renderCurrentPreview();
           });
         } else if (tab === 'free') {
+          if (!forceExplicitObsAuditSwitch && lastObsAuditTab === 'audit') {
+            const auditBtn = document.querySelector('.main-nav-tab[data-main-tab="audit"]');
+            if (auditBtn) {
+              forceExplicitObsAuditSwitch = true;
+              auditBtn.click();
+              forceExplicitObsAuditSwitch = false;
+              return;
+            }
+          }
+          lastObsAuditTab = 'free';
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';
           els.workspace.classList.remove('active');
@@ -16191,6 +16226,7 @@
           }
           requestAnimationFrame(syncSubtabStickyHeaderHeights);
         } else if (tab === 'audit') {
+          lastObsAuditTab = 'audit';
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';
           els.workspace.classList.remove('active');
@@ -16232,6 +16268,27 @@
             const targetScTab = tab === 'zalo' ? 'send' : tab;
             window.SenderAssistant.openModal(targetScTab, false, true);
           }
+        }
+      });
+    });
+
+    const btnTopbarSettings = document.getElementById('btnTopbarSettings');
+    if (btnTopbarSettings) {
+      btnTopbarSettings.addEventListener('click', () => {
+        const dirBtn = document.querySelector('.main-nav-tab[data-main-tab="directory"]');
+        if (dirBtn) dirBtn.click();
+      });
+    }
+
+    document.querySelectorAll('.obs-audit-switch-btn[data-switch-main]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.switchMain === 'audit' ? 'audit' : 'free';
+        lastObsAuditTab = target;
+        const navBtn = document.querySelector(`.main-nav-tab[data-main-tab="${target}"]`);
+        if (navBtn) {
+          forceExplicitObsAuditSwitch = true;
+          navBtn.click();
+          forceExplicitObsAuditSwitch = false;
         }
       });
     });

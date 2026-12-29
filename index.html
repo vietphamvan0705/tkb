@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TKB All-in-One • Xuất TKB, Dự giờ, Dạy thay, Coi thi &amp; Gửi Zalo/Email</title>
+  <title>TKB All-in-One</title>
   <meta name="description" content="Hệ thống Quản lý Thời khóa biểu, Dạy thay, Báo nghỉ và Coi thi — Trường THPT Sáng Sơn" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Trường THPT Sáng Sơn" />
@@ -15,16 +15,16 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://vietphamvan0705.github.io/tkb/icons/og-tkb.png?v=2" />
-  <meta name="theme-color" content="#1e40af" />
+  <meta name="theme-color" content="#0078d4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=812" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=812" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=812" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=812" />
-  <link rel="stylesheet" href="styles.css?v=812" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=812" />
+  <link rel="manifest" href="manifest.json?v=836" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=836" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=836" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=836" />
+  <link rel="stylesheet" href="styles.css?v=836" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=836" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=812" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=836" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.812 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.836 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -58,9 +58,10 @@
         <span class="status-dot"></span>
         <span id="fileStatusText">Chưa nạp file</span>
       </div>
-      <button type="button" class="btn btn-sm btn-soft" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 700; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; cursor: pointer;">🔎 Tra cứu (Ctrl+K)</button>
+      <button type="button" class="btn btn-sm btn-soft" id="btnGlobalQuickSearch" title="Tra cứu nhanh Giáo viên hoặc Lớp học toàn hệ thống (Ctrl + K)" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; cursor: pointer;">🔎 Tra cứu</button>
       <button type="button" class="btn btn-sm btn-soft" id="btnGlobalDownloads" title="Xem danh sách tệp đã tải xuống &amp; mở nhanh file/thư mục" style="flex-shrink: 0; background: rgba(255,255,255,0.2); color: #fff; border: 1.5px solid rgba(255,255,255,0.55); font-weight: 700; padding: 3px 7px 3px 9px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"><span>📥 Tải xuống</span><span id="globalDownloadsBadge" style="display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #10b981; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;">0</span></button>
       <button type="button" class="btn btn-sm btn-soft ui-compact-toggle" id="btnToggleUiCompact" title="Chuyển chế độ hiển thị Tối giản (ẩn mô tả phụ, thu gọn đệm) / Đầy đủ">✨ Gọn</button>
+      <button type="button" class="btn btn-sm btn-soft topbar-settings-pill" id="btnTopbarSettings" title="Cài đặt Giao diện, Danh bạ &amp; Sao lưu hệ thống">⚙️ Cài đặt</button>
       <button type="button" class="btn btn-soft btn-sm" id="btnOpenSessionsModal" style="display: none !important;" title="Quản lý các phiên làm việc TKB theo tuần">
         Phiên TKB
       </button>
@@ -107,13 +108,13 @@
     <div class="main-nav-tabs">
       <button type="button" class="main-nav-tab active" data-main-tab="data" title="Quản lý &amp; Nạp Thời khóa biểu">📥 Nạp TKB</button>
       <button type="button" class="main-nav-tab" data-main-tab="export" title="Xem &amp; Xuất Thời khóa biểu">🖼️ Xem &amp; Xuất</button>
-      <button type="button" class="main-nav-tab" data-main-tab="free" title="Dự giờ &amp; Giáo viên trống tiết">🔍 Dự giờ</button>
-      <button type="button" class="main-nav-tab" data-main-tab="audit" title="Kiểm tra &amp; Trực ban">🛡️ Trực ban</button>
+      <button type="button" class="main-nav-tab" data-main-tab="free" title="Dự giờ, Tiết trống &amp; Trực ban, Kiểm tra TKB">🔍 Dự giờ</button>
+      <button type="button" class="main-nav-tab" data-main-tab="audit" title="Kiểm tra &amp; Trực ban" style="display: none !important;">🛡️ Trực ban</button>
       <button type="button" class="main-nav-tab" data-main-tab="substitute" title="Phân công Dạy thay">🔄 Dạy thay</button>
       <button type="button" class="main-nav-tab" data-main-tab="proctoring" title="Phân công Coi thi">📝 Coi thi</button>
       <button type="button" class="main-nav-tab" data-main-tab="zalo" title="Gửi Thời khóa biểu qua Zalo PC &amp; Email">📤 Gửi tin</button>
       <button type="button" class="main-nav-tab" data-main-tab="email" title="Gửi Thời khóa biểu qua Email" style="display: none !important;">📧 Email</button>
-      <button type="button" class="main-nav-tab" data-main-tab="directory" title="Danh bạ &amp; Cài đặt">📒 Danh bạ</button>
+      <button type="button" class="main-nav-tab" data-main-tab="directory" title="Danh bạ &amp; Cài đặt" style="display: none !important;">📒 Danh bạ</button>
       <button type="button" class="main-nav-tab" data-main-tab="reports" title="Bản tin ngày, Tổng hợp tháng / học kỳ, Sổ ghi chú tuần &amp; Báo nghỉ GV">📊 Báo cáo<span id="reportsTabLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; vertical-align: middle;">0</span></button>
     </div>
   </nav>
@@ -165,7 +166,7 @@
             <button type="button" class="btn btn-primary btn-lg" id="btnEmptyChooseFile">
               Chọn file .fet / Excel
             </button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btnDownload13Templates" style="font-size: 12px; color: #2563eb; padding: 2px 8px; text-decoration: underline;">
+            <button type="button" id="btnDownload13Templates" class="hero-tpl-link">
               ⬇ Tải 13 mẫu Excel
             </button>
             <button type="button" class="btn btn-soft btn-lg" id="btnEmptySample" style="display: none !important;">
@@ -181,7 +182,7 @@
               <p class="ui-hint">Chọn phiên để mở làm việc ngay, hoặc sửa tên / thay file</p>
             </div>
             <div class="sess-hero-actions">
-              <input type="search" id="inpHeroSessionSearch" name="hero-session-filter-q" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" readonly class="sc-filter-select" placeholder="🔍 Tìm nhanh phiên..." style="width: 220px; padding: 6px 11px; font-size: 12.5px;" />
+              <input type="search" id="inpHeroSessionSearch" name="hero-session-filter-q" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" readonly class="sc-filter-select" placeholder="🔍 Tìm nhanh phiên..." style="width: 210px; height: 30px; padding: 3px 10px; font-size: 12px;" />
             </div>
           </div>
           <div class="sess-list" id="heroSessionsList"></div>
@@ -223,12 +224,12 @@
 
         <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.06); display: flex; flex-direction: column;">
           <div style="padding: 12px 16px; background: linear-gradient(90deg,#b91c1c,#ef4444); color: #fff; font-weight: 700; font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-            <span>📝 Báo nghỉ Giáo viên</span>
+            <span>📝 Đơn báo nghỉ (Web)</span>
             <span id="reportsCardLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: rgba(255,255,255,0.25); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1;">0</span>
           </div>
           <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1;">
-            <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Xem, duyệt &amp; quản lý đơn báo nghỉ giáo viên tuần tới và các ngày sắp tới (tự đồng bộ cảnh báo sang TKB, Dạy thay &amp; Coi thi).</p>
-            <button type="button" class="btn btn-sm btn-primary" id="btnReportsOpenLeave" onclick="window.LeavePlanner && window.LeavePlanner.openModal()" style="margin-top: auto; background: #b91c1c; border-color: #b91c1c; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📝 Mở Quản lý Báo nghỉ GV</button>
+            <p class="ui-hint" style="margin: 0; font-size: 13px; color: #334155; line-height: 1.5;">Xem, duyệt &amp; quản lý đơn báo nghỉ giáo viên gửi qua Web cho tuần tới và các ngày sắp tới (tự đồng bộ cảnh báo sang TKB, Dạy thay &amp; Coi thi).</p>
+            <button type="button" class="btn btn-sm btn-primary" id="btnReportsOpenLeave" onclick="window.LeavePlanner && window.LeavePlanner.openModal()" style="margin-top: auto; background: #b91c1c; border-color: #b91c1c; font-weight: 700; padding: 8px 14px; font-size: 13px; justify-content: center;">📝 Mở Đơn báo nghỉ (Web)</button>
           </div>
         </div>
       </div>
@@ -237,7 +238,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=812" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=836" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -245,8 +246,12 @@
       <!-- Thanh chuyển 3 phân hệ con của tab Dự giờ & Trống tiết (CỐ ĐỊNH TRÊN CÙNG) -->
       <div id="freeSubNavBar" class="free-subnav-bar">
         <div class="free-subnav-title">
-          <span class="free-subnav-title-txt">🔍 Dự giờ &amp; Tiết trống</span>
+          <span class="free-subnav-title-txt">🔍 Dự giờ &amp; Trực ban</span>
           <button type="button" class="free-subnav-collapse-btn" title="Thu gọn / Mở rộng thanh điều hướng">◀</button>
+        </div>
+        <div class="obs-audit-switcher" role="tablist" aria-label="Chuyển giữa Dự giờ và Trực ban">
+          <button type="button" class="obs-audit-switch-btn active" data-switch-main="free" role="tab" aria-selected="true" title="Dự giờ, Họp tổ &amp; Tiết trống">🔍 Dự giờ</button>
+          <button type="button" class="obs-audit-switch-btn" data-switch-main="audit" role="tab" aria-selected="false" title="Trực ban, Kiểm tra TKB &amp; Định mức">🛡️ Trực ban</button>
         </div>
         <div class="free-subtabs-bar" role="tablist" aria-label="Phân hệ Dự giờ và Tiết trống">
           <button type="button" class="free-subtab-btn active" data-free-subtab="obs" role="tab" aria-selected="true" title="1. Dự giờ &amp; Nhật ký"><span class="free-subtab-ico">🎯</span><span class="free-subtab-label">Dự giờ</span><span id="obsSubtabCountBadge" class="free-subtab-badge">0</span></button>
@@ -546,8 +551,12 @@
       <!-- TẦNG 1: Thanh Sub-tab cố định trên cùng -->
       <div id="auditStickyNavBar" class="free-subnav-bar">
         <div class="free-subnav-title">
-          <span class="free-subnav-title-txt">🛡️ Kiểm tra &amp; Trực ban</span>
+          <span class="free-subnav-title-txt">🔍 Dự giờ &amp; Trực ban</span>
           <button type="button" class="free-subnav-collapse-btn" title="Thu gọn / Mở rộng thanh điều hướng">◀</button>
+        </div>
+        <div class="obs-audit-switcher" role="tablist" aria-label="Chuyển giữa Dự giờ và Trực ban">
+          <button type="button" class="obs-audit-switch-btn" data-switch-main="free" role="tab" aria-selected="false" title="Dự giờ, Họp tổ &amp; Tiết trống">🔍 Dự giờ</button>
+          <button type="button" class="obs-audit-switch-btn active" data-switch-main="audit" role="tab" aria-selected="true" title="Trực ban, Kiểm tra TKB &amp; Định mức">🛡️ Trực ban</button>
         </div>
         <div class="free-subtabs-bar" role="tablist" aria-label="Phân hệ Kiểm tra và Trực ban">
           <button type="button" class="free-subtab-btn active" data-audit-subtab="duty" role="tab" aria-selected="true" title="1. Trực ban &amp; Giảng dạy"><span class="free-subtab-ico">📋</span><span class="free-subtab-label">Trực ban</span></button>
@@ -3133,27 +3142,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=812"></script>
-  <script src="js/sample-fet.js?v=812"></script>
-  <script src="js/canvas-renderer.js?v=812"></script>
-  <script src="js/zip-exporter.js?v=812"></script>
-  <script src="js/docx-helper.js?v=812"></script>
-  <script src="js/xlsx-helper.js?v=812"></script>
-  <script src="js/excel-tkb-importer.js?v=812"></script>
-  <script src="js/session-store.js?v=812"></script>
-  <script src="js/sender-assistant.js?v=812"></script>
-  <script src="js/tkb-bridge.js?v=812"></script>
-  <script src="js/to-chuyen-mon.js?v=812"></script>
-  <script src="js/proctoring.js?v=812"></script>
-  <script src="js/tkb-editor-fet.js?v=812"></script>
-  <script src="js/cloud-sync.js?v=812"></script>
-  <script src="js/monthly-report.js?v=812"></script>
-  <script src="js/sub-log-portal.js?v=812"></script>
-  <script src="js/today-summary.js?v=812"></script>
-  <script src="js/two-way-sync.js?v=812"></script>
-  <script src="js/proc-mobile-view.js?v=812"></script>
-  <script src="js/mobile-pwa.js?v=812"></script>
-  <script src="js/app.js?v=812"></script>
+  <script src="js/fet-parser.js?v=836"></script>
+  <script src="js/sample-fet.js?v=836"></script>
+  <script src="js/canvas-renderer.js?v=836"></script>
+  <script src="js/zip-exporter.js?v=836"></script>
+  <script src="js/docx-helper.js?v=836"></script>
+  <script src="js/xlsx-helper.js?v=836"></script>
+  <script src="js/excel-tkb-importer.js?v=836"></script>
+  <script src="js/session-store.js?v=836"></script>
+  <script src="js/sender-assistant.js?v=836"></script>
+  <script src="js/tkb-bridge.js?v=836"></script>
+  <script src="js/to-chuyen-mon.js?v=836"></script>
+  <script src="js/proctoring.js?v=836"></script>
+  <script src="js/tkb-editor-fet.js?v=836"></script>
+  <script src="js/cloud-sync.js?v=836"></script>
+  <script src="js/monthly-report.js?v=836"></script>
+  <script src="js/sub-log-portal.js?v=836"></script>
+  <script src="js/today-summary.js?v=836"></script>
+  <script src="js/two-way-sync.js?v=836"></script>
+  <script src="js/proc-mobile-view.js?v=836"></script>
+  <script src="js/mobile-pwa.js?v=836"></script>
+  <script src="js/app.js?v=836"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

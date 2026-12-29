@@ -1632,6 +1632,14 @@
       mmB.textContent = String(wkCnt);
       mmB.style.display = wkCnt > 0 ? 'inline-flex' : 'none';
     }
+    try {
+      const subFrame = document.getElementById('substituteFrame');
+      const subB = subFrame && subFrame.contentDocument && subFrame.contentDocument.getElementById('nav-sublog-badge');
+      if (subB) {
+        subB.textContent = String(wkCnt);
+        subB.style.display = wkCnt > 0 ? 'inline-flex' : 'none';
+      }
+    } catch (_) {}
   }
 
   async function refreshData(opts) {
@@ -1661,6 +1669,7 @@
       st.entries = Array.isArray(res.entries) ? res.entries : [];
       if (Array.isArray(res.leaves)) st.leaves = res.leaves;
       st.loaded = true;
+      st.lastFetchedAt = Date.now();
       if (!st.userPickedWeek) {
         st.viewWeekMon = defaultAdminWeekMon();
         st.sumFrom = st.viewWeekMon;
@@ -2224,6 +2233,7 @@
         : '');
 
     return `
+      <div class="sl-pc-top-row">
       <div class="sl-wk-strip">
         <div class="sl-wk-step">
           <button type="button" class="sl-step-btn" id="btnSlPrevWk" aria-label="Tuần trước">‹</button>
@@ -2244,6 +2254,14 @@
         <div class="sl-kpi is-rose"><span>Nghỉ dạy</span><strong>${cAbs}</strong></div>
       </div>
 
+      <div class="sl-actions-bar sl-actions-compact">
+        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
+        ${primarySyncBtn}
+        <button type="button" class="sl-pill-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate" style="height:28px;padding:0 9px;font-size:11.5px;">Theo ngày</button>
+        <button type="button" class="sl-pill-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs" style="height:28px;padding:0 9px;font-size:11.5px;">Theo GV nghỉ</button>
+      </div>
+      </div>
+
       ${hasFilterActive ? `<div class="sl-filter-row">
         <input type="text" id="inpSlSearch" class="sl-input" value="${esc(st.searchQuery)}" placeholder="Tìm GV, lớp, môn..." />
         <select id="selSlCatFilter" class="sl-input">
@@ -2253,13 +2271,6 @@
           <option value="absent_only"${st.catFilter === 'absent_only' ? ' selected' : ''}>Nghỉ dạy</option>
         </select>
       </div>` : ''}
-
-      <div class="sl-actions-bar sl-actions-compact">
-        <button type="button" class="btn btn-sm btn-primary" id="btnSlAddEntry">+ Tiết</button>
-        ${primarySyncBtn}
-        <button type="button" class="sl-pill-btn${!isByAbsList ? ' active' : ''}" id="btnSlGrpDate" style="height:30px;padding:0 8px;font-size:11.2px;">Theo ngày</button>
-        <button type="button" class="sl-pill-btn${isByAbsList ? ' active' : ''}" id="btnSlGrpAbs" style="height:30px;padding:0 8px;font-size:11.2px;">Theo GV nghỉ</button>
-      </div>
 
       ${uncoveredHtml}
       ${rowsHtml}
@@ -3295,6 +3306,28 @@
         display: flex; align-items: center; justify-content: center; padding: 12px;
         overscroll-behavior: none; touch-action: none;
       }
+      .sl-backdrop.is-inline-pane {
+        inset: auto;
+        background: transparent;
+        z-index: 45;
+        padding: 0 !important;
+        align-items: stretch;
+        justify-content: stretch;
+        touch-action: auto;
+      }
+      .sl-backdrop.is-inline-pane .sl-panel {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+        border-left: 1px solid #e2e8f0;
+        box-shadow: none;
+      }
+      .sl-backdrop.is-inline-pane #btnSlClose {
+        display: none !important;
+      }
       .sl-panel {
         width: min(1020px, 100%); max-height: min(92vh, 860px);
         background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px;
@@ -3486,7 +3519,105 @@
         white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
       }
       .mp-web-sublog-top-btn:hover { background: rgba(255,255,255,0.3) !important; }
+      @media (min-width: 769px) {
+        .sl-backdrop.is-inline-pane .sl-head {
+          padding: 8px 16px;
+        }
+        .sl-tabs {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 6px;
+          padding: 7px 16px;
+        }
+        .sl-tab {
+          flex: 0 0 auto;
+          min-width: 112px;
+          padding: 5px 14px;
+          font-size: 12.2px;
+        }
+        .sl-body {
+          padding: 10px 14px 16px;
+          background: #f1f5f9;
+          gap: 10px;
+        }
+        .sl-pc-top-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px 12px;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          border-radius: 10px;
+          padding: 7px 12px;
+          box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+        .sl-wk-strip {
+          width: auto;
+          justify-content: flex-start;
+          flex-wrap: nowrap;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        .sl-wk-step {
+          flex: 0 0 auto;
+          min-width: 146px;
+        }
+        .sl-kpi-grid {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          flex: 0 0 auto;
+        }
+        .sl-kpi {
+          flex: 0 0 auto;
+          min-width: 0;
+          padding: 4px 10px;
+          gap: 7px;
+          border-radius: 999px;
+        }
+        .sl-kpi span { font-size: 11px; }
+        .sl-kpi strong { font-size: 13.5px; line-height: 1; }
+        .sl-actions-compact,
+        .sl-actions-bar {
+          width: auto;
+          justify-content: flex-end !important;
+          flex-wrap: nowrap !important;
+          gap: 6px !important;
+          flex-shrink: 0;
+        }
+        .sl-actions-compact > .btn,
+        .sl-actions-bar > .btn {
+          flex: 0 0 auto !important;
+          min-width: 0;
+          height: 28px;
+          padding: 0 12px !important;
+          font-size: 11.8px !important;
+        }
+        .sl-scope-pills {
+          justify-content: flex-start;
+        }
+        .sl-scope-pills.sl-sum-pills {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 8px;
+          width: 100%;
+        }
+        .sl-pill-btn {
+          flex: 0 0 auto;
+          min-width: 0;
+          padding: 4px 12px;
+        }
+        .sl-sum-pills .sl-pill-btn {
+          width: 100%;
+          padding: 6px 12px;
+        }
+      }
       @media (max-width: 768px) {
+        .sl-pc-top-row { display: flex; flex-direction: column; gap: 6px; width: 100%; }
         .sl-wk-strip { justify-content: flex-start; gap: 5px; }
         .sl-wk-step { flex: 1 1 auto; min-width: 0; }
         .sl-backdrop { padding: 6px; }
@@ -3517,17 +3648,64 @@
   let _slPrevHtmlOv = '';
   let _slPrevBodyOv = '';
   let _slEscHandler = null;
+  let _slInlineMode = false;
+  let _slInlineResizeHandler = null;
+
+  function syncInlineRect() {
+    if (!_slInlineMode || !st.modalEl) return;
+    const subSec = document.getElementById('substituteSection');
+    const subFrame = document.getElementById('substituteFrame');
+    if (!subSec || subSec.style.display === 'none' || !subFrame) {
+      closeModal();
+      return;
+    }
+    const fr = subFrame.getBoundingClientRect();
+    let left = fr.left;
+    let top = fr.top;
+    let width = fr.width;
+    let height = fr.height;
+    try {
+      const hdr = subFrame.contentDocument && subFrame.contentDocument.querySelector('header');
+      if (hdr) {
+        const hr = hdr.getBoundingClientRect();
+        if (hr.width > 0 && hr.width < fr.width * 0.6) {
+          left = fr.left + hr.width;
+          width = Math.max(200, fr.width - hr.width);
+        } else if (hr.height > 0 && hr.height < fr.height * 0.6) {
+          top = fr.top + hr.height;
+          height = Math.max(200, fr.height - hr.height);
+        }
+      }
+    } catch (_) {}
+    st.modalEl.style.left = `${Math.round(left)}px`;
+    st.modalEl.style.top = `${Math.round(top)}px`;
+    st.modalEl.style.width = `${Math.round(width)}px`;
+    st.modalEl.style.height = `${Math.round(height)}px`;
+  }
 
   function closeModal() {
+    const wasInline = _slInlineMode;
+    _slInlineMode = false;
+    if (_slInlineResizeHandler) {
+      window.removeEventListener('resize', _slInlineResizeHandler);
+      _slInlineResizeHandler = null;
+    }
     if (st.modalEl) { st.modalEl.remove(); st.modalEl = null; }
     if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
     if (_slEscHandler) { document.removeEventListener('keydown', _slEscHandler); _slEscHandler = null; }
-    document.documentElement.style.overflow = _slPrevHtmlOv;
-    document.body.style.overflow = _slPrevBodyOv;
+    if (!wasInline) {
+      document.documentElement.style.overflow = _slPrevHtmlOv;
+      document.body.style.overflow = _slPrevBodyOv;
+    }
   }
 
-  function openModal(initialTab) {
+  function closeIfInline() {
+    if (_slInlineMode) closeModal();
+  }
+
+  function openModal(initialTab, opts) {
     ensureStyles();
+    const isInline = !!(opts && opts.inline);
     if (initialTab) st.activeTab = initialTab;
     closeModal();
     loadCache();
@@ -3535,12 +3713,12 @@
 
     const backdrop = document.createElement('div');
     backdrop.id = 'subLogPortalModal';
-    backdrop.className = 'sl-backdrop';
+    backdrop.className = isInline ? 'sl-backdrop is-inline-pane' : 'sl-backdrop';
     backdrop.innerHTML = `
-      <div class="sl-panel" role="dialog" aria-modal="true" aria-label="Sổ Dạy thay & Đổi giờ">
+      <div class="sl-panel" role="dialog" aria-modal="${isInline ? 'false' : 'true'}" aria-label="Dạy thay (GV báo) & Đổi giờ">
         <div class="sl-head">
           <div>
-            <strong>Sổ Dạy thay &amp; Đổi giờ</strong>
+            <strong>Dạy thay (GV báo) &amp; Đổi giờ</strong>
             <span class="sl-head-sub">Đối chiếu • Duyệt áp TKB • Tổng hợp &amp; Excel</span>
           </div>
           <div class="sl-head-acts">
@@ -3558,22 +3736,30 @@
     `;
     document.body.appendChild(backdrop);
     st.modalEl = backdrop;
-    _slPrevHtmlOv = document.documentElement.style.overflow || '';
-    _slPrevBodyOv = document.body.style.overflow || '';
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
+    _slInlineMode = isInline;
+    if (isInline) {
+      syncInlineRect();
+      _slInlineResizeHandler = () => syncInlineRect();
+      window.addEventListener('resize', _slInlineResizeHandler);
+    } else {
+      _slPrevHtmlOv = document.documentElement.style.overflow || '';
+      _slPrevBodyOv = document.body.style.overflow || '';
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
     _slEscHandler = (e) => {
       if (e.key === 'Escape') {
         if (st.editModalEl) { st.editModalEl.remove(); st.editModalEl = null; }
-        else closeModal();
+        else if (!_slInlineMode) closeModal();
       }
     };
     document.addEventListener('keydown', _slEscHandler);
 
-    // Không tự đóng khi click vùng tối — chỉ đóng bằng nút X hoặc phím ESC
-    backdrop.addEventListener('touchmove', (e) => {
-      if (e.target === backdrop) e.preventDefault();
-    }, { passive: false });
+    if (!isInline) {
+      backdrop.addEventListener('touchmove', (e) => {
+        if (e.target === backdrop) e.preventDefault();
+      }, { passive: false });
+    }
     backdrop.querySelector('#btnSlClose')?.addEventListener('click', closeModal);
     backdrop.querySelector('#btnSlRefresh')?.addEventListener('click', () => refreshData({ force: true }));
     backdrop.querySelectorAll('.sl-tab').forEach((b) => {
@@ -3581,7 +3767,10 @@
     });
 
     renderModalBody();
-    refreshData({ force: true });
+    const ageMs = Date.now() - (st.lastFetchedAt || 0);
+    if (!st.loaded || ageMs > 60000) {
+      refreshData({ silent: true });
+    }
   }
 
   function injectTopbarButton() {
@@ -3594,6 +3783,7 @@
     btn.className = 'btn btn-sm btn-soft mp-web-sublog-top-btn';
     btn.title = 'Quản lý Sổ Dạy thay / Đổi giờ do GV kê khai qua Web';
     btn.innerHTML = '<span>🔄 Sổ Dạy thay</span><span id="webSubLogTopBadge" class="mp-web-leave-badge" style="display:none;">0</span>';
+    btn.style.display = 'none';
     btn.addEventListener('click', () => openModal('list'));
     topCenter.appendChild(btn);
   }
@@ -3619,7 +3809,10 @@
 
   global.SubLogPortal = {
     openModal,
+    openInline: (initialTab) => openModal(initialTab || 'list', { inline: true }),
     closeModal,
+    closeIfInline,
+    syncInlineRect,
     refresh: (opts) => refreshData(opts || { force: true }),
     buildPublicLink,
     getEntries: () => st.entries.slice(),
