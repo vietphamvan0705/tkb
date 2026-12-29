@@ -1682,7 +1682,7 @@
               drawRoundedRect(ctx, vTagX, vTagY, vTagW, vTagH, 4);
               ctx.fillStyle = '#ea580c';
               ctx.fill();
-              ctx.font = `800 10px ${fontStack}`;
+              ctx.font = `700 10px ${fontStack}`;
               ctx.fillStyle = '#ffffff';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
