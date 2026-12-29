@@ -2890,9 +2890,18 @@ body:not(.is-mobile-ui) .main-nav-tab {
   border-bottom: 1px solid #e2e8f0;
 }
 
+#sendCenterModal.inline-tab-mode .gz-progress-strip {
+  order: 2;
+  flex-shrink: 0;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  padding: 4px 10px;
+}
+
 #sendCenterModal.inline-tab-mode .gz-slim-bar {
   position: static;
-  order: 2;
+  order: 3;
   flex-shrink: 0;
   z-index: 16;
   overflow: visible;
@@ -2902,6 +2911,15 @@ body:not(.is-mobile-ui) .main-nav-tab {
   padding: 5px 10px;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.gz-slim-right .gz-btn-zalo,
+.gz-slim-right .gz-btn-emerald,
+.gz-slim-right #btnZaloSendAll {
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .gz-slim-left,

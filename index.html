@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=805" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=805" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=805" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=805" />
-  <link rel="stylesheet" href="styles.css?v=805" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=805" />
+  <link rel="manifest" href="manifest.json?v=806" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=806" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=806" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=806" />
+  <link rel="stylesheet" href="styles.css?v=806" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=806" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=805" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=806" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.805 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.806 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=805" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=806" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -2030,21 +2030,28 @@
       <!-- TAB 1: ZALO QUICK-SEND (GIAO DIỆN GIỐNG GUIZALOTKB) -->
       <div class="sc-pane" id="scPaneZalo">
         <div class="gz-wrap">
+          <div id="gzProgressWrap" class="gz-progress-row gz-progress-strip" style="display: none;">
+            <span id="scZaloBatchStatus">Sẵn sàng</span>
+            <div class="gz-progress-track">
+              <div class="gz-progress-fill" id="gzProgressFill"></div>
+            </div>
+          </div>
+
           <div class="gz-slim-bar">
             <div class="gz-slim-left">
               <strong id="scZaloStats" class="gz-stats-pill"></strong>
               <span class="sc-channel-divider" aria-hidden="true"></span>
               <span style="font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap;">Đính kèm:</span>
-              <label title="Dán ảnh Thời khóa biểu (.PNG) vào khung chat Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #1e293b; cursor: pointer; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">
+              <label title="Dán ảnh Thời khóa biểu (.PNG) vào khung chat Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #1e293b; cursor: pointer; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">
                 <input type="checkbox" id="chkZaloAttachImage" checked style="accent-color: #2563eb; cursor: pointer;" /> Ảnh
               </label>
-              <label title="Đính kèm file Excel (.xlsx) của Lớp / Giáo viên vào Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #065f46; cursor: pointer; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">
+              <label title="Đính kèm file Excel (.xlsx) của Lớp / Giáo viên vào Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #065f46; cursor: pointer; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">
                 <input type="checkbox" id="chkZaloAttachExcel" style="accent-color: #059669; cursor: pointer;" /> Excel
               </label>
-              <label title="Đính kèm file PDF khổ A4 ngang (.pdf) của Lớp / Giáo viên vào Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #991b1b; cursor: pointer; background: #fef2f2; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">
+              <label title="Đính kèm file PDF khổ A4 ngang (.pdf) của Lớp / Giáo viên vào Zalo" style="display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #991b1b; cursor: pointer; background: #fef2f2; border: 1px solid #fecaca; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">
                 <input type="checkbox" id="chkZaloAttachPdf" style="accent-color: #dc2626; cursor: pointer;" /> PDF
               </label>
-              <select id="selZaloAttachGroupTkb" class="sc-filter-select" style="width: auto; max-width: 245px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe;" title="Tự động đính kèm file Excel TKB Toàn trường / Tổ CM khi gửi qua Zalo PC">
+              <select id="selZaloAttachGroupTkb" class="sc-filter-select" style="width: auto; max-width: 185px; padding: 3px 7px; font-size: 11.5px; font-weight: 700; color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe;" title="Tự động đính kèm file Excel TKB Toàn trường / Tổ CM khi gửi qua Zalo PC">
                 <option value="auto">🏫 Mặc định (BGH &amp; TTCM: Toàn trường • TPCM: Tổ CM)</option>
                 <option value="auto_dept">🏢 Theo chức vụ (BGH: Toàn trường • TTCM/TPCM: Tổ CM)</option>
                 <option value="school">🏫 Kèm TKB Toàn trường (cho mọi người đang gửi)</option>
@@ -2054,13 +2061,17 @@
               </select>
             </div>
             <div class="gz-slim-right">
-              <button type="button" class="btn btn-sm btn-soft gz-config-btn" id="btnGoZaloConfig" title="Mở Cấu hình gửi tự động qua App Zalo PC">
-                <span>⚙ Cấu hình</span>
-                <span id="gzConfigSummaryPill" class="gz-cfg-summary-chip">zalo:// • 2000ms • An toàn</span>
-              </button>
+              <button type="button" class="btn btn-sm gz-btn-zalo" id="btnZaloSendSelected" title="Mở Zalo &amp; Dán ảnh dòng đang chọn">📤 Gửi dòng chọn</button>
+              <button type="button" class="btn btn-sm gz-btn-emerald" id="btnZaloSendChecked" title="Gửi các mục đang tích chọn">☑️ Gửi đã tích</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnZaloSendAll" title="Chạy tất cả dòng có SĐT">⚡ Chạy tất cả</button>
+              <button type="button" class="btn btn-sm btn-soft" id="btnZaloStopAll" style="display: none; color: #dc2626; font-weight: 700;">Dừng chạy</button>
+              <span class="sc-channel-divider" aria-hidden="true"></span>
+              <button type="button" class="btn btn-sm btn-soft gz-config-btn" id="btnGoZaloConfig" title="Mở Cấu hình gửi tự động qua App Zalo PC">⚙ Cấu hình<span id="gzConfigSummaryPill" style="display: none;">zalo:// • 2000ms • An toàn</span></button>
               <details class="proc-mini-menu is-dropup">
                 <summary>⋯ Khác ▾</summary>
                 <div class="proc-mini-menu-pop">
+                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloCopySelected">🖼️ Copy ảnh dòng chọn</button>
+                  <button type="button" class="btn btn-sm btn-ghost" id="btnResetZaloStatus" style="color: #dc2626;">↺ Đặt lại trạng thái</button>
                   <button type="button" class="btn btn-sm btn-soft" id="btnZaloQuickContacts">📒 Danh bạ SĐT</button>
                   <button type="button" class="btn btn-sm btn-soft" id="btnZaloDownloadDeptTkb" title="Tải file Excel TKB của Tổ CM đang lọc để gửi qua Zalo" style="color: #047857; border-color: #a7f3d0; background: #ecfdf5;">🏢 Tải TKB Tổ (.xlsx)</button>
                   <button type="button" class="btn btn-sm btn-soft" id="btnZaloDownloadGroupTkb" title="Tải file Excel Master TKB Toàn trường để gửi qua Zalo" style="color: #6d28d9; border-color: #ddd6fe; background: #f5f3ff;">🏫 Tải TKB Toàn trường (.xlsx)</button>
@@ -2103,28 +2114,6 @@
                 </div>
                 <div class="gz-preview-body" id="gzPreviewBody">
                   <span style="font-size: 12.5px; color: #94a3b8;">Chưa chọn dòng nào</span>
-                </div>
-              </div>
-
-              <div class="gz-bottom-bar">
-                <div class="gz-actions-row">
-                  <button type="button" class="btn btn-sm gz-btn-zalo" id="btnZaloSendSelected" title="Mở Zalo &amp; Dán ảnh dòng đang chọn">📤 Gửi dòng chọn</button>
-                  <button type="button" class="btn btn-sm gz-btn-emerald" id="btnZaloSendChecked" title="Gửi các mục đang tích chọn">☑️ Gửi đã tích</button>
-                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloSendAll" title="Chạy tất cả dòng có SĐT">⚡ Chạy tất cả</button>
-                  <button type="button" class="btn btn-sm btn-soft" id="btnZaloStopAll" style="display: none; color: #dc2626; font-weight: 700;">Dừng chạy</button>
-                  <details class="proc-mini-menu is-dropup" style="margin-left: auto;">
-                    <summary>⋯ Thêm ▾</summary>
-                    <div class="proc-mini-menu-pop">
-                      <button type="button" class="btn btn-sm btn-soft" id="btnZaloCopySelected">🖼️ Copy ảnh dòng chọn</button>
-                      <button type="button" class="btn btn-sm btn-ghost" id="btnResetZaloStatus" style="color: #dc2626;">↺ Đặt lại trạng thái</button>
-                    </div>
-                  </details>
-                </div>
-                <div class="gz-progress-row">
-                  <span id="scZaloBatchStatus">Sẵn sàng</span>
-                  <div class="gz-progress-track">
-                    <div class="gz-progress-fill" id="gzProgressFill"></div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -3123,27 +3112,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=805"></script>
-  <script src="js/sample-fet.js?v=805"></script>
-  <script src="js/canvas-renderer.js?v=805"></script>
-  <script src="js/zip-exporter.js?v=805"></script>
-  <script src="js/docx-helper.js?v=805"></script>
-  <script src="js/xlsx-helper.js?v=805"></script>
-  <script src="js/excel-tkb-importer.js?v=805"></script>
-  <script src="js/session-store.js?v=805"></script>
-  <script src="js/sender-assistant.js?v=805"></script>
-  <script src="js/tkb-bridge.js?v=805"></script>
-  <script src="js/to-chuyen-mon.js?v=805"></script>
-  <script src="js/proctoring.js?v=805"></script>
-  <script src="js/tkb-editor-fet.js?v=805"></script>
-  <script src="js/cloud-sync.js?v=805"></script>
-  <script src="js/monthly-report.js?v=805"></script>
-  <script src="js/sub-log-portal.js?v=805"></script>
-  <script src="js/today-summary.js?v=805"></script>
-  <script src="js/two-way-sync.js?v=805"></script>
-  <script src="js/proc-mobile-view.js?v=805"></script>
-  <script src="js/mobile-pwa.js?v=805"></script>
-  <script src="js/app.js?v=805"></script>
+  <script src="js/fet-parser.js?v=806"></script>
+  <script src="js/sample-fet.js?v=806"></script>
+  <script src="js/canvas-renderer.js?v=806"></script>
+  <script src="js/zip-exporter.js?v=806"></script>
+  <script src="js/docx-helper.js?v=806"></script>
+  <script src="js/xlsx-helper.js?v=806"></script>
+  <script src="js/excel-tkb-importer.js?v=806"></script>
+  <script src="js/session-store.js?v=806"></script>
+  <script src="js/sender-assistant.js?v=806"></script>
+  <script src="js/tkb-bridge.js?v=806"></script>
+  <script src="js/to-chuyen-mon.js?v=806"></script>
+  <script src="js/proctoring.js?v=806"></script>
+  <script src="js/tkb-editor-fet.js?v=806"></script>
+  <script src="js/cloud-sync.js?v=806"></script>
+  <script src="js/monthly-report.js?v=806"></script>
+  <script src="js/sub-log-portal.js?v=806"></script>
+  <script src="js/today-summary.js?v=806"></script>
+  <script src="js/two-way-sync.js?v=806"></script>
+  <script src="js/proc-mobile-view.js?v=806"></script>
+  <script src="js/mobile-pwa.js?v=806"></script>
+  <script src="js/app.js?v=806"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

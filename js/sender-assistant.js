@@ -510,7 +510,6 @@ function escapeHtml(str) {
   }
 
   function updateZaloConfigSummary() {
-    if (!dom.gzConfigSummaryPill) return;
     const methodLabel = (dom.cmbZaloOpenMethod && dom.cmbZaloOpenMethod.value === 'zalome')
       ? 'zalo.me'
       : (dom.cmbZaloOpenMethod && dom.cmbZaloOpenMethod.value === 'direct')
@@ -518,7 +517,9 @@ function escapeHtml(str) {
         : 'zalo://';
     const delay = dom.numZaloDelayMs ? (parseInt(dom.numZaloDelayMs.value, 10) || 2000) : 2000;
     const auto = !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked);
-    dom.gzConfigSummaryPill.textContent = `${methodLabel} • ${delay}ms • ${auto ? 'Tự Enter' : 'An toàn'}`;
+    const summaryText = `${methodLabel} • ${delay}ms • ${auto ? 'Tự Enter' : 'An toàn'}`;
+    if (dom.gzConfigSummaryPill) dom.gzConfigSummaryPill.textContent = summaryText;
+    if (dom.btnGoZaloConfig) dom.btnGoZaloConfig.title = `Cấu hình gửi Zalo PC (${summaryText})`;
   }
 
   function getZaloRowStatus(k) {
@@ -1085,6 +1086,8 @@ function escapeHtml(str) {
 
     modState.zaloBatchRunning = true;
     modState.zaloBatchStopRequested = false;
+    const progWrap = document.getElementById('gzProgressWrap');
+    if (progWrap) progWrap.style.display = 'flex';
     if (dom.btnZaloSendAll) dom.btnZaloSendAll.disabled = true;
     if (dom.btnZaloSendChecked) dom.btnZaloSendChecked.disabled = true;
     if (dom.btnZaloStopAll) dom.btnZaloStopAll.style.display = 'inline-flex';
@@ -2706,6 +2709,8 @@ function escapeHtml(str) {
       modState.zaloStatusMap.clear();
       persistZaloSentForSession();
       if (dom.gzProgressFill) dom.gzProgressFill.style.width = '0%';
+      const progWrap = document.getElementById('gzProgressWrap');
+      if (progWrap) progWrap.style.display = 'none';
       renderActiveTabContent();
       modState.ctxProvider().showToast('Đã đặt lại trạng thái chưa gửi cho tuần này.');
     });
