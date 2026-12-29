@@ -7147,7 +7147,11 @@ body.mp-kb-open #pmvPresetWrap {
     min-height: 46px;
     line-height: 1.25;
   }
-  /* Lưới 2×4 gọn gàng (8 mục chính theo đúng thứ tự DOM) + hàng phụ dạng pill */
+  /* Lưới 2×4 gọn gàng (8 mục chính theo đúng thứ tự DOM) — ẩn nút trùng đã có tab đáy */
+  #btnMoreTodaySummary,
+  #btnMoreProcMobileView {
+    display: none !important;
+  }
   .mm-item.mm-leave-mgr {
     background: linear-gradient(135deg, #fff1f2, #ffe4e6) !important;
     border-color: #fda4af !important;
