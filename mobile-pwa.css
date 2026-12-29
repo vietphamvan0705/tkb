@@ -5569,6 +5569,7 @@ body.mp-kb-open #pmvPresetWrap {
     color: #2563eb !important;
     font-weight: 700 !important;
   }
+  #freeTeachersSection .group-tea-row,
   .group-tea-panel.mp-portal-panel .group-tea-row {
     display: flex !important;
     align-items: center !important;
@@ -5581,11 +5582,13 @@ body.mp-kb-open #pmvPresetWrap {
     box-sizing: border-box !important;
     overflow: hidden !important;
   }
+  #freeTeachersSection .group-tea-row-left,
   .group-tea-panel.mp-portal-panel .group-tea-row-left {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     overflow: hidden !important;
   }
+  #freeTeachersSection .obs-tea-name,
   .group-tea-panel.mp-portal-panel .obs-tea-name {
     font-size: 13.5px !important;
     font-weight: 700 !important;
@@ -5595,6 +5598,7 @@ body.mp-kb-open #pmvPresetWrap {
     text-overflow: ellipsis !important;
     display: block !important;
   }
+  #freeTeachersSection .group-tea-row-meta,
   .group-tea-panel.mp-portal-panel .group-tea-row-meta {
     flex: 0 1 auto !important;
     width: auto !important;
