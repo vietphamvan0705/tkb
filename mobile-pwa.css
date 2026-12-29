@@ -3958,6 +3958,9 @@ body.mp-kb-open #pmvPresetWrap {
   .topbar.mp-has-session .topbar-center {
     display: contents !important;
   }
+  .topbar.mp-has-session .topbar-center > :not(.sess-topbar-wrap):not(#btnMobileMoreTop) {
+    display: none !important;
+  }
   .topbar.mp-has-session .sess-topbar-wrap {
     grid-row: 1 !important;
     grid-column: 2 !important;
@@ -4097,6 +4100,8 @@ body.mp-kb-open #pmvPresetWrap {
   .topbar-center #btnTopDailyBulletin,
   .topbar-center #btnToggleUiCompact,
   #btnToggleUiCompact,
+  .topbar-center #btnTopbarSettings,
+  #btnTopbarSettings,
   .panel-left .search-input-wrap {
     display: none !important;
   }
