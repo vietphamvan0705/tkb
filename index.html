@@ -19,12 +19,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="TKB All-in-One" />
-  <link rel="manifest" href="manifest.json?v=801" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=801" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=801" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=801" />
-  <link rel="stylesheet" href="styles.css?v=801" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=801" />
+  <link rel="manifest" href="manifest.json?v=802" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=802" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=802" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=802" />
+  <link rel="stylesheet" href="styles.css?v=802" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=802" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -38,12 +38,12 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo brand-logo-crest" title="Trường THPT Sáng Sơn">
-        <img src="icons/school-logo.png?v=801" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
+        <img src="icons/school-logo.png?v=802" alt="Logo Trường THPT Sáng Sơn" class="brand-logo-img" />
       </div>
       <div class="brand-info">
         <div class="brand-title-row">
           <h1>TKB All-in-One</h1>
-          <span class="brand-tag" id="appVersionBrandTag">v1.0.801 • 3K PNG • ZALO PC &amp; EMAIL</span>
+          <span class="brand-tag" id="appVersionBrandTag">v1.0.802 • 3K PNG • ZALO PC &amp; EMAIL</span>
         </div>
         <p>Xuất Thời khóa biểu FET / Excel • Dự giờ &amp; Trực ban • Dạy thay • Coi thi • Gửi Zalo PC &amp; Email</p>
       </div>
@@ -111,8 +111,8 @@
       <button type="button" class="main-nav-tab" data-main-tab="audit" title="Kiểm tra &amp; Trực ban">🛡️ Trực ban</button>
       <button type="button" class="main-nav-tab" data-main-tab="substitute" title="Phân công Dạy thay">🔄 Dạy thay</button>
       <button type="button" class="main-nav-tab" data-main-tab="proctoring" title="Phân công Coi thi">📝 Coi thi</button>
-      <button type="button" class="main-nav-tab" data-main-tab="zalo" title="Gửi ảnh Thời khóa biểu qua Zalo PC">📤 Zalo PC</button>
-      <button type="button" class="main-nav-tab" data-main-tab="email" title="Gửi Thời khóa biểu qua Email">📧 Email</button>
+      <button type="button" class="main-nav-tab" data-main-tab="zalo" title="Gửi Thời khóa biểu qua Zalo PC &amp; Email">📤 Gửi tin</button>
+      <button type="button" class="main-nav-tab" data-main-tab="email" title="Gửi Thời khóa biểu qua Email" style="display: none !important;">📧 Email</button>
       <button type="button" class="main-nav-tab" data-main-tab="directory" title="Danh bạ &amp; Cài đặt">📒 Danh bạ</button>
       <button type="button" class="main-nav-tab" data-main-tab="reports" title="Bản tin ngày, Tổng hợp tháng / học kỳ, Sổ ghi chú tuần &amp; Báo nghỉ GV">📊 Báo cáo<span id="reportsTabLeaveBadge" style="display: none; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; vertical-align: middle;">0</span></button>
     </div>
@@ -240,7 +240,7 @@
 
   <!-- ==================== TAB: TÌM GV RẢNH (GIỐNG DAYTHAY) ==================== -->
   <section id="substituteSection" style="display: none; flex: 1; min-height: 0; flex-direction: column; width: 100%; background: #f8fafc;">
-    <iframe id="substituteFrame" data-src="substitute.html?v=801" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
+    <iframe id="substituteFrame" data-src="substitute.html?v=802" style="width: 100%; flex: 1; min-height: 0; height: 100%; border: none; display: block; background: #f8fafc;"></iframe>
   </section>
 
   <section id="freeTeachersSection" class="free-teachers-section" style="display: none;">
@@ -1997,6 +1997,11 @@
         </div>
 
         <div class="sc-filter-row">
+          <div class="sc-channel-pills" id="scChannelPills" role="tablist" aria-label="Chọn kênh gửi TKB">
+            <button type="button" class="sc-channel-pill is-zalo active" data-channel="zalo" role="tab" aria-selected="true">📤 Zalo PC</button>
+            <button type="button" class="sc-channel-pill is-email" data-channel="email" role="tab" aria-selected="false">📧 Email</button>
+          </div>
+          <span class="sc-channel-divider" aria-hidden="true"></span>
           <div class="sc-type-pills" id="scTypePills" role="group" aria-label="Chọn đối tượng gửi">
             <button type="button" class="sc-type-pill active" data-type="all">👥 Tất cả</button>
             <button type="button" class="sc-type-pill" data-type="class">🏫 Chỉ Lớp</button>
@@ -3115,27 +3120,27 @@
   <div class="toast" id="toastEl"></div>
 
   <!-- Classic scripts -->
-  <script src="js/fet-parser.js?v=801"></script>
-  <script src="js/sample-fet.js?v=801"></script>
-  <script src="js/canvas-renderer.js?v=801"></script>
-  <script src="js/zip-exporter.js?v=801"></script>
-  <script src="js/docx-helper.js?v=801"></script>
-  <script src="js/xlsx-helper.js?v=801"></script>
-  <script src="js/excel-tkb-importer.js?v=801"></script>
-  <script src="js/session-store.js?v=801"></script>
-  <script src="js/sender-assistant.js?v=801"></script>
-  <script src="js/tkb-bridge.js?v=801"></script>
-  <script src="js/to-chuyen-mon.js?v=801"></script>
-  <script src="js/proctoring.js?v=801"></script>
-  <script src="js/tkb-editor-fet.js?v=801"></script>
-  <script src="js/cloud-sync.js?v=801"></script>
-  <script src="js/monthly-report.js?v=801"></script>
-  <script src="js/sub-log-portal.js?v=801"></script>
-  <script src="js/today-summary.js?v=801"></script>
-  <script src="js/two-way-sync.js?v=801"></script>
-  <script src="js/proc-mobile-view.js?v=801"></script>
-  <script src="js/mobile-pwa.js?v=801"></script>
-  <script src="js/app.js?v=801"></script>
+  <script src="js/fet-parser.js?v=802"></script>
+  <script src="js/sample-fet.js?v=802"></script>
+  <script src="js/canvas-renderer.js?v=802"></script>
+  <script src="js/zip-exporter.js?v=802"></script>
+  <script src="js/docx-helper.js?v=802"></script>
+  <script src="js/xlsx-helper.js?v=802"></script>
+  <script src="js/excel-tkb-importer.js?v=802"></script>
+  <script src="js/session-store.js?v=802"></script>
+  <script src="js/sender-assistant.js?v=802"></script>
+  <script src="js/tkb-bridge.js?v=802"></script>
+  <script src="js/to-chuyen-mon.js?v=802"></script>
+  <script src="js/proctoring.js?v=802"></script>
+  <script src="js/tkb-editor-fet.js?v=802"></script>
+  <script src="js/cloud-sync.js?v=802"></script>
+  <script src="js/monthly-report.js?v=802"></script>
+  <script src="js/sub-log-portal.js?v=802"></script>
+  <script src="js/today-summary.js?v=802"></script>
+  <script src="js/two-way-sync.js?v=802"></script>
+  <script src="js/proc-mobile-view.js?v=802"></script>
+  <script src="js/mobile-pwa.js?v=802"></script>
+  <script src="js/app.js?v=802"></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;

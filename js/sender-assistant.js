@@ -117,7 +117,8 @@ function escapeHtml(str) {
   const modState = {
     contacts: loadContacts(),
     cfg: loadSenderCfg(),
-    activeModalTab: 'zalo', // 'zalo' | 'email' | 'directory'
+    activeModalTab: 'zalo', // 'zalo' | 'zalo-config' | 'email' | 'directory'
+    lastSendChannel: 'zalo', // 'zalo' | 'email'
     entityFilter: 'all',    // 'all' | 'class' | 'teacher'
     deptFilter: '',         // '' | 'role:leader' | 'dept:<name>'
     statusFilter: 'all',    // 'all' | 'pending' | 'sent'
@@ -456,10 +457,24 @@ function escapeHtml(str) {
     populateSendCenterDeptFilter();
     const ctx = modState.ctxProvider();
 
+    if (modState.activeModalTab === 'zalo' || modState.activeModalTab === 'email') {
+      modState.lastSendChannel = modState.activeModalTab;
+    }
+
     dom.scTabZalo.classList.toggle('active', modState.activeModalTab === 'zalo');
     if (dom.scTabZaloConfig) dom.scTabZaloConfig.classList.toggle('active', modState.activeModalTab === 'zalo-config');
     dom.scTabEmail.classList.toggle('active', modState.activeModalTab === 'email');
     dom.scTabDirectory.classList.toggle('active', modState.activeModalTab === 'directory');
+
+    const channelPillsWrap = document.getElementById('scChannelPills');
+    if (channelPillsWrap) {
+      const isEmailActive = modState.activeModalTab === 'email';
+      channelPillsWrap.querySelectorAll('.sc-channel-pill').forEach((btn) => {
+        const isActive = (btn.dataset.channel === 'email') ? isEmailActive : !isEmailActive;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
 
     dom.scPaneZalo.style.display = modState.activeModalTab === 'zalo' ? 'flex' : 'none';
     if (dom.scPaneZaloConfig) dom.scPaneZaloConfig.style.display = modState.activeModalTab === 'zalo-config' ? 'flex' : 'none';
@@ -467,7 +482,9 @@ function escapeHtml(str) {
     dom.scPaneDirectory.style.display = modState.activeModalTab === 'directory' ? 'flex' : 'none';
 
     if (dom.scControlsBar) {
-      dom.scControlsBar.style.display = (modState.activeModalTab === 'zalo' || modState.activeModalTab === 'email') ? 'block' : 'none';
+      const showBar = (modState.activeModalTab === 'zalo' || modState.activeModalTab === 'email' || modState.activeModalTab === 'zalo-config');
+      dom.scControlsBar.style.display = showBar ? 'block' : 'none';
+      dom.scControlsBar.classList.toggle('is-config-only', modState.activeModalTab === 'zalo-config');
     }
     const showStatusFilter = modState.activeModalTab === 'zalo';
     dom.scFilterStatus.style.display = showStatusFilter ? 'inline-block' : 'none';
@@ -2381,8 +2398,13 @@ function escapeHtml(str) {
     if (!modState.ctxProvider) return;
     const ctx = modState.ctxProvider();
 
-    if (initialTab) {
+    if (initialTab === 'send') {
+      modState.activeModalTab = modState.lastSendChannel || 'zalo';
+    } else if (initialTab) {
       modState.activeModalTab = initialTab;
+      if (initialTab === 'zalo' || initialTab === 'email') {
+        modState.lastSendChannel = initialTab;
+      }
     }
 
     if (dom.sendCenterModal) {
@@ -2537,8 +2559,20 @@ function escapeHtml(str) {
 
     dom.scTabZalo.addEventListener('click', () => {
       modState.activeModalTab = 'zalo';
+      modState.lastSendChannel = 'zalo';
       renderActiveTabContent();
     });
+    const channelPillsWrapInit = document.getElementById('scChannelPills');
+    if (channelPillsWrapInit) {
+      channelPillsWrapInit.querySelectorAll('.sc-channel-pill[data-channel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ch = btn.dataset.channel === 'email' ? 'email' : 'zalo';
+          modState.activeModalTab = ch;
+          modState.lastSendChannel = ch;
+          renderActiveTabContent();
+        });
+      });
+    }
     if (dom.scTabZaloConfig) {
       dom.scTabZaloConfig.addEventListener('click', () => {
         modState.activeModalTab = 'zalo-config';
@@ -3172,7 +3206,13 @@ function escapeHtml(str) {
     sendDirectZalo,
     getZaloAutoSend: () => !!(dom.chkZaloAutoSend && dom.chkZaloAutoSend.checked),
     getZaloDelayMs: () => (dom.numZaloDelayMs ? (parseInt(dom.numZaloDelayMs.value, 10) || 2000) : 2000),
+    getLastSendChannel: () => modState.lastSendChannel || 'zalo',
     refreshDirectory: () => modState.ctx && renderDirectoryPane(modState.ctx),
+    refresh: () => {
+      if (dom.sendCenterModal && dom.sendCenterModal.classList.contains('visible')) {
+        renderActiveTabContent();
+      }
+    },
     refreshActiveView: () => {
       if (dom.sendCenterModal && dom.sendCenterModal.classList.contains('visible')) {
         renderActiveTabContent();

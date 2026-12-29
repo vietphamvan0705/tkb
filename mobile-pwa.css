@@ -1034,43 +1034,87 @@
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-  /* Ma trận 2 cột chẵn đều trên mobile (K10: 5 hàng, K11: 4 hàng, K12: 4 hàng — không lẻ ô) */
+  /* Ma trận 2 cột chẵn đều trên mobile — siêu mảnh 2 dòng (Lớp + Môn·GV) */
   .duty-matrix-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
+    gap: 4px !important;
   }
   .duty-cell {
-    padding: 7px 8px !important;
-    border-radius: 9px !important;
-    border-left-width: 3.5px !important;
+    padding: 4px 6px !important;
+    gap: 1.5px !important;
+    border-radius: 8px !important;
+    border-left-width: 3px !important;
+  }
+  .duty-cell-head {
+    gap: 4px !important;
+    min-height: 20px !important;
+  }
+  .duty-cell-head-right {
+    gap: 3px !important;
   }
   .duty-cell .duty-chk-dot {
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    font-size: 11px !important;
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    font-size: 9.5px !important;
   }
-  .duty-cell .duty-tkb-jump {
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    font-size: 11px !important;
+  .duty-cell .duty-tkb-jump,
+  .duty-cell .duty-call-btn,
+  .duty-cell a[href^="tel:"] {
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    height: 21px !important;
+    padding: 0 !important;
+    font-size: 10.5px !important;
+    border-radius: 6px !important;
   }
   .duty-cell-status-pc,
   .duty-cell-tag-pc {
     display: none !important;
   }
   .duty-cell-cls {
-    font-size: 12.5px !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+  }
+  .duty-cell-entry {
+    flex-direction: row !important;
+    align-items: baseline !important;
+    flex-wrap: wrap !important;
+    gap: 1px 4px !important;
+    min-width: 0 !important;
+  }
+  .duty-cell-subjline {
+    flex: 0 1 auto !important;
+    max-width: 56% !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
   }
   .duty-cell-subj {
-    font-size: 12px !important;
+    font-size: 11.2px !important;
+    line-height: 1.15 !important;
   }
   .duty-cell-tea {
-    font-size: 11.5px !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+  }
+  .duty-cell-tea::before {
+    content: "· ";
+    color: #94a3b8;
+    font-weight: 700;
   }
   .duty-cell-room {
-    font-size: 10px !important;
+    font-size: 9.5px !important;
+  }
+  .duty-cell-note {
+    flex: 1 1 100% !important;
+    font-size: 9.8px !important;
+    line-height: 1.15 !important;
+  }
+  .duty-cell-sep {
+    margin: 2px 0 !important;
   }
   .duty-empty-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;

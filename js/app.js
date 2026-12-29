@@ -1074,7 +1074,8 @@
     if (scInline && scInline.classList.contains('visible') && window.SenderAssistant && typeof window.SenderAssistant.openModal === 'function') {
       const curMainTab = document.querySelector('.main-nav-tab.active')?.dataset.mainTab;
       if (curMainTab === 'zalo' || curMainTab === 'email' || curMainTab === 'directory') {
-        window.SenderAssistant.openModal(curMainTab, false, true);
+        const targetScTab = curMainTab === 'zalo' ? 'send' : curMainTab;
+        window.SenderAssistant.openModal(targetScTab, false, true);
       }
     }
     updateWarningBannerUI();
@@ -1093,11 +1094,12 @@
   }
 
   function setActiveMainNavTab(tabName) {
+    const visualTab = tabName === 'email' ? 'zalo' : tabName;
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.mainTab === tabName);
+      btn.classList.toggle('active', btn.dataset.mainTab === visualTab);
     });
     if (window.MobilePWA && typeof window.MobilePWA.syncBottomNavActive === 'function') {
-      window.MobilePWA.syncBottomNavActive(tabName === 'data' ? 'today' : tabName);
+      window.MobilePWA.syncBottomNavActive(visualTab === 'data' ? 'today' : visualTab);
     }
   }
 
@@ -16227,7 +16229,8 @@
           els.workspace.classList.remove('active');
           setActiveMainNavTab(tab);
           if (window.SenderAssistant) {
-            window.SenderAssistant.openModal(tab, false, true);
+            const targetScTab = tab === 'zalo' ? 'send' : tab;
+            window.SenderAssistant.openModal(targetScTab, false, true);
           }
         }
       });
@@ -17958,7 +17961,8 @@
     if (scInline && scInline.classList.contains('visible') && window.SenderAssistant && typeof window.SenderAssistant.openModal === 'function') {
       const curMainTab = document.querySelector('.main-nav-tab.active')?.dataset.mainTab;
       if (curMainTab === 'zalo' || curMainTab === 'email' || curMainTab === 'directory') {
-        window.SenderAssistant.openModal(curMainTab, false, true);
+        const targetScTab = curMainTab === 'zalo' ? 'send' : curMainTab;
+        window.SenderAssistant.openModal(targetScTab, false, true);
       }
     }
     if (window.SenderAssistant) {
