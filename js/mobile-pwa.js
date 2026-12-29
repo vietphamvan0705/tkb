@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v237';
+  const WEB_UI_VERSION = 'v238';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -578,9 +578,59 @@
           <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
+        <div class="mm-exam-pref-row">
+          <span class="mm-exam-pref-lbl">📝 Tab Lịch thi ở chân trang</span>
+          <div class="mm-exam-pref-acts">
+            <button type="button" class="mm-exam-open-btn" id="btnMmOpenExamQuick" title="Mở nhanh Lịch thi &amp; Phân phòng">Mở ›</button>
+            <button type="button" class="mm-exam-toggle-btn" id="btnMmToggleExamTab" aria-pressed="true">Đang hiện</button>
+          </div>
+        </div>
       </div>
     `;
     document.body.appendChild(sheet);
+
+    const HIDE_EXAM_TAB_KEY = 'tkb_mp_hide_exam_tab_v1';
+    function applyExamTabPref(hide) {
+      document.body.classList.toggle('mp-hide-exam-tab', !!hide);
+      const tgl = sheet.querySelector('#btnMmToggleExamTab');
+      const quickBtn = sheet.querySelector('#btnMmOpenExamQuick');
+      if (tgl) {
+        tgl.textContent = hide ? 'Đang ẩn' : 'Đang hiện';
+        tgl.classList.toggle('is-off', !!hide);
+        tgl.setAttribute('aria-pressed', String(!hide));
+      }
+      if (quickBtn) {
+        quickBtn.style.display = hide ? 'inline-flex' : 'none';
+      }
+      if (hide && document.body.classList.contains('mp-exam-tab-active')) {
+        if (global.ProcMobileView && typeof global.ProcMobileView.close === 'function') {
+          global.ProcMobileView.close();
+        }
+        switchMainTab('data');
+      }
+    }
+    try {
+      applyExamTabPref(localStorage.getItem(HIDE_EXAM_TAB_KEY) === '1');
+    } catch (_) {
+      applyExamTabPref(false);
+    }
+    const btnMmToggleExam = sheet.querySelector('#btnMmToggleExamTab');
+    if (btnMmToggleExam) {
+      btnMmToggleExam.addEventListener('click', () => {
+        const nextHide = !document.body.classList.contains('mp-hide-exam-tab');
+        try { localStorage.setItem(HIDE_EXAM_TAB_KEY, nextHide ? '1' : '0'); } catch (_) {}
+        applyExamTabPref(nextHide);
+      });
+    }
+    const btnMmOpenExamQuick = sheet.querySelector('#btnMmOpenExamQuick');
+    if (btnMmOpenExamQuick) {
+      btnMmOpenExamQuick.addEventListener('click', () => {
+        closeMoreSheet();
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('schedule');
+        }
+      });
+    }
 
     nav.querySelectorAll('.mbn-item').forEach((btn) => {
       btn.addEventListener('click', () => {
