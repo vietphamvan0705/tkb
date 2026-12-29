@@ -3154,7 +3154,7 @@
   }
 
   function computeTodayShiftAndFreeStats(slot, liveDuty) {
-    const ctx = getLiveTimetableCtx();
+    const ctx = getActiveTimetableContext();
     const bridge = global.__TKB_APP_BRIDGE__;
     const appState = (bridge && typeof bridge.getState === 'function') ? bridge.getState() : null;
     const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
@@ -3286,9 +3286,9 @@
     const old = document.getElementById('thcQuickFreeBackdrop');
     if (old) old.remove();
 
-    const slotNow = computeCurrentSlotInfo();
+    const slotNow = detectCurrentSlotLabel();
     const liveDuty = getLiveDutySummary(slotNow);
-    const ctx = getLiveTimetableCtx();
+    const ctx = getActiveTimetableContext();
     const now = new Date();
     const defaultCol = typeof initColIdx === 'number' && initColIdx >= 0 ? initColIdx : (now.getDay() >= 1 && now.getDay() <= 6 ? now.getDay() - 1 : 0);
     const defaultSess = typeof initSessIdx === 'number' ? initSessIdx : (slotNow.session === 'Chiều' ? 1 : 0);

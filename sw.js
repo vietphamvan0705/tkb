@@ -1,5 +1,5 @@
 /* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v245';
+const CACHE_NAME = 'tkb-allinone-pwa-v246';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,13 +23,12 @@ const CORE_ASSETS = [
   './js/sub-log-portal.js',
   './js/proc-mobile-view.js',
   './js/proctoring.js',
-  './js/sample-fet.js',
   './js/sender-assistant.js',
   './js/session-store.js',
   './js/tkb-bridge.js',
-  './js/tkb-editor-fet.js',
   './js/to-chuyen-mon.js',
   './js/today-summary.js',
+  './js/two-way-sync.js',
   './js/xlsx-helper.js',
   './js/zip-exporter.js'
 ];

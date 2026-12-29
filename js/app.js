@@ -1800,7 +1800,7 @@
         state.selectedType === 'class' ? 'Xuất riêng (Lớp đang xem)' : 'Xuất riêng (GV đang xem)';
     }
     if (els.quickExportSmasWrap) {
-      els.quickExportSmasWrap.style.display = state.selectedType === 'teacher' ? 'grid' : 'none';
+      els.quickExportSmasWrap.style.display = 'none';
     } else if (els.btnQuickExportSmasLbg) {
       els.btnQuickExportSmasLbg.style.display = state.selectedType === 'teacher' ? 'inline-flex' : 'none';
     }
