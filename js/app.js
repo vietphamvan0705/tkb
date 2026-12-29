@@ -6401,7 +6401,8 @@
           const subjs = getTeacherSubjectsSet(t);
           const subjsArr = Array.from(subjs).filter((s) => !/^(?:cc|shl|chào cờ|sinh hoạt)$/i.test(String(s || '').trim()));
           const subjsStr = subjsArr.join(', ');
-          const shortSubj = subjsArr.slice(0, 2).join(', ');
+          const cleanSubjs = subjsArr.filter((s) => !/^(?:ôn|ontn|cđ|chuyên đề)/i.test(String(s || '').trim()));
+          const shortSubj = (cleanSubjs[0] || subjsArr[0] || '').trim();
           const rec = window.ToChuyenMon && window.ToChuyenMon.findStaffForTeacher
             ? window.ToChuyenMon.findStaffForTeacher(t.name, t.displayName || t.name, subjs)
             : null;
