@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v239';
+  const WEB_UI_VERSION = 'v240';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -1921,7 +1921,7 @@
       const hasSess = !!(sessWrap && global.getComputedStyle(sessWrap).display !== 'none');
       tb.classList.toggle('mp-has-session', hasSess);
       const h = Math.ceil(tb.getBoundingClientRect().height);
-      if (h > 40) {
+      if (h >= 36) {
         document.documentElement.style.setProperty('--mp-topbar-h', h + 'px');
       }
     } else {
@@ -4802,26 +4802,8 @@ ${slotArr.map((s) => `    <Not_Available_Time>
             return;
           }
         }
-        // 2. Trong tab Lịch thi: nếu đang xem Phân phòng thì lùi về danh sách Buổi thi
-        if (document.body.classList.contains('mp-exam-tab-active')) {
-          const schedTab = document.querySelector('.pmv-tab[data-pmv-tab="schedule"]');
-          if (schedTab && !schedTab.classList.contains('active')) {
-            schedTab.click();
-            return;
-          }
-        }
-        // 3. Lùi về tab trước đó trong lịch sử
-        if (navHistory.length > 0) {
-          const prev = navHistory.pop();
-          isPopping = true;
-          lastKey = prev;
-          if (prev === 'exam' && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
-            global.ProcMobileView.open('schedule');
-          } else {
-            switchMainTab(prev === 'today' ? 'data' : prev);
-          }
-          setTimeout(() => { isPopping = false; }, 120);
-        }
+        // Chỉ dùng vuốt phải để đóng popup/modal đang mở — không tự nhảy sang tab khác
+        return;
       }
 
       let sx = 0, sy = 0, st = 0, active = false;
