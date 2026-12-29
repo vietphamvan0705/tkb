@@ -3390,25 +3390,13 @@
           ${dutyRowHtml}
           ${dualWebRowHtml}
           ${subRowHtml}
-          ${monthlyReportRowHtml}
         </div>
       </div>
     `;
 
-    // Thanh thông báo thông minh: chỉ hiện khi có đơn Báo nghỉ / Dạy thay chờ duyệt (tránh lặp lại cảnh báo trong Điều hành)
-    const pendingBarParts = [];
-    if (lvPending > 0) pendingBarParts.push(`${lvPending} báo nghỉ chờ duyệt`);
-    if (slPending > 0) pendingBarParts.push(`${slPending} dạy thay chờ duyệt`);
-    const pendingSummaryBarHtml = pendingBarParts.length
-      ? `<button type="button" class="thc-pending-bar" id="btnThcPendingBar">
-          <span class="thc-pending-bar-txt"><strong>Cần duyệt:</strong> ${escapeHtml(pendingBarParts.join(' • '))}</span>
-          <span class="thc-pending-bar-arr">Mở ›</span>
-        </button>`
-      : '';
-
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${pendingSummaryBarHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}`;
+      : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
