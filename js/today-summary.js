@@ -876,9 +876,6 @@
       </div>
     `;
     document.body.appendChild(wrap);
-    wrap.addEventListener('click', (e) => {
-      if (e.target === wrap) close();
-    });
     wrap.querySelector('#btnCloseTodaySummary').addEventListener('click', close);
     _el = wrap;
     return wrap;
@@ -2798,7 +2795,6 @@
         </div>
       `;
       document.body.appendChild(wrap);
-      wrap.addEventListener('click', (e) => { if (e.target === wrap) closePinPicker(); });
       wrap.querySelector('#btnCloseTp').addEventListener('click', closePinPicker);
       _pinPickerEl = wrap;
     }
@@ -4911,7 +4907,6 @@
     const listWrap = backdrop.querySelector('#thcSavedClsNotesList');
 
     const close = () => backdrop.remove();
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     backdrop.querySelector('#btnCloseClsNotes')?.addEventListener('click', close);
     backdrop.querySelector('#btnDoneClsNotes')?.addEventListener('click', close);
 
@@ -5296,7 +5291,6 @@
     };
 
     const close = () => backdrop.remove();
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     backdrop.querySelector('#btnCloseIcs')?.addEventListener('click', close);
     backdrop.querySelector('#btnIcsDone')?.addEventListener('click', close);
     selTea.addEventListener('change', refreshSummary);
@@ -5681,7 +5675,6 @@
     };
 
     const close = () => backdrop.remove();
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     backdrop.querySelector('#btnCloseWp')?.addEventListener('click', close);
     backdrop.querySelector('#btnWpDone')?.addEventListener('click', close);
     selTea.addEventListener('change', renderPreview);

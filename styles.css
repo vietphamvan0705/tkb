@@ -1637,13 +1637,14 @@ details.acc-card[open] summary {
   bottom: 48px;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
-  background: #0f172a;
-  color: #ffffff;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1.5px solid #60a5fa;
   padding: 10px 18px;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--shadow-lg);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(30, 58, 138, 0.16);
   opacity: 0;
   pointer-events: none;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);

@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v236';
+  const WEB_UI_VERSION = 'v237';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -149,7 +149,6 @@
       if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (_) {} }
       backdrop.remove();
     };
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     backdrop.querySelector('#btnCloseMpSaveImg')?.addEventListener('click', close);
     backdrop.querySelector('#btnMpSaveCloseBtn')?.addEventListener('click', close);
     backdrop.querySelector('#btnMpSaveShareNow')?.addEventListener('click', async () => {
@@ -1403,9 +1402,6 @@
       </div>
     `;
     document.body.appendChild(wrap);
-    wrap.addEventListener('click', (e) => {
-      if (e.target === wrap) closeMobilePicker();
-    });
     wrap.querySelector('#btnCloseMp').addEventListener('click', closeMobilePicker);
     _pickerEl = wrap;
     return wrap;
@@ -2460,7 +2456,6 @@
     document.body.appendChild(backdrop);
 
     const close = () => backdrop.remove();
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     backdrop.querySelector('#btnCloseQuickTkb')?.addEventListener('click', close);
     backdrop.querySelector('#btnQuickTkbDone')?.addEventListener('click', close);
 
@@ -4580,7 +4575,6 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     document.body.appendChild(backdrop);
     _leaveState.modalEl = backdrop;
 
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeLeaveManagerModal(); });
     backdrop.querySelector('#btnMpLvClose')?.addEventListener('click', closeLeaveManagerModal);
     backdrop.querySelector('#btnMpLvRefresh')?.addEventListener('click', () => refreshLeaveData({ force: true }));
     backdrop.querySelectorAll('.mp-lv-tab').forEach((btn) => {

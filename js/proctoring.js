@@ -2649,7 +2649,6 @@
     const close = () => backdrop.remove();
     $('btnCloseTeachBalX').addEventListener('click', close);
     $('btnCancelTeachBal').addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
     const commitMap = (newMap, sourceLabel) => {
       const cnt = Object.keys(newMap).length;
@@ -4101,7 +4100,6 @@
     const close = () => backdrop.remove();
     $('btnCloseBulkArX').addEventListener('click', close);
     $('btnCancelBulkAr').addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
     $('btnSaveBulkAr').addEventListener('click', () => {
       pushUndoSnapshot();
@@ -12714,7 +12712,6 @@
     const close = () => backdrop.remove();
     $('btnCloseProcExSched').addEventListener('click', close);
     $('btnCancelProcExSched').addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
     const renderPlanPreview = (plan, fileName, totalSessions) => {
       const wrap = $('procExSchedPreviewWrap');
@@ -13043,7 +13040,6 @@
     const close = () => backdrop.remove();
     $('btnCloseProcQuickWaves').addEventListener('click', close);
     $('btnCancelProcQuickWaves').addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
 
     const panel = $('procQwConfigPanel');
     const getMode = () => {
@@ -14333,7 +14329,6 @@
       backdrop.remove();
     };
     window.addEventListener('keydown', onEsc);
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
     $('btnClosePreAllocX').addEventListener('click', close);
     $('btnClosePreAllocFooter').addEventListener('click', close);
     $('btnPreAllocTabBySlot').addEventListener('click', () => { viewMode = 'by_slot'; renderBody(); });
