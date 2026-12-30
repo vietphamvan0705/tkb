@@ -6020,13 +6020,31 @@
 
   function getTeacherSubjectsSet(tItem) {
     const set = new Set();
+    const normKey = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+    const addedNorms = new Set();
+    const pushSubj = (raw) => {
+      const s = String(raw || '').trim();
+      if (!s) return;
+      const k = normKey(s);
+      if (!k || addedNorms.has(k)) return;
+      addedNorms.add(k);
+      set.add(s);
+    };
+    if (tItem && window.ToChuyenMon && typeof window.ToChuyenMon.findStaffForTeacher === 'function') {
+      try {
+        const rec = window.ToChuyenMon.findStaffForTeacher(tItem.name, tItem.displayName || tItem.name);
+        if (rec && rec.subject) {
+          String(rec.subject).split(/[,;/]+/).forEach((p) => pushSubj(p));
+        }
+      } catch (_) {}
+    }
     const cells = tItem && tItem.timetable && tItem.timetable.cells ? tItem.timetable.cells : [];
     for (let s = 0; s < cells.length; s++) {
       for (let r = 0; r < (cells[s] || []).length; r++) {
         for (let c = 0; c < (cells[s][r] || []).length; c++) {
           const entries = cells[s][r][c] || [];
           entries.forEach((e) => {
-            if (e && e.subject) set.add(e.subject.trim());
+            if (e && e.subject) pushSubj(e.subject);
           });
         }
       }
@@ -6401,11 +6419,12 @@
           const subjs = getTeacherSubjectsSet(t);
           const subjsArr = Array.from(subjs).filter((s) => !/^(?:cc|shl|chào cờ|sinh hoạt)$/i.test(String(s || '').trim()));
           const subjsStr = subjsArr.join(', ');
-          const cleanSubjs = subjsArr.filter((s) => !/^(?:ôn|ontn|cđ|chuyên đề)/i.test(String(s || '').trim()));
-          const shortSubj = (cleanSubjs[0] || subjsArr[0] || '').trim();
           const rec = window.ToChuyenMon && window.ToChuyenMon.findStaffForTeacher
             ? window.ToChuyenMon.findStaffForTeacher(t.name, t.displayName || t.name, subjs)
             : null;
+          const cleanSubjs = subjsArr.filter((s) => !/^(?:ôn|ontn|cđ|chuyên đề|gdđp)/i.test(String(s || '').trim()));
+          const staffMainSubj = rec && rec.subject ? String(rec.subject).split(/[,;/]+/)[0].trim() : '';
+          const shortSubj = (staffMainSubj || cleanSubjs[0] || subjsArr[0] || '').trim();
           const deptName = (rec && rec.dept) ? String(rec.dept).trim() : 'Khác';
           const fullName = (t.displayName && t.displayName.trim()) ? t.displayName.trim() : t.name;
           const searchStr = `${fullName} ${t.name} ${subjsStr} ${deptName}`.toLowerCase();

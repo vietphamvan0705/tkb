@@ -4917,6 +4917,50 @@ body.mp-kb-open #pmvPresetWrap {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
+  /* Làm nổi rõ tiêu đề từng khối nội dung trên mobile (GV trống, Dự giờ, Trực ban) */
+  #freeResultContainer .sticky-sub-header {
+    padding: 8px 11px !important;
+    border-radius: 10px 10px 0 0 !important;
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    color: #ffffff !important;
+    border: none !important;
+    margin-bottom: 0 !important;
+  }
+  #freeResultContainer .sticky-sub-header > div:first-child {
+    color: #ffffff !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+  }
+  #freeResultContainer .free-view-pills {
+    gap: 6px !important;
+    margin: 8px 0 !important;
+  }
+  #freeResultContainer .free-view-pill {
+    font-size: 12.8px !important;
+    font-weight: 700 !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+  }
+  #freeResultContainer .free-view-pill.active {
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    border-color: #1e40af !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 7px rgba(37, 99, 235, 0.24) !important;
+  }
+  #auditCard1 .duty-grade-head {
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    color: #ffffff !important;
+    padding: 6px 11px !important;
+    border-radius: 9px 9px 0 0 !important;
+    font-size: 13.2px !important;
+    font-weight: 700 !important;
+  }
+  #auditCard1 .duty-grade-head .duty-grade-cnt {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  }
   /* Thanh tiêu đề Sổ theo dõi & Nhật ký Dự giờ: giữ nút Mở / Ẩn luôn 1 dòng sắc nét */
   .obs-log-summary-bar {
     padding: 9px 11px !important;
@@ -5927,6 +5971,7 @@ body.mp-kb-open #pmvPresetWrap {
   #auditStickyNavBar,
   #freeSubNavBar .free-subnav-title,
   #freeSubNavBar .obs-audit-switcher,
+  #freeSidebarKpis,
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="audit"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="load"],
   #auditStickyNavBar .free-subtab-btn[data-audit-subtab="balance"],
