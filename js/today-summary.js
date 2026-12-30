@@ -3376,10 +3376,10 @@
     backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
 
     const renderModal = () => {
-      const prevExp = global.__thcWkCheckExpanded;
-      global.__thcWkCheckExpanded = true;
+      const prevExp = _wkChecklistManualToggle;
+      _wkChecklistManualToggle = true;
       const innerCardHtml = buildWeekendChecklistHtml();
-      global.__thcWkCheckExpanded = prevExp;
+      _wkChecklistManualToggle = prevExp;
 
       backdrop.innerHTML = `
         <div style="width:100%;max-width:480px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
@@ -3401,9 +3401,7 @@
       backdrop.querySelectorAll('[data-wk-toggle]').forEach((tBtn) => {
         tBtn.addEventListener('click', () => {
           const k = tBtn.dataset.wkToggle;
-          const st = loadWeekendChecklistState();
-          st[k] = !st[k];
-          saveWeekendChecklistState(st);
+          if (k) toggleWeekendChecklistManual(k);
           renderModal();
         });
       });
