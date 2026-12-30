@@ -10269,6 +10269,11 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid #d8e2f0 !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
   }
+  #freeTeachersSection .free-reconfigured-wrap[data-active-subtab] #freeSidebarKpis,
+  #freeTeachersSection #freeSidebarKpis,
+  #auditDutySection .audit-layout-shell[data-active-audit-subtab] #auditSidebarKpis {
+    display: none !important;
+  }
   /* 3) Thanh điều hướng đáy hiện đại, dịu mắt */
   .mobile-bottom-nav {
     background: rgba(255, 255, 255, 0.96) !important;
