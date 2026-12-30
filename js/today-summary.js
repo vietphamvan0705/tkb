@@ -4021,7 +4021,7 @@
 
     // Thẻ Trực ban Live gọn (gộp luôn Tổng quan ca học Sáng/Chiều)
     const shiftMiniTxt = freeShiftStats
-      ? `Sáng: ${freeShiftStats.morningClasses} • Chiều: ${freeShiftStats.afternoonClasses} lớp`
+      ? `Sáng: ${freeShiftStats.morningClasses} • Chiều: ${freeShiftStats.afternoonClasses}`
       : '';
     let liveHeroCardHtml = '';
     if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
@@ -4031,7 +4031,7 @@
       const ns = liveDuty.nextSlot;
       const subParts = [];
       if (shiftMiniTxt) subParts.push(shiftMiniTxt);
-      if (ns) subParts.push(`Tới (${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`);
+      if (ns) subParts.push(`Tới ${ns.startHm}: ${ns.activeClasses}/${ns.totalClasses} lớp`);
       liveHeroCardHtml = `
         <div class="thc-card thc-live-card">
           ${alertsRowHtml}
