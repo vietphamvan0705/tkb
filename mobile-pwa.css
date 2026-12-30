@@ -10218,13 +10218,15 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-hero-status {
     font-size: 14.2px !important;
     font-weight: 700 !important;
-    color: #e0f2fe !important;
+    color: #ffffff !important;
     line-height: 1.28 !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
   }
   .thc-hero-sub {
     font-size: 12px !important;
-    color: rgba(255, 255, 255, 0.86) !important;
+    color: rgba(255, 255, 255, 0.94) !important;
     line-height: 1.3 !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
   }
   .thc-hero-bul-btn {
     border-radius: 999px !important;
@@ -10316,19 +10318,34 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-sec-head.is-todo,
   .thc-sec-head.is-tomorrow,
   .thc-sec-head.is-wkcheck {
-    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 88%, #7dd3fc 100%) !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 58%, #60a5fa 100%) !important;
     color: #ffffff !important;
     padding: 8px 12px !important;
     border-bottom: none !important;
   }
-  /* Đồng bộ hiệu ứng xanh sáng đậm trái -> nhạt phải (90deg) cho banner các tab Dự giờ, Họp Tổ, GV trống, Trực ban */
+  .thc-sec-head .thc-sec-title,
+  #obsSuggestCard .obs-compact-header,
+  #groupFreeCard > div:first-child,
+  #auditCard1 .free-card-title,
+  #freeStickyFilterBar .free-filter-row-top {
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
+  }
+  .thc-sec-head .thc-wkcheck-collapse-btn,
+  .thc-sec-head .thc-head-pill {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #1e3a8a !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    text-shadow: none !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14) !important;
+  }
+  /* Đồng bộ hiệu ứng xanh sáng đậm trái -> nhạt phải (90deg) + đảm bảo tương phản chữ rõ nét */
   #obsSuggestCard .obs-compact-header,
   #auditCard1 .free-card-title,
   #freeStickyFilterBar .free-filter-row-top {
-    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 88%, #7dd3fc 100%) !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 58%, #60a5fa 100%) !important;
   }
   #groupFreeCard > div:first-child {
-    background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #5eead4 100%) !important;
+    background: linear-gradient(90deg, #0d9488 0%, #14b8a6 62%, #2dd4bf 100%) !important;
   }
   .thc-sec-head .thc-sec-title {
     color: #ffffff !important;
@@ -10591,18 +10608,22 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-dash-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    gap: 10px 8px !important;
     width: 100% !important;
+    padding-bottom: 3px !important;
   }
+  /* Kiểu Quyển Sổ bìa cứng hiện đại (v290): gáy màu bên trái, góc mở bo tròn phải, mép giấy xếp tầng */
   .thc-dash-tile {
+    position: relative !important;
     width: 100% !important;
     min-width: 0 !important;
-    padding: 11px 11px 10px !important;
-    border-radius: 14px !important;
+    padding: 10px 10px 10px 13px !important;
+    border-radius: 5px 14px 14px 5px !important;
     border: 1px solid #cbd5e1 !important;
-    border-top: 3px solid #2563eb !important;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    border-top: 1px solid #cbd5e1 !important;
+    border-left: 7px solid #2563eb !important;
+    background: linear-gradient(90deg, #eff6ff 0px, #ffffff 8px, #ffffff 94%, #f8fafc 100%) !important;
+    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.08) !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -10614,18 +10635,22 @@ body.mp-kb-open #pmvPresetWrap {
     transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.14s ease !important;
   }
   .thc-dash-tile:active {
-    transform: scale(0.97) !important;
+    transform: translateY(1px) scale(0.985) !important;
     background: #eff6ff !important;
   }
   .thc-dash-tile.is-has-new {
-    background: linear-gradient(180deg, #ffffff 0%, #fff5f6 100%) !important;
+    background: linear-gradient(90deg, #fff1f2 0px, #ffffff 8px, #ffffff 94%, #fff8f8 100%) !important;
     border-color: #fecdd3 !important;
-    border-top: 3px solid #e11d48 !important;
+    border-top: 1px solid #fecdd3 !important;
+    border-left: 7px solid #e11d48 !important;
+    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #fda4af, 0 6px 14px rgba(225, 29, 72, 0.1) !important;
   }
   .thc-dash-tile.is-sublog.is-has-new {
-    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
-    border-color: #93c5fd !important;
-    border-top: 3px solid #1d4ed8 !important;
+    background: linear-gradient(90deg, #f0fdfa 0px, #ffffff 8px, #ffffff 94%, #f8fafc 100%) !important;
+    border-color: #99f6e4 !important;
+    border-top: 1px solid #99f6e4 !important;
+    border-left: 7px solid #0d9488 !important;
+    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #5eead4, 0 6px 14px rgba(13, 148, 136, 0.1) !important;
   }
   .thc-dt-top {
     display: flex !important;

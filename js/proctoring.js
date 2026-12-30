@@ -21270,6 +21270,7 @@
     };
 
     let lastRows = [];
+    let lastMeta = { allSumS: 0, sumS: 0, exemptedS: 0, exemptedWithS: [], totalCombinedT: 0, prevNeedTotal: 0, targetT: 0, enabledOnly: true, descByTea: new Map(), selectedPrevs: [] };
     const recomputeAndRenderPreview = () => {
       const enabledOnly = !($('chkCalcEnabledOnly') && !$('chkCalcEnabledOnly').checked);
       const targetList = enabledOnly ? enabled : catalog;
@@ -21610,6 +21611,7 @@
       rows.forEach((r) => { r.fullTerm = r.prevCnt + r.proposed; });
 
       lastRows = rows;
+      lastMeta = { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs };
       const applyBtn = $('btnApplyCalcQuota');
       if (applyBtn) {
         const hasDiffFromSaved = rows.some((r) => {
@@ -21997,42 +21999,84 @@
         (computeExamWavesTotals() || {}).totalSlots || 0,
         Array.isArray(pState.slots) ? pState.slots.length : 0
       );
+      const { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs } = lastMeta;
+      const subtitle = `Tổng S: ${allSumS} (tham gia ${sumS}${exemptedS ? ` + miễn cả kỳ ${exemptedS}` : ''}) • Tổng lượt cần (T): ${totalCombinedT}${prevNeedTotal ? ` (đợt trước ${prevNeedTotal} + đợt này ${targetT})` : ''} • Công thức ĐM bình thường = (S / Tổng S) × Tổng lượt • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`;
       const rows = [
         [`BẢNG GIẢI TRÌNH ĐỊNH MỨC COI THI — ${cfg.examTitle.toUpperCase()}`],
-        [`Tổng lượt cần (T): ${$('inpCalcTargetT').value} • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`],
+        [subtitle],
         ['STT', 'Giáo viên', 'Các lớp – môn thi', 'Số tiết tự coi (S)', 'Tỷ trọng (%)', 'ĐM bình thường (không nghỉ/miễn)', 'ĐM sau nghỉ/miễn, bận việc', 'Chênh lệch (+/-)', 'Đã coi đợt trước', 'Tối đa đợt này', 'Ghi chú / Lý do điều chỉnh']
       ];
-      lastRows.forEach((r, i) => {
-        const normalVal = r.baseNormalFull != null ? +(Number(r.baseNormalFull).toFixed(2)) : 0;
-        const afterVal = r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed);
+      let totS = 0, totPct = 0, totNormal = 0, totAfter = 0, totDiff = 0, totPrev = 0, totProp = 0;
+      const pushRow = (r, isExemptFull, idxNum) => {
+        const sVal = Number(r.sVal) || 0;
+        const pctVal = allSumS > 0 ? +((sVal / allSumS) * 100).toFixed(2) : 0;
+        const normalVal = allSumS > 0 ? +((sVal / allSumS) * totalCombinedT).toFixed(2) : 0;
+        const prevVal = Number(r.prevCnt) || 0;
+        const propVal = isExemptFull ? 0 : (Number(r.proposed) || 0);
+        const afterVal = isExemptFull ? prevVal : (r.fullTerm != null ? r.fullTerm : (prevVal + propVal));
         const diffVal = +(afterVal - normalVal).toFixed(2);
         const notes = [];
-        if (!enabledSet.has(r.t.name)) notes.push('Nghỉ/miễn cả kỳ');
-        const av = r.avail || getTeacherQuotaAvailability(r.t, curCfgExp, totalSessExp);
-        if (av && av.hardExemptCount > 0) notes.push(`Nghỉ/miễn ${av.hardExemptCount} buổi`);
-        if (av && av.wrongSessionCount > 0) notes.push(`Trái buổi S–C ${av.wrongSessionCount} buổi`);
-        if (av && av.strictBlockedCount > 0) notes.push(`Cấm môn ${av.strictBlockedCount} buổi`);
-        if (r.cutByPersonalCap > 0) notes.push(`Cắt trần -${r.cutByPersonalCap}`);
-        if (r.redistributedBonus > 0) notes.push(`Dồn bù +${r.redistributedBonus}`);
-        if (r.autoCapLift > 0) notes.push(`Bù công bằng +${r.autoCapLift}`);
-        if (r.mobilizedBonus > 0) notes.push(`Huy động (S=0) +${r.mobilizedBonus}`);
-        if (manualMaxMap.has(r.t.name)) notes.push('Chỉnh tay');
+        if (isExemptFull || !enabledSet.has(r.t.name)) {
+          notes.push('Nghỉ/miễn cả kỳ (phần ĐM được chia đều sang GV còn khả năng coi)');
+        } else {
+          const av = r.avail || getTeacherQuotaAvailability(r.t, curCfgExp, totalSessExp);
+          if (av && av.hardExemptCount > 0) notes.push(`Nghỉ/miễn ${av.hardExemptCount} buổi`);
+          if (av && av.wrongSessionCount > 0) notes.push(`Trái buổi S–C ${av.wrongSessionCount} buổi`);
+          if (av && av.strictBlockedCount > 0) notes.push(`Cấm môn ${av.strictBlockedCount} buổi`);
+          if (r.cutByPersonalCap > 0) notes.push(`Cắt trần -${r.cutByPersonalCap}`);
+          if (r.redistributedBonus > 0) notes.push(`Dồn bù +${r.redistributedBonus}`);
+          if (r.autoCapLift > 0) notes.push(`Bù công bằng +${r.autoCapLift}`);
+          if (r.mobilizedBonus > 0) notes.push(`Huy động (S=0) +${r.mobilizedBonus}`);
+          if (manualMaxMap.has(r.t.name)) notes.push('Chỉnh tay');
+        }
+        totS += sVal;
+        totPct += pctVal;
+        totNormal += normalVal;
+        totAfter += afterVal;
+        totDiff += diffVal;
+        totPrev += prevVal;
+        totProp += propVal;
         rows.push([
-          i + 1,
+          idxNum,
           r.t.displayName,
-          r.desc || '',
-          r.sVal,
-          `${r.pct}%`,
+          r.desc || (descByTea && descByTea.get ? (descByTea.get(r.t.name) || []).join(', ') : '') || '',
+          sVal,
+          pctVal,
           normalVal,
           afterVal,
-          diffVal > 0 ? `+${diffVal}` : diffVal,
-          r.prevCnt,
-          r.proposed,
+          diffVal,
+          prevVal,
+          propVal,
           notes.join(' • ')
         ]);
-      });
+      };
+      let stt = 1;
+      lastRows.forEach((r) => pushRow(r, false, stt++));
+      // Bổ sung GV nghỉ/miễn cả kỳ (có S > 0) để tổng S, tổng %, tổng ĐM bình thường & tổng ĐM sau khớp đúng 100%
+      if (enabledOnly && Array.isArray(exemptedWithS) && exemptedWithS.length > 0) {
+        const includedSet = new Set(lastRows.map((r) => r.t.name));
+        exemptedWithS.forEach((ex) => {
+          if (!ex || !ex.t || includedSet.has(ex.t.name)) return;
+          let exPrev = 0;
+          (selectedPrevs || []).forEach((pe) => { exPrev += (pe.counts.get(ex.t.name) || 0); });
+          pushRow({ t: ex.t, sVal: ex.sVal, desc: (descByTea && descByTea.get ? (descByTea.get(ex.t.name) || []).join(', ') : ''), prevCnt: exPrev, proposed: 0, fullTerm: exPrev }, true, stt++);
+        });
+      }
+      rows.push([
+        '',
+        'TỔNG CỘNG',
+        `${stt - 1} giáo viên (đã gồm GV nghỉ/miễn có tiết thi nếu có)`,
+        +totS.toFixed(2),
+        +totPct.toFixed(2),
+        +totNormal.toFixed(2),
+        +totAfter.toFixed(2),
+        +totDiff.toFixed(2),
+        +totPrev.toFixed(2),
+        +totProp.toFixed(2),
+        `Kiểm tra cân đối: ĐM sau (${+totAfter.toFixed(2)}) vs Tổng lượt (${totalCombinedT})`
+      ]);
       const wb = global.ExcelTkbImporter.createWorkbook([
-        { name: 'Giai_Trinh_Dinh_Muc', rows, opts: { styled: true, headerRowIdx: 2, colWidths: [6, 24, 38, 14, 11, 20, 20, 13, 14, 14, 34] } }
+        { name: 'Giai_Trinh_Dinh_Muc', rows, opts: { styled: true, headerRowIdx: 2, colWidths: [6, 24, 38, 14, 11, 20, 20, 13, 14, 14, 38] } }
       ]);
       await global.ZipExporter.triggerBlobDownload(wb, `Giai-Trinh-Dinh-Muc-Coi-Thi-${new Date().toISOString().slice(0, 10)}.xlsx`);
     });
