@@ -411,9 +411,9 @@
       let summary = String(p.text || '').replace(/^\s*[•\-]\s*/, '').trim();
       if (!summary && act) {
         if (act.type === 'sub') {
-          summary = `Dạy thay ${act.className || ''} (${act.session || ''} T${act.period || ''}): ${act.toTeacher || ''} thay ${act.fromTeacher || ''}`;
+          summary = `Dạy thay ${act.className || ''} (${act.session || ''} Tiết ${act.period || ''}): ${act.toTeacher || ''} thay ${act.fromTeacher || ''}`;
         } else if (act.type === 'add') {
-          summary = `Dạy bù ${act.className || ''} (${act.session || ''} T${act.period || ''}): ${act.toTeacher || ''}`;
+          summary = `Dạy bù ${act.className || ''} (${act.session || ''} Tiết ${act.period || ''}): ${act.toTeacher || ''}`;
         } else {
           summary = `${act.className || 'Toàn trường'} — ${act.type}`;
         }
@@ -3479,7 +3479,7 @@
     });
 
     const isLiveNow = !!(liveDuty && liveDuty.isLive);
-    const slotTag = `${targetSess === 1 ? 'Chiều' : 'Sáng'} T${targetPer + 1}`;
+    const slotTag = `${targetSess === 1 ? 'Chiều' : 'Sáng'} Tiết ${targetPer + 1}`;
     return {
       colIdx: targetCol,
       sessIdx: targetSess,
@@ -3949,7 +3949,7 @@
             </div>
             <div class="thc-duty-actions">
               <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
-              <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
+              <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} Tiết ${ns.periodNum}) ›</button>
             </div>
           </div>
         `;
@@ -4234,9 +4234,8 @@
     const totalClsCnt = (liveDuty && liveDuty.totalClasses) || (counts && counts.classes) || 0;
     const kpi1Num = isLiveNow ? `${liveDuty.activeClasses}/${totalClsCnt}` : `0/${totalClsCnt}`;
     const kpi1Lbl = 'Lớp đang học';
-    const nsSessShort = ns ? (ns.sessIdx === 1 ? 'C' : 'S') : '';
     const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
-    const kpi2Lbl = ns ? `Tới ${ns.startHm} (${nsSessShort}-T${ns.periodNum})` : 'Dạy thay tuần';
+    const kpi2Lbl = ns ? `${ns.startHm} • Tiết ${ns.periodNum}` : 'Dạy thay tuần';
     const kpi3Num = freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0';
     const kpi3Lbl = 'Lớp Sáng / Chiều';
 

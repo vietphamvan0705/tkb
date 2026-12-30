@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v314';
+  const WEB_UI_VERSION = 'v315';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -943,7 +943,7 @@
         if (/Có mặt buổi này & trống tiết\s*(\S+)/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
           const m = cur.match(/trống tiết\s*(\S+)/i);
-          const next = `✅ Có mặt & trống T${m ? m[1] : ''} `;
+          const next = `✅ Có mặt & trống Tiết ${m ? m[1] : ''} `;
           if (cur !== next) txtNode.textContent = next;
         } else if (/Chi tiết tiết trống cả buổi/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
@@ -3055,15 +3055,15 @@
   function lvDescribeScope(e) {
     if (!e) return '';
     if (e.scope === 'full') return 'Cả ngày';
-    if (e.scope === 'morning') return 'Sáng (T1–T5)';
-    if (e.scope === 'afternoon') return 'Chiều (T1–T5)';
+    if (e.scope === 'morning') return 'Sáng (Tiết 1–5)';
+    if (e.scope === 'afternoon') return 'Chiều (Tiết 1–5)';
     const parts = [];
     const m = Array.isArray(e.morningPeriods) ? e.morningPeriods : [];
     const a = Array.isArray(e.afternoonPeriods) ? e.afternoonPeriods : [];
     if (m.length === 5) parts.push('Sáng cả buổi');
-    else if (m.length) parts.push('Sáng T' + m.join(','));
+    else if (m.length) parts.push('Sáng Tiết ' + m.join(','));
     if (a.length === 5) parts.push('Chiều cả buổi');
-    else if (a.length) parts.push('Chiều T' + a.join(','));
+    else if (a.length) parts.push('Chiều Tiết ' + a.join(','));
     return parts.join(' + ') || 'Chưa rõ';
   }
   function lvWeekLabel(wkMon) {
@@ -3907,7 +3907,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         const ps = isAft
           ? (e.scope === 'full' || e.scope === 'afternoon' ? [1,2,3,4,5] : (e.afternoonPeriods || []))
           : (e.scope === 'full' || e.scope === 'morning' ? [1,2,3,4,5] : (e.morningPeriods || []));
-        const pTag = ps.length === 5 ? '' : ` T${ps.join(',')}`;
+        const pTag = ps.length === 5 ? '' : ` Tiết ${ps.join(',')}`;
         const done = e.status === 'applied' || e.status === 'substituted';
         const cls = `${e.priority === 'prefer' ? 'is-prefer' : 'is-must'}${done ? ' is-done' : ''}`;
         return `<button type="button" class="mp-lv-chip ${cls}" data-lv-open-tkb="${escapeQuickHtml(e.teacherName)}" title="${escapeQuickHtml((e.teacherDisplay || e.teacherName) + ' — ' + lvDescribeScope(e) + (e.reason ? ' (' + e.reason + ')' : ''))}">${done ? '✓ ' : ''}${escapeQuickHtml(e.teacherName)}${escapeQuickHtml(pTag)}</button>`;
