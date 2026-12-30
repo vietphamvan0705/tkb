@@ -9056,7 +9056,8 @@
     }
     const sess = state.gridSpec.sessions[slot.sessIdx] || state.gridSpec.sessions[0];
     const sessLbl = slot.sessIdx === 1 ? 'Chiều' : 'Sáng';
-    const perLbl = (sess && sess.rows[slot.periodIdx] && sess.rows[slot.periodIdx].label) || `Tiết ${slot.periodIdx + 1}`;
+    const rawPer = (sess && sess.rows[slot.periodIdx] && sess.rows[slot.periodIdx].label) || String(slot.periodIdx + 1);
+    const perLbl = /^tiết/i.test(String(rawPer).trim()) ? String(rawPer).trim() : `Tiết ${String(rawPer).trim()}`;
     return `⏱️ ${hh}:${mm} • ${dayLbl} • ${sessLbl} — ${perLbl}`;
   }
 
