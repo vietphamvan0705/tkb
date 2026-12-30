@@ -4700,12 +4700,27 @@ body.mp-kb-open #pmvPresetWrap {
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
   }
 
-  /* 2) Họp Tổ & Tiết trống: #groupFreeCard */
+  /* 2) Họp Tổ & Tiết trống: #groupFreeCard — đồng bộ tông xanh ngọc dịu gọn mắt */
+  #groupFreeCard {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 13px !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+  #groupFreeCard > div:first-child {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+    padding: 9px 12px !important;
+    border-radius: 0 !important;
+    gap: 7px !important;
+  }
+  #groupFreeCard > div:first-child > div:first-child > span:nth-child(2) {
+    display: none !important;
+  }
   #groupFreeCard .group-toolbar-cluster {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 7px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -4713,15 +4728,17 @@ body.mp-kb-open #pmvPresetWrap {
     grid-template-columns: 1fr !important;
     gap: 6px !important;
   }
-  #groupFreeCard .group-toolbar-cluster > span,
+  #groupFreeCard .group-toolbar-cluster > span {
+    display: none !important;
+  }
   #groupFreeCard #selGroupSubject {
     grid-column: span 2 !important;
     width: 100% !important;
     min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 9px !important;
     box-sizing: border-box !important;
-  }
-  #groupFreeCard #selGroupSubject {
-    min-height: 42px !important;
   }
   #groupFreeCard #btnGroupSelectBySubj,
   #groupFreeCard #btnGroupTeacherDropdown,
@@ -4763,7 +4780,13 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #groupFreeCard #btnSuggestAllDeptMeetings {
     width: 100% !important;
-    min-height: 40px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 9px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: #99f6e4 !important;
+    color: #0f766e !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12) !important;
     justify-content: center !important;
     box-sizing: border-box !important;
   }
@@ -4782,34 +4805,105 @@ body.mp-kb-open #pmvPresetWrap {
     overflow-wrap: anywhere !important;
   }
 
-  /* 3) GV trống tiết: #selFreeDay / #selFreeSession / #selFreePeriod / các nút */
+  /* 3) GV trống tiết: Banner xanh dịu + 3 ô Thứ/Buổi/Tiết gọn 1 hàng đồng bộ Trực ban */
+  #freeStickyFilterBar {
+    padding: 0 0 8px 0 !important;
+    border-radius: 13px 13px 0 0 !important;
+    overflow: hidden !important;
+  }
+  #freeStickyFilterBar .free-filter-row-top {
+    width: 100% !important;
+  }
   .free-filter-row-top > div:first-child {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     align-items: stretch !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
   .free-filter-row-top > div:first-child > span:first-child,
-  .free-filter-row-top #freeRealtimeClockBadge,
-  .free-filter-row-top #btnFreeNow {
-    grid-column: span 2 !important;
-    text-align: center !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+  .free-filter-row-top #btnFreeNow,
+  .free-filter-row-top #selFreeSubject {
+    display: none !important;
   }
   .free-filter-row-top #freeRealtimeClockBadge {
-    border-radius: 9px !important;
-    padding: 5px 8px !important;
-    min-height: 32px !important;
-    display: inline-flex !important;
-    align-items: center !important;
+    order: 1 !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 10px 12px !important;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     justify-content: center !important;
+    text-align: left !important;
+    gap: 2px !important;
+    box-sizing: border-box !important;
+  }
+  .free-filter-row-top #freeRealtimeClockBadge .duty-hero-date {
+    display: block !important;
+    font-size: 11.8px !important;
+    font-weight: 600 !important;
+    color: #dbeafe !important;
+    line-height: 1.2 !important;
+  }
+  .free-filter-row-top #freeRealtimeClockBadge .duty-hero-main {
+    display: block !important;
+    font-size: 16.5px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    line-height: 1.22 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    font-size: 11.5px !important;
+    max-width: 100% !important;
+  }
+  .free-filter-row-top #selFreeDay,
+  .free-filter-row-top #selFreeSession,
+  .free-filter-row-top #selFreePeriod {
+    order: 2 !important;
+    grid-column: span 2 !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 7px !important;
+    font-size: 12.2px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+  }
+  .free-filter-row-top #selFreeDay {
+    margin-left: 8px !important;
+    width: calc(100% - 8px) !important;
+  }
+  .free-filter-row-top #selFreePeriod {
+    margin-right: 8px !important;
+    width: calc(100% - 8px) !important;
+  }
+  .free-filter-row-top > div:first-child > label {
+    order: 3 !important;
+    grid-column: span 3 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 6px !important;
+    border-radius: 8px !important;
+    font-size: 11.4px !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .free-filter-row-top > div:first-child > label:first-of-type {
+    margin-left: 8px !important;
+    width: calc(100% - 8px) !important;
+  }
+  .free-filter-row-top > div:first-child > label:last-of-type {
+    margin-right: 8px !important;
+    width: calc(100% - 8px) !important;
+  }
+  #freeStickyFilterBar #freeFilterFold {
+    margin: 6px 8px 0 !important;
   }
   /* Thanh tiêu đề Sổ theo dõi & Nhật ký Dự giờ: giữ nút Mở / Ẩn luôn 1 dòng sắc nét */
   .obs-log-summary-bar {
@@ -4833,9 +4927,6 @@ body.mp-kb-open #pmvPresetWrap {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-  }
-  .free-filter-row-top #selFreePeriod {
-    grid-column: auto !important;
   }
   #freeMultiSubjWrap > div:first-child {
     display: grid !important;
@@ -5297,10 +5388,6 @@ body.mp-kb-open #pmvPresetWrap {
 
   /* 4) Trực ban: #auditCard1 — căn thẳng mép trái 14px (= 4px border + 10px padding) khớp 100% với hàng K10/K11/K12 & danh sách lớp */
   #auditDutySection .free-card-title {
-    padding-left: 10px !important;
-    padding-right: 14px !important;
-  }
-  #freeStickyFilterBar {
     padding-left: 10px !important;
     padding-right: 14px !important;
   }
