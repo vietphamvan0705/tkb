@@ -11499,6 +11499,98 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-fb-txt span {
     text-wrap: balance !important;
   }
+  /* Phối màu đồng bộ toàn bộ nút & KPI trên Tab Hôm nay (v320) */
+  .today-home-card {
+    gap: 9px !important;
+  }
+  .thc-top-zone {
+    gap: 8px !important;
+  }
+  .thc-scope-pane-wrap {
+    gap: 9px !important;
+  }
+  .thc-dash-grid {
+    gap: 10px 10px !important;
+    padding-bottom: 0 !important;
+  }
+  .thc-hero-bul-btn {
+    background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+    color: #78350f !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    box-shadow: 0 3px 10px rgba(120, 53, 15, 0.18) !important;
+  }
+  .thc-scope-btn.is-personal {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
+    border: 1px solid #c4b5fd !important;
+    color: #5b21b6 !important;
+  }
+  .thc-scope-btn.is-personal.active {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28) !important;
+  }
+  .thc-scope-btn.is-school {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border: 1px solid #93c5fd !important;
+    color: #1e40af !important;
+  }
+  .thc-scope-btn.is-school.active {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+  }
+  .thc-quick-lookup-btn {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%) !important;
+    border: 1px solid #7dd3fc !important;
+    color: #0369a1 !important;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.1) !important;
+  }
+  .thc-quick-lookup-btn .thc-ql-txt,
+  .thc-quick-lookup-btn .thc-ql-chev {
+    color: #0369a1 !important;
+  }
+  .thc-wk-mini-btn {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.26) !important;
+  }
+  .thc-wk-mini-btn span {
+    color: #ffffff !important;
+  }
+  .thc-wk-mini-btn strong {
+    background: rgba(255, 255, 255, 0.26) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  }
+  .thc-wk-mini-btn.is-done {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  }
+  .thc-kpi-box {
+    padding: 10px 6px !important;
+    border-radius: 13px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07) !important;
+  }
+  .thc-kpi-box.is-blue {
+    background: linear-gradient(160deg, #dbeafe 0%, #eff6ff 100%) !important;
+    border: 1px solid #93c5fd !important;
+    border-top: 3px solid #2563eb !important;
+  }
+  .thc-kpi-box.is-blue .thc-kpi-lbl { color: #1e40af !important; }
+  .thc-kpi-box.is-indigo {
+    background: linear-gradient(160deg, #e0e7ff 0%, #eef2ff 100%) !important;
+    border: 1px solid #a5b4fc !important;
+    border-top: 3px solid #4f46e5 !important;
+  }
+  .thc-kpi-box.is-indigo .thc-kpi-lbl { color: #3730a3 !important; }
+  .thc-kpi-box.is-green {
+    background: linear-gradient(160deg, #dcfce7 0%, #f0fdf4 100%) !important;
+    border: 1px solid #86efac !important;
+    border-top: 3px solid #16a34a !important;
+  }
+  .thc-kpi-box.is-green .thc-kpi-lbl { color: #166534 !important; }
   /* Hiệu ứng chuyển cảnh hiện mượt kiểu iOS khi chuyển tab / mở nội dung (v293 — bỏ trên #heroLanding để không giật) */
   .workspace.active,
   #freeTeachersSection,
