@@ -4904,6 +4904,18 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #freeStickyFilterBar #freeFilterFold {
     margin: 6px 8px 0 !important;
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #freeStickyFilterBar #freeFilterFold > summary {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
   /* Thanh tiêu đề Sổ theo dõi & Nhật ký Dự giờ: giữ nút Mở / Ẩn luôn 1 dòng sắc nét */
   .obs-log-summary-bar {
