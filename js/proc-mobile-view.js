@@ -848,7 +848,7 @@
           const fullGt = rawGt ? String(rawGt).trim() : '';
           const shortGt = fullGt ? formatShortTeacherName(fullGt, revShortMap) : '—';
           const tagCls = idx === 0 ? 'g1' : (idx === 1 ? 'g2' : 'g3');
-          return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span><button type="button" class="pmv-gt-swap-btn" data-pmv-swap-room="${escapeHtml(rk)}" data-pmv-swap-gt="${idx}" data-pmv-swap-cur="${escapeHtml(fullGt)}" title="Gợi ý &amp; đổi giám thị thay thế" aria-label="Đổi giám thị">↻</button></div>`;
+          return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span><button type="button" class="pmv-gt-swap-btn" data-pmv-swap-room="${escapeHtml(rk)}" data-pmv-swap-gt="${idx}" data-pmv-swap-cur="${escapeHtml(fullGt)}" title="${fullGt ? 'Gợi ý &amp; đổi giám thị thay thế' : 'Thêm giám thị từ danh sách rảnh'}" aria-label="${fullGt ? 'Đổi giám thị' : 'Thêm giám thị'}">${fullGt ? '↻' : '+'}</button></div>`;
         }).join('');
         const roomDisp = getDisplayRoomName(state, rk);
         const shiftLbl = (hasPerShiftAsg && activeDef) ? `Ca ${_activeShiftIdx + 1}: ${activeDef.subject || ''}`.trim() : '';

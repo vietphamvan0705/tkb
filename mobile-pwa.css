@@ -11238,6 +11238,20 @@ body.mp-kb-open #pmvPresetWrap {
     grid-template-columns: 1.35fr 1fr !important;
     gap: 7px !important;
     width: 100% !important;
+    align-items: stretch !important;
+    margin-top: 4px !important;
+  }
+  .pmv-slot-act-row .pmv-share-btn,
+  .pmv-slot-act-row .pmv-suggest-btn {
+    margin: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
   }
   .pmv-suggest-btn {
     height: 36px !important;
