@@ -4114,14 +4114,15 @@
 
     const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
 
-    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — chạm mở thẳng popup Trực ban Tiết này / Tiết tới / GV trống
+    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — không lặp số liệu với 6 cuốn sổ bên dưới
     const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
     const kpi1Num = (liveDuty && liveDuty.isLive) ? `${liveDuty.activeClasses}/${liveDuty.totalClasses}` : `${freeShiftStats ? freeShiftStats.morningClasses : 0}/${freeShiftStats ? freeShiftStats.afternoonClasses : 0}`;
     const kpi1Lbl = (liveDuty && liveDuty.isLive) ? 'Lớp đang học' : 'Ca Sáng / Chiều';
+    const nsSessShort = ns ? (ns.sessIdx === 1 ? 'C' : 'S') : '';
     const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
-    const kpi2Lbl = ns ? `Tới ${ns.startHm} (${ns.sessLabel} T${ns.periodNum})` : 'Dạy thay tuần';
-    const kpi3Num = freeShiftStats ? `${freeShiftStats.freeCount}` : '0';
-    const kpi3Lbl = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
+    const kpi2Lbl = ns ? `Tới ${ns.startHm} (${nsSessShort}-T${ns.periodNum})` : 'Dạy thay tuần';
+    const kpi3Num = freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0';
+    const kpi3Lbl = 'Lớp Sáng / Chiều';
 
     const kpi3StripHtml = `
       ${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}

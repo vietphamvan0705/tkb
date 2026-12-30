@@ -9268,7 +9268,8 @@
     }
     if (!opts.silent) {
       const isDutyVisible = Boolean(els.auditDutySection && els.auditDutySection.style.display !== 'none');
-      if (isDutyVisible) showToast('Đã chọn theo khung giờ hiện tại.');
+      const isMobileVw = typeof window !== 'undefined' && window.innerWidth <= 900;
+      if (isDutyVisible && !isMobileVw) showToast('Đã chọn theo khung giờ hiện tại.');
     }
   }
 
