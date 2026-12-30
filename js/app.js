@@ -9121,6 +9121,51 @@
 
     const sess = state.gridSpec.sessions[sessIdx] || state.gridSpec.sessions[0];
     periodIdx = Math.min((sess ? sess.rows.length : 1) - 1, Math.max(0, periodIdx));
+
+    // Đối chiếu thực tế TKB hôm nay: nếu toàn trường đã hết tiết (VD: chỉ học đến Tiết 3) thì báo Hết ca / Hết giờ học
+    if (status === 'teaching' && jsDay >= 1 && jsDay <= 6) {
+      try {
+        const adj = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: false });
+        const tCells = (adj && adj.teacherCells) || {};
+        const mRows = (state.gridSpec.sessions[0] && state.gridSpec.sessions[0].rows) ? state.gridSpec.sessions[0].rows.length : 5;
+        const aRows = (state.gridSpec.sessions[1] && state.gridSpec.sessions[1].rows) ? state.gridSpec.sessions[1].rows.length : 0;
+        const hasClassAt = (sI, pI) => {
+          const flatP = (sI === 1 ? mRows : 0) + pI;
+          const ck = `${dayIdx}_${flatP}`;
+          const tKeys = Object.keys(tCells);
+          for (let k = 0; k < tKeys.length; k++) {
+            const arr = tCells[tKeys[k]] && tCells[tKeys[k]][ck];
+            if (Array.isArray(arr) && arr.length > 0) return true;
+          }
+          return false;
+        };
+        let lastM = -1, lastA = -1;
+        for (let i = 0; i < mRows; i++) { if (hasClassAt(0, i)) lastM = i; }
+        for (let i = 0; i < aRows; i++) { if (hasClassAt(1, i)) lastA = i; }
+        if (lastM === -1 && lastA === -1) {
+          status = 'evening';
+          statusLabel = '📅 Không có tiết';
+        } else if (sessIdx === 0) {
+          const endM = lastM >= 0 ? (morningMins[lastM] + 45) : -1;
+          if (lastM === -1 || mins >= endM) {
+            if (lastA >= 0) {
+              status = 'lunch';
+              statusLabel = '🍜 Hết ca Sáng';
+            } else {
+              status = 'evening';
+              statusLabel = '🌙 Hết giờ học';
+            }
+          }
+        } else if (sessIdx === 1) {
+          const endA = lastA >= 0 ? (afternoonMins[lastA] + 45) : -1;
+          if (lastA === -1 || mins >= endA) {
+            status = 'evening';
+            statusLabel = '🌙 Hết giờ học';
+          }
+        }
+      } catch (_) {}
+    }
+
     return { now, dayIdx, sessIdx, periodIdx, status, statusLabel };
   }
 

@@ -808,9 +808,52 @@
     pushSessionSlots(cfg.afternoon, 'Chiều', eveS);
     slots.sort((a, b) => a.start - b.start);
 
-    // 1) Kiểm tra có đang nằm trong 1 tiết học không
-    for (let i = 0; i < slots.length; i++) {
-      const sl = slots[i];
+    // Lọc đúng các tiết toàn trường THỰC SỰ có lớp học trong hôm nay (tránh báo Đang Tiết 4/5 khi toàn trường đã nghỉ từ Tiết 3)
+    let activeSlots = slots;
+    let hasTkbLoadedForToday = false;
+    try {
+      const ctx = getActiveTimetableContext();
+      const tkbRange = getFutureTkbInfo(now);
+      if (ctx && ctx.gridSpec && !tkbRange.isFuture && !tkbRange.isPast && typeof global.getSubstituteAdjustedTeacherCells === 'function') {
+        const dayColIdx = findDayColIdx(ctx.gridSpec, dow);
+        if (dayColIdx >= 0) {
+          hasTkbLoadedForToday = true;
+          const adj = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: false });
+          const tCells = (adj && adj.teacherCells) || {};
+          const mCount = (ctx.gridSpec.sessions && ctx.gridSpec.sessions[0] && ctx.gridSpec.sessions[0].rows)
+            ? ctx.gridSpec.sessions[0].rows.length
+            : 5;
+          const hasAnyClassAt = (sessName, pNum) => {
+            const pIdx = (sessName === 'Chiều' ? mCount : 0) + (pNum - 1);
+            const ck = `${dayColIdx}_${pIdx}`;
+            const keys = Object.keys(tCells);
+            for (let k = 0; k < keys.length; k++) {
+              const cellArr = tCells[keys[k]] && tCells[keys[k]][ck];
+              if (Array.isArray(cellArr) && cellArr.length > 0) return true;
+            }
+            return false;
+          };
+          activeSlots = slots.filter((sl) => hasAnyClassAt(sl.session, sl.periodNum));
+        }
+      }
+    } catch (_) {}
+
+    if (hasTkbLoadedForToday && activeSlots.length === 0) {
+      const nextDayLabel = dow === 6 ? 'Thứ Hai' : 'ngày mai';
+      return {
+        dayName, timeStr, dateStr,
+        session: 'Nghỉ', period: '',
+        badgeText: 'Không có tiết',
+        countdownText: `📅 Hôm nay không có tiết chính khóa • Hẹn ${nextDayLabel} ${firstStartHm}`,
+        heroMain: '📅 Hôm nay không có tiết học',
+        heroSub: `Toàn trường nghỉ chính khóa • Hẹn ${nextDayLabel}`,
+        countdownTone: 'off'
+      };
+    }
+
+    // 1) Kiểm tra có đang nằm trong 1 tiết học THỰC TẾ không
+    for (let i = 0; i < activeSlots.length; i++) {
+      const sl = activeSlots[i];
       if (mins >= sl.start && mins < sl.end) {
         const rem = sl.end - mins;
         const totalDur = Math.max(1, sl.end - sl.start);
@@ -831,25 +874,12 @@
       }
     }
 
-    // 2) Đang trước 1 tiết sắp diễn ra (trước giờ vào, ra chơi, hoặc nghỉ trưa)
-    const nextSl = slots.find((sl) => mins < sl.start);
+    // 2) Đang trước 1 tiết sắp diễn ra (trước giờ vào, ra chơi, hết ca sáng sớm, hoặc nghỉ trưa)
+    const nextSl = activeSlots.find((sl) => mins < sl.start);
     if (nextSl) {
       const wait = nextSl.start - mins;
-      if (mins >= lunchS && mins < lunchE) {
-        const mainTxt = '🍜 Đang giờ nghỉ trưa';
-        const subTxt = `${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`;
-        return {
-          dayName, timeStr, dateStr,
-          session: 'Nghỉ trưa', period: '',
-          badgeText: 'Nghỉ trưa',
-          countdownText: `${mainTxt} • ${subTxt}`,
-          heroMain: mainTxt,
-          heroSub: subTxt,
-          countdownTone: 'break'
-        };
-      }
-      const firstMorning = slots[0];
-      if (firstMorning && mins < firstMorning.start) {
+      const firstToday = activeSlots[0];
+      if (firstToday && mins < firstToday.start) {
         const mainTxt = `🌅 Sắp vào ${nextSl.period} ${nextSl.session}`;
         const subTxt = `Còn ${formatDurationVi(wait)} nữa (${minsToHmStr(nextSl.start)})`;
         return {
@@ -860,6 +890,22 @@
           heroMain: mainTxt,
           heroSub: subTxt,
           countdownTone: 'soon'
+        };
+      }
+      const prevSl = activeSlots.filter((sl) => sl.end <= mins).slice(-1)[0];
+      if ((mins >= lunchS && mins < lunchE) || (prevSl && prevSl.session === 'Sáng' && nextSl.session === 'Chiều')) {
+        const mainTxt = prevSl && prevSl.session === 'Sáng' && mins < lunchS
+          ? '🍜 Đã hết ca Sáng'
+          : '🍜 Đang giờ nghỉ trưa';
+        const subTxt = `${formatDurationVi(wait)} nữa vào ${nextSl.period} ${nextSl.session} (${minsToHmStr(nextSl.start)})`;
+        return {
+          dayName, timeStr, dateStr,
+          session: 'Nghỉ trưa', period: '',
+          badgeText: 'Nghỉ trưa',
+          countdownText: `${mainTxt} • ${subTxt}`,
+          heroMain: mainTxt,
+          heroSub: subTxt,
+          countdownTone: 'break'
         };
       }
       const mainTxt = '☕ Đang giờ ra chơi';
@@ -877,7 +923,10 @@
 
     // 3) Sau tiết cuối ngày (Tối Thứ Bảy tự hẹn Thứ Hai thay vì ngày mai Chủ Nhật)
     const nextDayLabel = dow === 6 ? 'Thứ Hai' : 'ngày mai';
-    const offMain = '🌙 Đã hết giờ học hôm nay';
+    const lastSl = activeSlots[activeSlots.length - 1];
+    const offMain = lastSl && lastSl.session === 'Sáng'
+      ? '🌙 Toàn trường đã nghỉ (hết ca Sáng)'
+      : '🌙 Đã hết giờ học hôm nay';
     const offSub = `Hẹn ${nextDayLabel} • ${firstStartHm}`;
     return {
       dayName, timeStr, dateStr,
