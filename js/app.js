@@ -6943,6 +6943,8 @@
         const iso = parseAnyDateToIso(s) || parseAnyDateToIso(extractEffectiveDateFromFileName(s));
         return iso ? getWeekMondayIsoFromDate(iso) : '';
       };
+      const seenPlanSyncIds = new Set();
+      const seenSwapSigs = new Set();
       const collectVersionForWeek = (v) => {
         if (!v) return;
         const vWk = extractWeekIsoFromAny(v.weekStart || v.startDate || v.date || v.name || v.label || '');
@@ -6958,6 +6960,18 @@
             if (targetWeekNumPlan > 0 && pWkNum > 0 && pWkNum !== targetWeekNumPlan) return;
             // Chặn tuyệt đối lệnh đổi buổi / đổi tiết đồng loạt nếu không rõ đúng tuần hiện hành
             if ((actType === 'swapSession' || actType === 'swapPeriod') && (targetWeekIsoPlan || targetWeekNumPlan > 0) && !pWk && !pWkNum) return;
+            const sid = String(m.syncId || m.sourceId || '').trim();
+            if (sid) {
+              if (seenPlanSyncIds.has(sid)) return;
+              seenPlanSyncIds.add(sid);
+            }
+            if (actType === 'swapSession' && p.action.a && p.action.b) {
+              const sigA = `${p.action.a.day}|${p.action.a.session}`;
+              const sigB = `${p.action.b.day}|${p.action.b.session}`;
+              const swSig = sigA < sigB ? `${sigA}<>${sigB}` : `${sigB}<>${sigA}`;
+              if (seenSwapSigs.has(swSig)) return;
+              seenSwapSigs.add(swSig);
+            }
             plan.push(p);
           });
         }
@@ -6969,6 +6983,7 @@
           }
         }
       };
+      const isModeOriginal = Boolean(activeItem && activeItem.lastVersionMode === 'original');
       if (activeItem && !skipOldSubStore) {
         if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
           const mode = activeItem.lastVersionMode || '';
@@ -6980,15 +6995,36 @@
           } else {
             const hitV = activeItem.versions.find((v) => v && v.id === mode);
             if (hitV) {
-              collectVersionForWeek(hitV);
+              const hitWkNum = Number(hitV.weekNum) || extractWeekNumFromAny(hitV.id || '') || extractWeekNumFromAny(hitV.name || hitV.label || '');
+              const hitWkIso = extractWeekIsoFromAny(hitV.weekStart || hitV.startDate || hitV.date || hitV.name || hitV.label || '');
+              const hitMatchesTarget = (!targetWeekNumPlan || !hitWkNum || hitWkNum === targetWeekNumPlan)
+                && (!targetWeekIsoPlan || !hitWkIso || hitWkIso === targetWeekIsoPlan);
+              if (hitMatchesTarget) {
+                collectVersionForWeek(hitV);
+              } else {
+                // Đang xem tuần khác với đợt đang chọn trong tab Dạy thay -> quét toàn bộ các đợt khớp tuần đang xem
+                activeItem.versions.forEach(collectVersionForWeek);
+              }
             } else {
               activeItem.versions.forEach(collectVersionForWeek);
             }
           }
         } else if (Array.isArray(activeItem.plan)) {
-          plan = activeItem.plan;
-          if (Array.isArray(activeItem.absences)) absencesList = activeItem.absences;
+          collectVersionForWeek({ name: activeItem.name, plan: activeItem.plan, absences: activeItem.absences });
         }
+      }
+      // Quét bổ sung các bộ TKB khác trong subStore.items cho đúng tuần đang xem (tránh thiếu đổi buổi/dạy thay khi chuyển giữa Tuần 18 & Tuần 19)
+      if (!skipOldSubStore && !isModeOriginal && subStore && subStore.items && typeof subStore.items === 'object') {
+        Object.keys(subStore.items).forEach((k) => {
+          if (subStore.activeId && k === subStore.activeId) return;
+          const it = subStore.items[k];
+          if (!it) return;
+          if (Array.isArray(it.versions) && it.versions.length) {
+            it.versions.forEach(collectVersionForWeek);
+          } else if (Array.isArray(it.plan)) {
+            collectVersionForWeek({ name: it.name, plan: it.plan, absences: it.absences });
+          }
+        });
       }
       if (!skipOldSubStore && !plan.length && !absencesList.length && subStore && subStore.activeId) {
         const rawDrafts2 = localStorage.getItem('tkb_tool_drafts_v1');

@@ -495,8 +495,8 @@
         if (!it || !it.syncId) return;
         const sid = String(it.syncId);
         const itemWeek = Number(it.weekNum) || 0;
-        // Cho phép kéo đồng bộ theo đúng từng bucket tuần wk_<N> (không gộp chéo tuần)
-        if (activeWeekNum > 0 && itemWeek > 0 && itemWeek !== activeWeekNum && it.kind !== 'swapSession' && it.kind !== 'swapPeriod') return;
+        // Chỉ bỏ qua nếu không có weekNum; còn có weekNum sẽ vào đúng bucket riêng wk_<N> (không gộp chéo tuần)
+        if (!itemWeek && !activeWeekNum) return;
 
         const existing = bySyncId.get(sid);
         const remoteTs = Number(it.updatedAt) || 0;

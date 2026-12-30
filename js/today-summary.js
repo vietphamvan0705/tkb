@@ -1406,18 +1406,43 @@
 
   function getFutureTkbInfo(refDate) {
     const eff = parseSessionEffDate();
-    if (!eff) return { isFuture: false, effDate: null, effVn: '', effShort: '', effDayName: '', daysLeft: 0 };
+    if (!eff) return { isFuture: false, isPast: false, effDate: null, effVn: '', effShort: '', effDayName: '', daysLeft: 0, endVn: '', endShort: '' };
     const base = refDate instanceof Date ? refDate : new Date();
     const refStart = new Date(base.getFullYear(), base.getMonth(), base.getDate());
     const effStart = new Date(eff.getFullYear(), eff.getMonth(), eff.getDate());
     const daysLeft = Math.round((effStart.getTime() - refStart.getTime()) / 86400000);
+    // Nhận diện TKB tuần cũ dựa theo ngày áp dụng: nếu đã có phiên TKB mới hơn có ngày áp dụng <= ngày đang xét
+    let isPast = false;
+    let endVn = '';
+    let endShort = '';
+    if (daysLeft <= 0) {
+      const pool = getSavedSessionsPool();
+      let nextEffMs = Infinity;
+      for (let i = 0; i < pool.length; i++) {
+        const dObj = getSessionEffDateObj(pool[i]);
+        if (!dObj) continue;
+        const t = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate()).getTime();
+        if (t > effStart.getTime() && t <= refStart.getTime() && t < nextEffMs) {
+          nextEffMs = t;
+        }
+      }
+      if (nextEffMs < Infinity) {
+        isPast = true;
+        const endDate = new Date(nextEffMs - 86400000);
+        endVn = formatDateVn(endDate);
+        endShort = formatDateShortVn(endDate);
+      }
+    }
     return {
       isFuture: daysLeft > 0,
+      isPast,
       effDate: effStart,
       effVn: formatDateVn(effStart),
       effShort: formatDateShortVn(effStart),
       effDayName: DAY_NAMES[effStart.getDay()] || '',
-      daysLeft
+      daysLeft,
+      endVn,
+      endShort
     };
   }
 
@@ -2281,6 +2306,8 @@
 
   function buildPersonalFocusBannerHtml(ctx, pinnedList, currentSlot) {
     if (!ctx || !Array.isArray(pinnedList) || !pinnedList.length) return '';
+    const todayRange = getFutureTkbInfo(new Date());
+    if (todayRange.isFuture || todayRange.isPast) return '';
     const primaryKey = pinnedList.find((k) => !String(k).startsWith(CLASS_PIN_PREFIX)) || pinnedList[0];
     const parsed = parsePinKey(primaryKey);
     const isCls = parsed.kind === 'class';
@@ -2654,6 +2681,20 @@
         <div class="thc-future-empty-card">
           <div class="thc-fe-title">⏳ ${dayPrefix} (${DAY_NAMES[dow]}, ${targetShort}) chưa thuộc TKB đang mở</div>
           <div class="thc-fe-desc">Phiên TKB đang chọn bắt đầu áp dụng từ <strong>${escapeHtml(targetFuture.effDayName)}, ${escapeHtml(targetFuture.effVn)}</strong> (còn ${targetFuture.daysLeft} ngày).</div>
+          <div class="thc-fe-acts">
+            ${swSess ? `<button type="button" class="thc-fe-btn is-primary" data-thc-switch-sess="${escapeHtml(swSess.id)}">↩ Về TKB hiện hành${swSess.effShort ? ` (từ ${escapeHtml(swSess.effShort)})` : ''}</button>` : ''}
+            <button type="button" class="thc-fe-btn is-soft" data-thc-go-week="1">📅 Xem lịch cả tuần (từ ${escapeHtml(targetFuture.effShort)})</button>
+          </div>
+        </div>
+      `;
+    }
+    if (targetFuture.isPast) {
+      const swSess = getSwitchableTodaySession();
+      const targetShort = formatDateShortVn(targetDate);
+      return `
+        <div class="thc-future-empty-card">
+          <div class="thc-fe-title">🕰️ ${dayPrefix} (${DAY_NAMES[dow]}, ${targetShort}) không thuộc TKB tuần cũ đang mở</div>
+          <div class="thc-fe-desc">Phiên TKB đang chọn chỉ áp dụng từ <strong>${escapeHtml(targetFuture.effVn)}</strong> đến <strong>${escapeHtml(targetFuture.endVn)}</strong> (đã có bản mới hơn).</div>
           <div class="thc-fe-acts">
             ${swSess ? `<button type="button" class="thc-fe-btn is-primary" data-thc-switch-sess="${escapeHtml(swSess.id)}">↩ Về TKB hiện hành${swSess.effShort ? ` (từ ${escapeHtml(swSess.effShort)})` : ''}</button>` : ''}
             <button type="button" class="thc-fe-btn is-soft" data-thc-go-week="1">📅 Xem lịch cả tuần (từ ${escapeHtml(targetFuture.effShort)})</button>
@@ -3957,7 +3998,7 @@
     const alertCnt = actionAlertsHtml ? (actionAlertsHtml.match(/class="thc-alert-row/g) || []).length : 0;
     const schoolUrgentCount = alertCnt + (hasTodayExam ? 1 : 0) + ((totalSubToday > 0 || todaySub.absences.length > 0) ? 1 : 0) + (lvPending > 0 ? 1 : 0) + (slPending > 0 ? 1 : 0);
 
-    const personalBadgeHtml = personalTodayTotal > 0
+    const personalBadgeHtml = (personalTodayTotal > 0 && !todayFutureInfo.isFuture && !todayFutureInfo.isPast)
       ? `<span class="thc-scope-badge is-personal">${personalTodayTotal} tiết</span>`
       : '';
     const schoolBadgeHtml = schoolUrgentCount > 0
@@ -3972,7 +4013,15 @@
           </div>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
         </div>`
-      : '';
+      : (todayFutureInfo.isPast
+        ? `<div class="thc-future-banner" role="status">
+            <div class="thc-fb-txt">
+              <strong>🕰️ Đang xem TKB cũ (${escapeHtml(todayFutureInfo.effShort)} – ${escapeHtml(todayFutureInfo.endVn)})</strong>
+              <span>Đã hết hiệu lực (có bản TKB mới hơn)</span>
+            </div>
+            ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
+          </div>`
+        : '');
 
     const heroParts = String(heroMainText || '').match(/^((?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)\s*(.*)$/);
     const heroIconTxt = heroParts ? heroParts[1] : '📅';
