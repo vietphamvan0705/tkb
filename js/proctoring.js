@@ -19660,16 +19660,21 @@
     ensureDefaultExamWaves();
     repairExamWavesFromSlots();
     let totalSlots = 0;
+    let quotaSlots = 0;
     let totalTurns = 0;
     let ignoredTurns = 0;
     pState.examWaves.forEach((w) => {
       const s = Math.max(0, Number(w.slots) || 0);
       totalSlots += s;
       const wt = getWaveTurns(w).turns;
-      if (w.ignoreQuota) ignoredTurns += wt;
-      else totalTurns += wt;
+      if (w.ignoreQuota) {
+        ignoredTurns += wt;
+      } else {
+        quotaSlots += s;
+        totalTurns += wt;
+      }
     });
-    return { totalSlots, totalTurns, ignoredTurns };
+    return { totalSlots, quotaSlots, totalTurns, ignoredTurns };
   }
 
   function renderExamWavesPlanner() {
@@ -21319,6 +21324,7 @@
 
       const assignedNowMap = new Map();
       (pState.slots || []).forEach((s) => {
+        if (!s || isSlotIgnoreQuota(s)) return;
         const asg = pState.assignments && pState.assignments[s.id];
         if (!asg) return;
         Object.values(asg.rooms || {}).forEach((pair) => {
@@ -21328,9 +21334,10 @@
       });
 
       const curWavesTotals = computeExamWavesTotals();
+      const quotaSlotsArr = (pState.slots || []).filter((s) => s && !isSlotIgnoreQuota(s));
       const totalExamSessions = Math.max(
-        curWavesTotals && curWavesTotals.totalSlots ? curWavesTotals.totalSlots : 0,
-        Array.isArray(pState.slots) ? pState.slots.length : 0
+        curWavesTotals && curWavesTotals.quotaSlots != null ? curWavesTotals.quotaSlots : 0,
+        quotaSlotsArr.length
       );
       const physicalSlotCap = totalExamSessions > 0 ? totalExamSessions : null;
       const effectiveCap = (waveCap !== null && physicalSlotCap !== null)
@@ -21662,7 +21669,7 @@
       rows.forEach((r) => { r.fullTerm = r.prevCnt + r.proposed; });
 
       lastRows = rows;
-      lastMeta = { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap };
+      lastMeta = { allSumS, sumS, exemptedS, exemptedWithS, exemptedShare, equalBonus, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap, waveCap, zeroSVal };
       const applyBtn = $('btnApplyCalcQuota');
       if (applyBtn) {
         const hasDiffFromSaved = rows.some((r) => {
@@ -22047,15 +22054,15 @@
       if (!global.ExcelTkbImporter || !global.ExcelTkbImporter.createWorkbook) return;
       const curCfgExp = getSettings();
       const totalSessExp = Math.max(
-        (computeExamWavesTotals() || {}).totalSlots || 0,
-        Array.isArray(pState.slots) ? pState.slots.length : 0
+        (computeExamWavesTotals() || {}).quotaSlots || 0,
+        (pState.slots || []).filter((s) => s && !isSlotIgnoreQuota(s)).length
       );
-      const { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap } = lastMeta;
-      const subtitle = `Tổng S: ${allSumS} (tham gia ${sumS}${exemptedS ? ` + miễn cả kỳ ${exemptedS}` : ''}) • Tổng lượt cần (T): ${totalCombinedT}${prevNeedTotal ? ` (đợt trước ${prevNeedTotal} + đợt này ${targetT})` : ''}${normalCap != null ? ` • Trần số buổi thi: ${normalCap} buổi` : ''} • ĐM bình thường = chia tỷ trọng S, chặn trần <= số buổi thi & dồn phần dư (Water-filling) • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`;
+      const { allSumS, sumS, exemptedS, exemptedWithS, exemptedShare, equalBonus, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap, waveCap, zeroSVal } = lastMeta;
+      const subtitle = `Tổng S: ${allSumS} (tham gia ${sumS}${exemptedS ? ` + miễn cả kỳ ${exemptedS}` : ''}) • Tổng lượt cần (T): ${totalCombinedT}${prevNeedTotal ? ` (đợt trước ${prevNeedTotal} + đợt này ${targetT})` : ''}${normalCap != null ? ` • Trần số buổi tính ĐM: ${normalCap} buổi` : ''}${waveCap != null ? ` • Trần đợt: ${waveCap} buổi` : ''}${zeroSVal > 0 ? ` • GV S=0: ${zeroSVal} buổi` : ''} • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`;
       const rows = [
         [`BẢNG GIẢI TRÌNH ĐỊNH MỨC COI THI — ${cfg.examTitle.toUpperCase()}`],
         [subtitle],
-        ['STT', 'Giáo viên', 'Các lớp – môn thi', 'Số tiết tự coi (S)', 'Tỷ trọng (%)', 'ĐM bình thường (không nghỉ/miễn)', 'ĐM sau nghỉ/miễn, bận việc', 'Chênh lệch (+/-)', 'Đã coi đợt trước', 'Tối đa đợt này', 'Ghi chú / Lý do điều chỉnh']
+        ['STT', 'Giáo viên', 'Các lớp – môn thi', 'Số tiết tự coi (S)', 'Tỷ trọng (%)', 'ĐM bình thường (không nghỉ/miễn)', 'ĐM sau nghỉ/miễn, bận việc', 'Chênh lệch', 'Đã coi đợt trước', 'Tối đa đợt này', 'Ghi chú / Lý do điều chỉnh']
       ];
       let totS = 0, totPct = 0, totNormal = 0, totAfter = 0, totDiff = 0, totPrev = 0, totProp = 0;
       const pushRow = (r, isExemptFull, idxNum) => {
@@ -22077,13 +22084,21 @@
         } else {
           const av = r.avail || getTeacherQuotaAvailability(r.t, curCfgExp, totalSessExp);
           if (av && av.hardExemptCount > 0) notes.push(`Nghỉ/miễn ${av.hardExemptCount} buổi`);
+          if (av && av.pinnedOutCount > 0) notes.push(`Ngoài DS cố định ${av.pinnedOutCount} buổi`);
+          if (av && av.doneOutCount > 0) notes.push(`Đã xếp xong ${av.doneOutCount} buổi`);
           if (av && av.wrongSessionCount > 0) notes.push(`Trái buổi S–C ${av.wrongSessionCount} buổi`);
           if (av && av.strictBlockedCount > 0) notes.push(`Cấm môn ${av.strictBlockedCount} buổi`);
+          if (waveCap != null && propVal >= waveCap && normalVal > waveCap + 0.05) notes.push(`Chạm trần đợt (${waveCap}b)`);
           if (r.cutByPersonalCap > 0) notes.push(`Cắt trần -${r.cutByPersonalCap}`);
+          if (sVal > 0 && equalBonus > 0.05 && (r.personalCap === null || r.personalCap > 0)) notes.push(`Chia đều GV miễn +${equalBonus.toFixed(2)}`);
           if (r.redistributedBonus > 0) notes.push(`Dồn bù +${r.redistributedBonus}`);
           if (r.autoCapLift > 0) notes.push(`Bù công bằng +${r.autoCapLift}`);
           if (r.mobilizedBonus > 0) notes.push(`Huy động (S=0) +${r.mobilizedBonus}`);
+          if (sVal <= 0 && zeroSVal > 0 && propVal > 0 && !manualMaxMap.has(r.t.name)) notes.push(`GV S=0 gán cố định (${zeroSVal}b)`);
           if (manualMaxMap.has(r.t.name)) notes.push('Chỉnh tay');
+          if (!notes.length && Math.abs(diffVal) >= 0.05) {
+            notes.push(diffVal > 0 ? 'Bù làm tròn / cân tổng lượt' : 'Giảm làm tròn / cân tổng lượt');
+          }
         }
         totS += sVal;
         totPct += pctVal;

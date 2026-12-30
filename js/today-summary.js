@@ -775,12 +775,15 @@
       const sl = slots[i];
       if (mins >= sl.start && mins < sl.end) {
         const rem = sl.end - mins;
+        const totalDur = Math.max(1, sl.end - sl.start);
+        const progressPct = Math.max(4, Math.min(100, Math.round(((mins - sl.start) / totalDur) * 100)));
         const mainTxt = `🔔 Đang ${sl.period} ${sl.session}`;
         const subTxt = `Còn ${formatDurationVi(rem)} hết tiết (${minsToHmStr(sl.end)})`;
         return {
           dayName, timeStr, dateStr,
           session: sl.session,
           period: sl.period,
+          progressPct,
           badgeText: `${sl.session} • ${sl.period}`,
           countdownText: `${mainTxt} • ${subTxt}`,
           heroMain: mainTxt,
@@ -3986,6 +3989,7 @@
             </div>
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">Bản tin</button>
           </div>
+          ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
         </div>
         ${futureBannerHtml}
         <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
