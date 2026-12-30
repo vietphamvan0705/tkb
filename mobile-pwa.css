@@ -10174,16 +10174,17 @@ body.mp-kb-open #pmvPresetWrap {
 /* ==================== SOFT MODERN UI POLISH (v269 — Mềm mại, hiện đại, chuyên nghiệp) ==================== */
 @media (max-width: 900px) {
   html, body {
-    background: #f4f7fb !important;
+    background: #edf3fb !important;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
   }
-  /* 1) Tab Hôm nay (v278): Bảng màu thống nhất Xanh Navy dịu — Trắng tinh — Xám băng */
+  /* 1) Tab Hôm nay (v279): Đồng bộ nền #edf3fb & tông xanh dương dịu giống các tab khác */
   .thc-hero-banner,
   .thc-hero-banner.tone-off {
-    background: linear-gradient(135deg, #1e3a5f 0%, #244976 58%, #2e5d94 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 62%, #3b82f6 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.2), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
   }
   .thc-hero-date {
     display: block !important;
@@ -10292,7 +10293,7 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-sec-head.is-todo,
   .thc-sec-head.is-tomorrow,
   .thc-sec-head.is-wkcheck {
-    background: linear-gradient(135deg, #1e3a5f 0%, #2b5486 100%) !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
     color: #ffffff !important;
     padding: 8px 12px !important;
     border-bottom: none !important;
@@ -10415,7 +10416,7 @@ body.mp-kb-open #pmvPresetWrap {
     flex-direction: column !important;
     gap: 7px !important;
     border: 1px solid #dbe4f0 !important;
-    border-left: 3.5px solid #1e3a5f !important;
+    border-left: 3.5px solid #2563eb !important;
     background: #ffffff !important;
   }
   .thc-live-head {
