@@ -1,47 +1,17 @@
-/* Service Worker cho TKB All-in-One PWA (Network-first, nhẹ khi cài bản mới, fallback Cache khi offline) */
-const CACHE_NAME = 'tkb-allinone-pwa-v282';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './substitute.html',
-  './styles.css',
-  './mobile-pwa.css',
-  './manifest.json',
-  './apple-touch-icon.png',
-  './icons/school-logo.png',
-  './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './js/app.js',
-  './js/canvas-renderer.js',
-  './js/cloud-sync.js',
-  './js/docx-helper.js',
-  './js/excel-tkb-importer.js',
-  './js/fet-parser.js',
-  './js/mobile-pwa.js',
-  './js/monthly-report.js',
-  './js/sub-log-portal.js',
-  './js/proc-mobile-view.js',
-  './js/proctoring.js',
-  './js/sender-assistant.js',
-  './js/session-store.js',
-  './js/tkb-bridge.js',
-  './js/to-chuyen-mon.js',
-  './js/today-summary.js',
-  './js/two-way-sync.js',
-  './js/xlsx-helper.js',
-  './js/zip-exporter.js'
-];
+/* Service Worker tối ưu tốc độ cho TKB All-in-One PWA (v283)
+ * - HTML navigation: Network-first (timeout 1.8s) -> luôn nhận bản mới, mạng chậm lấy ngay cache
+ * - Static assets có ?v=...: Cache-first trong kho bền vững (không bị xóa khi bump bản nhỏ) -> mở lại 0ms
+ * - Static assets không có ?v=...: Stale-While-Revalidate
+ */
+const CACHE_NAME = 'tkb-allinone-pwa-v283';
+const ASSET_CACHE_NAME = 'tkb-allinone-assets-v2';
 
 self.addEventListener('install', (event) => {
+  // Không pre-cache ồ ạt 30 file (~4.5MB) gây nghẽn băng thông lúc người dùng đang mở app
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        CORE_ASSETS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
-        )
-      );
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.add(new Request('./index.html', { cache: 'reload' })).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -50,7 +20,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== CACHE_NAME && k.startsWith('tkb-allinone-pwa-'))
+          .filter((k) => k !== CACHE_NAME && k !== ASSET_CACHE_NAME && k.startsWith('tkb-allinone-'))
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim()).then(() =>
@@ -65,37 +35,101 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function fetchWithTimeout(req, ms) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error('timeout'));
+      }
+    }, ms);
+    fetch(req).then((res) => {
+      clearTimeout(timer);
+      if (!settled) {
+        settled = true;
+        resolve(res);
+      }
+    }).catch((err) => {
+      clearTimeout(timer);
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Chỉ cache tài nguyên cùng origin (không cache API Google Apps Script / bên ngoài)
+  // Chỉ xử lý tài nguyên cùng origin (không can thiệp API Google Apps Script / Google Fonts)
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/__')) return;
 
-  const isStaticAsset = req.mode === 'navigate'
-    || /\.(?:html|css|js|json|webmanifest)$/i.test(url.pathname)
-    || url.pathname.endsWith('/');
-  const netReq = isStaticAsset
-    ? new Request(req, { cache: 'no-cache' })
-    : req;
+  const isHtmlNav = req.mode === 'navigate'
+    || url.pathname.endsWith('/')
+    || /\.html$/i.test(url.pathname);
 
+  // 1) HTML (index.html, substitute.html): Network-first có timeout 1.8s, lỗi/chậm trả ngay cache
+  if (isHtmlNav) {
+    event.respondWith(
+      fetchWithTimeout(new Request(req, { cache: 'no-cache' }), 1800)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req, { ignoreSearch: true }).then((cached) => {
+            if (cached) return cached;
+            if (req.mode === 'navigate') {
+              return caches.match('./index.html', { ignoreSearch: true });
+            }
+            return new Response('Offline', { status: 503, statusText: 'Offline' });
+          })
+        )
+    );
+    return;
+  }
+
+  // 2) File tĩnh có ?v=... (CSS, JS, icon, manifest): Cache-First chính xác theo ?v= -> mở lại tức thì 0ms
+  const hasVersionQuery = /[?&]v=[^&]+/i.test(url.search);
+  if (hasVersionQuery) {
+    event.respondWith(
+      caches.open(ASSET_CACHE_NAME).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // 3) Tài nguyên tĩnh khác (không có ?v=): Stale-While-Revalidate (trả ngay cache, cập nhật ngầm)
   event.respondWith(
-    fetch(netReq)
-      .then((res) => {
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
-        }
-        return res;
+    caches.open(ASSET_CACHE_NAME).then((cache) =>
+      cache.match(req).then((cached) => {
+        const netPromise = fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || netPromise;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => {
-        if (cached) return cached;
-        if (req.mode === 'navigate') {
-          return caches.match('./index.html', { ignoreSearch: true });
-        }
-        return new Response('Offline', { status: 503, statusText: 'Offline' });
-      }))
+    )
   );
 });

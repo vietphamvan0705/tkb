@@ -16476,7 +16476,13 @@
           if (els.proctoringSection) els.proctoringSection.style.display = 'flex';
           setActiveMainNavTab('proctoring');
           scheduleTabWork(() => {
-            if (window.ProctoringManager) window.ProctoringManager.refresh();
+            if (window.ProctoringManager) {
+              window.ProctoringManager.refresh();
+            } else if (typeof window.ensureProctoringLoaded === 'function') {
+              window.ensureProctoringLoaded(() => {
+                if (window.ProctoringManager) window.ProctoringManager.refresh();
+              });
+            }
           });
         } else if (tab === 'export') {
           closeInlineSendCenterIfOpen();

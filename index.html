@@ -25,7 +25,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=875" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" /></noscript>
   <link rel="stylesheet" href="styles.css?v=875" />
   <link rel="stylesheet" href="mobile-pwa.css?v=898" />
 </head>
@@ -3168,15 +3169,40 @@
   <script src="js/sender-assistant.js?v=875" defer></script>
   <script src="js/tkb-bridge.js?v=875" defer></script>
   <script src="js/to-chuyen-mon.js?v=875" defer></script>
-  <script src="js/proctoring.js?v=875" defer></script>
+  <script>
+    (function () {
+      var _procPromise = null;
+      window.ensureProctoringLoaded = function (cb) {
+        if (window.ProctoringManager) {
+          if (typeof cb === 'function') cb(window.ProctoringManager);
+          return Promise.resolve(window.ProctoringManager);
+        }
+        if (!_procPromise) {
+          _procPromise = new Promise(function (resolve) {
+            var s = document.createElement('script');
+            s.src = 'js/proctoring.js?v=875';
+            s.async = false;
+            s.onload = function () { resolve(window.ProctoringManager || null); };
+            s.onerror = function () { _procPromise = null; resolve(null); };
+            document.head.appendChild(s);
+          });
+        }
+        if (typeof cb === 'function') _procPromise.then(cb);
+        return _procPromise;
+      };
+      if (window.innerWidth > 900) {
+        window.ensureProctoringLoaded();
+      }
+    })();
+  </script>
   <script src="js/cloud-sync.js?v=875" defer></script>
   <script src="js/monthly-report.js?v=875" defer></script>
   <script src="js/sub-log-portal.js?v=875" defer></script>
   <script src="js/today-summary.js?v=898" defer></script>
   <script src="js/two-way-sync.js?v=875" defer></script>
   <script src="js/proc-mobile-view.js?v=875" defer></script>
-  <script src="js/mobile-pwa.js?v=875" defer></script>
-  <script src="js/app.js?v=875" defer></script>
+  <script src="js/mobile-pwa.js?v=899" defer></script>
+  <script src="js/app.js?v=899" defer></script>
   <script>
     (function () {
       var lastY = 0, locked = false, prevH = '', prevB = '', moTimer = null;
