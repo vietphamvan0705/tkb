@@ -10461,13 +10461,15 @@ body.mp-kb-open #pmvPresetWrap {
     border-color: #4ade80 !important;
   }
   .thc-live-card {
-    padding: 10px 11px !important;
+    padding: 10px 11px 10px 13px !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 7px !important;
-    border: 1px solid #dbe4f0 !important;
-    border-left: 3.5px solid #2563eb !important;
-    background: #ffffff !important;
+    border-radius: 5px 14px 14px 5px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-left: 7px solid #2563eb !important;
+    background: linear-gradient(90deg, #eff6ff 0px, #ffffff 8px, #ffffff 95%, #f8fafc 100%) !important;
+    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.08) !important;
   }
   .thc-live-head {
     display: flex !important;
@@ -10738,15 +10740,97 @@ body.mp-kb-open #pmvPresetWrap {
   #auditDutySection .audit-layout-shell[data-active-audit-subtab] #auditSidebarKpis {
     display: none !important;
   }
-  /* 3) Thanh điều hướng đáy hiện đại, dịu mắt */
+  /* 3) Thanh điều hướng đáy kính mờ hiện đại + Topbar đồng bộ + Cụm nút Dự giờ/Khối + Lịch cá nhân (v291) */
+  body .topbar,
+  body.ui-compact .topbar {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 48%, #3b82f6 82%, #60a5fa 100%) !important;
+    box-shadow: 0 4px 14px rgba(30, 64, 175, 0.18) !important;
+  }
+  body .topbar #selActiveSession {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-weight: 700 !important;
+  }
   .mobile-bottom-nav {
-    background: rgba(255, 255, 255, 0.96) !important;
-    border-top: 1px solid #e2e8f0 !important;
-    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(203, 213, 225, 0.72) !important;
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08) !important;
+  }
+  .mobile-bottom-nav .mbn-btn {
+    position: relative !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-weight: 700 !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease !important;
   }
   .mobile-bottom-nav .mbn-btn.active {
-    border-radius: 12px !important;
-    background: #eff6ff !important;
-    box-shadow: inset 0 0 0 1px #bfdbfe !important;
+    border-radius: 13px !important;
+    background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%) !important;
+    color: #1d4ed8 !important;
+    box-shadow: inset 0 0 0 1px #bfdbfe, 0 2px 6px rgba(37, 99, 235, 0.12) !important;
   }
+  .mobile-bottom-nav .mbn-btn.active::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 2px !important;
+    left: 28% !important;
+    right: 28% !important;
+    height: 3px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #2563eb, #60a5fa) !important;
+  }
+  /* Cụm 3 nút Dự giờ | Họp Tổ | GV trống & nút lọc Khối đồng bộ hiện đại */
+  #freeSubNavBar .free-subtab-btn,
+  #auditStickyNavBar .free-subtab-btn {
+    border-radius: 13px !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.055) !important;
+  }
+  #freeSubNavBar .free-subtab-btn.active,
+  #auditStickyNavBar .free-subtab-btn.active {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 65%, #60a5fa 100%) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26) !important;
+  }
+  #auditCard1 .duty-grade-pill,
+  .duty-grade-pill {
+    border-radius: 11px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-weight: 700 !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045) !important;
+  }
+  #auditCard1 .duty-grade-pill.active,
+  .duty-grade-pill.active {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 68%, #60a5fa 100%) !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 9px rgba(37, 99, 235, 0.24) !important;
+  }
+  /* Lịch dạy Cá nhân: thẻ timeline hiện đại + nhịp sống tiết đang dạy */
+  .thc-my-item {
+    border-radius: 13px !important;
+    border: 1px solid #dbe4f0 !important;
+    border-left: 4px solid #2563eb !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  }
+  .thc-focus-strip.is-live {
+    border-radius: 12px !important;
+    background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%) !important;
+    border: 1.5px solid #93c5fd !important;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.14) !important;
+    animation: thcLiveGlow 2.4s ease-in-out infinite !important;
+  }
+}
+@keyframes thcLiveGlow {
+  0%, 100% { box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); }
+  50% { box-shadow: 0 2px 14px rgba(37, 99, 235, 0.28); }
 }

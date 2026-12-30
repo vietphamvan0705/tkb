@@ -20604,7 +20604,7 @@
             });
             (asg.hall || []).forEach((n) => { if (n && !seen.has(n)) { seen.add(n); tCounts.set(n, (tCounts.get(n) || 0) + 1); } });
           });
-          prevExams.push({ id: `${src.key}:${nm}`, label: `[${src.tag}] ${nm}`, needed: dNeed, counts: tCounts });
+          prevExams.push({ id: `${src.key}:${nm}`, label: `[${src.tag}] ${nm}`, needed: dNeed, slotsCount: slotsArr.length, counts: tCounts });
         });
       } catch (_) {}
     });
@@ -21365,11 +21365,62 @@
       const sumS = rows.reduce((acc, r) => acc + Math.max(0, r.sVal), 0);
       const allSumS = sumS + exemptedS;
 
+      // 1b. Tính ĐM bình thường CHUẨN XÁC (giả định mọi GV dạy môn chung đều tham gia, không nghỉ/miễn/bận việc)
+      // dùng Water-Filling chặn trần vật lý = tổng số buổi thi (không bao giờ vượt số buổi thi!)
+      const prevSessionsCap = selectedPrevs.reduce((acc, pe) => acc + (Number(pe.slotsCount) || 0), 0);
+      const normalCap = (physicalSlotCap !== null && physicalSlotCap > 0) ? (physicalSlotCap + prevSessionsCap) : null;
+      const normalQuotaMap = new Map();
+      {
+        const allNormEntries = [];
+        const seenNorm = new Set();
+        rows.forEach((r) => {
+          const sv = Math.max(0, Number(r.sVal) || 0);
+          if (sv > 0 && !seenNorm.has(r.t.name)) {
+            seenNorm.add(r.t.name);
+            allNormEntries.push({ name: r.t.name, sVal: sv, normal: 0 });
+          }
+        });
+        exemptedWithS.forEach((ex) => {
+          const sv = Math.max(0, Number(ex.sVal) || 0);
+          if (sv > 0 && !seenNorm.has(ex.t.name)) {
+            seenNorm.add(ex.t.name);
+            allNormEntries.push({ name: ex.t.name, sVal: sv, normal: 0 });
+          }
+        });
+        let remT = totalCombinedT;
+        let pool = allNormEntries.slice();
+        while (pool.length > 0 && remT > 1e-9) {
+          const sPool = pool.reduce((a, e) => a + e.sVal, 0);
+          if (sPool <= 0) break;
+          if (normalCap === null) {
+            pool.forEach((e) => { e.normal = (e.sVal / sPool) * remT; });
+            remT = 0;
+            break;
+          }
+          const over = pool.filter((e) => ((e.sVal / sPool) * remT) >= normalCap - 1e-9);
+          if (over.length === 0) {
+            pool.forEach((e) => { e.normal = (e.sVal / sPool) * remT; });
+            remT = 0;
+            break;
+          }
+          over.forEach((e) => {
+            e.normal = normalCap;
+            remT = Math.max(0, remT - normalCap);
+          });
+          const overSet = new Set(over.map((e) => e.name));
+          pool = pool.filter((e) => !overSet.has(e.name));
+        }
+        allNormEntries.forEach((e) => {
+          normalQuotaMap.set(e.name, +e.normal.toFixed(2));
+        });
+      }
+
       // 2. Xử lý trước nhóm nhập tay (manualMaxMap) và nhóm S=0 khi zeroSVal > 0
       let fixedTurnsUsed = 0;
       rows.forEach((r) => {
         r.pct = allSumS > 0 ? +((r.sVal / allSumS) * 100).toFixed(1) : 0;
-        r.baseNormalFull = allSumS > 0 ? +((r.sVal / allSumS) * totalCombinedT).toFixed(2) : 0;
+        r.baseNormalFull = normalQuotaMap.has(r.t.name) ? normalQuotaMap.get(r.t.name) : 0;
+        r.baseNormalRaw = allSumS > 0 ? +((r.sVal / allSumS) * totalCombinedT).toFixed(2) : 0;
         r.baseNormalNet = Math.max(0, +(r.baseNormalFull - r.prevCnt).toFixed(2));
         if (manualMaxMap.has(r.t.name)) {
           r.proposed = Math.max(r.assignedNow || 0, manualMaxMap.get(r.t.name));
@@ -21611,7 +21662,7 @@
       rows.forEach((r) => { r.fullTerm = r.prevCnt + r.proposed; });
 
       lastRows = rows;
-      lastMeta = { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs };
+      lastMeta = { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap };
       const applyBtn = $('btnApplyCalcQuota');
       if (applyBtn) {
         const hasDiffFromSaved = rows.some((r) => {
@@ -21677,7 +21728,7 @@
               <th style="position:sticky;top:0;background:#f1f5f9;">Các lớp – môn thi</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:85px;">Số tiết (S)</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:65px;">Tỷ trọng</th>
-              <th style="position:sticky;top:0;background:#e0f2fe;color:#0b4f8a;width:88px;" title="Định mức tính bình thường nếu tất cả GV dạy môn chung đều tham gia (không ai nghỉ, miễn, bận việc)">ĐM bình thường</th>
+              <th style="position:sticky;top:0;background:#e0f2fe;color:#0b4f8a;width:88px;" title="Định mức tính bình thường nếu tất cả GV dạy môn chung đều tham gia (không ai nghỉ/miễn/bận việc), đã chặn trần tối đa = số buổi thi thực tế">ĐM bình thường</th>
               <th style="position:sticky;top:0;background:#ecfdf5;color:#047857;width:96px;" title="Định mức thực tế sau khi tính GV nghỉ/miễn, bận việc, trái buổi, cấm môn &amp; cân bằng">ĐM sau nghỉ/miễn</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:72px;">Cả kỳ</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:75px;">Đã coi trước</th>
@@ -21726,7 +21777,7 @@
                 <td style="font-size:11px;color:#475569;">${esc(r.desc || '—')}</td>
                 <td style="text-align:center;"><input type="number" class="calc-row-s" data-tea="${esc(r.t.name)}" value="${r.sVal}" min="0" style="width:56px;padding:2px 4px;font-size:12px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:5px;" /></td>
                 <td style="text-align:center;color:#475569;">${r.pct}%</td>
-                <td style="text-align:center;font-weight:600;color:#0b4f8a;background:#f0f9ff;" title="${!enabledSet.has(r.t.name) ? 'Định mức lý thuyết nếu GV này không nghỉ/miễn cả kỳ' : `Tính bình thường: (${r.sVal}/${allSumS}) × ${totalCombinedT}`}">${(r.baseNormalFull != null ? r.baseNormalFull : 0).toFixed(2).replace(/\.?0+$/, '')}</td>
+                <td style="text-align:center;font-weight:600;color:#0b4f8a;background:#f0f9ff;" title="${!enabledSet.has(r.t.name) ? 'Định mức bình thường nếu GV này không nghỉ/miễn cả kỳ' : `Tính bình thường (trần tối đa ${normalCap != null ? normalCap + ' buổi' : 'không giới hạn'}): gốc tỷ trọng ${r.baseNormalRaw != null ? r.baseNormalRaw : 0} → sau chặn trần ${r.baseNormalFull != null ? r.baseNormalFull : 0}`}">${(r.baseNormalFull != null ? r.baseNormalFull : 0).toFixed(2).replace(/\.?0+$/, '')}</td>
                 <td style="text-align:center;font-weight:700;color:#047857;background:#f0fdf4;" title="${!enabledSet.has(r.t.name) ? 'GV đang nghỉ/miễn cả kỳ' : `Sau điều chỉnh nghỉ/miễn, bận việc & cân bằng`}">${(() => {
                   const afterVal = r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed);
                   const diffVal = +(afterVal - (r.baseNormalFull || 0)).toFixed(2);
@@ -21999,8 +22050,8 @@
         (computeExamWavesTotals() || {}).totalSlots || 0,
         Array.isArray(pState.slots) ? pState.slots.length : 0
       );
-      const { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs } = lastMeta;
-      const subtitle = `Tổng S: ${allSumS} (tham gia ${sumS}${exemptedS ? ` + miễn cả kỳ ${exemptedS}` : ''}) • Tổng lượt cần (T): ${totalCombinedT}${prevNeedTotal ? ` (đợt trước ${prevNeedTotal} + đợt này ${targetT})` : ''} • Công thức ĐM bình thường = (S / Tổng S) × Tổng lượt • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`;
+      const { allSumS, sumS, exemptedS, exemptedWithS, totalCombinedT, prevNeedTotal, targetT, enabledOnly, descByTea, selectedPrevs, normalCap, normalQuotaMap } = lastMeta;
+      const subtitle = `Tổng S: ${allSumS} (tham gia ${sumS}${exemptedS ? ` + miễn cả kỳ ${exemptedS}` : ''}) • Tổng lượt cần (T): ${totalCombinedT}${prevNeedTotal ? ` (đợt trước ${prevNeedTotal} + đợt này ${targetT})` : ''}${normalCap != null ? ` • Trần số buổi thi: ${normalCap} buổi` : ''} • ĐM bình thường = chia tỷ trọng S, chặn trần <= số buổi thi & dồn phần dư (Water-filling) • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`;
       const rows = [
         [`BẢNG GIẢI TRÌNH ĐỊNH MỨC COI THI — ${cfg.examTitle.toUpperCase()}`],
         [subtitle],
@@ -22010,12 +22061,17 @@
       const pushRow = (r, isExemptFull, idxNum) => {
         const sVal = Number(r.sVal) || 0;
         const pctVal = allSumS > 0 ? +((sVal / allSumS) * 100).toFixed(2) : 0;
-        const normalVal = allSumS > 0 ? +((sVal / allSumS) * totalCombinedT).toFixed(2) : 0;
+        const normalVal = (normalQuotaMap && normalQuotaMap.has(r.t.name))
+          ? +(Number(normalQuotaMap.get(r.t.name)).toFixed(2))
+          : (r.baseNormalFull != null ? +(Number(r.baseNormalFull).toFixed(2)) : 0);
         const prevVal = Number(r.prevCnt) || 0;
         const propVal = isExemptFull ? 0 : (Number(r.proposed) || 0);
         const afterVal = isExemptFull ? prevVal : (r.fullTerm != null ? r.fullTerm : (prevVal + propVal));
         const diffVal = +(afterVal - normalVal).toFixed(2);
         const notes = [];
+        if (normalCap != null && r.baseNormalRaw != null && r.baseNormalRaw > normalCap + 0.01) {
+          notes.push(`Chặn trần ${normalCap}b (gốc ${r.baseNormalRaw})`);
+        }
         if (isExemptFull || !enabledSet.has(r.t.name)) {
           notes.push('Nghỉ/miễn cả kỳ (phần ĐM được chia đều sang GV còn khả năng coi)');
         } else {
