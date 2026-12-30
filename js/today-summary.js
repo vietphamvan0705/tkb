@@ -2298,7 +2298,8 @@
     const now = new Date();
     const dow = now.getDay();
     if (!ctx || dow === 0) return null;
-    if (getFutureTkbInfo(now).isFuture) return null;
+    const tkbStNow = getFutureTkbInfo(now);
+    if (tkbStNow.isFuture || tkbStNow.isPast) return null;
 
     const colIdx = findDayColIdx(ctx.gridSpec, dow);
     if (colIdx < 0) return null;

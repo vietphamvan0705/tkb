@@ -1561,6 +1561,13 @@
       btn.title = `TKB đang mở áp dụng từ ${effSt.effVn} (tuần sau) nên không tô cột Hôm nay.`;
       return;
     }
+    if (effSt.isPast) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = `📁 Tuần cũ (${effSt.shortVn})`;
+      btn.title = `TKB đang mở là phiên cũ (từ ${effSt.effVn}) nên không tô cột Hôm nay.`;
+      return;
+    }
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.textContent = on ? '🎯 Hôm nay ✓' : '🎯 Hôm nay';
@@ -1695,7 +1702,7 @@
     const meta = canvas.__tkbLayoutMeta;
     const info = getExactLiveClockInfo();
     const effSt = getActiveTkbEffectiveStatus();
-    if (effSt.isFuture || !isTkbHighlightTodayOn() || !meta || !meta.width || !meta.height || !info || info.isSunday || info.dayIdx < 0) {
+    if (effSt.isFuture || effSt.isPast || !isTkbHighlightTodayOn() || !meta || !meta.width || !meta.height || !info || info.isSunday || info.dayIdx < 0) {
       ov.innerHTML = '';
       ov.style.display = 'none';
       return;
@@ -11219,6 +11226,11 @@
         res.todayText = `Chưa áp dụng hôm nay (đang mở TKB từ ${effSt.effVn})`;
         return res;
       }
+      if (effSt.isPast) {
+        res.liveText = `📁 TKB phiên cũ (từ ${effSt.effVn})`;
+        res.todayText = `Không phải TKB tuần hiện hành (đang mở phiên từ ${effSt.effVn})`;
+        return res;
+      }
       if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !tObj || !tObj.timetable) {
         if (liveInfo && liveInfo.isSunday) res.liveText = '☀️ Chủ Nhật — Nghỉ học';
         return res;
@@ -11280,6 +11292,11 @@
       if (effSt.isFuture) {
         res.liveText = `⏳ TKB áp dụng từ ${effSt.effVn}`;
         res.todayText = `Chưa áp dụng hôm nay (đang mở TKB từ ${effSt.effVn})`;
+        return res;
+      }
+      if (effSt.isPast) {
+        res.liveText = `📁 TKB phiên cũ (từ ${effSt.effVn})`;
+        res.todayText = `Không phải TKB tuần hiện hành (đang mở phiên từ ${effSt.effVn})`;
         return res;
       }
       if (!state.gridSpec || !liveInfo || liveInfo.isSunday || !cObj || !cObj.timetable) {
@@ -17944,11 +17961,12 @@
 
     const shortTagFor = (tag) => {
       if (!showTags) return '';
-      if (tag === 'Học bù') return '[Bù]';
-      if (tag === 'Dạy thay') return '[Thay]';
-      if (tag === 'Đổi giờ') return '[Đổi giờ]';
-      if (tag === 'Đổi buổi') return '[Đổi buổi]';
-      return tag ? `[${tag}]` : '';
+      if (tag === 'Học bù') return 'Bù';
+      if (tag === 'Dạy thay') return 'Thay';
+      if (tag === 'Đổi giờ') return 'Đổi giờ';
+      if (tag === 'Đổi buổi') return 'Đổi buổi';
+      if (tag === 'Đổi môn') return 'Đổi môn';
+      return tag ? String(tag).trim() : '';
     };
 
     let anyChanged = false;
@@ -17973,10 +17991,10 @@
             finalCell = adjArr.map((e) => {
               const sTag = shortTagFor(e.changeTag);
               const baseSubj = String(e.subject || '').trim();
-              const subjWithTag = sTag && !baseSubj.includes(sTag) ? `${baseSubj} ${sTag}`.trim() : baseSubj;
               if (targetType === 'teacher') {
                 return {
-                  subject: subjWithTag,
+                  subject: baseSubj,
+                  changeBadge: sTag,
                   students: Array.isArray(e.students) ? e.students.slice() : [],
                   room: e.room || ''
                 };
@@ -17985,7 +18003,8 @@
                 (typeof formatTeacherDisplayName === 'function' ? formatTeacherDisplayName(tn) : tn)
               );
               return {
-                subject: subjWithTag,
+                subject: baseSubj,
+                changeBadge: sTag,
                 teachers: dispTeachers,
                 room: e.room || ''
               };

@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v327';
+  const WEB_UI_VERSION = 'v328';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2310,8 +2310,18 @@
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const p = effIso.split('-');
+    const isFuture = effIso > todayIso;
+    let isPast = false;
+    if (!isFuture && state && Array.isArray(state.savedSessions) && state.savedSessions.length > 1) {
+      isPast = state.savedSessions.some((s) => {
+        if (!s || s.id === curId) return false;
+        const sIso = parseAny(s.effectiveDate) || parseAny(s.name) || parseAny(s.sourceFileName);
+        return Boolean(sIso && sIso > effIso && sIso <= todayIso);
+      });
+    }
     return {
-      isFuture: effIso > todayIso,
+      isFuture,
+      isPast,
       effIso,
       effVn: `${p[2]}/${p[1]}/${p[0]}`,
       shortVn: `${p[2]}/${p[1]}`
@@ -2359,7 +2369,7 @@
   }
 
   function buildQuickTkbLiveOverlayHtml(canvas, gridSpec, effSt) {
-    if (effSt && effSt.isFuture) return '';
+    if (effSt && (effSt.isFuture || effSt.isPast)) return '';
     const meta = canvas && canvas.__tkbLayoutMeta;
     if (!meta || !meta.width || !meta.height || !meta.dayColRects) return '';
     const now = new Date();

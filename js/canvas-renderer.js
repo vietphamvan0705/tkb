@@ -872,6 +872,7 @@
       primary,
       secondary,
       badge,
+      changeBadge: String(entry.changeBadge || '').trim(),
       classKey,
       subjectKey,
       colorKey: targetType === 'teacher' ? classKey : subjectKey
@@ -1693,10 +1694,48 @@
             const totalContentH =
               mc.entryBlocks.reduce((acc, b) => acc + b.blockH, 0) +
               (mc.entryBlocks.length - 1) * 10;
-            let drawY = cellY + (cellH - totalContentH) / 2;
+            const hasSingleChangeBadge = mc.entryBlocks.length === 1 && Boolean(mc.entryBlocks[0] && mc.entryBlocks[0].disp && mc.entryBlocks[0].disp.changeBadge);
+            let drawY = cellY + (cellH - totalContentH) / 2 + (hasSingleChangeBadge ? 4 : 0);
             const centerX = cellX + dayColW / 2 + 1;
 
+            const drawChangeBadgePill = (label, pillTopY, rightOffsetExtra) => {
+              const txt = String(label || '').trim();
+              if (!txt) return;
+              const low = txt.toLowerCase();
+              let bg = '#fef3c7';
+              let bd = '#fcd34d';
+              let fg = '#b45309';
+              if (opts.theme === 'bw-print') {
+                bg = '#f1f5f9'; bd = '#64748b'; fg = '#1e293b';
+              } else if (low.includes('thay')) {
+                bg = '#fee2e2'; bd = '#fca5a5'; fg = '#b91c1c';
+              } else if (low.includes('đổi buổi') || low.includes('doi buoi')) {
+                bg = '#ede9fe'; bd = '#c4b5fd'; fg = '#6d28d9';
+              } else if (low.includes('bù') || low.includes('bu')) {
+                bg = '#d1fae5'; bd = '#6ee7b7'; fg = '#047857';
+              }
+              ctx.save();
+              ctx.font = `700 10.5px ${fontStack}`;
+              const tw = ctx.measureText(txt).width;
+              const pillW = Math.min(dayColW - 12, Math.ceil(tw) + 10);
+              const pillH = 16;
+              const pillX = cellX + dayColW - pillW - 5 - (rightOffsetExtra || 0);
+              const pillY = Math.max(cellY + 3, pillTopY);
+              drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 4);
+              ctx.fillStyle = bg;
+              ctx.fill();
+              ctx.strokeStyle = bd;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+              ctx.fillStyle = fg;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(txt, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+              ctx.restore();
+            };
+
             mc.entryBlocks.forEach((blk, bIdx) => {
+              const blkTopY = drawY;
               const blkKey = getEntryColorKey(blk.disp, colorBasis);
               const pal =
                 useMultiColor && mc.entryBlocks.length > 1
@@ -1724,6 +1763,13 @@
                 ctx.fillText(ln, centerX, drawY + pLineH / 2);
                 drawY += pLineH;
               });
+
+              if (blk.disp && blk.disp.changeBadge) {
+                const pillTop = mc.entryBlocks.length === 1 ? (cellY + 4) : Math.max(cellY + 4, blkTopY - 2);
+                const hasVirtTag = Boolean(mc.entries && mc.entries.some((e) => e && e.isVirtual));
+                const extraRight = (hasVirtTag && bIdx === 0) ? 34 : 0;
+                drawChangeBadgePill(blk.disp.changeBadge, pillTop, extraRight);
+              }
 
               if (blk.sLineObjs && blk.sLineObjs.length > 0) {
                 drawY += 3;
