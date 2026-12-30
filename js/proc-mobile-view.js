@@ -1176,37 +1176,70 @@
     const phoneMap = buildTeacherPhoneMap();
 
     // 1) Tập tất cả GV có trong hệ thống (Tổ CM + TKB + Phân phòng)
-    const candMap = new Map(); // normKey -> { name, shortName, dept, subjects: Set, phone }
+    const candMap = new Map(); // normKey -> { key, name, shortName, dept, subjects: Set, phone }
+    const normKey = (s) => stripVi(s).replace(/\s+/g, ' ').trim();
+    const resolveFullName = (raw) => {
+      const clean = String(raw || '').trim();
+      if (!clean || clean === '[object Object]') return '';
+      try {
+        const bridge = global.__TKB_APP_BRIDGE__;
+        const resolver = bridge && typeof bridge.getResolver === 'function' ? bridge.getResolver() : null;
+        if (resolver && typeof resolver.getTeacherDisplay === 'function') {
+          const d = String(resolver.getTeacherDisplay(clean) || '').trim();
+          if (d && d !== '[object Object]') return d;
+        }
+      } catch (_) {}
+      return clean;
+    };
     const upsertCand = (rawName, dept, subjs) => {
+      if (rawName && typeof rawName === 'object') {
+        rawName = rawName.fullName || rawName.name || rawName.code || '';
+      }
       const clean = String(rawName || '').trim();
-      if (!clean) return;
-      const k = stripVi(clean).replace(/\s+/g, ' ').trim();
-      if (!k) return;
-      let rec = candMap.get(k);
+      if (!clean || clean === '[object Object]') return;
+      const full = resolveFullName(clean);
+      const shortName = formatShortTeacherName(full || clean, revShortMap);
+      const kFull = normKey(full || clean);
+      const kShort = normKey(shortName);
+      if (!kFull) return;
+      let rec = candMap.get(kFull) || (kShort && candMap.get(kShort)) || null;
       if (!rec) {
-        const shortName = formatShortTeacherName(clean, revShortMap);
-        const ph = phoneMap.get(k) || phoneMap.get(stripVi(shortName).trim()) || '';
-        rec = { key: k, name: clean, shortName, dept: dept || '', subjects: new Set(), phone: ph };
-        candMap.set(k, rec);
+        const ph = phoneMap.get(kFull) || phoneMap.get(kShort) || '';
+        rec = { key: kFull, name: full || clean, shortName, dept: dept || '', subjects: new Set(), phone: ph };
+        candMap.set(kFull, rec);
+        if (kShort && kShort !== kFull) candMap.set(kShort, rec);
       } else {
-        if (clean.length > rec.name.length) rec.name = clean;
+        if ((full || clean).length > rec.name.length) rec.name = full || clean;
         if (!rec.dept && dept) rec.dept = dept;
+        if (!rec.phone) rec.phone = phoneMap.get(kFull) || phoneMap.get(kShort) || '';
+      }
+      // Bổ sung môn & tổ từ ToChuyenMon.findStaffForTeacher nếu còn thiếu
+      if ((!rec.dept || rec.subjects.size === 0) && global.ToChuyenMon && typeof global.ToChuyenMon.findStaffForTeacher === 'function') {
+        try {
+          const stInfo = global.ToChuyenMon.findStaffForTeacher(clean, rec.name);
+          if (stInfo) {
+            if (!rec.dept && stInfo.dept) rec.dept = String(stInfo.dept).trim();
+            if (stInfo.subject) {
+              String(stInfo.subject).split(/[,;/]+/).forEach((x) => {
+                const t = x.trim();
+                if (t) rec.subjects.add(t);
+              });
+            }
+          }
+        } catch (_) {}
       }
       (subjs || []).forEach((s) => {
         const st = String(s || '').trim();
-        if (st) rec.subjects.add(st);
+        if (st && st !== '[object Object]') rec.subjects.add(st);
       });
     };
 
     try {
-      if (global.ToChuyenMon && typeof global.ToChuyenMon.getAllStaff === 'function') {
-        global.ToChuyenMon.getAllStaff().forEach((st) => {
-          if (!st || !st.fullName) return;
-          const deptObj = typeof global.ToChuyenMon.getDepartmentById === 'function'
-            ? global.ToChuyenMon.getDepartmentById(st.deptId)
-            : null;
-          const subjs = Array.isArray(st.subjects) ? st.subjects : (st.subject ? [st.subject] : []);
-          upsertCand(st.fullName, deptObj ? (deptObj.shortName || deptObj.name || '') : '', subjs);
+      if (global.ToChuyenMon && typeof global.ToChuyenMon.loadStaffList === 'function') {
+        (global.ToChuyenMon.loadStaffList() || []).forEach((st) => {
+          if (!st || !st.name) return;
+          const subjs = st.subject ? String(st.subject).split(/[,;/]+/).map((x) => x.trim()).filter(Boolean) : [];
+          upsertCand(st.name, st.dept || '', subjs);
         });
       }
     } catch (_) {}
@@ -1216,7 +1249,9 @@
       const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
       const resolver = bridge && typeof bridge.getResolver === 'function' ? bridge.getResolver() : null;
       if (appSt && Array.isArray(appSt.teachersList)) {
-        appSt.teachersList.forEach((code) => {
+        appSt.teachersList.forEach((item) => {
+          const code = typeof item === 'string' ? item : (item && (item.name || item.code || item.fullName) || '');
+          if (!code) return;
           const full = resolver && typeof resolver.getTeacherDisplay === 'function'
             ? resolver.getTeacherDisplay(code)
             : code;
@@ -1354,7 +1389,10 @@
       .filter((x) => x.length >= 2 && !['thi', 'mon', 'lop', 'khoi', 'dot', 'lan', 'cum', 'hk1', 'hk2', 'kt', 'ks'].includes(x));
 
     const results = [];
+    const seenRecs = new Set();
     candMap.forEach((rec) => {
+      if (!rec || seenRecs.has(rec)) return;
+      seenRecs.add(rec);
       const kFull = rec.key;
       const kShort = normT(rec.shortName);
       if (busyInSlot.has(kFull) || busyInSlot.has(kShort)) return;
