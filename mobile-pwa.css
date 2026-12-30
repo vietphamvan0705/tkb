@@ -10188,7 +10188,8 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .thc-hero-date {
     display: block !important;
-    font-size: 18.5px !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 19px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
     background: transparent !important;
@@ -10196,7 +10197,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 0 !important;
     border-radius: 0 !important;
     margin-bottom: 3px !important;
-    letter-spacing: -0.2px !important;
+    letter-spacing: 0.1px !important;
     line-height: 1.2 !important;
     text-shadow: 0 1px 3px rgba(15, 23, 42, 0.22) !important;
   }
