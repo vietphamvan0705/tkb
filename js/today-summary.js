@@ -3120,6 +3120,8 @@
   }
 
   let _lastRenderedHomeHtml = '';
+  let _lastRenderedPaneBodyHtml = '';
+  let _lastRenderedHeroSig = '';
   let _homeRenderDebounceTimer = null;
 
   function scheduleHomeCardRender(delayMs) {
@@ -4235,7 +4237,7 @@
     const kpi1Num = isLiveNow ? `${liveDuty.activeClasses}/${totalClsCnt}` : `0/${totalClsCnt}`;
     const kpi1Lbl = 'Lớp đang học';
     const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
-    const kpi2Lbl = ns ? `${ns.startHm} • Tiết ${ns.periodNum}` : 'Dạy thay tuần';
+    const kpi2Lbl = ns ? `Tới ${ns.startHm} • Tiết ${ns.periodNum}` : 'Dạy thay tuần';
     const kpi3Num = freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0';
     const kpi3Lbl = 'Lớp Sáng / Chiều';
 
@@ -4348,6 +4350,18 @@
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
+    const heroStaticSig = [
+      countdownTone,
+      heroIconTxt,
+      `${slot.dayName},${slot.dateStr}`,
+      Boolean(heroSubText),
+      typeof slot.progressPct === 'number',
+      activeScope,
+      personalBadgeHtml,
+      schoolBadgeHtml,
+      futureBannerHtml
+    ].join('|');
+
     const nextHomeHtml = `
       ${heroTopZoneHtml}
       <div class="thc-scope-pane-wrap${animCls}">${paneBodyHtml}</div>
@@ -4355,7 +4369,19 @@
     if (!animCls && nextHomeHtml === _lastRenderedHomeHtml && card.childElementCount > 0) {
       return;
     }
+    if (!animCls && card.childElementCount > 0 && paneBodyHtml === _lastRenderedPaneBodyHtml && heroStaticSig === _lastRenderedHeroSig) {
+      const stEl = card.querySelector('.thc-hero-status');
+      if (stEl) stEl.textContent = `${slot.timeStr} • ${heroCleanMain}`;
+      const subEl = card.querySelector('.thc-hero-sub');
+      if (subEl && heroSubText) subEl.textContent = heroSubText;
+      const progEl = card.querySelector('.thc-hero-progress > span');
+      if (progEl && typeof slot.progressPct === 'number') progEl.style.width = `${slot.progressPct}%`;
+      _lastRenderedHomeHtml = nextHomeHtml;
+      return;
+    }
     _lastRenderedHomeHtml = nextHomeHtml;
+    _lastRenderedPaneBodyHtml = paneBodyHtml;
+    _lastRenderedHeroSig = heroStaticSig;
     card.innerHTML = nextHomeHtml;
     card.querySelectorAll('.thc-scope-btn[data-thc-scope]').forEach((sBtn) => {
       sBtn.addEventListener('click', () => {
