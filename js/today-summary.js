@@ -261,11 +261,16 @@
         const appSt = (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.getState === 'function' ? global.__TKB_APP_BRIDGE__.getState() : null)
           || (typeof global.getAppBridgeState === 'function' ? global.getAppBridgeState() : null)
           || global.__APP_STATE__ || null;
-        const activeSessName = (appSt && appSt.activeSession && appSt.activeSession.name)
-          || (appSt && appSt.settings && appSt.settings.fileName)
+        const actSessObj = (appSt && Array.isArray(appSt.savedSessions) && appSt.activeSessionId)
+          ? appSt.savedSessions.find((s) => s && s.id === appSt.activeSessionId)
+          : null;
+        const activeSessName = (actSessObj && (actSessObj.name || actSessObj.sourceFileName))
+          || (appSt && appSt.loadedFileName)
           || '';
-        const targetWkNum = extractWkNum(activeSessName) || extractWkNum((activeItem && activeItem.name) || '');
-        const targetWkIso = parseToMondayIso((appSt && appSt.settings && appSt.settings.effectiveDate) || activeSessName || '');
+        const targetWkIso = parseToMondayIso((actSessObj && actSessObj.effectiveDate) || (appSt && appSt.settings && appSt.settings.effectiveDate) || activeSessName || '');
+        const targetWkNum = extractWkNum(activeSessName) || (!targetWkIso ? extractWkNum((activeItem && activeItem.name) || '') : 0);
+        const seenSyncIds = new Set();
+        const seenSwapSigs = new Set();
         const collectVer = (v) => {
           if (!v) return;
           const vWkNum = Number(v.weekNum) || extractWkNum(v.id || '') || extractWkNum(v.name || v.label || '');
@@ -280,6 +285,18 @@
               if (targetWkIso && pWkIso && pWkIso !== targetWkIso) return;
               if (targetWkNum > 0 && pWkNum > 0 && pWkNum !== targetWkNum) return;
               if ((actType === 'swapSession' || actType === 'swapPeriod') && (targetWkIso || targetWkNum > 0) && !pWkIso && !pWkNum) return;
+              const sid = String(m.syncId || m.sourceId || '').trim();
+              if (sid) {
+                if (seenSyncIds.has(sid)) return;
+                seenSyncIds.add(sid);
+              }
+              if (actType === 'swapSession' && p.action && p.action.a && p.action.b) {
+                const sigA = `${p.action.a.day}|${p.action.a.session}`;
+                const sigB = `${p.action.b.day}|${p.action.b.session}`;
+                const swSig = sigA < sigB ? `${sigA}<>${sigB}` : `${sigB}<>${sigA}`;
+                if (seenSwapSigs.has(swSig)) return;
+                seenSwapSigs.add(swSig);
+              }
               plan.push(p);
             });
           }
@@ -289,6 +306,7 @@
             if (isoOk && numOk) absences.push(...v.absences);
           }
         };
+        const isModeOriginal = Boolean(activeItem && activeItem.lastVersionMode === 'original');
         if (activeItem) {
           if (Array.isArray(activeItem.versions) && activeItem.versions.length) {
             const mode = activeItem.lastVersionMode || '';
@@ -297,16 +315,36 @@
                 ? activeItem.versions.find((v) => v && v.id === mode)
                 : null;
               if (hitV) {
-                collectVer(hitV);
-                sourceLabel = hitV.name || '';
+                const hitWkNum = Number(hitV.weekNum) || extractWkNum(hitV.id || '') || extractWkNum(hitV.name || hitV.label || '');
+                const hitWkIso = parseToMondayIso(hitV.weekStart || hitV.startDate || hitV.date || hitV.name || hitV.label || '');
+                const hitOk = (!targetWkNum || !hitWkNum || hitWkNum === targetWkNum)
+                  && (!targetWkIso || !hitWkIso || hitWkIso === targetWkIso);
+                if (hitOk) {
+                  collectVer(hitV);
+                  sourceLabel = hitV.name || '';
+                } else {
+                  activeItem.versions.forEach(collectVer);
+                  sourceLabel = 'Tổng hợp';
+                }
               } else {
                 activeItem.versions.forEach(collectVer);
                 sourceLabel = 'Tổng hợp';
               }
             }
           } else {
-            if (Array.isArray(activeItem.plan)) plan = activeItem.plan.slice();
-            if (Array.isArray(activeItem.absences)) absences = activeItem.absences.slice();
+            collectVer({ name: activeItem.name, plan: activeItem.plan, absences: activeItem.absences });
+          }
+          if (!isModeOriginal && subStore && subStore.items && typeof subStore.items === 'object') {
+            Object.keys(subStore.items).forEach((k) => {
+              if (subStore.activeId && k === subStore.activeId) return;
+              const it = subStore.items[k];
+              if (!it) return;
+              if (Array.isArray(it.versions) && it.versions.length) {
+                it.versions.forEach(collectVer);
+              } else if (Array.isArray(it.plan)) {
+                collectVer({ name: it.name, plan: it.plan, absences: it.absences });
+              }
+            });
           }
           if (!plan.length && !absences.length) {
             const rawDrafts = localStorage.getItem('tkb_tool_drafts_v1');

@@ -719,9 +719,12 @@
     const activeSessId = (global.SessionStore && global.SessionStore.getActiveSessionId)
       ? global.SessionStore.getActiveSessionId()
       : '';
+    const actSessObj = (appSt && Array.isArray(appSt.savedSessions) && activeSessId)
+      ? appSt.savedSessions.find((s) => s && s.id === activeSessId)
+      : null;
     const activeSessName = (cached && cached.name)
-      || (appSt.activeSession && appSt.activeSession.name)
-      || (appSt.settings && appSt.settings.fileName)
+      || (actSessObj && (actSessObj.name || actSessObj.sourceFileName))
+      || (appSt && appSt.loadedFileName)
       || 'TKB hiện hành';
     const applySub = $('chkProcApplySub') ? $('chkProcApplySub').checked : true;
     const usesActiveTkb = !slot || !slot.tkbSessionId || (activeSessId && slot.tkbSessionId === activeSessId);

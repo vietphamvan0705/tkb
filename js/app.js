@@ -7211,11 +7211,13 @@
         return 4;
       };
       const orderedPlan = plan.slice().sort((a, b) => actionOrderRank(a) - actionOrderRank(b));
+      const planSubSlots = new Set();
       orderedPlan.forEach((p) => {
         const action = p && p.action ? p.action : null;
         if (!action || !action.type) return;
         if (action.type === 'sub') {
           if (!allowSub) return;
+          planSubSlots.add(`${normalizeClsKey(action.className)}|${action.day}|${action.session}|${Number(action.period)}`);
           const hit = records.find((x) => matchCls(x, action.className) && x.day === action.day && x.session === action.session && x.period === Number(action.period));
           if (hit) {
             const dI = dayKeyToIdx.get(action.day);
@@ -7362,6 +7364,8 @@
               }
               const toT = resolveTeacherName(en.subTeacher || en.subDisplay || '');
               if (!toT) return;
+              const slKey = `${normalizeClsKey(en.className)}|${dKey}|${sLbl}|${pNum}`;
+              if (planSubSlots.has(slKey)) return;
               const isSwap = en.category === 'swap_subject';
               const hit = records.find((x) => matchCls(x, en.className) && x.day === dKey && x.session === sLbl && x.period === pNum);
               if (hit) {
