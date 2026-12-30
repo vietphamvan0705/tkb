@@ -9128,6 +9128,17 @@
       if (mins >= list[i]) periodIdx = i;
     }
 
+    // Nếu chưa tới giờ bắt đầu tiết 1 của buổi hiện tại -> vẫn là Nghỉ trưa (buổi chiều) hoặc Chưa vào giờ (buổi sáng)
+    if (status === 'teaching' && list.length > 0 && mins < list[0]) {
+      if (sessIdx === 1) {
+        status = 'lunch';
+        statusLabel = '🍜 Nghỉ trưa';
+      } else {
+        status = 'evening';
+        statusLabel = '🌅 Chưa vào giờ';
+      }
+    }
+
     const sess = state.gridSpec.sessions[sessIdx] || state.gridSpec.sessions[0];
     periodIdx = Math.min((sess ? sess.rows.length : 1) - 1, Math.max(0, periodIdx));
 
@@ -9182,7 +9193,26 @@
       } catch (_) {}
     }
 
-    return { now, dayIdx, sessIdx, periodIdx, status, statusLabel };
+    // Kiểm tra giờ ra chơi giữa 2 tiết (đã qua 45 phút của tiết trước nhưng chưa tới giờ bắt đầu tiết sau)
+    let nextPeriodIdx = -1;
+    let nextStartHm = '';
+    let waitMins = 0;
+    if (status === 'teaching' && periodIdx >= 0 && periodIdx < list.length) {
+      const curStart = list[periodIdx];
+      const nextStart = periodIdx + 1 < list.length ? list[periodIdx + 1] : null;
+      const curEnd = nextStart !== null ? Math.min(curStart + 45, nextStart) : (curStart + 45);
+      if (mins >= curEnd && nextStart !== null && mins < nextStart) {
+        status = 'break';
+        nextPeriodIdx = periodIdx + 1;
+        waitMins = nextStart - mins;
+        const nh = String(Math.floor(nextStart / 60)).padStart(2, '0');
+        const nm = String(nextStart % 60).padStart(2, '0');
+        nextStartHm = `${nh}:${nm}`;
+        statusLabel = `☕ Ra chơi (${nextStartHm} vào Tiết ${nextPeriodIdx + 1})`;
+      }
+    }
+
+    return { now, dayIdx, sessIdx, periodIdx, status, statusLabel, nextPeriodIdx, nextStartHm, waitMins };
   }
 
   function formatRealtimeBadgeText(slot) {
@@ -9191,7 +9221,7 @@
     const mm = String(now.getMinutes()).padStart(2, '0');
     if (!slot || !state.gridSpec) return `⏱️ ${hh}:${mm}`;
     const dayLbl = (state.gridSpec.columns[slot.dayIdx] && state.gridSpec.columns[slot.dayIdx].label) || '';
-    if (slot.status === 'lunch' || slot.status === 'evening') {
+    if (slot.status === 'lunch' || slot.status === 'evening' || slot.status === 'break') {
       return `⏱️ ${hh}:${mm} • ${dayLbl} • ${slot.statusLabel}`;
     }
     const sess = state.gridSpec.sessions[slot.sessIdx] || state.gridSpec.sessions[0];
@@ -9212,7 +9242,11 @@
     const dayTxt = dayNames[now.getDay()] || '';
     let mainTxt = `${hh}:${mm}`;
     if (slot && state.gridSpec) {
-      if (slot.status === 'lunch' || slot.status === 'evening') {
+      if (slot.status === 'break') {
+        mainTxt = slot.nextStartHm && slot.nextPeriodIdx >= 0
+          ? `${hh}:${mm} • Ra chơi (${slot.nextStartHm} → Tiết ${slot.nextPeriodIdx + 1})`
+          : `${hh}:${mm} • Đang ra chơi`;
+      } else if (slot.status === 'lunch' || slot.status === 'evening') {
         const cleanStatus = String(slot.statusLabel || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
         mainTxt = `${hh}:${mm} • ${cleanStatus || 'Ngoài giờ'}`;
       } else {
@@ -9431,25 +9465,43 @@
   function renderDutyTableCore() {
     if (!els.dutyResultContainer || !state.fetData || !state.gridSpec) return;
 
-    // Khi đang bật Thời gian thực mà rơi vào giờ nghỉ trưa / hết ca / ngoài giờ -> không hiện nhầm lớp của tiết trước
+    // Khi đang bật Thời gian thực mà rơi vào giờ ra chơi / nghỉ trưa / hết ca / ngoài giờ -> không hiện nhầm lớp của tiết trước
     if (els.chkDutyRealtime && els.chkDutyRealtime.checked) {
       const rtSlot = getCurrentClockSlot();
-      if (rtSlot && (rtSlot.status === 'lunch' || rtSlot.status === 'evening')) {
+      if (rtSlot && (rtSlot.status === 'lunch' || rtSlot.status === 'evening' || rtSlot.status === 'break')) {
         const hasAft = state.gridSpec.sessions && state.gridSpec.sessions.length > 1;
-        const lbl = rtSlot.statusLabel || (rtSlot.status === 'lunch' ? '🍜 Nghỉ trưa' : '🌙 Ngoài giờ');
-        const nextBtnHtml = (rtSlot.status === 'lunch' && hasAft)
-          ? `<button type="button" id="btnDutyJumpAft1" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem Chiều — Tiết 1 ›</button>`
-          : '';
+        const isBreak = rtSlot.status === 'break';
+        const rtSessLbl = rtSlot.sessIdx === 1 ? 'Chiều' : 'Sáng';
+        const lbl = rtSlot.statusLabel || (isBreak ? '☕ Đang giờ ra chơi' : (rtSlot.status === 'lunch' ? '🍜 Nghỉ trưa' : '🌙 Ngoài giờ'));
+        const descTxt = isBreak && rtSlot.nextPeriodIdx >= 0
+          ? `Hiện đang giờ ra chơi (còn ${rtSlot.waitMins || 1} phút nữa vào ${rtSessLbl} — Tiết ${rtSlot.nextPeriodIdx + 1} lúc ${rtSlot.nextStartHm}).`
+          : 'Hiện tại toàn trường không có lớp nào đang học. Bỏ chọn Thời gian thực hoặc chọn Thứ / Buổi / Tiết phía trên để xem trước.';
+        const nextBtnHtml = isBreak && rtSlot.nextPeriodIdx >= 0
+          ? `<button type="button" id="btnDutyJumpNextBreak" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem trước ${rtSessLbl} — Tiết ${rtSlot.nextPeriodIdx + 1} ›</button>`
+          : ((rtSlot.status === 'lunch' && hasAft)
+            ? `<button type="button" id="btnDutyJumpAft1" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem Chiều — Tiết 1 ›</button>`
+            : '');
         els.dutyResultContainer.innerHTML = `
           <div style="margin:10px 8px;padding:18px 14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
             <div style="font-size:16px;font-weight:700;color:#1e3a5f;">${escapeHtmlText(lbl)}</div>
-            <div style="font-size:12.5px;color:#475569;line-height:1.4;text-wrap:balance;">Hiện tại toàn trường không có lớp nào đang học. Bỏ chọn <strong>Thời gian thực</strong> hoặc chọn Thứ / Buổi / Tiết phía trên để xem trước.</div>
+            <div style="font-size:12.5px;color:#475569;line-height:1.4;text-wrap:balance;">${escapeHtmlText(descTxt)}</div>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px;">
               ${nextBtnHtml}
               <button type="button" id="btnDutyManualView" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:12.5px;font-weight:700;cursor:pointer;">Tra cứu thủ công ›</button>
             </div>
           </div>
         `;
+        const jumpBreakBtn = els.dutyResultContainer.querySelector('#btnDutyJumpNextBreak');
+        if (jumpBreakBtn) {
+          jumpBreakBtn.addEventListener('click', () => {
+            if (els.chkDutyRealtime) els.chkDutyRealtime.checked = false;
+            if (els.selDutyDay) els.selDutyDay.value = String(rtSlot.dayIdx);
+            if (els.selDutySession) els.selDutySession.value = String(rtSlot.sessIdx);
+            populateDutyPeriods();
+            if (els.selDutyPeriod) els.selDutyPeriod.value = String(rtSlot.nextPeriodIdx);
+            renderDutyTable();
+          });
+        }
         const jumpBtn = els.dutyResultContainer.querySelector('#btnDutyJumpAft1');
         if (jumpBtn) {
           jumpBtn.addEventListener('click', () => {
