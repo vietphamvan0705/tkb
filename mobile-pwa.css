@@ -11761,6 +11761,34 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 999px !important;
     flex-shrink: 0 !important;
   }
+  /* Thẻ buổi thi Đã thi (rt-past) dùng tông xám bạc dịu phân biệt hẳn với buổi sắp thi (v325) */
+  .pmv-slot-card.rt-past,
+  .pmv-slot-card.is-done.rt-past {
+    border-color: #cbd5e1 !important;
+    background: #f8fafc !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  }
+  .pmv-slot-card.rt-past .pmv-slot-top,
+  .pmv-slot-card.is-done.rt-past .pmv-slot-top {
+    background: linear-gradient(90deg, #64748b 0%, #94a3b8 100%) !important;
+  }
+  .pmv-slot-card.rt-past .pmv-badge.past {
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #475569 !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+  }
+  .pmv-slot-card.rt-past .pmv-slot-meta {
+    color: #64748b !important;
+  }
+  .pmv-slot-card.rt-past .pmv-shift-line {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+  }
+  .pmv-slot-card.rt-past .pmv-shift-tag {
+    background: #94a3b8 !important;
+    color: #ffffff !important;
+  }
   /* Hiệu ứng chuyển cảnh hiện mượt kiểu iOS khi chuyển tab / mở nội dung (v293 — bỏ trên #heroLanding để không giật) */
   .workspace.active,
   #freeTeachersSection,

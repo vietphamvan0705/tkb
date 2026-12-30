@@ -418,7 +418,7 @@
           <div class="pmv-slot-top">
             <span class="pmv-slot-idx">#${origIdx + 1}</span>
             <strong class="pmv-slot-title">${escapeHtml(slot.subject || slot.name || ('Buổi ' + (origIdx + 1)))}</strong>
-            <span class="pmv-badge ${isDone ? 'ok' : 'wait'}">${isDone ? 'Đã xếp' : 'Chưa xếp'}</span>
+            <span class="pmv-badge ${rt.key === 'past' ? 'past' : (isDone ? 'ok' : 'wait')}">${rt.key === 'past' ? '✓ Đã thi' : (isDone ? 'Đã xếp' : 'Chưa xếp')}</span>
           </div>
           <div class="pmv-slot-meta">
             ${rtBadge}
