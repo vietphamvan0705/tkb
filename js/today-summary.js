@@ -3016,9 +3016,12 @@
       backdrop.innerHTML = `
         <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
           <div style="padding:10px 13px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:700;line-height:1.25;">📋 Trực ban nhanh</div>
-              <div style="font-size:11.8px;color:#dbeafe;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Đang học ${activeItems.length}/${activeItems.length + emptyNames.length} lớp</div>
+            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+              <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">📋</span>
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:700;line-height:1.25;">Trực ban nhanh</div>
+                <div style="font-size:11.8px;color:#dbeafe;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Đang học ${activeItems.length}/${activeItems.length + emptyNames.length} lớp</div>
+              </div>
             </div>
             <button type="button" id="btnCloseQuickDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
@@ -3104,9 +3107,12 @@
       backdrop.innerHTML = `
         <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
           <div style="padding:10px 13px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:700;line-height:1.25;">🔄 Dạy thay &amp; Biến động</div>
-              <div style="font-size:11.6px;color:#ccfbf1;margin-top:1px;">${escapeHtml(fullWeek.sourceLabel || 'Đồng bộ trực tiếp từ tab Dạy thay')}</div>
+            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+              <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">🔄</span>
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:700;line-height:1.25;">Dạy thay &amp; Biến động</div>
+                <div style="font-size:11.6px;color:#ccfbf1;margin-top:1px;">${escapeHtml(fullWeek.sourceLabel || 'Đồng bộ trực tiếp từ tab Dạy thay')}</div>
+              </div>
             </div>
             <button type="button" id="btnCloseQuickSub" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
@@ -3335,9 +3341,12 @@
     backdrop.innerHTML = `
       <div style="width:100%;max-width:500px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
         <div style="padding:10px 13px;background:linear-gradient(135deg,#3730a3,#4f46e5);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div>
-            <div style="font-size:14.2px;font-weight:700;line-height:1.25;">🛡️ Lịch Trực ban tuần</div>
-            <div style="font-size:11.5px;color:#e0e7ff;margin-top:1px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
+          <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+            <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">🛡️</span>
+            <div style="min-width:0;">
+              <div style="font-size:14.2px;font-weight:700;line-height:1.25;">Lịch Trực ban tuần</div>
+              <div style="font-size:11.5px;color:#e0e7ff;margin-top:1px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
+            </div>
           </div>
           <button type="button" id="btnCloseWkDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
         </div>
@@ -3481,9 +3490,12 @@
       backdrop.innerHTML = `
         <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
           <div style="padding:10px 13px;background:linear-gradient(135deg,#047857,#059669);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="min-width:0;">
-              <div style="font-size:14px;font-weight:700;line-height:1.25;">👨‍🏫 GV trống tiết</div>
-              <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+              <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">👨‍🏫</span>
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:700;line-height:1.25;">GV trống tiết</div>
+                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+              </div>
             </div>
             <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
@@ -4014,8 +4026,8 @@
     let liveHeroCardHtml = '';
     if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
       const line1 = liveDuty.isLive
-        ? `🏫 Đang học ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
-        : `🏫 Trực ban hôm nay`;
+        ? `Đang học ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
+        : `Trực ban hôm nay`;
       const ns = liveDuty.nextSlot;
       const subParts = [];
       if (shiftMiniTxt) subParts.push(shiftMiniTxt);
@@ -4024,6 +4036,7 @@
         <div class="thc-card thc-live-card">
           ${alertsRowHtml}
           <div class="thc-live-head">
+            <span class="thc-live-ico" aria-hidden="true">🏫</span>
             <div class="thc-duty-main">
               <span class="thc-duty-line1">${escapeHtml(line1)}</span>
               ${subParts.length ? `<span class="thc-duty-line3">${escapeHtml(subParts.join(' • '))}</span>` : ''}

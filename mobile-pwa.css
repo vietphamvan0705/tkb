@@ -10430,9 +10430,14 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .thc-live-head {
     display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
+  }
+  .thc-live-ico {
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+    flex-shrink: 0 !important;
   }
   .thc-duty-act-btn.is-now {
     background: #eff6ff !important;
