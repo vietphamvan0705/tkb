@@ -2108,7 +2108,9 @@
     const unusualNote = state.unusualNamesList && state.unusualNamesList.length > 0
       ? ` • ⚠️ ${state.unusualNamesList.length} môn/GV có kí tự bất thường`
       : '';
-    if (!opts || !opts.silent) {
+    const isMobileAutoLoad = typeof window !== 'undefined' && window.innerWidth <= 900
+      && ((typeof performance !== 'undefined' && performance.now() < 8000) || (opts && opts.preserveMainTab));
+    if ((!opts || !opts.silent) && !isMobileAutoLoad) {
       showToast(`Đã nạp: ${state.classesList.length} Lớp học & ${state.teachersList.length} Giáo viên${virtualNote}${unusualNote}`);
     }
   }

@@ -10177,10 +10177,10 @@ body.mp-kb-open #pmvPresetWrap {
     background: #edf3fb !important;
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
   }
-  /* 1) Tab Hôm nay (v279): Đồng bộ nền #edf3fb & tông xanh dương dịu giống các tab khác */
+  /* 1) Tab Hôm nay (v287): Banner đậm trái -> nhạt dần sang phải (90deg) mềm mại, hiện đại */
   .thc-hero-banner,
   .thc-hero-banner.tone-off {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 62%, #3b82f6 100%) !important;
+    background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 38%, #2563eb 72%, #60a5fa 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
@@ -10316,10 +10316,19 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-sec-head.is-todo,
   .thc-sec-head.is-tomorrow,
   .thc-sec-head.is-wkcheck {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 60%, #60a5fa 100%) !important;
     color: #ffffff !important;
     padding: 8px 12px !important;
     border-bottom: none !important;
+  }
+  /* Đồng bộ hiệu ứng đậm trái -> nhạt phải (90deg) cho banner các tab Dự giờ, Họp Tổ, GV trống, Trực ban */
+  #obsSuggestCard .obs-compact-header,
+  #auditCard1 .free-card-title,
+  #freeStickyFilterBar .free-filter-row-top {
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 60%, #60a5fa 100%) !important;
+  }
+  #groupFreeCard > div:first-child {
+    background: linear-gradient(90deg, #0f766e 0%, #0d9488 60%, #2dd4bf 100%) !important;
   }
   .thc-sec-head .thc-sec-title {
     color: #ffffff !important;
