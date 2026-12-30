@@ -1695,7 +1695,7 @@
               mc.entryBlocks.reduce((acc, b) => acc + b.blockH, 0) +
               (mc.entryBlocks.length - 1) * 10;
             const hasSingleChangeBadge = mc.entryBlocks.length === 1 && Boolean(mc.entryBlocks[0] && mc.entryBlocks[0].disp && mc.entryBlocks[0].disp.changeBadge);
-            let drawY = cellY + (cellH - totalContentH) / 2 + (hasSingleChangeBadge ? 4 : 0);
+            let drawY = cellY + (cellH - totalContentH) / 2 + (hasSingleChangeBadge ? 11 : 0);
             const centerX = cellX + dayColW / 2 + 1;
 
             const drawChangeBadgePill = (label, pillTopY, rightOffsetExtra) => {
@@ -1703,29 +1703,30 @@
               if (!txt) return;
               const low = txt.toLowerCase();
               let bg = '#fef3c7';
-              let bd = '#fcd34d';
-              let fg = '#b45309';
+              let bd = '#f59e0b';
+              let fg = '#92400e';
               if (opts.theme === 'bw-print') {
-                bg = '#f1f5f9'; bd = '#64748b'; fg = '#1e293b';
+                bg = '#f1f5f9'; bd = '#475569'; fg = '#0f172a';
               } else if (low.includes('thay')) {
-                bg = '#fee2e2'; bd = '#fca5a5'; fg = '#b91c1c';
+                bg = '#fee2e2'; bd = '#ef4444'; fg = '#b91c1c';
               } else if (low.includes('đổi buổi') || low.includes('doi buoi')) {
-                bg = '#ede9fe'; bd = '#c4b5fd'; fg = '#6d28d9';
+                bg = '#ede9fe'; bd = '#8b5cf6'; fg = '#5b21b6';
               } else if (low.includes('bù') || low.includes('bu')) {
-                bg = '#d1fae5'; bd = '#6ee7b7'; fg = '#047857';
+                bg = '#d1fae5'; bd = '#10b981'; fg = '#065f46';
               }
+              const badgeFs = Math.max(16, Math.min(20, Math.round(fCellPrimary * 0.76)));
               ctx.save();
-              ctx.font = `700 10.5px ${fontStack}`;
+              ctx.font = `700 ${badgeFs}px ${fontStack}`;
               const tw = ctx.measureText(txt).width;
-              const pillW = Math.min(dayColW - 12, Math.ceil(tw) + 10);
-              const pillH = 16;
-              const pillX = cellX + dayColW - pillW - 5 - (rightOffsetExtra || 0);
+              const pillW = Math.min(dayColW - 8, Math.ceil(tw) + 16);
+              const pillH = Math.round(badgeFs * 1.42);
+              const pillX = cellX + dayColW - pillW - 4 - (rightOffsetExtra || 0);
               const pillY = Math.max(cellY + 3, pillTopY);
-              drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 4);
+              drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
               ctx.fillStyle = bg;
               ctx.fill();
               ctx.strokeStyle = bd;
-              ctx.lineWidth = 0.9;
+              ctx.lineWidth = 1.4;
               ctx.stroke();
               ctx.fillStyle = fg;
               ctx.textAlign = 'center';
