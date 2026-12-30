@@ -10170,3 +10170,114 @@ body.mp-kb-open #pmvPresetWrap {
     white-space: nowrap;
   }
 }
+
+/* ==================== SOFT MODERN UI POLISH (v269 — Mềm mại, hiện đại, chuyên nghiệp) ==================== */
+@media (max-width: 900px) {
+  html, body {
+    background: #f1f5fb !important;
+  }
+  /* 1) Tab Hôm nay: Banner & Segmented Control kiểu iOS mềm mại */
+  .thc-hero-banner,
+  .thc-hero-banner.tone-off {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 58%, #3b82f6 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    border-radius: 16px !important;
+    padding: 11px 13px !important;
+    box-shadow: 0 8px 20px rgba(30, 64, 175, 0.22), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  }
+  .thc-hero-bul-btn {
+    border-radius: 999px !important;
+    padding: 6px 13px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+    font-weight: 700 !important;
+  }
+  .thc-scope-bar {
+    background: #e2e8f0 !important;
+    border: none !important;
+    border-radius: 13px !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+  }
+  .thc-scope-btn {
+    border-radius: 10px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #475569 !important;
+    font-weight: 700 !important;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  .thc-scope-btn.active {
+    background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+  }
+  .thc-quick-lookup-btn,
+  .thc-wkcheck-bar {
+    border-radius: 12px !important;
+    border: 1px solid #dbe4f0 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.045) !important;
+  }
+  .thc-card,
+  .thc-ops-card {
+    border-radius: 15px !important;
+    border: 1px solid #d8e2f0 !important;
+    background: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    overflow: hidden !important;
+  }
+  .thc-sec-head.is-school,
+  .thc-sec-head.is-personal {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    padding: 8px 12px !important;
+  }
+  .thc-sec-head.is-tomorrow {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+    padding: 8px 12px !important;
+  }
+  .thc-ops-body {
+    background: #f6f9fd !important;
+    padding: 8px !important;
+    gap: 6px !important;
+  }
+  .thc-ops-row,
+  .thc-dual-tile {
+    border-radius: 11px !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045) !important;
+  }
+  .thc-ops-row {
+    border-left-width: 3px !important;
+  }
+  .thc-dual-tile {
+    border-top-width: 3px !important;
+    padding: 7px 9px !important;
+  }
+  .thc-link-pill {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+  }
+  /* 2) Đồng bộ bo góc mềm & đổ bóng dịu cho các thẻ ở tab Dự giờ, Trực ban, TKB */
+  #freeTeachersSection .obs-section-card,
+  #freeTeachersSection .free-card,
+  #auditDutySection .free-card,
+  #auditCard1 {
+    border-radius: 15px !important;
+    border: 1px solid #d8e2f0 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+  /* 3) Thanh điều hướng đáy hiện đại, dịu mắt */
+  .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06) !important;
+  }
+  .mobile-bottom-nav .mbn-btn.active {
+    border-radius: 12px !important;
+    background: #eff6ff !important;
+    box-shadow: inset 0 0 0 1px #bfdbfe !important;
+  }
+}
