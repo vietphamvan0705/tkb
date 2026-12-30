@@ -3968,8 +3968,8 @@
           <div class="thc-hero-top">
             <div class="thc-hero-ico" aria-hidden="true">${escapeHtml(heroIconTxt)}</div>
             <div class="thc-hero-left">
-              <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
-              <div class="thc-hero-status">${escapeHtml(heroCleanMain)}</div>
+              <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
+              <div class="thc-hero-status">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">Bản tin</button>

@@ -10188,7 +10188,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .thc-hero-date {
     display: block !important;
-    font-size: 18px !important;
+    font-size: 18.5px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
     background: transparent !important;
@@ -10197,13 +10197,13 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 0 !important;
     margin-bottom: 3px !important;
     letter-spacing: -0.2px !important;
-    line-height: 1.22 !important;
+    line-height: 1.2 !important;
     text-shadow: 0 1px 3px rgba(15, 23, 42, 0.22) !important;
   }
   .thc-hero-status {
-    font-size: 14px !important;
+    font-size: 14.2px !important;
     font-weight: 700 !important;
-    color: #dbeafe !important;
+    color: #e0f2fe !important;
     line-height: 1.28 !important;
   }
   .thc-hero-sub {
@@ -10221,27 +10221,35 @@ body.mp-kb-open #pmvPresetWrap {
     font-weight: 700 !important;
   }
   .thc-scope-bar {
-    background: #ffffff !important;
-    border: 1px solid #dbe4f0 !important;
-    border-radius: 13px !important;
-    padding: 3px !important;
-    gap: 4px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    gap: 8px !important;
+    box-shadow: none !important;
   }
   .thc-scope-btn {
-    border-radius: 10px !important;
-    border: none !important;
-    background: transparent !important;
-    color: #475569 !important;
+    min-height: 42px !important;
+    padding: 7px 10px !important;
+    border-radius: 13px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
     font-weight: 700 !important;
-    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.055) !important;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease !important;
+  }
+  .thc-scope-btn:active {
+    transform: scale(0.98) !important;
   }
   .thc-scope-btn.active,
   .thc-scope-btn.is-personal.active,
   .thc-scope-btn.is-school.active {
-    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+    border-color: #1d4ed8 !important;
     color: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24) !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
   }
   .thc-scope-badge.is-personal {
     background: #eff6ff !important;
@@ -10440,35 +10448,41 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-dash-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 7px !important;
+    gap: 8px !important;
     width: 100% !important;
   }
   .thc-dash-tile {
     width: 100% !important;
     min-width: 0 !important;
-    padding: 9px 10px !important;
-    border-radius: 13px !important;
-    border: 1px solid #dbe4f0 !important;
-    background: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045) !important;
+    padding: 11px 11px 10px !important;
+    border-radius: 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 3px solid #2563eb !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 3px !important;
+    gap: 4px !important;
     text-align: left !important;
     font-family: inherit !important;
     cursor: pointer !important;
     box-sizing: border-box !important;
-    transition: transform 0.1s ease, background 0.14s ease !important;
+    transition: transform 0.1s ease, background 0.14s ease, box-shadow 0.14s ease !important;
   }
   .thc-dash-tile:active {
     transform: scale(0.97) !important;
-    background: #f8fafc !important;
+    background: #eff6ff !important;
   }
-  .thc-dash-tile.is-has-new,
+  .thc-dash-tile.is-has-new {
+    background: linear-gradient(180deg, #ffffff 0%, #fff5f6 100%) !important;
+    border-color: #fecdd3 !important;
+    border-top: 3px solid #e11d48 !important;
+  }
   .thc-dash-tile.is-sublog.is-has-new {
-    background: #ffffff !important;
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%) !important;
     border-color: #93c5fd !important;
+    border-top: 3px solid #1d4ed8 !important;
   }
   .thc-dt-top {
     display: flex !important;
@@ -10476,40 +10490,56 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: space-between !important;
     width: 100% !important;
     gap: 6px !important;
-    margin-bottom: 2px !important;
+    margin-bottom: 3px !important;
   }
   .thc-dt-ico {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 8px !important;
-    font-size: 14.5px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    font-size: 17px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
-    background: #eff6ff !important;
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%) !important;
+    border: 1px solid #bfdbfe !important;
   }
   .thc-dt-ico.is-amber,
   .thc-dt-ico.is-blue,
   .thc-dt-ico.is-purple,
   .thc-dt-ico.is-indigo,
   .thc-dt-ico.is-teal,
-  .thc-dt-ico.is-green { background: #eff6ff !important; }
+  .thc-dt-ico.is-green {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%) !important;
+    border: 1px solid #bfdbfe !important;
+  }
+  .thc-dash-tile.is-has-new .thc-dt-ico {
+    background: linear-gradient(135deg, #ffe4e6 0%, #fff1f2 100%) !important;
+    border-color: #fecdd3 !important;
+  }
+  .thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%) !important;
+    border-color: #93c5fd !important;
+  }
   .thc-dash-tile .thc-dual-badge.is-info,
   .thc-dash-tile .thc-dual-badge.is-ok {
     background: #eff6ff !important;
     color: #1d4ed8 !important;
     border: 1px solid #bfdbfe !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
   }
   .thc-dash-tile .thc-dual-badge.is-warn {
-    background: #fff1f2 !important;
-    color: #be123c !important;
-    border: 1px solid #fecdd3 !important;
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border: 1px solid #e11d48 !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
   }
   .thc-dt-title {
-    font-size: 12.6px !important;
+    font-size: 13.5px !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
+    color: #0f2942 !important;
     line-height: 1.25 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -10517,10 +10547,10 @@ body.mp-kb-open #pmvPresetWrap {
     width: 100% !important;
   }
   .thc-dt-sub {
-    font-size: 11px !important;
+    font-size: 11.4px !important;
     font-weight: 500 !important;
-    color: #64748b !important;
-    line-height: 1.25 !important;
+    color: #475569 !important;
+    line-height: 1.28 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
