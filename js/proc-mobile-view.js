@@ -848,7 +848,7 @@
           const fullGt = rawGt ? String(rawGt).trim() : '';
           const shortGt = fullGt ? formatShortTeacherName(fullGt, revShortMap) : '—';
           const tagCls = idx === 0 ? 'g1' : (idx === 1 ? 'g2' : 'g3');
-          return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span></div>`;
+          return `<div class="pmv-gt-row${fullGt ? ' is-tappable' : ''}"${fullGt ? ` data-pmv-open-tea="${escapeHtml(fullGt)}"` : ''} title="${escapeHtml(fullGt)}"><span class="pmv-gt-tag ${tagCls}">GT${idx + 1}</span><span class="pmv-gt-name${fullGt ? '' : ' is-empty'}">${escapeHtml(shortGt)}</span><button type="button" class="pmv-gt-swap-btn" data-pmv-swap-room="${escapeHtml(rk)}" data-pmv-swap-gt="${idx}" data-pmv-swap-cur="${escapeHtml(fullGt)}" title="Gợi ý &amp; đổi giám thị thay thế" aria-label="Đổi giám thị">↻</button></div>`;
         }).join('');
         const roomDisp = getDisplayRoomName(state, rk);
         const shiftLbl = (hasPerShiftAsg && activeDef) ? `Ca ${_activeShiftIdx + 1}: ${activeDef.subject || ''}`.trim() : '';
@@ -877,7 +877,7 @@
     }
 
     const hallHtml = hallArr.length
-      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h) => `<span class="pmv-hall-pill is-tappable" data-pmv-open-tea="${escapeHtml(h)}" title="${escapeHtml(h)}">${escapeHtml(formatShortTeacherName(h, revShortMap))}</span>`).join(' ')}</div>`
+      ? `<div class="pmv-hall-box"><strong>🚶 Hành lang (${hallArr.length}):</strong> ${hallArr.map((h, hIdx) => `<span class="pmv-hall-pill is-tappable" data-pmv-open-tea="${escapeHtml(h)}" title="${escapeHtml(h)}"><span>${escapeHtml(formatShortTeacherName(h, revShortMap))}</span><button type="button" class="pmv-hall-swap-btn" data-pmv-swap-hall="${hIdx}" data-pmv-swap-cur="${escapeHtml(h)}" title="Đổi giám sát hành lang" aria-label="Đổi giám sát">↻</button></span>`).join(' ')}</div>`
       : '';
 
     _curRenderState = state;
@@ -961,8 +961,11 @@
     }
 
     const shareBtnHtml = roomKeys.length
-      ? `<button type="button" id="btnPmvShareShiftImg" class="pmv-share-btn">📤 Gửi ảnh phân phòng (Zalo)</button>`
-      : '';
+      ? `<div class="pmv-slot-act-row">
+          <button type="button" id="btnPmvSuggestSub" class="pmv-suggest-btn">🔄 Gợi ý giám thị thay</button>
+          <button type="button" id="btnPmvShareShiftImg" class="pmv-share-btn">📤 Ảnh Zalo</button>
+        </div>`
+      : `<button type="button" id="btnPmvSuggestSub" class="pmv-suggest-btn" style="width:100%;">🔄 Gợi ý giám thị rảnh buổi này</button>`;
 
     if (_teacherQuery.trim()) {
       contentWrap.innerHTML = buildTeacherSearchResults(state, slots, _teacherQuery);
@@ -979,6 +982,66 @@
         ${hallHtml}
       `;
     }
+
+    const suggestBtn = contentWrap.querySelector('#btnPmvSuggestSub');
+    if (suggestBtn) {
+      suggestBtn.addEventListener('click', () => {
+        openProctorSuggestModal({
+          state,
+          slots,
+          slot,
+          asg,
+          hasPerShiftAsg,
+          shiftIdx: _activeShiftIdx,
+          activeDef,
+          targetRoomKey: '',
+          targetGtIdx: -1,
+          targetHallIdx: -1,
+          currentTeacher: '',
+          body
+        });
+      });
+    }
+    contentWrap.querySelectorAll('[data-pmv-swap-room]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openProctorSuggestModal({
+          state,
+          slots,
+          slot,
+          asg,
+          hasPerShiftAsg,
+          shiftIdx: _activeShiftIdx,
+          activeDef,
+          targetRoomKey: btn.getAttribute('data-pmv-swap-room') || '',
+          targetGtIdx: Number(btn.getAttribute('data-pmv-swap-gt')),
+          targetHallIdx: -1,
+          currentTeacher: btn.getAttribute('data-pmv-swap-cur') || '',
+          body
+        });
+      });
+    });
+    contentWrap.querySelectorAll('[data-pmv-swap-hall]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openProctorSuggestModal({
+          state,
+          slots,
+          slot,
+          asg,
+          hasPerShiftAsg,
+          shiftIdx: _activeShiftIdx,
+          activeDef,
+          targetRoomKey: '',
+          targetGtIdx: -1,
+          targetHallIdx: Number(btn.getAttribute('data-pmv-swap-hall')),
+          currentTeacher: btn.getAttribute('data-pmv-swap-cur') || '',
+          body
+        });
+      });
+    });
 
     const shareBtn = contentWrap.querySelector('#btnPmvShareShiftImg');
     if (shareBtn) {
@@ -1019,6 +1082,7 @@
     });
     contentWrap.querySelectorAll('[data-pmv-open-tea]').forEach((el) => {
       el.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.pmv-gt-swap-btn, .pmv-hall-swap-btn')) return;
         if (global.innerWidth > 900) return;
         const tea = (el.dataset.pmvOpenTea || '').trim();
         if (!tea) return;
@@ -1055,6 +1119,404 @@
         render();
       });
     });
+  }
+
+  function saveProctoringStateAfterSwap(state) {
+    try {
+      if (_activePresetKey && _activePresetKey !== '__active__') {
+        const pKey = _activeMode === 'independent' ? PRESETS_INDEP : PRESETS_TKB;
+        const presets = loadModePresets(_activeMode);
+        if (presets[_activePresetKey]) {
+          if (presets[_activePresetKey].state && typeof presets[_activePresetKey].state === 'object') {
+            presets[_activePresetKey].state = state;
+          } else {
+            presets[_activePresetKey] = state;
+          }
+          localStorage.setItem(pKey, JSON.stringify(presets));
+        }
+      } else {
+        const sKey = _activeMode === 'independent' ? KEY_INDEP : KEY_TKB;
+        localStorage.setItem(sKey, JSON.stringify(state));
+      }
+      if (global.ProctoringManager && typeof global.ProctoringManager.refresh === 'function') {
+        global.ProctoringManager.refresh();
+      }
+      if (global.TodaySummary && typeof global.TodaySummary.refreshHomeCard === 'function') {
+        global.TodaySummary.refreshHomeCard();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function collectProctorCandidates(opts) {
+    const { state, slots, slot, asg, hasPerShiftAsg, shiftIdx, activeDef } = opts;
+    const revShortMap = buildFullToShortTeacherMap();
+    const phoneMap = buildTeacherPhoneMap();
+
+    // 1) Tập tất cả GV có trong hệ thống (Tổ CM + TKB + Phân phòng)
+    const candMap = new Map(); // normKey -> { name, shortName, dept, subjects: Set, phone }
+    const upsertCand = (rawName, dept, subjs) => {
+      const clean = String(rawName || '').trim();
+      if (!clean) return;
+      const k = stripVi(clean).replace(/\s+/g, ' ').trim();
+      if (!k) return;
+      let rec = candMap.get(k);
+      if (!rec) {
+        const shortName = formatShortTeacherName(clean, revShortMap);
+        const ph = phoneMap.get(k) || phoneMap.get(stripVi(shortName).trim()) || '';
+        rec = { key: k, name: clean, shortName, dept: dept || '', subjects: new Set(), phone: ph };
+        candMap.set(k, rec);
+      } else {
+        if (clean.length > rec.name.length) rec.name = clean;
+        if (!rec.dept && dept) rec.dept = dept;
+      }
+      (subjs || []).forEach((s) => {
+        const st = String(s || '').trim();
+        if (st) rec.subjects.add(st);
+      });
+    };
+
+    try {
+      if (global.ToChuyenMon && typeof global.ToChuyenMon.getAllStaff === 'function') {
+        global.ToChuyenMon.getAllStaff().forEach((st) => {
+          if (!st || !st.fullName) return;
+          const deptObj = typeof global.ToChuyenMon.getDepartmentById === 'function'
+            ? global.ToChuyenMon.getDepartmentById(st.deptId)
+            : null;
+          const subjs = Array.isArray(st.subjects) ? st.subjects : (st.subject ? [st.subject] : []);
+          upsertCand(st.fullName, deptObj ? (deptObj.shortName || deptObj.name || '') : '', subjs);
+        });
+      }
+    } catch (_) {}
+
+    try {
+      const bridge = global.__TKB_APP_BRIDGE__;
+      const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+      const resolver = bridge && typeof bridge.getResolver === 'function' ? bridge.getResolver() : null;
+      if (appSt && Array.isArray(appSt.teachersList)) {
+        appSt.teachersList.forEach((code) => {
+          const full = resolver && typeof resolver.getTeacherDisplay === 'function'
+            ? resolver.getTeacherDisplay(code)
+            : code;
+          let subjs = [];
+          if (typeof global.getTeacherSubjectsSet === 'function') {
+            try { subjs = Array.from(global.getTeacherSubjectsSet(code) || []); } catch (_) {}
+          }
+          upsertCand(full || code, '', subjs);
+        });
+      }
+    } catch (_) {}
+
+    // 2) Đếm tổng số buổi coi thi trong đợt & tập GV đang bận trong đúng buổi/ca hiện tại
+    const dutyCount = new Map();
+    const busyInSlot = new Set();
+    const reserveInSlot = new Set();
+    const assignments = (state && state.assignments) || {};
+
+    const normT = (t) => stripVi(t).replace(/\s+/g, ' ').trim();
+    const addNameToSet = (setObj, raw) => {
+      const k = normT(raw);
+      if (k) setObj.add(k);
+      const sh = normT(formatShortTeacherName(raw, revShortMap));
+      if (sh) setObj.add(sh);
+    };
+
+    (slots || []).forEach((sl) => {
+      const a = assignments[sl.id];
+      if (!a) return;
+      const seenInThisSlot = new Set();
+      const collectRooms = (rObj) => {
+        Object.keys(rObj || {}).forEach((rk) => {
+          const arr = Array.isArray(rObj[rk]) ? rObj[rk] : (rObj[rk] ? [rObj[rk]] : []);
+          arr.forEach((t) => {
+            const k = normT(t);
+            if (!k) return;
+            upsertCand(t, '', []);
+            seenInThisSlot.add(k);
+          });
+        });
+      };
+      if (Array.isArray(a.subExams) && a.subExams.length) {
+        a.subExams.forEach((se) => {
+          if (!se) return;
+          collectRooms(se.rooms);
+          (se.hall || []).forEach((h) => {
+            const k = normT(h);
+            if (k) { upsertCand(h, '', []); seenInThisSlot.add(k); }
+          });
+        });
+      } else {
+        collectRooms(a.rooms);
+        (a.hall || []).forEach((h) => {
+          const k = normT(h);
+          if (k) { upsertCand(h, '', []); seenInThisSlot.add(k); }
+        });
+      }
+      seenInThisSlot.forEach((k) => {
+        dutyCount.set(k, (dutyCount.get(k) || 0) + 1);
+      });
+    });
+
+    if (asg) {
+      const curSrc = (hasPerShiftAsg && Array.isArray(asg.subExams) && asg.subExams[shiftIdx]) ? asg.subExams[shiftIdx] : asg;
+      Object.values((curSrc && curSrc.rooms) || {}).forEach((arr) => {
+        (Array.isArray(arr) ? arr : [arr]).forEach((t) => addNameToSet(busyInSlot, t));
+      });
+      ((curSrc && curSrc.hall) || []).forEach((h) => addNameToSet(busyInSlot, h));
+      ((curSrc && (curSrc.reserves || curSrc.standby)) || (asg.reserves || asg.standby) || []).forEach((r) => addNameToSet(reserveInSlot, r));
+    }
+
+    // 3) Kiểm tra bận TKB buổi đó (nếu xác định được Thứ & Sáng/Chiều)
+    const busyTkb = new Set();
+    const slotDateObj = parseDateYmd(slot && slot.date);
+    const slotSessNorm = stripVi(slot && slot.session);
+    const isAfternoon = slotSessNorm.includes('chieu');
+    if (slotDateObj && slotDateObj.getDay() >= 1 && slotDateObj.getDay() <= 6) {
+      try {
+        const bridge = global.__TKB_APP_BRIDGE__;
+        const appSt = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+        const resolver = bridge && typeof bridge.getResolver === 'function' ? bridge.getResolver() : null;
+        const dow = slotDateObj.getDay(); // 1=T2..6=T7
+        const dayColIdx = dow - 1;
+        if (typeof global.getSubstituteAdjustedTeacherCells === 'function' && appSt && appSt.gridSpec) {
+          const adj = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: false });
+          const tCells = (adj && adj.teacherCells) || {};
+          const mCount = (appSt.gridSpec && appSt.gridSpec.morningPeriods) || 5;
+          Object.keys(tCells).forEach((tCode) => {
+            const cells = tCells[tCode] || {};
+            let hasSlot = false;
+            Object.keys(cells).forEach((ck) => {
+              const parts = ck.split('_');
+              if (parts.length < 2) return;
+              const cDay = Number(parts[0]);
+              const cPer = Number(parts[1]);
+              if (cDay !== dayColIdx) return;
+              const cellIsAft = cPer >= mCount;
+              if (cellIsAft === isAfternoon && cells[ck] && cells[ck].length) {
+                hasSlot = true;
+              }
+            });
+            if (hasSlot) {
+              addNameToSet(busyTkb, tCode);
+              if (resolver && typeof resolver.getTeacherDisplay === 'function') {
+                addNameToSet(busyTkb, resolver.getTeacherDisplay(tCode));
+              }
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    // 4) Kiểm tra đơn Báo nghỉ GV cùng ngày/buổi
+    const onLeaveSet = new Set();
+    if (slotDateObj && global.LeavePlanner && typeof global.LeavePlanner.getEntriesForDate === 'function') {
+      try {
+        const iso = `${slotDateObj.getFullYear()}-${String(slotDateObj.getMonth() + 1).padStart(2, '0')}-${String(slotDateObj.getDate()).padStart(2, '0')}`;
+        const entries = global.LeavePlanner.getEntriesForDate(iso) || [];
+        entries.forEach((lv) => {
+          const lvSess = stripVi(lv && (lv.session || lv.scopeLabel || ''));
+          const matchesSess = !lvSess || lvSess.includes('ca ngay') || (isAfternoon ? lvSess.includes('chieu') : lvSess.includes('sang'));
+          if (matchesSess) {
+            addNameToSet(onLeaveSet, lv.teacherName);
+            addNameToSet(onLeaveSet, lv.teacherDisplay);
+          }
+        });
+      } catch (_) {}
+    }
+
+    // 5) Nhận diện môn đang thi để tránh phân trùng môn
+    const examSubjNorm = stripVi((activeDef && activeDef.subject) || (slot && slot.subject) || '');
+    const examTokens = examSubjNorm
+      .split(/[\s,;/\-–+()]+/)
+      .map((x) => x.trim())
+      .filter((x) => x.length >= 2 && !['thi', 'mon', 'lop', 'khoi', 'dot', 'lan', 'cum', 'hk1', 'hk2', 'kt', 'ks'].includes(x));
+
+    const results = [];
+    candMap.forEach((rec) => {
+      const kFull = rec.key;
+      const kShort = normT(rec.shortName);
+      if (busyInSlot.has(kFull) || busyInSlot.has(kShort)) return;
+      if (onLeaveSet.has(kFull) || onLeaveSet.has(kShort)) return;
+      if (busyTkb.has(kFull) || busyTkb.has(kShort)) return;
+
+      const isReserve = reserveInSlot.has(kFull) || reserveInSlot.has(kShort);
+      const count = dutyCount.get(kFull) || dutyCount.get(kShort) || 0;
+      const subjList = Array.from(rec.subjects);
+      const isSameSubject = examTokens.length > 0 && subjList.some((s) => {
+        const sn = stripVi(s);
+        return examTokens.some((tok) => sn === tok || (tok.length >= 3 && sn.includes(tok)) || (sn.length >= 3 && tok.includes(sn)));
+      });
+
+      results.push({
+        name: rec.name,
+        shortName: rec.shortName,
+        dept: rec.dept,
+        subjectsText: subjList.slice(0, 3).join(', '),
+        phone: rec.phone,
+        isReserve,
+        isSameSubject,
+        dutyCount: count
+      });
+    });
+
+    results.sort((a, b) => {
+      if (a.isReserve !== b.isReserve) return a.isReserve ? -1 : 1;
+      if (a.isSameSubject !== b.isSameSubject) return a.isSameSubject ? 1 : -1;
+      if (a.dutyCount !== b.dutyCount) return a.dutyCount - b.dutyCount;
+      return a.shortName.localeCompare(b.shortName, 'vi');
+    });
+    return results;
+  }
+
+  function openProctorSuggestModal(opts) {
+    const { state, slots, slot, asg, hasPerShiftAsg, shiftIdx, activeDef, targetRoomKey, targetGtIdx, targetHallIdx, currentTeacher, body } = opts;
+    const old = document.getElementById('pmvSuggestBackdrop');
+    if (old) old.remove();
+
+    const isSwapMode = Boolean((targetRoomKey && targetGtIdx >= 0) || targetHallIdx >= 0);
+    const roomDisp = targetRoomKey ? getDisplayRoomName(state, targetRoomKey) : '';
+    const roleDesc = targetRoomKey
+      ? `${roomDisp} • GT${targetGtIdx + 1}${currentTeacher ? ` (${currentTeacher})` : ''}`
+      : (targetHallIdx >= 0 ? `Hành lang${currentTeacher ? ` (${currentTeacher})` : ''}` : formatSlotTitle(slot));
+    const examTitle = (activeDef && activeDef.subject) || (slot && slot.subject) || (slot && slot.name) || 'Buổi thi';
+    const timeStr = formatSlotTime(slot);
+
+    const allCands = collectProctorCandidates(opts);
+    let hideSameSubj = true;
+    let q = '';
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'pmvSuggestBackdrop';
+    backdrop.className = 'pmv-sub-backdrop';
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+    const renderList = () => {
+      const qn = stripVi(q).trim();
+      const filtered = allCands.filter((c) => {
+        if (hideSameSubj && c.isSameSubject && !c.isReserve) return false;
+        if (!qn) return true;
+        return stripVi(c.name).includes(qn) || stripVi(c.shortName).includes(qn) || stripVi(c.subjectsText).includes(qn) || stripVi(c.dept).includes(qn);
+      });
+      const listHost = backdrop.querySelector('#pmvSugList');
+      const cntEl = backdrop.querySelector('#pmvSugCount');
+      if (cntEl) cntEl.textContent = `${filtered.length} GV rảnh`;
+      if (!listHost) return;
+      if (!filtered.length) {
+        listHost.innerHTML = `<div class="pmv-empty">Không tìm thấy GV rảnh phù hợp${hideSameSubj ? ' (thử tắt lọc "Tránh trùng môn")' : ''}.</div>`;
+        return;
+      }
+      listHost.innerHTML = filtered.map((c, idx) => {
+        const metaParts = [];
+        if (c.subjectsText) metaParts.push(c.subjectsText);
+        if (c.dept && !stripVi(c.subjectsText).includes(stripVi(c.dept))) metaParts.push(c.dept);
+        const badges = [];
+        if (c.isReserve) badges.push('<span class="pmv-sug-tag is-res">Dự phòng</span>');
+        if (c.isSameSubject) badges.push('<span class="pmv-sug-tag is-warn">Trùng môn</span>');
+        badges.push(`<span class="pmv-sug-tag is-cnt">${c.dutyCount} buổi</span>`);
+
+        const inviteMsg = [
+          `Kính gửi Thầy/Cô ${c.name},`,
+          `Nhà trường kính nhờ Thầy/Cô coi thi thay${roomDisp ? ` tại ${roomDisp} (GT${targetGtIdx + 1})` : (targetHallIdx >= 0 ? ' (Giám sát hành lang)' : '')}:`,
+          `• Buổi thi: ${examTitle}`,
+          slot.date ? `• Ngày: ${slot.date}${slot.session ? ` (${slot.session})` : ''}` : '',
+          timeStr ? `• Giờ: ${timeStr}` : '',
+          'Rất mong Thầy/Cô hỗ trợ. Trân trọng cảm ơn!'
+        ].filter(Boolean).join('\n');
+
+        return `
+          <div class="pmv-sug-row">
+            <div class="pmv-sug-info">
+              <div class="pmv-sug-name">${escapeHtml(c.name)}</div>
+              <div class="pmv-sug-meta">${escapeHtml(metaParts.join(' • ') || 'Giáo viên')}</div>
+              <div class="pmv-sug-tags">${badges.join('')}</div>
+            </div>
+            <div class="pmv-sug-acts">
+              ${c.phone ? `<a class="pmv-sug-btn is-call" href="tel:${escapeHtml(c.phone)}" title="Gọi ${escapeHtml(c.phone)}">📞</a>` : ''}
+              <button type="button" class="pmv-sug-btn is-msg" data-sug-msg="${escapeHtml(inviteMsg)}" title="Nhắn Zalo mời coi thay">📤</button>
+              ${isSwapMode ? `<button type="button" class="pmv-sug-btn is-pick" data-sug-pick="${idx}">✓ Đổi</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listHost.querySelectorAll('[data-sug-msg]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const msg = b.getAttribute('data-sug-msg') || '';
+          if (msg && global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+            global.TkbReminderShare.shareReminderText('Mời coi thi thay', msg);
+          }
+        });
+      });
+
+      listHost.querySelectorAll('[data-sug-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const pick = filtered[Number(b.getAttribute('data-sug-pick'))];
+          if (!pick || !asg) return;
+          const targetObj = (hasPerShiftAsg && Array.isArray(asg.subExams) && asg.subExams[shiftIdx]) ? asg.subExams[shiftIdx] : asg;
+          if (targetRoomKey && targetGtIdx >= 0) {
+            if (!targetObj.rooms) targetObj.rooms = {};
+            const arr = Array.isArray(targetObj.rooms[targetRoomKey]) ? targetObj.rooms[targetRoomKey].slice() : [];
+            while (arr.length <= targetGtIdx) arr.push('');
+            arr[targetGtIdx] = pick.name;
+            targetObj.rooms[targetRoomKey] = arr;
+          } else if (targetHallIdx >= 0) {
+            if (!Array.isArray(targetObj.hall)) targetObj.hall = [];
+            targetObj.hall[targetHallIdx] = pick.name;
+          }
+          saveProctoringStateAfterSwap(state);
+          closeModal();
+          renderRoomAssignments(state, slots, body);
+          if (global.showAppToast) {
+            global.showAppToast(`✓ Đã đổi sang ${pick.name} (${roomDisp || 'Hành lang'})!`);
+          }
+        });
+      });
+    };
+
+    backdrop.innerHTML = `
+      <div class="pmv-sub-card" role="dialog" aria-modal="true" aria-label="Gợi ý giám thị thay thế">
+        <div class="pmv-sub-head">
+          <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
+            <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">🔄</span>
+            <div style="min-width:0;">
+              <div class="pmv-sub-title">${isSwapMode ? 'Đổi giám thị thay thế' : 'Gợi ý giám thị rảnh'}</div>
+              <div class="pmv-sub-sub">${escapeHtml(roleDesc)}</div>
+            </div>
+          </div>
+          <button type="button" class="pmv-sub-close" id="btnClosePmvSug" aria-label="Đóng">✕</button>
+        </div>
+        <div class="pmv-sub-tools">
+          <input type="text" id="inpPmvSugSearch" class="pmv-search-inp" placeholder="🔍 Tìm tên GV, môn, tổ..." autocomplete="off" />
+          <div class="pmv-sub-bar">
+            <label class="pmv-sub-chk">
+              <input type="checkbox" id="chkPmvHideSameSubj" checked />
+              <span>Tránh trùng môn thi</span>
+            </label>
+            <span class="pmv-sub-cnt" id="pmvSugCount">0 GV rảnh</span>
+          </div>
+        </div>
+        <div class="pmv-sub-body" id="pmvSugList"></div>
+      </div>
+    `;
+
+    backdrop.querySelector('#btnClosePmvSug')?.addEventListener('click', closeModal);
+    backdrop.querySelector('#chkPmvHideSameSubj')?.addEventListener('change', (e) => {
+      hideSameSubj = Boolean(e.target && e.target.checked);
+      renderList();
+    });
+    const inp = backdrop.querySelector('#inpPmvSugSearch');
+    if (inp) {
+      inp.addEventListener('input', () => {
+        q = inp.value || '';
+        renderList();
+      });
+    }
+    renderList();
   }
 
   function render() {
