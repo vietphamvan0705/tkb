@@ -11026,30 +11026,40 @@ body.mp-kb-open #pmvPresetWrap {
     transform: translateY(1px) scale(0.98) !important;
     filter: brightness(0.96) !important;
   }
-  .thc-dash-tile.is-leave {
+  .thc-dash-tile.is-leave,
+  .thc-dash-tile.is-leave.is-has-new {
     background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%) !important;
   }
-  .thc-dash-tile.is-sublog {
+  .thc-dash-tile.is-sublog,
+  .thc-dash-tile.is-sublog.is-has-new {
     background: linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%) !important;
   }
-  .thc-dash-tile.is-sub-today {
+  .thc-dash-tile.is-sub-today,
+  .thc-dash-tile.is-sub-today.is-has-new {
     background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%) !important;
   }
-  .thc-dash-tile.is-free-tea {
+  .thc-dash-tile.is-free-tea,
+  .thc-dash-tile.is-free-tea.is-has-new {
     background: linear-gradient(135deg, #16a34a 0%, #4ade80 100%) !important;
   }
-  .thc-dash-tile.is-exam-tile {
+  .thc-dash-tile.is-exam-tile,
+  .thc-dash-tile.is-exam-tile.is-has-new {
     background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%) !important;
   }
-  .thc-dash-tile.is-wkduty-tile {
+  .thc-dash-tile.is-wkduty-tile,
+  .thc-dash-tile.is-wkduty-tile.is-has-new {
     background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%) !important;
   }
   .thc-dash-tile .thc-dt-ico,
+  .thc-dash-tile.is-has-new .thc-dt-ico,
   .thc-dash-tile.is-leave .thc-dt-ico,
+  .thc-dash-tile.is-leave.is-has-new .thc-dt-ico,
   .thc-dash-tile.is-sublog .thc-dt-ico,
+  .thc-dash-tile.is-sublog.is-has-new .thc-dt-ico,
   .thc-dash-tile.is-sub-today .thc-dt-ico,
   .thc-dash-tile.is-free-tea .thc-dt-ico,
   .thc-dash-tile.is-exam-tile .thc-dt-ico,
+  .thc-dash-tile.is-exam-tile.is-has-new .thc-dt-ico,
   .thc-dash-tile.is-wkduty-tile .thc-dt-ico {
     width: 31px !important;
     height: 31px !important;
