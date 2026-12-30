@@ -1695,7 +1695,11 @@
               mc.entryBlocks.reduce((acc, b) => acc + b.blockH, 0) +
               (mc.entryBlocks.length - 1) * 10;
             const hasSingleChangeBadge = mc.entryBlocks.length === 1 && Boolean(mc.entryBlocks[0] && mc.entryBlocks[0].disp && mc.entryBlocks[0].disp.changeBadge);
-            let drawY = cellY + (cellH - totalContentH) / 2 + (hasSingleChangeBadge ? 11 : 0);
+            const changeBadgeFs = Math.max(11, Math.min(13.5, Math.round(fCellPrimary * 0.52)));
+            const changeBadgePillH = Math.round(changeBadgeFs * 1.42);
+            const contentTopY = hasSingleChangeBadge ? (cellY + changeBadgePillH + 4) : cellY;
+            const contentAvailH = Math.max(totalContentH, (cellY + cellH) - contentTopY);
+            let drawY = contentTopY + Math.max(0, (contentAvailH - totalContentH) / 2);
             const centerX = cellX + dayColW / 2 + 1;
 
             const drawChangeBadgePill = (label, pillTopY, rightOffsetExtra) => {
@@ -1714,19 +1718,19 @@
               } else if (low.includes('bù') || low.includes('bu')) {
                 bg = '#d1fae5'; bd = '#10b981'; fg = '#065f46';
               }
-              const badgeFs = Math.max(16, Math.min(20, Math.round(fCellPrimary * 0.76)));
+              const badgeFs = changeBadgeFs;
               ctx.save();
               ctx.font = `700 ${badgeFs}px ${fontStack}`;
               const tw = ctx.measureText(txt).width;
-              const pillW = Math.min(dayColW - 8, Math.ceil(tw) + 16);
-              const pillH = Math.round(badgeFs * 1.42);
+              const pillW = Math.min(dayColW - 8, Math.ceil(tw) + 12);
+              const pillH = changeBadgePillH;
               const pillX = cellX + dayColW - pillW - 4 - (rightOffsetExtra || 0);
               const pillY = Math.max(cellY + 3, pillTopY);
-              drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
+              drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 5);
               ctx.fillStyle = bg;
               ctx.fill();
               ctx.strokeStyle = bd;
-              ctx.lineWidth = 1.4;
+              ctx.lineWidth = 1.2;
               ctx.stroke();
               ctx.fillStyle = fg;
               ctx.textAlign = 'center';
