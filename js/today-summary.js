@@ -4131,7 +4131,7 @@
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${kpi3StripHtml}${dash6GridHtml}${schoolSearchHtml}${tomorrowPrepHtml}`;
+      : `${schoolSearchHtml}${kpi3StripHtml}${dash6GridHtml}${tomorrowPrepHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 

@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Quicksand:wght@700&display=swap" /></noscript>
   <link rel="stylesheet" href="styles.css?v=882" />
-  <link rel="stylesheet" href="mobile-pwa.css?v=882" />
+  <link rel="stylesheet" href="mobile-pwa.css?v=911" />
 </head>
 <body>
   <!-- Hidden File Inputs -->
@@ -3180,7 +3180,7 @@
         if (!_procPromise) {
           _procPromise = new Promise(function (resolve) {
             var s = document.createElement('script');
-            s.src = 'js/proctoring.js?v=875';
+            s.src = 'js/proctoring.js?v=911';
             s.async = false;
             s.onload = function () { resolve(window.ProctoringManager || null); };
             s.onerror = function () { _procPromise = null; resolve(null); };
@@ -3198,10 +3198,10 @@
   <script src="js/cloud-sync.js?v=882" defer></script>
   <script src="js/monthly-report.js?v=882" defer></script>
   <script src="js/sub-log-portal.js?v=882" defer></script>
-  <script src="js/today-summary.js?v=882" defer></script>
+  <script src="js/today-summary.js?v=911" defer></script>
   <script src="js/two-way-sync.js?v=882" defer></script>
   <script src="js/proc-mobile-view.js?v=882" defer></script>
-  <script src="js/mobile-pwa.js?v=882" defer></script>
+  <script src="js/mobile-pwa.js?v=911" defer></script>
   <script src="js/app.js?v=882" defer></script>
   <script>
     (function () {
