@@ -11799,12 +11799,13 @@ body.mp-kb-open #pmvPresetWrap {
     background: #f43f5e !important;
     color: #ffffff !important;
   }
-  /* Khối Báo giảng đồng bộ từ Tiến độ trong thẻ Cá nhân (v332) */
+  /* Khối Báo giảng đồng bộ từ Tiến độ trong thẻ Cá nhân (v334 — bố cục 2 cột gọn đẹp) */
   .thc-bg-box {
-    margin: 0 10px 9px !important;
-    border-radius: 10px !important;
+    margin: 0 10px 10px !important;
+    border-radius: 12px !important;
     border: 1px solid #bfdbfe !important;
-    background: #f8fbff !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06) !important;
     overflow: hidden !important;
   }
   .thc-bg-head {
@@ -11812,10 +11813,11 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
-    padding: 5px 9px !important;
+    padding: 6px 10px !important;
     background: linear-gradient(90deg, #eff6ff 0%, #f0f9ff 100%) !important;
     border-bottom: 1px solid #dbeafe !important;
-    font-size: 11.5px !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-size: 11.8px !important;
     font-weight: 700 !important;
     color: #1e40af !important;
   }
@@ -11824,7 +11826,7 @@ body.mp-kb-open #pmvPresetWrap {
     background: #ffffff !important;
     color: #1d4ed8 !important;
     border-radius: 999px !important;
-    padding: 2px 8px !important;
+    padding: 2px 9px !important;
     font-size: 10.8px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -11833,28 +11835,62 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-bg-list {
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
-    padding: 6px 9px !important;
+    gap: 7px !important;
+    padding: 8px 10px !important;
   }
   .thc-bg-row {
-    display: flex !important;
-    align-items: baseline !important;
-    flex-wrap: wrap !important;
-    gap: 4px 6px !important;
-    font-size: 11.6px !important;
-    line-height: 1.38 !important;
-    color: #334155 !important;
-    padding-bottom: 4px !important;
+    display: grid !important;
+    grid-template-columns: 62px 1fr !important;
+    align-items: start !important;
+    gap: 8px !important;
+    padding-bottom: 7px !important;
     border-bottom: 1px dashed #e2e8f0 !important;
   }
   .thc-bg-row:last-child {
     border-bottom: none !important;
     padding-bottom: 0 !important;
   }
+  .thc-bg-left {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 3px !important;
+  }
   .thc-bg-slot {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 2px 4px !important;
+    border-radius: 7px !important;
+    font-size: 10.2px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  .thc-bg-slot.is-morn {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+  .thc-bg-slot.is-aft {
+    background: #ffedd5 !important;
+    color: #c2410c !important;
+    border: 1px solid #fed7aa !important;
+  }
+  .thc-bg-cls {
+    font-size: 11.2px !important;
     font-weight: 700 !important;
     color: #0f172a !important;
-    white-space: nowrap !important;
+  }
+  .thc-bg-right {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  .thc-bg-meta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-wrap: wrap !important;
   }
   .thc-bg-kind {
     padding: 1px 6px !important;
@@ -11866,9 +11902,16 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-bg-kind.is-ck { background: #dcfce7 !important; color: #166534 !important; }
   .thc-bg-kind.is-cdht { background: #fef3c7 !important; color: #92400e !important; }
   .thc-bg-kind.is-ontn { background: #f3e8ff !important; color: #6b21a8 !important; }
+  .thc-bg-ppct {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #2563eb !important;
+  }
   .thc-bg-lesson {
-    flex: 1 1 160px !important;
-    color: #334155 !important;
+    font-size: 11.8px !important;
+    line-height: 1.38 !important;
+    color: #1e293b !important;
+    font-weight: 500 !important;
   }
   /* Hiệu ứng chuyển cảnh hiện mượt kiểu iOS khi chuyển tab / mở nội dung (v293 — bỏ trên #heroLanding để không giật) */
   .workspace.active,

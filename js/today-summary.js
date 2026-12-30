@@ -2181,15 +2181,24 @@
 
     const itemsHtml = dayRows.map((r) => {
       const kindCls = r.k === 'cdht' ? 'is-cdht' : (r.k === 'ontn' ? 'is-ontn' : 'is-ck');
-      const kindTxt = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'CK');
-      const slotTxt = `${r.s === 'C' ? 'C' : 'S'}${r.p}`;
+      const kindTxt = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
+      const isAft = r.s === 'C';
+      const slotTxt = `${isAft ? 'Chiều' : 'Sáng'} T${r.p}`;
       const ppctTxt = r.n ? `Tiết ${r.n}` : '';
       const lessonTxt = r.l || '(Chưa có tên bài)';
       return `
         <div class="thc-bg-row">
-          <span class="thc-bg-slot">${escapeHtml(slotTxt)} • ${escapeHtml(r.c)}</span>
-          <span class="thc-bg-kind ${kindCls}">${kindTxt}</span>
-          <span class="thc-bg-lesson">${ppctTxt ? `<strong>${escapeHtml(ppctTxt)}:</strong> ` : ''}${escapeHtml(lessonTxt)}</span>
+          <div class="thc-bg-left">
+            <span class="thc-bg-slot ${isAft ? 'is-aft' : 'is-morn'}">${escapeHtml(slotTxt)}</span>
+            <span class="thc-bg-cls">${escapeHtml(r.c)}</span>
+          </div>
+          <div class="thc-bg-right">
+            <div class="thc-bg-meta">
+              <span class="thc-bg-kind ${kindCls}">${kindTxt}</span>
+              ${ppctTxt ? `<span class="thc-bg-ppct">${escapeHtml(ppctTxt)}</span>` : ''}
+            </div>
+            <div class="thc-bg-lesson">${escapeHtml(lessonTxt)}</div>
+          </div>
         </div>
       `;
     }).join('');
@@ -2199,7 +2208,7 @@
       html: `
         <div class="thc-bg-box">
           <div class="thc-bg-head">
-            <span>📋 Báo giảng ${escapeHtml(dayLabel || '')} (Tuần ${wkRec.weekNum})</span>
+            <span>📋 Báo giảng ${escapeHtml(dayLabel || '')} • Tuần ${wkRec.weekNum}</span>
             <button type="button" class="thc-bg-more-btn" data-open-bg="${escapeHtml(code)}" data-bg-name="${escapeHtml(dispName)}">Cả tuần ›</button>
           </div>
           <div class="thc-bg-list">${itemsHtml}</div>
@@ -2228,7 +2237,7 @@
     backdrop.className = 'thc-personal-modal';
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10180;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
 
-    const DAY_SHORT = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    const DAY_SHORT = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const renderBody = () => {
       const wkRec = wkList.find((w) => Number(w.weekNum) === curWkNum) || wkList[0];
       const byDay = new Map();
@@ -2240,19 +2249,33 @@
       const daysHtml = Array.from(byDay.keys()).sort((a, b) => a - b).map((d) => {
         const rows = byDay.get(d) || [];
         return `
-          <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:8px;background:#ffffff;">
-            <div style="padding:6px 10px;background:#eff6ff;color:#1e40af;font-size:12px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`} (${rows.length} tiết)</div>
-            <div style="padding:6px 10px;display:flex;flex-direction:column;gap:6px;">
+          <div style="border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;margin-bottom:9px;background:#ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+            <div style="padding:7px 11px;background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%);border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="color:#1e3a8a;font-size:12.5px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`}</span>
+              <span style="padding:1px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:700;">${rows.length} tiết</span>
+            </div>
+            <div style="padding:7px 10px;display:flex;flex-direction:column;gap:7px;">
               ${rows.map((r) => {
-                const kCls = r.k === 'cdht' ? 'background:#fef3c7;color:#92400e;' : (r.k === 'ontn' ? 'background:#f3e8ff;color:#6b21a8;' : 'background:#dcfce7;color:#166534;');
+                const isAft = r.s === 'C';
+                const sStyle = isAft
+                  ? 'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;'
+                  : 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;';
+                const kCls = r.k === 'cdht'
+                  ? 'background:#fef3c7;color:#92400e;'
+                  : (r.k === 'ontn' ? 'background:#f3e8ff;color:#6b21a8;' : 'background:#dcfce7;color:#166534;');
                 const kLbl = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
-                return `<div style="font-size:12px;line-height:1.4;color:#1e293b;border-bottom:1px dashed #f1f5f9;padding-bottom:5px;">
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
-                    <strong style="color:#0f172a;">${r.s === 'C' ? 'Chiều' : 'Sáng'} Tiết ${r.p} • ${escapeHtml(r.c)}</strong>
-                    <span style="padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;${kCls}">${kLbl}</span>
-                    ${r.n ? `<span style="font-size:11px;font-weight:700;color:#2563eb;">Tiết PPCT ${r.n}${r.t ? `/${r.t}` : ''}</span>` : ''}
+                return `<div style="display:grid;grid-template-columns:66px 1fr;gap:8px;align-items:start;padding-bottom:6px;border-bottom:1px dashed #eef2f7;">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                    <span style="display:inline-block;width:100%;text-align:center;padding:2px 4px;border-radius:7px;font-size:10.5px;font-weight:700;${sStyle}">${isAft ? 'Chiều' : 'Sáng'} T${r.p}</span>
+                    <span style="font-size:11.5px;font-weight:700;color:#0f172a;">${escapeHtml(r.c)}</span>
                   </div>
-                  <div style="color:#334155;">${escapeHtml(r.l || '(Chưa có tên bài)')}${r.nt ? ` <em style="color:#64748b;">(${escapeHtml(r.nt)})</em>` : ''}</div>
+                  <div style="min-width:0;">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+                      <span style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;${kCls}">${kLbl}</span>
+                      ${r.n ? `<span style="font-size:11px;font-weight:700;color:#2563eb;">Tiết ${r.n}${r.t ? `/${r.t}` : ''}</span>` : ''}
+                    </div>
+                    <div style="font-size:12px;line-height:1.38;color:#1e293b;font-weight:500;">${escapeHtml(r.l || '(Chưa có tên bài)')}${r.nt ? ` <em style="color:#64748b;">(${escapeHtml(r.nt)})</em>` : ''}</div>
+                  </div>
                 </div>`;
               }).join('')}
             </div>
@@ -2262,23 +2285,23 @@
 
       const wkBtns = wkList.map((w) => {
         const act = Number(w.weekNum) === Number(wkRec.weekNum);
-        return `<button type="button" data-bg-wk="${w.weekNum}" style="padding:4px 10px;border-radius:999px;border:1px solid ${act ? '#2563eb' : '#cbd5e1'};background:${act ? '#2563eb' : '#ffffff'};color:${act ? '#ffffff' : '#334155'};font-size:11.5px;font-weight:700;cursor:pointer;">Tuần ${w.weekNum}</button>`;
+        return `<button type="button" data-bg-wk="${w.weekNum}" style="padding:5px 12px;border-radius:999px;border:1px solid ${act ? '#2563eb' : '#cbd5e1'};background:${act ? 'linear-gradient(90deg,#2563eb,#3b82f6)' : '#ffffff'};color:${act ? '#ffffff' : '#334155'};font-size:11.5px;font-weight:700;cursor:pointer;">Tuần ${w.weekNum}</button>`;
       }).join('');
 
       backdrop.innerHTML = `
         <div style="width:100%;max-width:500px;max-height:86vh;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(15,23,42,0.28);">
-          <div style="padding:12px 14px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="padding:12px 14px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 65%,#60a5fa 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
               <div style="font-size:14.5px;font-weight:700;">📋 Báo giảng — ${escapeHtml(tRec.fullName || dispName || code)}</div>
-              <div style="font-size:11.5px;opacity:0.92;">Tuần ${wkRec.weekNum} • ${(wkRec.rows || []).length} tiết (đồng bộ từ Tiến độ)</div>
+              <div style="font-size:11.5px;opacity:0.94;margin-top:1px;">Tuần ${wkRec.weekNum} • ${(wkRec.rows || []).length} tiết (đồng bộ từ Tiến độ)</div>
             </div>
-            <button type="button" id="btnBgCloseX" style="width:30px;height:30px;border-radius:999px;border:none;background:rgba(255,255,255,0.22);color:#ffffff;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+            <button type="button" id="btnBgCloseX" style="width:30px;height:30px;border-radius:999px;border:none;background:rgba(255,255,255,0.24);color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           ${wkList.length > 1 ? `<div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;flex-wrap:wrap;">${wkBtns}</div>` : ''}
-          <div style="padding:10px 12px;overflow-y:auto;flex:1;background:#f8fafc;">${daysHtml}</div>
-          <div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#ffffff;display:flex;justify-content:space-between;gap:8px;">
-            <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy Zalo</button>
-            <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
+          <div style="padding:10px 12px;overflow-y:auto;flex:1;background:#f1f5f9;">${daysHtml}</div>
+          <div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#ffffff;display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 14px;border-radius:10px;border:none;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy gửi Zalo</button>
+            <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
