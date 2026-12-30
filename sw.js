@@ -3,7 +3,7 @@
  * - Static assets có ?v=...: Cache-first trong kho bền vững (không bị xóa khi bump bản nhỏ) -> mở lại 0ms
  * - Static assets không có ?v=...: Stale-While-Revalidate
  */
-const CACHE_NAME = 'tkb-allinone-pwa-v291';
+const CACHE_NAME = 'tkb-allinone-pwa-v292';
 const ASSET_CACHE_NAME = 'tkb-allinone-assets-v2';
 
 self.addEventListener('install', (event) => {

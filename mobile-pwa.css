@@ -10740,20 +10740,7 @@ body.mp-kb-open #pmvPresetWrap {
   #auditDutySection .audit-layout-shell[data-active-audit-subtab] #auditSidebarKpis {
     display: none !important;
   }
-  /* 3) Thanh điều hướng đáy kính mờ hiện đại + Topbar đồng bộ + Cụm nút Dự giờ/Khối + Lịch cá nhân (v291) */
-  body .topbar,
-  body.ui-compact .topbar {
-    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 48%, #3b82f6 82%, #60a5fa 100%) !important;
-    box-shadow: 0 4px 14px rgba(30, 64, 175, 0.18) !important;
-  }
-  body .topbar #selActiveSession {
-    background: rgba(255, 255, 255, 0.18) !important;
-    border: 1px solid rgba(255, 255, 255, 0.42) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
-    font-weight: 700 !important;
-  }
+  /* 3) Thanh điều hướng đáy kính mờ hiện đại + Cụm nút Dự giờ/Khối + Lịch cá nhân (v292 — giữ nguyên Topbar gốc) */
   .mobile-bottom-nav {
     background: rgba(255, 255, 255, 0.88) !important;
     backdrop-filter: blur(14px) !important;
