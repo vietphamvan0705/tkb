@@ -11420,8 +11420,9 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 2px !important;
     cursor: pointer !important;
   }
-  #mpQuickTkbBackdrop {
-    z-index: 10200 !important;
+  #mpQuickTkbModal,
+  .mp-quick-tkb-backdrop {
+    z-index: 10250 !important;
   }
   .pmv-sug-name {
     font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
