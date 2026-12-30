@@ -5308,24 +5308,30 @@ body.mp-kb-open #pmvPresetWrap {
     padding-left: 0 !important;
     padding-right: 0 !important;
   }
+  #auditCard1 .free-card-title {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
   #auditCard1 .free-card-title > div:first-child {
     width: 100% !important;
     gap: 6px !important;
+    flex-wrap: nowrap !important;
   }
   #auditCard1 .free-card-title > div:first-child > span:first-child {
-    flex: 1 1 100% !important;
+    display: none !important;
   }
   #auditCard1 #dutyRealtimeClockBadge {
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    min-height: 32px !important;
+    height: 30px !important;
+    min-height: 30px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    border-radius: 9px !important;
-    padding: 4px 8px !important;
-    font-size: 11.5px !important;
+    border-radius: 8px !important;
+    padding: 0 8px !important;
+    font-size: 11.4px !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -5333,11 +5339,12 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #auditCard1 .free-card-title > div:first-child > label {
     flex: 0 0 auto !important;
-    min-height: 32px !important;
-    border-radius: 9px !important;
-    padding: 4px 9px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    border-radius: 8px !important;
+    padding: 0 8px !important;
     white-space: nowrap !important;
-    font-size: 11.5px !important;
+    font-size: 11.4px !important;
     box-sizing: border-box !important;
   }
   #auditCard1 .free-card-title > div:nth-child(2) {
@@ -5369,9 +5376,11 @@ body.mp-kb-open #pmvPresetWrap {
   #auditCard1 #btnDutyNextSlot,
   #auditCard1 #btnTogglePeriodTimesDuty {
     width: 100% !important;
-    min-height: 36px !important;
-    padding: 4px 5px !important;
-    font-size: 11.5px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 6px !important;
+    font-size: 11.8px !important;
+    border-radius: 8px !important;
     white-space: nowrap !important;
     justify-content: center !important;
     box-sizing: border-box !important;
@@ -5382,6 +5391,7 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 6px !important;
     width: 100% !important;
     max-width: 100% !important;
+    margin: 0 !important;
     box-sizing: border-box !important;
   }
   #auditCard1 #selDutyGrade {
@@ -5389,10 +5399,91 @@ body.mp-kb-open #pmvPresetWrap {
   }
   #auditCard1 .free-filters-grid select {
     width: 100% !important;
-    min-height: 38px !important;
-    padding: 6px 8px !important;
-    font-size: 12.5px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+    font-size: 12.2px !important;
+    border-radius: 8px !important;
     box-sizing: border-box !important;
+  }
+  #auditCard1 .duty-res-head {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #auditCard1 .duty-res-title {
+    display: none !important;
+  }
+  #auditCard1 .duty-quick-controls {
+    gap: 6px !important;
+    margin-bottom: 6px !important;
+  }
+  #auditCard1 .duty-filter-view-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 6px !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  #auditCard1 .duty-grade-pills {
+    gap: 4px !important;
+  }
+  #auditCard1 .duty-grade-pill {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 2px !important;
+    font-size: 11.8px !important;
+    border-radius: 8px !important;
+  }
+  #auditCard1 .duty-view-bar.is-compact {
+    display: grid !important;
+    grid-template-columns: 32px 32px !important;
+    gap: 2px !important;
+    padding: 2px !important;
+    width: auto !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    box-sizing: border-box !important;
+  }
+  #auditCard1 .duty-view-bar.is-compact .duty-view-btn {
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    font-size: 13.5px !important;
+    border-radius: 6px !important;
+  }
+  #auditCard1 .duty-tools-strip {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+    border-radius: 9px !important;
+  }
+  #auditCard1 .duty-chk-progress {
+    font-size: 11.8px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+  #auditCard1 .duty-tools-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+  }
+  #auditCard1 #btnMobileDutyReport {
+    width: auto !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 11px !important;
+    font-size: 11.8px !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
   }
 
   /* 5) Kiểm tra dữ liệu TKB: #auditCard2 */

@@ -9404,6 +9404,8 @@
       ? `<span class="duty-sync-pill${changedCount > 0 ? ' has-chg' : ''}">${changedCount > 0 ? `🔄 Đã đồng bộ Dạy thay • ${changedCount} lớp thay đổi` : '✓ Đã đồng bộ Dạy thay • Không có thay đổi'}</span>`
       : '';
 
+    const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
+
     const gradeBarHtml = allGrades.length > 1
       ? `<div class="duty-grade-pills" style="grid-template-columns:repeat(${allGrades.length + 1}, minmax(0, 1fr));">
           <button type="button" class="duty-grade-pill${!curGradeVal ? ' active' : ''}" data-duty-grade-pick="">Tất cả</button>
@@ -9411,19 +9413,24 @@
         </div>`
       : '';
 
-    const viewSwitchHtml = `
-      <div class="duty-view-bar">
-        <button type="button" class="duty-view-btn${viewMode === 'list' ? ' active' : ''}" data-duty-view="list">☰ Danh sách</button>
-        <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2">⊞ Dạng ô</button>
-      </div>
-    `;
+    const viewSwitchHtml = isMobileView
+      ? `<div class="duty-view-bar is-compact">
+          <button type="button" class="duty-view-btn${viewMode === 'list' ? ' active' : ''}" data-duty-view="list" title="Xem dạng danh sách" aria-label="Danh sách">☰</button>
+          <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2" title="Xem dạng ô" aria-label="Dạng ô">⊞</button>
+        </div>`
+      : `<div class="duty-view-bar">
+          <button type="button" class="duty-view-btn${viewMode === 'list' ? ' active' : ''}" data-duty-view="list">☰ Danh sách</button>
+          <button type="button" class="duty-view-btn${viewMode === 'grid2' ? ' active' : ''}" data-duty-view="grid2">⊞ Dạng ô</button>
+        </div>`;
 
     const progressStripHtml = teachingCount > 0
       ? `<div class="duty-tools-strip">
           <div class="duty-chk-progress" id="dutyCheckProgressTxt">
-            ${checkedVisibleCount > 0
-              ? `<strong>✓ Đã kiểm tra: ${checkedVisibleCount}/${visibleItems.length} lớp</strong>`
-              : `<span>✓ Đã kiểm tra: <strong>0/${visibleItems.length}</strong> • Chạm lớp để đánh dấu</span>`}
+            ${isMobileView
+              ? `<span>✓ Đã kiểm: <strong>${checkedVisibleCount}/${visibleItems.length}</strong> lớp</span>`
+              : (checkedVisibleCount > 0
+                ? `<strong>✓ Đã kiểm tra: ${checkedVisibleCount}/${visibleItems.length} lớp</strong>`
+                : `<span>✓ Đã kiểm tra: <strong>0/${visibleItems.length}</strong> • Chạm lớp để đánh dấu</span>`)}
           </div>
           <div class="duty-tools-right">
             ${changedCount > 0 ? `<button type="button" class="duty-chg-filter-btn${onlyChanged ? ' active' : ''}" id="btnDutyOnlyChanged">🔄 Lớp đổi (${changedCount})</button>` : ''}
@@ -9452,7 +9459,6 @@
         }).join('')
       : '<div style="padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:12.5px;color:#64748b;text-align:center;">Không có lớp nào đang học ở khung giờ này.</div>';
 
-    const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
     const emptySectionHtml = emptyChips.length
       ? `<details class="duty-empty-details"${!isMobileView ? ' open' : ''} style="margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;padding:8px 10px;">
           <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -9469,8 +9475,10 @@
         ${syncPill}
       </div>
       <div class="duty-quick-controls">
-        ${gradeBarHtml}
-        ${viewSwitchHtml}
+        <div class="duty-filter-view-row">
+          ${gradeBarHtml}
+          ${viewSwitchHtml}
+        </div>
         ${progressStripHtml}
       </div>
       ${activeSectionHtml}
@@ -9531,9 +9539,11 @@
       const curDone = visibleItems.filter((it) => checkedSet.has(it.cls.name)).length;
       const progEl = els.dutyResultContainer.querySelector('#dutyCheckProgressTxt');
       if (progEl) {
-        progEl.innerHTML = curDone > 0
-          ? `<strong>✓ Đã kiểm tra: ${curDone}/${totalVis} lớp</strong>`
-          : `<span>✓ Đã kiểm tra: <strong>0/${totalVis}</strong> • Chạm lớp để đánh dấu</span>`;
+        progEl.innerHTML = isMobileView
+          ? `<span>✓ Đã kiểm: <strong>${curDone}/${totalVis}</strong> lớp</span>`
+          : (curDone > 0
+            ? `<strong>✓ Đã kiểm tra: ${curDone}/${totalVis} lớp</strong>`
+            : `<span>✓ Đã kiểm tra: <strong>0/${totalVis}</strong> • Chạm lớp để đánh dấu</span>`);
       }
       if (btnResetChk) btnResetChk.style.display = curDone > 0 ? '' : 'none';
       els.dutyResultContainer.querySelectorAll('[data-duty-gcnt]').forEach((cntEl) => {
