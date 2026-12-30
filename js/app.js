@@ -9414,6 +9414,48 @@
 
   function renderDutyTableCore() {
     if (!els.dutyResultContainer || !state.fetData || !state.gridSpec) return;
+
+    // Khi đang bật Thời gian thực mà rơi vào giờ nghỉ trưa / hết ca / ngoài giờ -> không hiện nhầm lớp của tiết trước
+    if (els.chkDutyRealtime && els.chkDutyRealtime.checked) {
+      const rtSlot = getCurrentClockSlot();
+      if (rtSlot && (rtSlot.status === 'lunch' || rtSlot.status === 'evening')) {
+        const hasAft = state.gridSpec.sessions && state.gridSpec.sessions.length > 1;
+        const lbl = rtSlot.statusLabel || (rtSlot.status === 'lunch' ? '🍜 Nghỉ trưa' : '🌙 Ngoài giờ');
+        const nextBtnHtml = (rtSlot.status === 'lunch' && hasAft)
+          ? `<button type="button" id="btnDutyJumpAft1" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem Chiều — Tiết 1 ›</button>`
+          : '';
+        els.dutyResultContainer.innerHTML = `
+          <div style="margin:10px 8px;padding:18px 14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:16px;font-weight:700;color:#1e3a5f;">${escapeHtmlText(lbl)}</div>
+            <div style="font-size:12.5px;color:#475569;line-height:1.4;text-wrap:balance;">Hiện tại toàn trường không có lớp nào đang học. Bỏ chọn <strong>Thời gian thực</strong> hoặc chọn Thứ / Buổi / Tiết phía trên để xem trước.</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px;">
+              ${nextBtnHtml}
+              <button type="button" id="btnDutyManualView" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:12.5px;font-weight:700;cursor:pointer;">Tra cứu thủ công ›</button>
+            </div>
+          </div>
+        `;
+        const jumpBtn = els.dutyResultContainer.querySelector('#btnDutyJumpAft1');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            if (els.chkDutyRealtime) els.chkDutyRealtime.checked = false;
+            if (els.selDutyDay) els.selDutyDay.value = String(rtSlot.dayIdx);
+            if (els.selDutySession) els.selDutySession.value = '1';
+            populateDutyPeriods();
+            if (els.selDutyPeriod) els.selDutyPeriod.value = '0';
+            renderDutyTable();
+          });
+        }
+        const manBtn = els.dutyResultContainer.querySelector('#btnDutyManualView');
+        if (manBtn) {
+          manBtn.addEventListener('click', () => {
+            if (els.chkDutyRealtime) els.chkDutyRealtime.checked = false;
+            renderDutyTable();
+          });
+        }
+        return;
+      }
+    }
+
     const dayIdx = Math.max(0, Number(els.selDutyDay.value) || 0);
     const sessIdx = Math.max(0, Number(els.selDutySession.value) || 0);
     const periodIdx = Math.max(0, Number(els.selDutyPeriod.value) || 0);
