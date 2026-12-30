@@ -3290,6 +3290,138 @@
     };
   }
 
+  function openQuickWeeklyDutyModal() {
+    const old = document.getElementById('thcQuickWkDutyBackdrop');
+    if (old) old.remove();
+
+    const ctx = getActiveTimetableContext();
+    const now = new Date();
+    const todayCol = findDayColIdx(ctx && ctx.gridSpec, now.getDay());
+    const dayLabels = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    let dMap = {};
+    try { dMap = JSON.parse(localStorage.getItem(WEEKLY_DUTY_KEY) || '{}') || {}; } catch (_) {}
+    const fmtList = (v) => (Array.isArray(v) ? v : (v ? [v] : [])).filter(Boolean).map((t) => {
+      const info = ctx ? resolveTeacherEntry(ctx, t) : { displayName: t };
+      return compactShortTeacher(info.displayName || t, ctx);
+    });
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'thcQuickWkDutyBackdrop';
+    backdrop.className = 'mp-bulletin-backdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;';
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+    const rowsHtml = dayLabels.map((lbl, cIdx) => {
+      const mList = fmtList(dMap[`${cIdx}|0`]);
+      const aList = fmtList(dMap[`${cIdx}|1`]);
+      const isToday = cIdx === todayCol;
+      return `
+        <div style="padding:8px 10px;border-radius:10px;border:1px solid ${isToday ? '#93c5fd' : '#e2e8f0'};background:${isToday ? '#eff6ff' : '#ffffff'};display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <strong style="font-size:12.8px;color:${isToday ? '#1d4ed8' : '#0f172a'};">${lbl}</strong>
+            ${isToday ? '<span style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2563eb;color:#ffffff;">Hôm nay</span>' : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.8px;color:#334155;">
+            <div><span style="color:#b45309;font-weight:700;">☀️ Sáng:</span> ${mList.length ? escapeHtml(mList.join(', ')) : '<span style="color:#94a3b8;">Chưa xếp</span>'}</div>
+            <div><span style="color:#0f766e;font-weight:700;">🌤️ Chiều:</span> ${aList.length ? escapeHtml(aList.join(', ')) : '<span style="color:#94a3b8;">Chưa xếp</span>'}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    backdrop.innerHTML = `
+      <div style="width:100%;max-width:500px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
+        <div style="padding:10px 13px;background:linear-gradient(135deg,#3730a3,#4f46e5);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:14.2px;font-weight:700;line-height:1.25;">🛡️ Lịch Trực ban tuần</div>
+            <div style="font-size:11.5px;color:#e0e7ff;margin-top:1px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
+          </div>
+          <button type="button" id="btnCloseWkDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+        </div>
+        <div style="padding:9px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;background:#f8fafc;">
+          ${rowsHtml}
+        </div>
+        <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:6px;">
+          <button type="button" id="btnWkDutyGoTab" style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font-size:12.2px;font-weight:700;cursor:pointer;">Mở tab Trực ban ›</button>
+          <button type="button" id="btnWkDutyCloseFoot" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+        </div>
+      </div>
+    `;
+
+    backdrop.querySelector('#btnCloseWkDuty')?.addEventListener('click', closeModal);
+    backdrop.querySelector('#btnWkDutyCloseFoot')?.addEventListener('click', closeModal);
+    backdrop.querySelector('#btnWkDutyGoTab')?.addEventListener('click', () => {
+      closeModal();
+      goTab('audit');
+    });
+  }
+
+  function openWeekendChecklistModal() {
+    const old = document.getElementById('thcWkCheckModalBackdrop');
+    if (old) old.remove();
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'thcWkCheckModalBackdrop';
+    backdrop.className = 'mp-bulletin-backdrop';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;';
+    document.body.appendChild(backdrop);
+
+    const closeModal = () => {
+      backdrop.remove();
+      renderHomeCard();
+    };
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+    const renderModal = () => {
+      const prevExp = global.__thcWkCheckExpanded;
+      global.__thcWkCheckExpanded = true;
+      const innerCardHtml = buildWeekendChecklistHtml();
+      global.__thcWkCheckExpanded = prevExp;
+
+      backdrop.innerHTML = `
+        <div style="width:100%;max-width:480px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
+          <div style="padding:10px 13px;background:linear-gradient(135deg,#047857,#059669);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:14.2px;font-weight:700;">⚡ Chốt TKB cuối tuần (4 bước)</div>
+            <button type="button" id="btnCloseWkModal" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+          </div>
+          <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;background:#f8fafc;">
+            ${innerCardHtml.replace(/<div class="thc-sec-head[\s\S]*?<\/div>/, '')}
+          </div>
+          <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;">
+            <button type="button" id="btnCloseWkModalFoot" style="height:34px;padding:0 16px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+          </div>
+        </div>
+      `;
+
+      backdrop.querySelector('#btnCloseWkModal')?.addEventListener('click', closeModal);
+      backdrop.querySelector('#btnCloseWkModalFoot')?.addEventListener('click', closeModal);
+      backdrop.querySelectorAll('[data-wk-toggle]').forEach((tBtn) => {
+        tBtn.addEventListener('click', () => {
+          const k = tBtn.dataset.wkToggle;
+          const st = loadWeekendChecklistState();
+          st[k] = !st[k];
+          saveWeekendChecklistState(st);
+          renderModal();
+        });
+      });
+      backdrop.querySelectorAll('[data-wk-act]').forEach((aBtn) => {
+        aBtn.addEventListener('click', () => {
+          const act = aBtn.dataset.wkAct;
+          closeModal();
+          if (act === 'leave' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') global.LeavePlanner.openModal();
+          else if (act === 'audit') goTab('audit');
+          else if (act === 'cloud' && global.CloudSync && typeof global.CloudSync.openModal === 'function') global.CloudSync.openModal();
+          else if (act === 'send') goTab('tkb');
+        });
+      });
+    };
+
+    renderModal();
+  }
+
   function openQuickFreeTeachersModal(initColIdx, initSessIdx, initPeriodIdx) {
     const old = document.getElementById('thcQuickFreeBackdrop');
     if (old) old.remove();
@@ -3857,62 +3989,134 @@
       </div>
     `;
 
-    const schoolSearchHtml = `
-      <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-        <span class="thc-ql-txt">Tìm nhanh GV / Lớp...</span>
-        <span class="thc-ql-chev">›</span>
-      </button>
-    `;
-
     const weekendChecklistHtml = buildWeekendChecklistHtml();
+    const wkDoneMatch = String(weekendChecklistHtml || '').match(/\((\d\/4)\)/);
+    const wkDoneBadge = wkDoneMatch ? wkDoneMatch[1] : '0/4';
+    const wkAllDone = wkDoneBadge === '4/4';
 
-    const monthlyReportRowHtml = `
-      <div class="thc-ops-row thc-ops-inline is-accent-report">
-        <div class="thc-duty-main">
-          <span class="thc-ops-lbl-muted">Tổng hợp tháng / học kỳ</span>
-        </div>
-        <button type="button" class="thc-link-pill" id="btnThcOpenMonthlyReport">Excel ›</button>
+    const schoolSearchHtml = `
+      <div class="thc-dash-top-row">
+        <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
+          <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
+          <span class="thc-ql-chev">›</span>
+        </button>
+        <button type="button" class="thc-wk-mini-btn${wkAllDone ? ' is-done' : ''}" id="btnThcOpenWkModal" title="Bảng kiểm Chốt TKB cuối tuần">
+          <span>⚡ Chốt tuần</span>
+          <strong>${wkDoneBadge}</strong>
+        </button>
       </div>
     `;
 
     const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
-    const dualInsightRowHtml = freeShiftStats
-      ? `<div class="thc-ops-dual">
-          <button type="button" class="thc-dual-tile is-free-tea" id="btnThcOpenFreeTea">
-            <div class="thc-dual-top">
-              <span class="thc-dual-title">GV trống ${escapeHtml(freeShiftStats.slotTag)}</span>
-              <span class="thc-dual-badge is-ok">${freeShiftStats.freeCount} GV</span>
-            </div>
-            <div class="thc-dual-sub">${freeShiftStats.onCampusFreeCount > 0 ? `Có mặt buổi này: ${freeShiftStats.onCampusFreeCount} GV` : `Tổng ${freeShiftStats.totalTeachers} GV trong TKB`}</div>
-          </button>
-          <button type="button" class="thc-dual-tile is-shift-sum" id="btnThcOpenShiftSum">
-            <div class="thc-dual-top">
-              <span class="thc-dual-title">Tổng quan ca học</span>
-              <span class="thc-dual-arr">›</span>
-            </div>
-            <div class="thc-dual-sub">Sáng: ${freeShiftStats.morningClasses}/${freeShiftStats.totalClasses} • Chiều: ${freeShiftStats.afternoonClasses}/${freeShiftStats.totalClasses} lớp</div>
-          </button>
-        </div>`
-      : '';
 
-    const schoolOpsCardHtml = `
-      <div class="thc-card thc-ops-card">
-        <div class="thc-sec-head is-school">
-          <span class="thc-sec-title">Điều hành hôm nay</span>
-        </div>
-        <div class="thc-ops-body">
+    // Thẻ Trực ban Live gọn (gộp luôn Tổng quan ca học Sáng/Chiều)
+    const shiftMiniTxt = freeShiftStats
+      ? `Sáng: ${freeShiftStats.morningClasses} • Chiều: ${freeShiftStats.afternoonClasses} lớp`
+      : '';
+    let liveHeroCardHtml = '';
+    if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
+      const line1 = liveDuty.isLive
+        ? `🏫 Đang học ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
+        : `🏫 Trực ban hôm nay`;
+      const ns = liveDuty.nextSlot;
+      const subParts = [];
+      if (shiftMiniTxt) subParts.push(shiftMiniTxt);
+      if (ns) subParts.push(`Tới (${ns.startHm}): ${ns.activeClasses}/${ns.totalClasses} lớp`);
+      liveHeroCardHtml = `
+        <div class="thc-card thc-live-card">
           ${alertsRowHtml}
-          ${dutyRowHtml}
-          ${dualWebRowHtml}
-          ${subRowHtml}
-          ${dualInsightRowHtml}
+          <div class="thc-live-head">
+            <div class="thc-duty-main">
+              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
+              ${subParts.length ? `<span class="thc-duty-line3">${escapeHtml(subParts.join(' • '))}</span>` : ''}
+            </div>
+          </div>
+          ${ns ? `<div class="thc-duty-actions">
+            <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
+            <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
+          </div>` : `<button type="button" class="thc-duty-act-btn is-now" id="btnThcLiveDuty" style="width:100%;">🕒 Xem trực ban theo tiết ›</button>`}
         </div>
+      `;
+    } else if (alertsRowHtml) {
+      liveHeroCardHtml = `<div class="thc-card thc-live-card">${alertsRowHtml}</div>`;
+    }
+
+    // Lưới 6 ô quản lý đồng bộ 2x3 — chạm ô nào bật popup ô đó tại chỗ
+    const subTileSub = totalSubToday > 0
+      ? `Hôm nay: ${totalSubToday} • Tuần: ${todaySub.totalAllWeek}`
+      : (todaySub.totalAllWeek > 0 ? `Hôm nay: 0 • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động');
+    const freeTileTitle = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
+    const freeTileSub = freeShiftStats
+      ? (freeShiftStats.onCampusFreeCount > 0 ? `Có mặt buổi này: ${freeShiftStats.onCampusFreeCount} GV` : `Tổng ${freeShiftStats.totalTeachers} GV`)
+      : 'Xem GV trống theo tiết';
+    const examTileSub = upcomingExams.length > 0
+      ? (hasTodayExam ? `Có lịch thi hôm nay` : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
+      : 'Không có lịch thi 7 ngày tới';
+    const wkDutySub = (liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length)
+      ? liveDuty.dutyNames.join(', ')
+      : 'Xem lịch trực ban T2–T7';
+
+    const dash6GridHtml = `
+      <div class="thc-dash-grid">
+        <button type="button" class="thc-dash-tile is-leave${lvPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenLeave">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-amber">🗓️</span>
+            ${lvPending > 0 ? `<span class="thc-dual-badge is-warn">${lvPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dt-title">Báo nghỉ GV</div>
+          <div class="thc-dt-sub">${escapeHtml(lvSubText)}</div>
+        </button>
+
+        <button type="button" class="thc-dash-tile is-sublog${slPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenSubLog">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-teal">📋</span>
+            ${slPending > 0 ? `<span class="thc-dual-badge is-info">${slPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dt-title">Sổ Dạy thay</div>
+          <div class="thc-dt-sub">${escapeHtml(slSubText)}</div>
+        </button>
+
+        <button type="button" class="thc-dash-tile is-sub-today" id="btnThcOpenSub">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-blue">🔄</span>
+            ${totalSubToday > 0 ? `<span class="thc-dual-badge is-info">${totalSubToday} tiết</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dt-title">Dạy thay hôm nay</div>
+          <div class="thc-dt-sub">${escapeHtml(subTileSub)}</div>
+        </button>
+
+        <button type="button" class="thc-dash-tile is-free-tea" id="btnThcOpenFreeTea">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-green">👨‍🏫</span>
+            ${freeShiftStats ? `<span class="thc-dual-badge is-ok">${freeShiftStats.freeCount} GV</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dt-title">${escapeHtml(freeTileTitle)}</div>
+          <div class="thc-dt-sub">${escapeHtml(freeTileSub)}</div>
+        </button>
+
+        <button type="button" class="thc-dash-tile is-exam-tile" id="btnThcOpenExamPopup">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-purple">📝</span>
+            ${upcomingExams.length > 0 ? `<span class="thc-dual-badge ${hasTodayExam ? 'is-warn' : 'is-info'}">${upcomingExams.length} buổi</span>` : `<span class="thc-dual-arr">›</span>`}
+          </div>
+          <div class="thc-dt-title">Lịch thi sắp tới</div>
+          <div class="thc-dt-sub">${escapeHtml(examTileSub)}</div>
+        </button>
+
+        <button type="button" class="thc-dash-tile is-wkduty-tile" id="btnThcOpenWkDuty">
+          <div class="thc-dt-top">
+            <span class="thc-dt-ico is-indigo">🛡️</span>
+            <span class="thc-dual-arr">›</span>
+          </div>
+          <div class="thc-dt-title">Trực ban tuần</div>
+          <div class="thc-dt-sub">${escapeHtml(wkDutySub)}</div>
+        </button>
       </div>
     `;
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${weekendChecklistHtml}${schoolOpsCardHtml}${upcomingExamsCardHtml}${tomorrowPrepHtml}`;
+      : `${schoolSearchHtml}${liveHeroCardHtml}${dash6GridHtml}${tomorrowPrepHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -4071,12 +4275,23 @@
         else openQuickFreeTeachersModal();
       });
     }
-    const openShiftSumBtn = card.querySelector('#btnThcOpenShiftSum');
-    if (openShiftSumBtn) {
-      openShiftSumBtn.addEventListener('click', () => {
-        if (freeShiftStats) openQuickDutyModal(freeShiftStats.colIdx, freeShiftStats.sessIdx, freeShiftStats.periodIdx);
-        else openQuickDutyModal();
+    const openWkModalBtn = card.querySelector('#btnThcOpenWkModal');
+    if (openWkModalBtn) {
+      openWkModalBtn.addEventListener('click', () => openWeekendChecklistModal());
+    }
+    const openExamPopupBtn = card.querySelector('#btnThcOpenExamPopup');
+    if (openExamPopupBtn) {
+      openExamPopupBtn.addEventListener('click', () => {
+        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+          global.ProcMobileView.open('schedule', { asPopup: true });
+        } else {
+          goTab('proctoring');
+        }
       });
+    }
+    const openWkDutyBtn = card.querySelector('#btnThcOpenWkDuty');
+    if (openWkDutyBtn) {
+      openWkDutyBtn.addEventListener('click', () => openQuickWeeklyDutyModal());
     }
     const examToggleBtn = card.querySelector('#btnThcExamToggle');
     if (examToggleBtn) {
