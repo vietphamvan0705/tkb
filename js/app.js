@@ -9286,15 +9286,18 @@
     const slot = getCurrentClockSlot();
     if (!slot) return;
     updateFreeRealtimeBadge();
+    const targetPeriodIdx = (slot.status === 'break' && typeof slot.nextPeriodIdx === 'number' && slot.nextPeriodIdx >= 0)
+      ? slot.nextPeriodIdx
+      : slot.periodIdx;
     const changed =
       !els.selFreeDay ||
       els.selFreeDay.value !== String(slot.dayIdx) ||
       els.selFreeSession.value !== String(slot.sessIdx) ||
-      els.selFreePeriod.value !== String(slot.periodIdx);
+      els.selFreePeriod.value !== String(targetPeriodIdx);
 
     if (els.selFreeDay) els.selFreeDay.value = String(slot.dayIdx);
     if (els.selFreeSession) els.selFreeSession.value = String(slot.sessIdx);
-    updateFreePeriodOptions(String(slot.periodIdx));
+    updateFreePeriodOptions(String(targetPeriodIdx));
     if (changed || opts.forceRender) {
       renderFreeTeachers();
     }
