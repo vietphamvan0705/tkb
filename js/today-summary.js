@@ -2135,26 +2135,23 @@
     return null;
   }
 
-  function pickBaoGiangWeek(teacherRec, targetDate) {
+  function pickBaoGiangWeek(teacherRec, targetDate, opts) {
+    const strict = Boolean(opts && opts.strict);
     if (!teacherRec || !teacherRec.weeks || typeof teacherRec.weeks !== 'object') return null;
     const wkList = Object.values(teacherRec.weeks)
       .filter((w) => w && Array.isArray(w.rows) && w.rows.length > 0)
       .sort((a, b) => Number(a.weekNum || 0) - Number(b.weekNum || 0));
     if (!wkList.length) return null;
 
-    // Ưu tiên khớp theo ngày của phiên TKB đang mở hoặc targetDate
+    // Ưu tiên khớp CHÍNH XÁC theo ngày hiệu lực của phiên TKB đang mở (tránh lấy nhầm tuần cũ khi tuần hiện tại GV không có tiết)
     const dt = targetDate instanceof Date ? targetDate : new Date();
     const tIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     const effInfo = getFutureTkbInfo(dt);
-    const checkIsos = [];
-    if (effInfo && effInfo.effIso) checkIsos.push(effInfo.effIso);
-    checkIsos.push(tIso);
+    const primaryIso = (effInfo && effInfo.effIso) ? effInfo.effIso : tIso;
 
-    for (let ci = 0; ci < checkIsos.length; ci++) {
-      const iso = checkIsos[ci];
-      const hit = wkList.find((w) => w.startDate && w.endDate && iso >= w.startDate && iso <= w.endDate);
-      if (hit) return hit;
-    }
+    const hitByPrimary = wkList.find((w) => w.startDate && w.endDate && primaryIso >= w.startDate && primaryIso <= w.endDate);
+    if (hitByPrimary) return hitByPrimary;
+
     // Fallback theo số tuần từ tên phiên TKB (VD: "TKB lan 19")
     const sessLbl = getActiveSessionLabel();
     const mWk = String(sessLbl || '').match(/(?:tuần|tuan|lan|lần)\s*(\d+)/i);
@@ -2162,6 +2159,12 @@
       const wn = Number(mWk[1]);
       const hitWk = wkList.find((w) => Number(w.weekNum) === wn);
       if (hitWk) return hitWk;
+      if (strict) return null;
+    }
+
+    if (strict) {
+      const hitByToday = wkList.find((w) => w.startDate && w.endDate && tIso >= w.startDate && tIso <= w.endDate);
+      return hitByToday || null;
     }
     return wkList[wkList.length - 1];
   }
@@ -2169,8 +2172,8 @@
   function buildInlineBaoGiangDayHtml(code, dispName, targetDate, dayLabel) {
     const tRec = findSyncedBaoGiangTeacher(code, dispName);
     if (!tRec) return { hasAny: false, html: '' };
-    const wkRec = pickBaoGiangWeek(tRec, targetDate);
-    if (!wkRec) return { hasAny: false, html: '' };
+    const wkRec = pickBaoGiangWeek(tRec, targetDate, { strict: true });
+    if (!wkRec) return { hasAny: true, html: '' };
     const dow = (targetDate instanceof Date ? targetDate : new Date()).getDay();
     const dayIdx = dow >= 1 && dow <= 6 ? (dow - 1) : -1;
     const dayRows = dayIdx >= 0 ? wkRec.rows.filter((r) => Number(r.d) === dayIdx) : [];
