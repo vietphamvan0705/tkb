@@ -10893,13 +10893,14 @@ body.mp-kb-open #pmvPresetWrap {
     color: #ffffff !important;
     box-shadow: 0 3px 9px rgba(37, 99, 235, 0.24) !important;
   }
-  /* Lịch dạy Cá nhân: thẻ timeline hiện đại + nhịp sống tiết đang dạy */
+  /* Lịch dạy Cá nhân: thẻ tiêu đề phủ kín đầu thẻ như cũ (v296) + nhịp sống tiết đang dạy */
   .thc-my-item {
-    border-radius: 13px !important;
-    border: 1px solid #dbe4f0 !important;
-    border-left: 4px solid #2563eb !important;
+    border-radius: 14px !important;
+    border: 1px solid #cbd5e1 !important;
     background: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.065) !important;
   }
   .thc-focus-strip.is-live {
     border-radius: 12px !important;
@@ -11137,18 +11138,24 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 11px !important;
   }
   .thc-my-item {
-    border-radius: 6px 15px 15px 6px !important;
+    border-radius: 14px !important;
     border: 1px solid #cbd5e1 !important;
-    border-left: 7px solid #2563eb !important;
-    background: linear-gradient(90deg, #eff6ff 0px, #ffffff 10px, #ffffff 100%) !important;
-    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.075) !important;
-    padding: 10px 11px 10px 13px !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.065) !important;
   }
   .thc-my-item.is-class-item {
     border-color: #99f6e4 !important;
-    border-left: 7px solid #0d9488 !important;
-    background: linear-gradient(90deg, #f0fdfa 0px, #ffffff 10px, #ffffff 100%) !important;
-    box-shadow: 0 3px 0 -1px #ffffff, 0 4px 0 -1px #99f6e4, 0 6px 14px rgba(13, 148, 136, 0.08) !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .thc-my-item-head {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 62%, #60a5fa 100%) !important;
+  }
+  .thc-my-item.is-class-item .thc-my-item-head {
+    background: linear-gradient(90deg, #0d9488 0%, #14b8a6 65%, #2dd4bf 100%) !important;
   }
   .thc-my-name-btn {
     font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;

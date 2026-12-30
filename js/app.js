@@ -7183,7 +7183,8 @@
             if (!action.isSubjectChange && dI != null && sI != null && rI >= 0) {
               hit.teachers.forEach((oldT) => absentTeacherPeriods.add(`${oldT}||${dI}||${sI}||${rI}`));
             }
-            if (action.subject) hit.subject = action.subject;
+            const subSubj = action.subject || (p.meta && (p.meta.subject || p.meta.origSubject)) || '';
+            if (subSubj) hit.subject = subSubj;
             hit.teachers = [resolveTeacherName(action.toTeacher)].filter(Boolean);
             hit.changeTag = action.isSubjectChange ? 'Đổi môn' : 'Dạy thay';
             hit.changeNote = action.isSubjectChange

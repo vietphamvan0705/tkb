@@ -495,8 +495,8 @@
         if (!it || !it.syncId) return;
         const sid = String(it.syncId);
         const itemWeek = Number(it.weekNum) || 0;
-        // Chỉ nhận các mục thuộc đúng tuần của bộ TKB đang mở (tránh dồn tuần 4/17/18/19 vào 1 đợt)
-        if (activeWeekNum > 0 && itemWeek > 0 && itemWeek !== activeWeekNum) return;
+        // Cho phép kéo đồng bộ theo đúng từng bucket tuần wk_<N> (không gộp chéo tuần)
+        if (activeWeekNum > 0 && itemWeek > 0 && itemWeek !== activeWeekNum && it.kind !== 'swapSession' && it.kind !== 'swapPeriod') return;
 
         const existing = bySyncId.get(sid);
         const remoteTs = Number(it.updatedAt) || 0;
