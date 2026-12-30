@@ -10201,6 +10201,19 @@ body.mp-kb-open #pmvPresetWrap {
     line-height: 1.2 !important;
     text-shadow: 0 1px 3px rgba(15, 23, 42, 0.22) !important;
   }
+  /* Phối cặp font (v285): Quicksand cho tiêu đề thẻ, nút chính, popup; giữ Be Vietnam Pro cho bảng & chữ nhỏ */
+  .thc-sec-title,
+  .thc-dt-title,
+  .thc-duty-line1,
+  .thc-scope-btn,
+  .thc-pm-head strong,
+  .mp-bul-head strong,
+  .mp-qtkb-head strong,
+  .sl-head-title strong,
+  .brand-title-row h1 {
+    font-family: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    letter-spacing: 0.05px !important;
+  }
   .thc-hero-status {
     font-size: 14.2px !important;
     font-weight: 700 !important;

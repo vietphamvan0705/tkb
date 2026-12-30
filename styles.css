@@ -1,5 +1,6 @@
 :root {
   --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafc;
   --bg-muted: #f1f5f9;
@@ -8973,4 +8974,14 @@ body:not(.is-mobile-ui) #previewMoreExportFold > summary {
   .main-nav-tab .tab-extra-txt {
     display: none;
   }
+}
+
+/* Phối cặp font (v285): Quicksand cho tiêu đề lớn / tên thẻ, Be Vietnam Pro cho bảng & chữ nhỏ */
+.brand-title-row h1,
+.free-subnav-title-txt,
+.modal-header h3,
+.free-card-title > div > span:first-child,
+#obsSuggestCard .obs-compact-header,
+#groupFreeCard > div:first-child {
+  font-family: var(--font-display);
 }
