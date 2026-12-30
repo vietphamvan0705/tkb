@@ -72,11 +72,31 @@
     if (diffDays > 0) return { key: 'upcoming', label: diffDays === 1 ? 'Ngày mai' : 'Sắp tới', cls: 'upcoming', rank: 3 };
 
     const nowMins = now.getHours() * 60 + now.getMinutes();
-    const ws = parseTimeMins(slot.workStart || slot.timeStart);
-    const we = parseTimeMins(slot.workEnd || slot.timeEnd);
+    let ws = parseTimeMins(slot.workStart || slot.timeStart || slot.time);
+    let we = parseTimeMins(slot.workEnd || slot.timeEnd || slot.collectTime);
+
+    // Tính khung giờ thực tế (sớm nhất -> muộn nhất) từ toàn bộ các ca thi (subExams) nếu có
+    const subExams = Array.isArray(slot && slot.subExams) ? slot.subExams.filter(Boolean) : [];
+    subExams.forEach((se) => {
+      const s1 = parseTimeMins(se.issueTime || se.startTime);
+      const s2 = parseTimeMins(se.startTime);
+      let e1 = parseTimeMins(se.collectTime || se.endTime);
+      if (e1 === null && s2 !== null && Number(se.durationMins) > 0) {
+        e1 = s2 + Number(se.durationMins);
+      }
+      if (s1 !== null && (ws === null || s1 < ws)) ws = s1;
+      if (e1 !== null && (we === null || e1 > we)) we = e1;
+    });
+    if (we === null && ws !== null && Number(slot && slot.durationMins) > 0) {
+      we = ws + Number(slot.durationMins);
+    }
+
     if (ws !== null && we !== null) {
       if (nowMins >= ws && nowMins <= we) return { key: 'live', label: '🔴 ĐANG THI', cls: 'live', rank: 0 };
       if (nowMins < ws) return { key: 'today', label: '🟢 Hôm nay', cls: 'today', rank: 1 };
+      return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
+    }
+    if (we !== null && nowMins > we) {
       return { key: 'past', label: 'Đã xong hôm nay', cls: 'past', rank: 4 };
     }
     const sessNorm = stripVi(slot && slot.session);
@@ -1430,8 +1450,8 @@
 
         return `
           <div class="pmv-sug-row">
-            <div class="pmv-sug-info">
-              <div class="pmv-sug-name">${escapeHtml(c.name)}</div>
+            <div class="pmv-sug-info is-clickable" data-sug-open-tea="${escapeHtml(c.name)}" title="Chạm xem nhanh TKB của ${escapeHtml(c.name)}">
+              <div class="pmv-sug-name">${escapeHtml(c.name)} <span style="opacity:0.45;font-size:12px;">›</span></div>
               <div class="pmv-sug-meta">${escapeHtml(metaParts.join(' • ') || 'Giáo viên')}</div>
               <div class="pmv-sug-tags">${badges.join('')}</div>
             </div>
@@ -1443,6 +1463,15 @@
           </div>
         `;
       }).join('');
+
+      listHost.querySelectorAll('[data-sug-open-tea]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const tea = (el.getAttribute('data-sug-open-tea') || '').trim();
+          if (tea && global.MobilePWA && typeof global.MobilePWA.openQuickTkbModal === 'function') {
+            global.MobilePWA.openQuickTkbModal('teacher', tea);
+          }
+        });
+      });
 
       listHost.querySelectorAll('[data-sug-msg]').forEach((b) => {
         b.addEventListener('click', () => {

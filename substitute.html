@@ -5271,11 +5271,11 @@
         };
       }
       if (collapsed) {
-        $("plan-list").innerHTML = `<button type="button" id="btn-expand-plan-inline" style="width:100%; text-align:left; padding:7px 10px; border-radius:8px; border:1px dashed #93c5fd; background:#f8fbff; color:#1e40af; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>Đang thu gọn ${selectedPlan.length} phương án</span><span style="white-space:nowrap;">Xem chi tiết ▾</span></button>`;
-        const inl = $("btn-expand-plan-inline");
-        if (inl) inl.onclick = () => { planListCollapsed = false; renderPlan(); };
+        $("plan-list").innerHTML = "";
+        $("plan-list").style.display = "none";
         return;
       }
+      $("plan-list").style.display = "";
       $("plan-list").innerHTML = selectedPlan.map((p,i)=>`<div style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border);"><span>${isComb && p.versionName ? `<span class="badge badge-purple" style="font-size:10.5px; margin-right:4px;">${p.versionName}</span>` : ""}${p.text}</span>${isComb ? "" : `<button onclick="rmPlan(${i})" title="Xóa và hoàn tác tiết này" style="border:none; background:none; color:var(--danger); cursor:pointer; font-weight:700;">×</button>`}</div>`).join("") + `<div style="font-size:11px; color:${isComb ? '#6d28d9' : 'var(--success)'}; margin-top:6px;">${isComb ? '🌐 Chế độ Tổng hợp CHUNG: Xuất Word / Excel / Ảnh / Zalo sẽ gộp toàn bộ các đợt.' : '💾 Tự động lưu vào phiên bản nhật ký này — tắt app mở lại vẫn còn'}</div>`;
     }
     window.SubReloadFromSync = () => {
