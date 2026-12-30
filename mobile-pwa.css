@@ -10506,6 +10506,88 @@ body.mp-kb-open #pmvPresetWrap {
   #groupFreeCard > div:first-child div > span:first-child {
     font-size: clamp(13px, 3.6vw, 14.5px) !important;
   }
+  /* 4) Tab TKB (v288): Làm nổi bật rõ ràng các nút điều khiển & chọn Lớp/GV */
+  .workspace .panel-left .segmented-tabs {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 8px !important;
+    box-shadow: none !important;
+  }
+  .workspace .panel-left .seg-tab {
+    min-height: 40px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #1e293b !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
+  }
+  .workspace .panel-left .seg-tab.active {
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 70%, #3b82f6 100%) !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
+  }
+  .studio-toolbar #btnToggleTkbTodayHighlight {
+    min-height: 38px !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #1d4ed8 !important;
+    font-size: 12.6px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
+  }
+  .studio-toolbar #btnToggleTkbTodayHighlight.active {
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 100%) !important;
+    border-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.26) !important;
+  }
+  .studio-toolbar #btnMobileToggleExports {
+    min-height: 38px !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+    background: linear-gradient(90deg, #1e40af 0%, #2563eb 75%, #3b82f6 100%) !important;
+    border: 1.5px solid #1d4ed8 !important;
+    color: #ffffff !important;
+    font-size: 12.6px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24) !important;
+  }
+  .studio-toolbar.mp-export-open #btnMobileToggleExports {
+    background: linear-gradient(90deg, #0f766e 0%, #0d9488 100%) !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+  }
+  .studio-toolbar .nav-stepper {
+    background: #ffffff !important;
+    border: 1.5px solid #93c5fd !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+  .studio-toolbar .nav-stepper button {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+    border-radius: 9px !important;
+    font-weight: 700 !important;
+  }
+  .studio-toolbar #quickHideVirtualWrap {
+    min-height: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #86efac !important;
+    color: #166534 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+  }
   .thc-dash-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
