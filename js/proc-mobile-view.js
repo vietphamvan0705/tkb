@@ -1335,26 +1335,36 @@
         const resolver = bridge && typeof bridge.getResolver === 'function' ? bridge.getResolver() : null;
         const dow = slotDateObj.getDay(); // 1=T2..6=T7
         const dayColIdx = dow - 1;
-        if (typeof global.getSubstituteAdjustedTeacherCells === 'function' && appSt && appSt.gridSpec) {
-          const adj = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: false });
-          const tCells = (adj && adj.teacherCells) || {};
-          const mCount = (appSt.gridSpec && appSt.gridSpec.morningPeriods) || 5;
-          Object.keys(tCells).forEach((tCode) => {
-            const cells = tCells[tCode] || {};
+        if (appSt && appSt.gridSpec && Array.isArray(appSt.teachersList)) {
+          const adjInfo = (typeof global.getSubstituteAdjustedTeacherCells === 'function')
+            ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
+            : null;
+          const tMap = adjInfo && adjInfo.teacherCellsMap instanceof Map ? adjInfo.teacherCellsMap : null;
+          const sessIdx = isAfternoon ? 1 : 0;
+          const sessions = Array.isArray(appSt.gridSpec.sessions) ? appSt.gridSpec.sessions : [];
+          const pCount = (sessions[sessIdx] && Array.isArray(sessions[sessIdx].periods))
+            ? sessions[sessIdx].periods.length
+            : 5;
+          appSt.teachersList.forEach((tItem) => {
+            if (!tItem || !tItem.name) return;
+            const tCode = String(tItem.name);
+            const srcCells = (tMap && tMap.has(tCode))
+              ? tMap.get(tCode)
+              : (tItem.timetable && tItem.timetable.cells);
+            const sessArr = srcCells && srcCells[sessIdx];
+            if (!Array.isArray(sessArr)) return;
             let hasSlot = false;
-            Object.keys(cells).forEach((ck) => {
-              const parts = ck.split('_');
-              if (parts.length < 2) return;
-              const cDay = Number(parts[0]);
-              const cPer = Number(parts[1]);
-              if (cDay !== dayColIdx) return;
-              const cellIsAft = cPer >= mCount;
-              if (cellIsAft === isAfternoon && cells[ck] && cells[ck].length) {
+            for (let pIdx = 0; pIdx < pCount; pIdx++) {
+              const cell = sessArr[pIdx] && sessArr[pIdx][dayColIdx];
+              if (!cell) continue;
+              if (Array.isArray(cell) ? cell.length > 0 : Boolean(cell.subject || cell.className || cell.teacher || cell.raw)) {
                 hasSlot = true;
+                break;
               }
-            });
+            }
             if (hasSlot) {
               addNameToSet(busyTkb, tCode);
+              if (tItem.displayName) addNameToSet(busyTkb, tItem.displayName);
               if (resolver && typeof resolver.getTeacherDisplay === 'function') {
                 addNameToSet(busyTkb, resolver.getTeacherDisplay(tCode));
               }

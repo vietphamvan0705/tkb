@@ -9122,20 +9122,27 @@
     const sess = state.gridSpec.sessions[sessIdx] || state.gridSpec.sessions[0];
     periodIdx = Math.min((sess ? sess.rows.length : 1) - 1, Math.max(0, periodIdx));
 
-    // Đối chiếu thực tế TKB hôm nay: nếu toàn trường đã hết tiết (VD: chỉ học đến Tiết 3) thì báo Hết ca / Hết giờ học
-    if (status === 'teaching' && jsDay >= 1 && jsDay <= 6) {
+    // Đối chiếu thực tế TKB hôm nay bằng classCellsMap / timetable.cells: nếu toàn trường đã hết tiết (VD: chỉ học đến Tiết 3) thì báo Hết ca / Hết giờ học
+    if (status === 'teaching' && jsDay >= 1 && jsDay <= 6 && Array.isArray(state.classesList) && state.classesList.length) {
       try {
-        const adj = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: false });
-        const tCells = (adj && adj.teacherCells) || {};
+        const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
         const mRows = (state.gridSpec.sessions[0] && state.gridSpec.sessions[0].rows) ? state.gridSpec.sessions[0].rows.length : 5;
         const aRows = (state.gridSpec.sessions[1] && state.gridSpec.sessions[1].rows) ? state.gridSpec.sessions[1].rows.length : 0;
         const hasClassAt = (sI, pI) => {
-          const flatP = (sI === 1 ? mRows : 0) + pI;
-          const ck = `${dayIdx}_${flatP}`;
-          const tKeys = Object.keys(tCells);
-          for (let k = 0; k < tKeys.length; k++) {
-            const arr = tCells[tKeys[k]] && tCells[tKeys[k]][ck];
-            if (Array.isArray(arr) && arr.length > 0) return true;
+          for (let ci = 0; ci < state.classesList.length; ci++) {
+            const cls = state.classesList[ci];
+            let entries = null;
+            if (adjInfo && adjInfo.classCellsMap) {
+              const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+              const k2 = String(cls.name || '').trim().toLowerCase();
+              const cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2);
+              if (cg && cg[sI] && cg[sI][pI]) entries = cg[sI][pI][dayIdx];
+            }
+            if (!entries) {
+              const c = cls.timetable && cls.timetable.cells && cls.timetable.cells[sI];
+              entries = (c && c[pI] && c[pI][dayIdx]) || [];
+            }
+            if (entries && entries.length > 0) return true;
           }
           return false;
         };
