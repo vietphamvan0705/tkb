@@ -10174,20 +10174,20 @@ body.mp-kb-open #pmvPresetWrap {
 /* ==================== SOFT MODERN UI POLISH (v269 — Mềm mại, hiện đại, chuyên nghiệp) ==================== */
 @media (max-width: 900px) {
   html, body {
-    background: #f1f5fb !important;
+    background: #f4f7fb !important;
   }
-  /* 1) Tab Hôm nay: Banner & Segmented Control kiểu iOS mềm mại */
+  /* 1) Tab Hôm nay (v278): Bảng màu thống nhất Xanh Navy dịu — Trắng tinh — Xám băng */
   .thc-hero-banner,
   .thc-hero-banner.tone-off {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 58%, #3b82f6 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background: linear-gradient(135deg, #1e3a5f 0%, #244976 58%, #2e5d94 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 16px !important;
-    padding: 11px 13px !important;
-    box-shadow: 0 8px 20px rgba(30, 64, 175, 0.22), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+    padding: 12px 14px !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
   }
   .thc-hero-date {
     display: block !important;
-    font-size: 17.5px !important;
+    font-size: 18px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
     background: transparent !important;
@@ -10197,24 +10197,25 @@ body.mp-kb-open #pmvPresetWrap {
     margin-bottom: 3px !important;
     letter-spacing: -0.2px !important;
     line-height: 1.22 !important;
-    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.2) !important;
+    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.22) !important;
   }
   .thc-hero-status {
     font-size: 14px !important;
     font-weight: 700 !important;
-    color: #e0f2fe !important;
+    color: #dbeafe !important;
     line-height: 1.28 !important;
   }
   .thc-hero-sub {
     font-size: 12px !important;
-    color: rgba(255, 255, 255, 0.88) !important;
+    color: rgba(255, 255, 255, 0.86) !important;
     line-height: 1.3 !important;
   }
   .thc-hero-bul-btn {
     border-radius: 999px !important;
     padding: 6px 13px !important;
-    background: rgba(255, 255, 255, 0.96) !important;
-    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    background: #ffffff !important;
+    color: #1e3a5f !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
     font-weight: 700 !important;
   }
@@ -10224,7 +10225,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 13px !important;
     padding: 3px !important;
     gap: 4px !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045) !important;
   }
   .thc-scope-btn {
     border-radius: 10px !important;
@@ -10234,48 +10235,108 @@ body.mp-kb-open #pmvPresetWrap {
     font-weight: 700 !important;
     transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
   }
-  .thc-scope-btn.active {
+  .thc-scope-btn.active,
+  .thc-scope-btn.is-personal.active,
+  .thc-scope-btn.is-school.active {
     background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.26) !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24) !important;
+  }
+  .thc-scope-badge.is-personal {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+  }
+  .thc-scope-btn.active .thc-scope-badge.is-personal {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+  }
+  .thc-scope-badge.is-urgent {
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 4px rgba(225, 29, 72, 0.28) !important;
+  }
+  .thc-scope-btn.active .thc-scope-badge.is-urgent {
+    background: #fff1f2 !important;
+    color: #be123c !important;
+    box-shadow: none !important;
   }
   .thc-quick-lookup-btn,
   .thc-wkcheck-bar {
     border-radius: 12px !important;
     border: 1px solid #dbe4f0 !important;
     background: #ffffff !important;
-    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.045) !important;
+    color: #334155 !important;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04) !important;
   }
   .thc-card,
-  .thc-ops-card {
-    border-radius: 15px !important;
-    border: 1px solid #d8e2f0 !important;
+  .thc-card.thc-my-box,
+  .thc-card.thc-todo-card,
+  .thc-card.thc-ops-card,
+  .thc-card.thc-exam-card,
+  .thc-card.thc-tmr-box,
+  .thc-card.thc-wkcheck-card {
+    border-radius: 14px !important;
+    border: 1px solid #dbe4f0 !important;
     background: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05) !important;
     overflow: hidden !important;
   }
-  .thc-sec-head.is-school,
-  .thc-sec-head.is-personal {
-    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
-    padding: 8px 12px !important;
+  .thc-my-box.is-scope-pane {
+    border-top: 1px solid #dbe4f0 !important;
   }
-  .thc-sec-head.is-tomorrow {
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+  .thc-sec-head,
+  .thc-sec-head.is-school,
+  .thc-sec-head.is-personal,
+  .thc-sec-head.is-todo,
+  .thc-sec-head.is-tomorrow,
+  .thc-sec-head.is-wkcheck {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2b5486 100%) !important;
+    color: #ffffff !important;
     padding: 8px 12px !important;
+    border-bottom: none !important;
+  }
+  .thc-sec-head .thc-sec-title {
+    color: #ffffff !important;
+  }
+  .thc-sec-head .thc-link-pill {
+    background: #ffffff !important;
+    color: #1e3a5f !important;
+    border-color: rgba(255, 255, 255, 0.8) !important;
   }
   .thc-ops-body {
-    background: #f6f9fd !important;
+    background: #f8fafc !important;
     padding: 8px !important;
     gap: 6px !important;
   }
   .thc-ops-row,
   .thc-dual-tile {
     border-radius: 11px !important;
-    border-color: #e2e8f0 !important;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045) !important;
+    border-color: #dbe4f0 !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
   }
   .thc-ops-row {
     border-left-width: 3px !important;
+  }
+  .thc-ops-row.thc-ops-alerts.is-accent-alert {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .thc-alert-row.tone-amber,
+  .thc-alert-row.tone-red {
+    background: #fff1f2 !important;
+    border: 1px solid #fecdd3 !important;
+    color: #be123c !important;
+    border-radius: 10px !important;
+  }
+  .thc-alert-row.tone-blue {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
+    border-radius: 10px !important;
   }
   .thc-dual-tile {
     border-top-width: 3px !important;
@@ -10285,7 +10346,33 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 999px !important;
     font-weight: 700 !important;
   }
-  /* 1b) Dashboard 2x3 mềm mại cho tab Hôm nay -> Toàn trường (v271) */
+  /* Khu Cá nhân: thanh ngày + badge + lịch thi đồng bộ Xanh Navy - Trắng */
+  .thc-day-seg {
+    background: #ffffff !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 11px !important;
+    padding: 2px !important;
+  }
+  .thc-day-seg button.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-radius: 9px !important;
+  }
+  .thc-my-cnt.has {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+  }
+  .thc-focus-strip.is-live {
+    background: #eff6ff !important;
+    border-color: #93c5fd !important;
+    color: #1e3a5f !important;
+  }
+  .thc-my-exams-box {
+    background: #f8fafc !important;
+    border-color: #dbe4f0 !important;
+  }
+  /* 1b) Dashboard 2x3 mềm mại cho tab Hôm nay -> Toàn trường (v278) */
   .thc-dash-top-row {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto !important;
@@ -10300,7 +10387,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-radius: 12px !important;
     border: 1px solid #dbe4f0 !important;
     background: #ffffff !important;
-    color: #1e3a8a !important;
+    color: #1e3a5f !important;
     font-size: 11.8px !important;
     font-weight: 700 !important;
     display: inline-flex !important;
@@ -10328,7 +10415,7 @@ body.mp-kb-open #pmvPresetWrap {
     flex-direction: column !important;
     gap: 7px !important;
     border: 1px solid #dbe4f0 !important;
-    border-left: 3px solid #2563eb !important;
+    border-left: 3.5px solid #1e3a5f !important;
     background: #ffffff !important;
   }
   .thc-live-head {
@@ -10336,6 +10423,18 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
+  }
+  .thc-duty-act-btn.is-now {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+    border-radius: 10px !important;
+  }
+  .thc-duty-act-btn.is-next {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e3a5f !important;
+    border-radius: 10px !important;
   }
   .thc-dash-grid {
     display: grid !important;
@@ -10368,7 +10467,7 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-dash-tile.is-has-new,
   .thc-dash-tile.is-sublog.is-has-new {
     background: #ffffff !important;
-    border-color: #bfdbfe !important;
+    border-color: #93c5fd !important;
   }
   .thc-dt-top {
     display: flex !important;
@@ -10387,13 +10486,14 @@ body.mp-kb-open #pmvPresetWrap {
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
+    background: #eff6ff !important;
   }
   .thc-dt-ico.is-amber,
   .thc-dt-ico.is-blue,
   .thc-dt-ico.is-purple,
-  .thc-dt-ico.is-indigo { background: #eff6ff !important; }
+  .thc-dt-ico.is-indigo,
   .thc-dt-ico.is-teal,
-  .thc-dt-ico.is-green { background: #f0fdfa !important; }
+  .thc-dt-ico.is-green { background: #eff6ff !important; }
   .thc-dash-tile .thc-dual-badge.is-info,
   .thc-dash-tile .thc-dual-badge.is-ok {
     background: #eff6ff !important;
