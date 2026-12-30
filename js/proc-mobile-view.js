@@ -1342,8 +1342,8 @@
           const tMap = adjInfo && adjInfo.teacherCellsMap instanceof Map ? adjInfo.teacherCellsMap : null;
           const sessIdx = isAfternoon ? 1 : 0;
           const sessions = Array.isArray(appSt.gridSpec.sessions) ? appSt.gridSpec.sessions : [];
-          const pCount = (sessions[sessIdx] && Array.isArray(sessions[sessIdx].periods))
-            ? sessions[sessIdx].periods.length
+          const pCount = (sessions[sessIdx] && Array.isArray(sessions[sessIdx].rows))
+            ? sessions[sessIdx].rows.length
             : 5;
           appSt.teachersList.forEach((tItem) => {
             if (!tItem || !tItem.name) return;
