@@ -11180,6 +11180,9 @@ body.mp-kb-open #pmvPresetWrap {
     color: #ffffff !important;
     box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
   }
+  .obs-sep-dot {
+    display: none !important;
+  }
   .pmv-card-title,
   .pmv-ca-title,
   .thc-fe-title,

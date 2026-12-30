@@ -15440,6 +15440,7 @@
     const partnerObj = partnerName ? catalogMap.get(partnerName) : null;
     const partnerIsNovice = Boolean(partnerName && pState.teacherConstraintMap && pState.teacherConstraintMap[partnerName] === 'novice');
     const allowMakeupInAutoQs = Boolean($('chkProcAllowMakeupInAuto') && $('chkProcAllowMakeupInAuto').checked);
+    const slotIgnoreQuota = isSlotIgnoreQuota(slot);
     let hiddenBusyQsCount = 0;
     const candidates = enabled
       .filter((t) => !alreadyInSlot.has(t.name) && t.name !== currentVal)
@@ -15464,7 +15465,7 @@
         const aff = cfg.prioritizeExamGrade ? getTeacherExamGradeAffinity(t, slot) : null;
         const gradeBonus = (aff && aff.teachesGrade) ? (aff.teachesCommonExamInGrade ? -35 : -18) : 0;
         const noviceTie = isNovice ? 5 : 0;
-        const rank = (isHardExempt ? 20000 : 0) + (isWrongSession ? 12000 : 0) + (strictSubj ? 5000 : 0) + (hasRealOverlapQs ? 4000 : 0) + (novicePairBad ? 600 : 0) + (samePartnerSubj ? 450 : 0) + (inBusy ? 300 : 0) + (sameSubj ? 200 : 0) + (sameDayBoth ? 140 : 0) + (st.total >= st.maxAllowed ? 100 : 0) + loadPen + gradeBonus + noviceTie;
+        const rank = (isHardExempt ? 20000 : 0) + (isWrongSession ? 12000 : 0) + (strictSubj ? 5000 : 0) + (hasRealOverlapQs ? 4000 : 0) + (novicePairBad ? 600 : 0) + (samePartnerSubj ? 450 : 0) + (inBusy ? 300 : 0) + (sameSubj ? 200 : 0) + (sameDayBoth ? 140 : 0) + (!slotIgnoreQuota && st.total >= st.maxAllowed ? 100 : 0) + loadPen + gradeBonus + noviceTie;
         return { t, ov, tkb, st, rem, sameSubj, strictSubj, isHardExempt, isWrongSession, isNovice, novicePairBad, samePartnerSubj, sameDayBoth, subjEv, inBusy, aff, hasRealOverlapQs, rank };
       })
       .filter((c) => {
@@ -15514,6 +15515,8 @@
         <div style="padding:11px 16px;background:linear-gradient(90deg,#0369a1,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong style="font-size:13.5px;">🔄 Gợi ý &amp; Đổi giám thị: ${esc(posLabel)} (${esc(slot.date)} ${esc(slot.session)})</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+            <button type="button" id="btnCopyQuickSwapList" title="Copy nhanh danh sách gợi ý để dán vào Zalo" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11.5px;font-weight:700;">📋 Copy</button>
+            <button type="button" id="btnExportQuickSwapList" title="Xuất danh sách GV gợi ý & đổi chéo ra Excel" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11.5px;font-weight:700;">📥 Xuất Excel</button>
             <button type="button" id="btnOpenLogFromQuickSwap" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11.5px;font-weight:700;">📜 Nhật ký (${logCnt})</button>
             <button type="button" id="btnCloseQuickSwap" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
           </div>
@@ -15541,7 +15544,8 @@
                 tags.push(`<span style="color:#047857;font-weight:700;">⭐ Dạy ${esc(gTxt)}${c.aff.teachesCommonExamInGrade ? ' (thi chung)' : ''}</span>`);
               }
               tags.push(`<span style="color:#1d4ed8;font-weight:700;">${c.st.total}/${c.st.maxAllowed}b</span>`);
-              if (c.st.total >= c.st.maxAllowed) tags.push('<span style="color:#b91c1c;font-weight:700;">⚠️ Vượt trần</span>');
+              if (slotIgnoreQuota) tags.push('<span style="color:#0f766e;font-weight:700;">Ngoài ĐM</span>');
+              else if (c.st.total >= c.st.maxAllowed) tags.push('<span style="color:#b91c1c;font-weight:700;">⚠️ Vượt trần</span>');
               else if (c.rem > 0) tags.push(`<span style="color:${c.rem >= 2 ? '#b45309' : '#0369a1'};font-weight:700;">Còn ${c.rem}b</span>`);
               return `
                 <div class="proc-qs-row" data-hay="${esc(stripAccents(c.t.displayName + ' ' + c.t.dept + ' ' + c.t.subjectsText))}" style="display:flex;align-items:center;gap:4px;border-bottom:1px solid #f1f5f9;background:#fff;">
@@ -15591,6 +15595,112 @@
       });
     }
     if ($('btnOpenLogFromQuickSwap')) $('btnOpenLogFromQuickSwap').addEventListener('click', () => openChangeLogModal());
+    const buildQuickSwapPlainInfo = (c) => {
+      const subjDept = formatCleanMainSubjects(c.t.subjectsText || '') || c.t.dept || '';
+      const tkbStatus = (!c.tkb.matched || c.tkb.periodCount === 0)
+        ? 'Nghỉ'
+        : (c.ov.overlapPeriods.length === 0 ? 'Ngoài giờ' : `Trùng ${c.tkb.periodCount} tiết`);
+      const quotaTxt = `${c.st.total}/${c.st.maxAllowed}b`;
+      const remTxt = slotIgnoreQuota
+        ? 'Ngoài ĐM'
+        : (c.st.total >= c.st.maxAllowed
+          ? 'Vượt trần'
+          : (c.rem > 0 ? `Còn ${c.rem}b` : 'Đủ ĐM'));
+      const notes = [];
+      if (c.isHardExempt) notes.push('Nghỉ/Miễn');
+      if (c.isWrongSession) notes.push('Trái buổi');
+      if (c.strictSubj) notes.push(c.subjEv.reason);
+      else if (c.sameSubj) notes.push(c.subjEv.reason);
+      if (c.samePartnerSubj) notes.push('Cùng môn GT');
+      if (c.novicePairBad) notes.push(slotGtPer === 1 ? 'GV mới (1 GT)' : 'Ghép 2 GV mới');
+      else if (c.isNovice) notes.push('GV mới');
+      if (c.sameDayBoth) notes.push('Đã coi buổi kia cùng ngày');
+      if (c.aff && c.aff.teachesGrade) {
+        const gTxt = c.aff.matchedGrades.map((g) => `K${g}`).join(',');
+        notes.push(`Dạy ${gTxt}${c.aff.teachesCommonExamInGrade ? ' (thi chung)' : ''}`);
+      }
+      return { subjDept, tkbStatus, quotaTxt, remTxt, noteTxt: notes.join(' • ') };
+    };
+    if ($('btnCopyQuickSwapList')) {
+      $('btnCopyQuickSwapList').addEventListener('click', async () => {
+        const eligibleCandidates = candidates.filter((c) => !c.isHardExempt && !c.isWrongSession && !c.strictSubj && !c.hasRealOverlapQs);
+        const lines = [];
+        lines.push(`📋 DS GV CÓ THỂ COI THI THAY THẾ: ${posLabel} (${slot.date} ${slot.session}${slotIgnoreQuota ? ' • Ngoài ĐM' : ''})`);
+        if (eligibleCandidates.length) {
+          eligibleCandidates.forEach((c, idx) => {
+            const info = buildQuickSwapPlainInfo(c);
+            const tail = [info.tkbStatus, info.quotaTxt, info.remTxt, info.noteTxt].filter(Boolean).join(' • ');
+            lines.push(`${idx + 1}. ${c.t.displayName}${info.subjDept ? ` (${info.subjDept})` : ''} — ${tail}`);
+          });
+        } else {
+          lines.push('(Không có giáo viên khả dụng để coi thi thay thế trong ca này)');
+        }
+        const txt = lines.join('\n');
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch (_) {}
+        }
+        if (global.showAppToast) {
+          global.showAppToast(ok ? `✓ Đã copy DS ${eligibleCandidates.length} GV có thể coi thi thay thế!` : 'Không thể copy tự động vào clipboard.');
+        }
+      });
+    }
+    if ($('btnExportQuickSwapList')) {
+      $('btnExportQuickSwapList').addEventListener('click', async () => {
+        if (!global.ExcelTkbImporter || !global.ZipExporter) {
+          if (global.showAppToast) global.showAppToast('Chưa sẵn sàng bộ xuất Excel.');
+          return;
+        }
+        const subInfoParts = [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN`, `Ca thi: ${slot.date} ${slot.session}`];
+        if (exemptNoteQs) subInfoParts.push(exemptNoteQs);
+        if (hiddenBusyQsCount > 0) subInfoParts.push(`Đã ẩn ${hiddenBusyQsCount} GV có tiết trùng giờ thi`);
+        const rows1 = [
+          [`DANH SÁCH GIÁO VIÊN GỢI Ý COI THI: ${posLabel.toUpperCase()} (${slot.date} ${slot.session})`],
+          [subInfoParts.join(' • ')],
+          ['STT', 'Họ và tên giáo viên', 'Môn / Tổ', 'Trạng thái TKB', 'Đã xếp / ĐM', 'Còn lại / Trạng thái', 'Ghi chú ưu tiên & Cảnh báo']
+        ];
+        candidates.forEach((c, idx) => {
+          const info = buildQuickSwapPlainInfo(c);
+          rows1.push([idx + 1, c.t.displayName, info.subjDept, info.tkbStatus, info.quotaTxt, info.remTxt, info.noteTxt]);
+        });
+        const sheets = [
+          { name: 'GV_Goi_Y_Chua_Xep', rows: rows1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 20, 16, 15, 18, 38] } }
+        ];
+        if (assignedSlots.length) {
+          const rows2 = [
+            [`DANH SÁCH GIÁO VIÊN ĐANG COI VỊ TRÍ KHÁC (CÓ THỂ ĐỔI CHÉO): ${slot.date} ${slot.session}`],
+            [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN • Vị trí cần đổi: ${posLabel}`],
+            ['STT', 'Họ và tên giáo viên', 'Môn / Tổ', 'Vị trí đang coi']
+          ];
+          assignedSlots.forEach((as, idx) => {
+            const tObj = catalogMap.get(as.tName);
+            const dName = tObj ? tObj.displayName : as.tName;
+            const sDept = tObj ? (formatCleanMainSubjects(tObj.subjectsText || '') || tObj.dept || '') : '';
+            rows2.push([idx + 1, dName, sDept, as.label]);
+          });
+          sheets.push({ name: 'GV_Dang_Coi_Doi_Cheo', rows: rows2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 22, 22] } });
+        }
+        const safePart = (s) => stripAccents(String(s || '')).replace(/[\\/:*?"<>|_#]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const fileName = `DS Goi y giam thi - ${safePart(posLabel)} - ${safePart(slot.date)} ${safePart(slot.session)}.xlsx`;
+        const wb = global.ExcelTkbImporter.createWorkbook(sheets);
+        await global.ZipExporter.triggerBlobDownload(wb, fileName);
+        if (global.showAppToast) global.showAppToast(`✓ Đã xuất ${fileName}`);
+      });
+    }
     // Không tự đóng popup khi click vào vùng tối nền
     $('inpQuickSwapSearch').addEventListener('input', (e) => {
       const q = stripAccents(e.target.value);
