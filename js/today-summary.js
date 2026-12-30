@@ -3882,7 +3882,7 @@
             : `
             <div class="thc-card thc-tmr-box is-collapsed" id="thcTomorrowPrepBox">
               <button type="button" class="thc-wkcheck-bar" id="btnThcTmrToggle">
-                <span class="thc-wkcheck-bar-left">Chuẩn bị Ngày mai (${escapeHtml(tmr.dayLabel)}, ${escapeHtml(tmr.dateStr.slice(0, 5))})${tmrShortSum ? ` <strong>• ${escapeHtml(tmrShortSum)}</strong>` : ''}</span>
+                <span class="thc-wkcheck-bar-left">🌅 Mai (${escapeHtml(tmr.dayLabel.replace(/^Thứ\s+/i, 'T'))}, ${escapeHtml(tmr.dateStr.slice(0, 5))})${tmrShortSum ? ` <strong>• ${escapeHtml(tmrShortSum.replace(/\s*buổi\s+thi/gi, ' thi'))}</strong>` : ''}</span>
                 <span class="thc-wkcheck-bar-right">Mở ▾</span>
               </button>
             </div>
@@ -4241,8 +4241,12 @@
     const kpi3Num = freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0';
     const kpi3Lbl = 'Lớp Sáng / Chiều';
 
+    const noticeZoneHtml = (alertsRowHtml || tomorrowPrepHtml)
+      ? `<div class="thc-notice-zone">${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}${tomorrowPrepHtml || ''}</div>`
+      : '';
+
     const kpi3StripHtml = `
-      ${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}
+      ${noticeZoneHtml}
       <div class="thc-kpi-trio">
         <button type="button" class="thc-kpi-box is-blue" id="${ns ? 'btnThcDutyNow' : 'btnThcLiveDuty'}">
           <span class="thc-kpi-num">${escapeHtml(kpi1Num)}</span>
@@ -4346,7 +4350,7 @@
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${kpi3StripHtml}${dash6GridHtml}${tomorrowPrepHtml}`;
+      : `${schoolSearchHtml}${kpi3StripHtml}${dash6GridHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -5106,7 +5110,7 @@
     if (!items.length) return '';
     return `
       <div class="thc-action-alerts">
-        ${items.map((it) => `<button type="button" class="thc-alert-row tone-${it.tone || 'blue'}" data-thc-alert-tab="${it.tab}"><span class="thc-alert-txt">${escapeHtml(it.text)}</span><span class="thc-alert-arr">→</span></button>`).join('')}
+        ${items.map((it) => `<button type="button" class="thc-alert-row tone-${it.tone || 'blue'}" data-thc-alert-tab="${it.tab}"><span class="thc-alert-dot" aria-hidden="true"></span><span class="thc-alert-txt">${escapeHtml(it.text)}</span><span class="thc-alert-arr">›</span></button>`).join('')}
       </div>
     `;
   }

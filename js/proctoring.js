@@ -5501,7 +5501,7 @@
           const scorePoolCandidate = (t) => {
             const cnt = totalCount.get(t.name) || 0;
             const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
-            const overPen = cnt >= maxAllowed ? (80000 + (cnt - maxAllowed) * 40000) : 0;
+            const overPen = (!isSlotIgnoreQuota(slot) && cnt >= maxAllowed) ? (80000 + (cnt - maxAllowed) * 40000) : 0;
             const tkbInfo = meta.tkbBusyMap.get(t.name);
             const ovCnt = meta.ovCountMap.get(t.name) || 0;
             const tkbPen = (pState.workMode === 'tkb' && tkbInfo && tkbInfo.matched && tkbInfo.periodCount > 0) ? (ovCnt === 0 ? 4000 : (20000 + ovCnt * 3000)) : 0;
@@ -15442,7 +15442,7 @@
     const allowMakeupInAutoQs = Boolean($('chkProcAllowMakeupInAuto') && $('chkProcAllowMakeupInAuto').checked);
     const slotIgnoreQuota = isSlotIgnoreQuota(slot);
     let hiddenBusyQsCount = 0;
-    const candidates = enabled
+    const allCandidateInfos = enabled
       .filter((t) => !alreadyInSlot.has(t.name) && t.name !== currentVal)
       .map((t) => {
         const ov = getSlotOverlapPeriods(t, slot);
@@ -15467,7 +15467,8 @@
         const noviceTie = isNovice ? 5 : 0;
         const rank = (isHardExempt ? 20000 : 0) + (isWrongSession ? 12000 : 0) + (strictSubj ? 5000 : 0) + (hasRealOverlapQs ? 4000 : 0) + (novicePairBad ? 600 : 0) + (samePartnerSubj ? 450 : 0) + (inBusy ? 300 : 0) + (sameSubj ? 200 : 0) + (sameDayBoth ? 140 : 0) + (!slotIgnoreQuota && st.total >= st.maxAllowed ? 100 : 0) + loadPen + gradeBonus + noviceTie;
         return { t, ov, tkb, st, rem, sameSubj, strictSubj, isHardExempt, isWrongSession, isNovice, novicePairBad, samePartnerSubj, sameDayBoth, subjEv, inBusy, aff, hasRealOverlapQs, rank };
-      })
+      });
+    const candidates = allCandidateInfos
       .filter((c) => {
         if (!cfg.allowBusySelect && c.hasRealOverlapQs) {
           hiddenBusyQsCount++;
@@ -15621,19 +15622,69 @@
       }
       return { subjDept, tkbStatus, quotaTxt, remTxt, noteTxt: notes.join(' • ') };
     };
+    const buildQuickSwapExportLists = () => {
+      const eligible = candidates.filter((c) => !c.isHardExempt && !c.isWrongSession && !c.strictSubj && !c.hasRealOverlapQs);
+      const offList = [];
+      const seenOff = new Set();
+      const councilSetQs = new Set(getCouncilMatchedTeacherNames(cfg));
+      const excludedSetQs = new Set(pState.excludedTeachers || []);
+      // 1) GV thuộc Hội đồng coi thi hoặc Nghỉ/miễn cả kỳ
+      getTeachersCatalog().forEach((t) => {
+        if (!t || alreadyInSlot.has(t.name) || t.name === currentVal) return;
+        if (!excludedSetQs.has(t.name)) return;
+        seenOff.add(t.name);
+        const subjDept = formatCleanMainSubjects(t.subjectsText || '') || t.dept || '';
+        const isCouncil = councilSetQs.has(t.name);
+        offList.push({
+          displayName: t.displayName,
+          subjDept,
+          group: isCouncil ? 'Hội đồng coi thi' : 'Nghỉ / miễn cả kỳ',
+          reason: isCouncil ? 'Làm nhiệm vụ Hội đồng coi thi' : 'Nghỉ / miễn coi thi cả kỳ'
+        });
+      });
+      // 2) GV có trong danh sách coi thi nhưng nghỉ/miễn buổi này, trái buổi, trùng môn cấm coi hoặc trùng giờ dạy TKB
+      allCandidateInfos.forEach((c) => {
+        if (!c || !c.t || seenOff.has(c.t.name)) return;
+        const reasons = [];
+        let group = '';
+        if (c.isHardExempt) { reasons.push('Nghỉ / miễn coi thi buổi này'); group = group || 'Nghỉ / miễn buổi này'; }
+        if (c.isWrongSession) { reasons.push('Trái buổi đăng ký'); group = group || 'Trái buổi'; }
+        if (c.strictSubj) { reasons.push(c.subjEv.reason || 'Trùng môn thi cấm coi'); group = group || 'Trùng môn thi'; }
+        if (c.hasRealOverlapQs) { reasons.push(`Có tiết dạy trùng giờ thi (${c.ov.overlapPeriods.length} tiết)`); group = group || 'Trùng tiết dạy TKB'; }
+        if (!reasons.length) return;
+        seenOff.add(c.t.name);
+        offList.push({
+          displayName: c.t.displayName,
+          subjDept: formatCleanMainSubjects(c.t.subjectsText || '') || c.t.dept || '',
+          group,
+          reason: reasons.join(' • ')
+        });
+      });
+      const groupOrder = { 'Nghỉ / miễn buổi này': 1, 'Nghỉ / miễn cả kỳ': 2, 'Hội đồng coi thi': 3, 'Trùng tiết dạy TKB': 4, 'Trái buổi': 5, 'Trùng môn thi': 6 };
+      offList.sort((a, b) => (groupOrder[a.group] || 9) - (groupOrder[b.group] || 9) || a.displayName.localeCompare(b.displayName, 'vi'));
+      return { eligible, offList };
+    };
     if ($('btnCopyQuickSwapList')) {
       $('btnCopyQuickSwapList').addEventListener('click', async () => {
-        const eligibleCandidates = candidates.filter((c) => !c.isHardExempt && !c.isWrongSession && !c.strictSubj && !c.hasRealOverlapQs);
+        const { eligible, offList } = buildQuickSwapExportLists();
         const lines = [];
-        lines.push(`📋 DS GV CÓ THỂ COI THI THAY THẾ: ${posLabel} (${slot.date} ${slot.session}${slotIgnoreQuota ? ' • Ngoài ĐM' : ''})`);
-        if (eligibleCandidates.length) {
-          eligibleCandidates.forEach((c, idx) => {
+        lines.push(`📋 DS GIÁM THỊ THAY THẾ & NGHỈ COI THI: ${posLabel} (${slot.date} ${slot.session}${slotIgnoreQuota ? ' • Ngoài ĐM' : ''})`);
+        lines.push(`🟢 1. GV có thể coi thi thay thế (${eligible.length} người, ưu tiên từ trên xuống):`);
+        if (eligible.length) {
+          eligible.forEach((c, idx) => {
             const info = buildQuickSwapPlainInfo(c);
             const tail = [info.tkbStatus, info.quotaTxt, info.remTxt, info.noteTxt].filter(Boolean).join(' • ');
             lines.push(`${idx + 1}. ${c.t.displayName}${info.subjDept ? ` (${info.subjDept})` : ''} — ${tail}`);
           });
         } else {
           lines.push('(Không có giáo viên khả dụng để coi thi thay thế trong ca này)');
+        }
+        if (offList.length) {
+          lines.push('');
+          lines.push(`⛔ 2. GV nghỉ / miễn / bận không coi ca này (${offList.length} người):`);
+          offList.forEach((o, idx) => {
+            lines.push(`${idx + 1}. ${o.displayName}${o.subjDept ? ` (${o.subjDept})` : ''} — ${o.reason}`);
+          });
         }
         const txt = lines.join('\n');
         let ok = false;
@@ -15655,7 +15706,7 @@
           } catch (_) {}
         }
         if (global.showAppToast) {
-          global.showAppToast(ok ? `✓ Đã copy DS ${eligibleCandidates.length} GV có thể coi thi thay thế!` : 'Không thể copy tự động vào clipboard.');
+          global.showAppToast(ok ? `✓ Đã copy ${eligible.length} GV thay thế & ${offList.length} GV nghỉ/miễn/bận!` : 'Không thể copy tự động vào clipboard.');
         }
       });
     }
@@ -15665,37 +15716,34 @@
           if (global.showAppToast) global.showAppToast('Chưa sẵn sàng bộ xuất Excel.');
           return;
         }
-        const subInfoParts = [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN`, `Ca thi: ${slot.date} ${slot.session}`];
+        const { eligible, offList } = buildQuickSwapExportLists();
+        const subInfoParts = [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN`, `Ca thi: ${slot.date} ${slot.session}${slotIgnoreQuota ? ' (Ngoài ĐM)' : ''}`];
         if (exemptNoteQs) subInfoParts.push(exemptNoteQs);
-        if (hiddenBusyQsCount > 0) subInfoParts.push(`Đã ẩn ${hiddenBusyQsCount} GV có tiết trùng giờ thi`);
         const rows1 = [
-          [`DANH SÁCH GIÁO VIÊN GỢI Ý COI THI: ${posLabel.toUpperCase()} (${slot.date} ${slot.session})`],
+          [`DANH SÁCH GIÁO VIÊN CÓ THỂ COI THI THAY THẾ: ${posLabel.toUpperCase()} (${slot.date} ${slot.session})`],
           [subInfoParts.join(' • ')],
           ['STT', 'Họ và tên giáo viên', 'Môn / Tổ', 'Trạng thái TKB', 'Đã xếp / ĐM', 'Còn lại / Trạng thái', 'Ghi chú ưu tiên & Cảnh báo']
         ];
-        candidates.forEach((c, idx) => {
+        eligible.forEach((c, idx) => {
           const info = buildQuickSwapPlainInfo(c);
           rows1.push([idx + 1, c.t.displayName, info.subjDept, info.tkbStatus, info.quotaTxt, info.remTxt, info.noteTxt]);
         });
         const sheets = [
-          { name: 'GV_Goi_Y_Chua_Xep', rows: rows1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 20, 16, 15, 18, 38] } }
+          { name: 'GV_Co_The_Thay_The', rows: rows1, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 20, 16, 15, 18, 38] } }
         ];
-        if (assignedSlots.length) {
+        if (offList.length) {
           const rows2 = [
-            [`DANH SÁCH GIÁO VIÊN ĐANG COI VỊ TRÍ KHÁC (CÓ THỂ ĐỔI CHÉO): ${slot.date} ${slot.session}`],
-            [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN • Vị trí cần đổi: ${posLabel}`],
-            ['STT', 'Họ và tên giáo viên', 'Môn / Tổ', 'Vị trí đang coi']
+            [`DANH SÁCH GIÁO VIÊN NGHỈ / MIỄN / BẬN KHÔNG COI THI: ${slot.date} ${slot.session}`],
+            [`SỞ GD&ĐT PHÚ THỌ — TRƯỜNG THPT SÁNG SƠN • Tổng: ${offList.length} giáo viên`],
+            ['STT', 'Họ và tên giáo viên', 'Môn / Tổ', 'Phân loại', 'Lý do chi tiết']
           ];
-          assignedSlots.forEach((as, idx) => {
-            const tObj = catalogMap.get(as.tName);
-            const dName = tObj ? tObj.displayName : as.tName;
-            const sDept = tObj ? (formatCleanMainSubjects(tObj.subjectsText || '') || tObj.dept || '') : '';
-            rows2.push([idx + 1, dName, sDept, as.label]);
+          offList.forEach((o, idx) => {
+            rows2.push([idx + 1, o.displayName, o.subjDept, o.group, o.reason]);
           });
-          sheets.push({ name: 'GV_Dang_Coi_Doi_Cheo', rows: rows2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 22, 22] } });
+          sheets.push({ name: 'GV_Nghi_Mien_Ban', rows: rows2, opts: { styled: true, headerRowIdx: 2, freezeRows: 3, colWidths: [6, 26, 20, 22, 38] } });
         }
         const safePart = (s) => stripAccents(String(s || '')).replace(/[\\/:*?"<>|_#]+/g, ' ').replace(/\s+/g, ' ').trim();
-        const fileName = `DS Goi y giam thi - ${safePart(posLabel)} - ${safePart(slot.date)} ${safePart(slot.session)}.xlsx`;
+        const fileName = `DS GT thay the va nghi coi thi - ${safePart(posLabel)} - ${safePart(slot.date)} ${safePart(slot.session)}.xlsx`;
         const wb = global.ExcelTkbImporter.createWorkbook(sheets);
         await global.ZipExporter.triggerBlobDownload(wb, fileName);
         if (global.showAppToast) global.showAppToast(`✓ Đã xuất ${fileName}`);
