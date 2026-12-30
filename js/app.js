@@ -1537,7 +1537,16 @@
     const p = effIso.split('-');
     const effVn = `${p[2]}/${p[1]}/${p[0]}`;
     const shortVn = `${p[2]}/${p[1]}`;
-    return { isFuture: effIso > todayIso, effIso, effVn, shortVn };
+    const isFuture = effIso > todayIso;
+    let isPast = false;
+    if (!isFuture && Array.isArray(state.savedSessions) && state.savedSessions.length > 1) {
+      isPast = state.savedSessions.some((s) => {
+        if (!s || s.id === state.activeSessionId) return false;
+        const sIso = parseFromAny(s.effectiveDate) || parseFromAny(s.name) || parseFromAny(s.sourceFileName);
+        return Boolean(sIso && sIso > effIso && sIso <= todayIso);
+      });
+    }
+    return { isFuture, isPast, effIso, effVn, shortVn };
   }
 
   function syncTkbHighlightToggleBtnUI() {
@@ -9559,13 +9568,26 @@
         ? `<span class="duty-cell-chg-pill" style="${tagColors[firstChangeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(shortChange)}</span>`
         : '';
 
+      const isRedundantDutyNote = (note, tag) => {
+        const n = String(note || '').trim().toLowerCase();
+        const t = String(tag || '').trim().toLowerCase();
+        if (!n) return true;
+        if (n === t) return true;
+        if (t === 'đổi buổi' && (n === 'đổi buổi học' || n === 'đổi buổi')) return true;
+        return false;
+      };
+
       let itemHtml = '';
       if (viewMode === 'list') {
         const subjStr = entries.map((e) => String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ')).filter(Boolean).join(' / ');
         const roomStr = entries.map((e) => e.room).filter(Boolean).join('/');
         const teaFull = entries.flatMap((e) => e.teachers || []).filter(Boolean).join(', ');
         const teaShort = entries.flatMap((e) => e.teachers || []).filter(Boolean).map(compactDutyTeacherName).join(', ');
-        const notesStr = entries.map((e) => e.changeNote).filter(Boolean).join(' • ');
+        const notesStr = entries
+          .filter((e) => !isRedundantDutyNote(e.changeNote, e.changeTag || firstChangeTag))
+          .map((e) => e.changeNote)
+          .filter(Boolean)
+          .join(' • ');
 
         itemHtml = `<div class="duty-list-row ${subjCls}${hasChange ? ' is-changed' : ''}${isChecked ? ' is-checked' : ''}" data-duty-cls="${escapeHtmlText(cls.name)}" data-duty-grade="${escapeHtmlText(gKey)}" role="button" tabindex="0" title="Chạm để đánh dấu đã kiểm tra lớp ${escapeHtmlText(label)}">
           <span class="duty-chk-dot" aria-hidden="true">${isChecked ? '✓' : ''}</span>
@@ -9587,11 +9609,9 @@
           const teaShort = (e.teachers || []).map(compactDutyTeacherName).join(', ');
           const subjClean = String(e.subject || '').replace(/^(?:ÔN\s*TN|Ôn\s*TN|ONTN|OnTN)\s*[-:]?\s*/i, 'Ôn ');
           const rm = e.room ? ` <span class="duty-cell-room">(${escapeHtmlText(e.room)})</span>` : '';
-          const cTagPc = e.changeTag
-            ? ` <span class="duty-cell-tag-pc" title="${escapeHtmlText(e.changeNote || e.changeTag)}" style="display:inline-block;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:700;${tagColors[e.changeTag] || 'background:#fef3c7;color:#92400e;'}">${escapeHtmlText(e.changeTag)}</span>`
-            : '';
-          const cNote = e.changeNote ? `<div class="duty-cell-note">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
-          return `<div class="duty-cell-entry"><div class="duty-cell-subjline"><strong class="duty-cell-subj">${escapeHtmlText(subjClean)}</strong>${rm}${cTagPc}</div><div class="duty-cell-tea" title="${escapeHtmlText(teaFull)}">${escapeHtmlText(teaShort)}</div>${cNote}</div>`;
+          const showNote = !isRedundantDutyNote(e.changeNote, e.changeTag || firstChangeTag);
+          const cNote = showNote ? `<div class="duty-cell-note">↳ ${escapeHtmlText(e.changeNote)}</div>` : '';
+          return `<div class="duty-cell-entry"><div class="duty-cell-subjline"><strong class="duty-cell-subj">${escapeHtmlText(subjClean)}</strong>${rm}</div><div class="duty-cell-tea" title="${escapeHtmlText(teaFull)}">${escapeHtmlText(teaShort)}</div>${cNote}</div>`;
         }).join('<hr class="duty-cell-sep"/>');
 
         itemHtml = `<div class="duty-cell ${subjCls}${hasChange ? ' is-changed' : ''}${isChecked ? ' is-checked' : ''}" data-duty-cls="${escapeHtmlText(cls.name)}" data-duty-grade="${escapeHtmlText(gKey)}" role="button" tabindex="0" title="Chạm để đánh dấu đã kiểm tra lớp ${escapeHtmlText(label)}">
@@ -9611,9 +9631,15 @@
       activeByGrade.get(gKey).push(itemHtml);
     });
 
-    const syncPill = adjInfo && adjInfo.planCount
+    const tkbEffSt = getActiveTkbEffectiveStatus();
+    const tkbRangeWarnPill = tkbEffSt.isPast
+      ? `<span class="duty-sync-pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">⚠️ Đang xem TKB tuần cũ (áp dụng từ ${escapeHtmlText(tkbEffSt.shortVn)})</span>`
+      : (tkbEffSt.isFuture
+        ? `<span class="duty-sync-pill" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">⏳ Đang xem TKB tuần tới (áp dụng từ ${escapeHtmlText(tkbEffSt.shortVn)})</span>`
+        : '');
+    const syncPill = (tkbRangeWarnPill ? tkbRangeWarnPill : '') + (adjInfo && adjInfo.planCount
       ? `<span class="duty-sync-pill${changedCount > 0 ? ' has-chg' : ''}">${changedCount > 0 ? `🔄 Đã đồng bộ Dạy thay • ${changedCount} lớp thay đổi` : '✓ Đã đồng bộ Dạy thay • Không có thay đổi'}</span>`
-      : '';
+      : '');
 
     const isMobileView = typeof window !== 'undefined' && window.innerWidth <= 900;
 
