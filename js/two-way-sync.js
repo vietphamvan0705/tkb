@@ -407,11 +407,22 @@
       const store = readStore();
       let applied = 0;
 
-      // Đồng bộ 2 chiều #1 (Tên chuẩn GV & Tổ), #2 (GV vắng tuần), #3 (giữ bản mới nhất đơn báo nghỉ Web)
+      // Đồng bộ 2 chiều #1 (Tên chuẩn GV & Tổ), #2 (GV vắng tuần), #3 (giữ bản mới nhất đơn báo nghỉ Web), #4 (Báo giảng PPCT)
       if (applyRemoteTeacherDirectory(json.data.teacherDirectory, store)) applied++;
       if (applyRemoteWeeklyAbsences(json.data.weeklyAbsences, store, cachedWeekRanges)) applied++;
       if (json.data.webLeaves && typeof json.data.webLeaves === 'object') {
         try { localStorage.setItem('tkb_synced_web_leaves_v1', JSON.stringify(json.data.webLeaves)); } catch (_) {}
+      }
+      if (json.data.baoGiang && json.data.baoGiang.teachers && typeof json.data.baoGiang.teachers === 'object') {
+        try {
+          const nextBgStr = JSON.stringify(json.data.baoGiang);
+          const prevBgStr = localStorage.getItem('fet_baogiang_sync_v1') || '';
+          if (nextBgStr !== prevBgStr) {
+            localStorage.setItem('fet_baogiang_sync_v1', nextBgStr);
+            if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty();
+            if (global.TodaySummary && typeof global.TodaySummary.renderHomeCard === 'function') global.TodaySummary.renderHomeCard();
+          }
+        } catch (_) {}
       }
 
       const bridgeItems = Array.isArray(json.data.items) ? json.data.items : [];
@@ -685,6 +696,14 @@
       if (dirRes.changed || absRes.changed || webLeavesPayload.changed) changed = true;
 
       if (!changed) return;
+      let preservedBaoGiang = remoteData.baoGiang || null;
+      if (!preservedBaoGiang) {
+        try {
+          const rawBg = localStorage.getItem('fet_baogiang_sync_v1');
+          if (rawBg) preservedBaoGiang = JSON.parse(rawBg);
+        } catch (_) {}
+      }
+
       const payload = {
         schema: 'tkb-two-way-sync-v2',
         updatedAt: now,
@@ -692,7 +711,8 @@
         items: Array.from(merged.values()),
         teacherDirectory: dirRes.data,
         weeklyAbsences: absRes.data,
-        webLeaves: webLeavesPayload.data
+        webLeaves: webLeavesPayload.data,
+        baoGiang: preservedBaoGiang
       };
       const wr = await fetch('/__write-sync-bridge', {
         method: 'POST',

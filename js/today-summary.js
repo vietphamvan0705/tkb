@@ -2103,6 +2103,213 @@
     return false;
   }
 
+  const SYNCED_BAOGIANG_KEY = 'fet_baogiang_sync_v1';
+
+  function loadSyncedBaoGiang() {
+    try {
+      const raw = localStorage.getItem(SYNCED_BAOGIANG_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && parsed.teachers && typeof parsed.teachers === 'object') ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function findSyncedBaoGiangTeacher(code, dispName) {
+    const data = loadSyncedBaoGiang();
+    if (!data || !data.teachers) return null;
+    const keys = Object.keys(data.teachers);
+    if (!keys.length) return null;
+    const nCode = stripVi(code);
+    const nDisp = stripVi(dispName);
+    for (let i = 0; i < keys.length; i++) {
+      const t = data.teachers[keys[i]];
+      if (!t) continue;
+      const tc = stripVi(t.code || keys[i]);
+      const tf = stripVi(t.fullName || '');
+      if ((nCode && (tc === nCode || tf === nCode)) || (nDisp && (tc === nDisp || tf === nDisp))) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  function pickBaoGiangWeek(teacherRec, targetDate) {
+    if (!teacherRec || !teacherRec.weeks || typeof teacherRec.weeks !== 'object') return null;
+    const wkList = Object.values(teacherRec.weeks)
+      .filter((w) => w && Array.isArray(w.rows) && w.rows.length > 0)
+      .sort((a, b) => Number(a.weekNum || 0) - Number(b.weekNum || 0));
+    if (!wkList.length) return null;
+
+    // Ưu tiên khớp theo ngày của phiên TKB đang mở hoặc targetDate
+    const dt = targetDate instanceof Date ? targetDate : new Date();
+    const tIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const effInfo = getFutureTkbInfo(dt);
+    const checkIsos = [];
+    if (effInfo && effInfo.effIso) checkIsos.push(effInfo.effIso);
+    checkIsos.push(tIso);
+
+    for (let ci = 0; ci < checkIsos.length; ci++) {
+      const iso = checkIsos[ci];
+      const hit = wkList.find((w) => w.startDate && w.endDate && iso >= w.startDate && iso <= w.endDate);
+      if (hit) return hit;
+    }
+    // Fallback theo số tuần từ tên phiên TKB (VD: "TKB lan 19")
+    const sessLbl = getActiveSessionLabel();
+    const mWk = String(sessLbl || '').match(/(?:tuần|tuan|lan|lần)\s*(\d+)/i);
+    if (mWk) {
+      const wn = Number(mWk[1]);
+      const hitWk = wkList.find((w) => Number(w.weekNum) === wn);
+      if (hitWk) return hitWk;
+    }
+    return wkList[wkList.length - 1];
+  }
+
+  function buildInlineBaoGiangDayHtml(code, dispName, targetDate, dayLabel) {
+    const tRec = findSyncedBaoGiangTeacher(code, dispName);
+    if (!tRec) return { hasAny: false, html: '' };
+    const wkRec = pickBaoGiangWeek(tRec, targetDate);
+    if (!wkRec) return { hasAny: false, html: '' };
+    const dow = (targetDate instanceof Date ? targetDate : new Date()).getDay();
+    const dayIdx = dow >= 1 && dow <= 6 ? (dow - 1) : -1;
+    const dayRows = dayIdx >= 0 ? wkRec.rows.filter((r) => Number(r.d) === dayIdx) : [];
+    if (!dayRows.length) return { hasAny: true, html: '' };
+
+    const itemsHtml = dayRows.map((r) => {
+      const kindCls = r.k === 'cdht' ? 'is-cdht' : (r.k === 'ontn' ? 'is-ontn' : 'is-ck');
+      const kindTxt = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'CK');
+      const slotTxt = `${r.s === 'C' ? 'C' : 'S'}${r.p}`;
+      const ppctTxt = r.n ? `Tiết ${r.n}` : '';
+      const lessonTxt = r.l || '(Chưa có tên bài)';
+      return `
+        <div class="thc-bg-row">
+          <span class="thc-bg-slot">${escapeHtml(slotTxt)} • ${escapeHtml(r.c)}</span>
+          <span class="thc-bg-kind ${kindCls}">${kindTxt}</span>
+          <span class="thc-bg-lesson">${ppctTxt ? `<strong>${escapeHtml(ppctTxt)}:</strong> ` : ''}${escapeHtml(lessonTxt)}</span>
+        </div>
+      `;
+    }).join('');
+
+    return {
+      hasAny: true,
+      html: `
+        <div class="thc-bg-box">
+          <div class="thc-bg-head">
+            <span>📋 Báo giảng ${escapeHtml(dayLabel || '')} (Tuần ${wkRec.weekNum})</span>
+            <button type="button" class="thc-bg-more-btn" data-open-bg="${escapeHtml(code)}" data-bg-name="${escapeHtml(dispName)}">Cả tuần ›</button>
+          </div>
+          <div class="thc-bg-list">${itemsHtml}</div>
+        </div>
+      `
+    };
+  }
+
+  function openTeacherBaoGiangModal(code, dispName) {
+    const old = document.getElementById('thcBaoGiangBackdrop');
+    if (old) old.remove();
+    const tRec = findSyncedBaoGiangTeacher(code, dispName);
+    if (!tRec) {
+      notifyUser('Chưa có dữ liệu Báo giảng đồng bộ từ Tiến độ Giảng dạy cho giáo viên này.', 'Báo giảng', 'warn');
+      return;
+    }
+    const wkList = Object.values(tRec.weeks || {})
+      .filter((w) => w && Array.isArray(w.rows) && w.rows.length > 0)
+      .sort((a, b) => Number(b.weekNum || 0) - Number(a.weekNum || 0));
+    if (!wkList.length) return;
+    const defWk = pickBaoGiangWeek(tRec, new Date()) || wkList[0];
+    let curWkNum = Number(defWk.weekNum);
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'thcBaoGiangBackdrop';
+    backdrop.className = 'thc-personal-modal';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10180;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
+
+    const DAY_SHORT = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    const renderBody = () => {
+      const wkRec = wkList.find((w) => Number(w.weekNum) === curWkNum) || wkList[0];
+      const byDay = new Map();
+      (wkRec.rows || []).forEach((r) => {
+        const d = Number(r.d) || 0;
+        if (!byDay.has(d)) byDay.set(d, []);
+        byDay.get(d).push(r);
+      });
+      const daysHtml = Array.from(byDay.keys()).sort((a, b) => a - b).map((d) => {
+        const rows = byDay.get(d) || [];
+        return `
+          <div style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:8px;background:#ffffff;">
+            <div style="padding:6px 10px;background:#eff6ff;color:#1e40af;font-size:12px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`} (${rows.length} tiết)</div>
+            <div style="padding:6px 10px;display:flex;flex-direction:column;gap:6px;">
+              ${rows.map((r) => {
+                const kCls = r.k === 'cdht' ? 'background:#fef3c7;color:#92400e;' : (r.k === 'ontn' ? 'background:#f3e8ff;color:#6b21a8;' : 'background:#dcfce7;color:#166534;');
+                const kLbl = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
+                return `<div style="font-size:12px;line-height:1.4;color:#1e293b;border-bottom:1px dashed #f1f5f9;padding-bottom:5px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+                    <strong style="color:#0f172a;">${r.s === 'C' ? 'Chiều' : 'Sáng'} Tiết ${r.p} • ${escapeHtml(r.c)}</strong>
+                    <span style="padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;${kCls}">${kLbl}</span>
+                    ${r.n ? `<span style="font-size:11px;font-weight:700;color:#2563eb;">Tiết PPCT ${r.n}${r.t ? `/${r.t}` : ''}</span>` : ''}
+                  </div>
+                  <div style="color:#334155;">${escapeHtml(r.l || '(Chưa có tên bài)')}${r.nt ? ` <em style="color:#64748b;">(${escapeHtml(r.nt)})</em>` : ''}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const wkBtns = wkList.map((w) => {
+        const act = Number(w.weekNum) === Number(wkRec.weekNum);
+        return `<button type="button" data-bg-wk="${w.weekNum}" style="padding:4px 10px;border-radius:999px;border:1px solid ${act ? '#2563eb' : '#cbd5e1'};background:${act ? '#2563eb' : '#ffffff'};color:${act ? '#ffffff' : '#334155'};font-size:11.5px;font-weight:700;cursor:pointer;">Tuần ${w.weekNum}</button>`;
+      }).join('');
+
+      backdrop.innerHTML = `
+        <div style="width:100%;max-width:500px;max-height:86vh;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(15,23,42,0.28);">
+          <div style="padding:12px 14px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:14.5px;font-weight:700;">📋 Báo giảng — ${escapeHtml(tRec.fullName || dispName || code)}</div>
+              <div style="font-size:11.5px;opacity:0.92;">Tuần ${wkRec.weekNum} • ${(wkRec.rows || []).length} tiết (đồng bộ từ Tiến độ)</div>
+            </div>
+            <button type="button" id="btnBgCloseX" style="width:30px;height:30px;border-radius:999px;border:none;background:rgba(255,255,255,0.22);color:#ffffff;font-size:16px;font-weight:700;cursor:pointer;">✕</button>
+          </div>
+          ${wkList.length > 1 ? `<div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;flex-wrap:wrap;">${wkBtns}</div>` : ''}
+          <div style="padding:10px 12px;overflow-y:auto;flex:1;background:#f8fafc;">${daysHtml}</div>
+          <div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#ffffff;display:flex;justify-content:space-between;gap:8px;">
+            <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy Zalo</button>
+            <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
+          </div>
+        </div>
+      `;
+      backdrop.querySelector('#btnBgCloseX')?.addEventListener('click', () => backdrop.remove());
+      backdrop.querySelector('#btnBgCloseFoot')?.addEventListener('click', () => backdrop.remove());
+      backdrop.querySelectorAll('[data-bg-wk]').forEach((b) => {
+        b.addEventListener('click', () => {
+          curWkNum = Number(b.getAttribute('data-bg-wk'));
+          renderBody();
+        });
+      });
+      backdrop.querySelector('#btnBgCopyZalo')?.addEventListener('click', () => {
+        const lines = [`📋 BÁO GIẢNG TUẦN ${wkRec.weekNum} — ${tRec.fullName || dispName || code}`];
+        Array.from(byDay.keys()).sort((a, b) => a - b).forEach((d) => {
+          lines.push(`• ${DAY_SHORT[d] || `Thứ ${d + 2}`}:`);
+          (byDay.get(d) || []).forEach((r) => {
+            lines.push(`  - ${r.s === 'C' ? 'Chiều' : 'Sáng'} T${r.p} (${r.c}): ${r.n ? `Tiết ${r.n} ` : ''}${r.l || ''}`);
+          });
+        });
+        const txt = lines.join('\n');
+        if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
+          global.TkbReminderShare.shareReminderText(`Báo giảng Tuần ${wkRec.weekNum}`, txt);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt);
+          notifyUser('Đã sao chép Báo giảng tuần!', 'Báo giảng', 'ok');
+        }
+      });
+    };
+
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
+    document.body.appendChild(backdrop);
+    renderBody();
+  }
+
   function loadClassLessonNotes() {
     try {
       const raw = localStorage.getItem(CLASS_LESSON_NOTES_KEY);
@@ -2772,6 +2979,10 @@
         }
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
         const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+        const bgRecWk = !isCls ? findSyncedBaoGiangTeacher(info.code, info.displayName) : null;
+        const bgBtnHtml = bgRecWk
+          ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(info.code)}" data-bg-name="${escapeHtml(info.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
+          : '';
         const headBtn = isCls
           ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
           : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>`;
@@ -2781,6 +2992,7 @@
               ${headBtn}
               <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
               ${examCntBadge}
+              ${bgBtnHtml}
               <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
@@ -2896,6 +3108,10 @@
         : '';
       const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(sch.code, targetDate, `📝 Coi thi ${dayPrefix.toLowerCase()}`);
       const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+      const bgDayBlk = isCls ? { hasAny: false, html: '' } : buildInlineBaoGiangDayHtml(sch.code, sch.displayName, targetDate, dayPrefix.toLowerCase());
+      const bgBtnDayHtml = bgDayBlk.hasAny
+        ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(sch.code)}" data-bg-name="${escapeHtml(sch.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
+        : '';
       const headBtn = isCls
         ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(sch.displayName)} ›</button>`
         : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(sch.displayName)} ›</button>`;
@@ -2905,11 +3121,13 @@
             ${headBtn}
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
             ${examCntBadge}
+            ${bgBtnDayHtml}
             <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
           ${alertsHtml}
           ${bodyHtml}
+          ${bgDayBlk.html}
           ${examBlk.html}
           ${dayNotesHtml}
         </div>
@@ -4455,6 +4673,12 @@
         if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
           global.TkbReminderShare.shareReminderText('Nhắc lịch dạy thay hôm nay', msg);
         }
+      });
+    });
+    card.querySelectorAll('[data-open-bg]').forEach((bgBtn) => {
+      bgBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openTeacherBaoGiangModal(bgBtn.getAttribute('data-open-bg'), bgBtn.getAttribute('data-bg-name') || '');
       });
     });
     const openMonthlyBtn = card.querySelector('#btnThcOpenMonthlyReport');
@@ -6818,7 +7042,7 @@
     global.addEventListener('pageshow', onAppResume);
     global.addEventListener('focus', onAppResume);
     global.addEventListener('storage', (e) => {
-      if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === QUICK_NOTES_KEY || e.key === WEEKLY_DUTY_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1' || e.key === PROC_KEY_TKB || e.key === PROC_KEY_INDEP)) {
+      if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === QUICK_NOTES_KEY || e.key === WEEKLY_DUTY_KEY || e.key === SYNCED_BAOGIANG_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1' || e.key === PROC_KEY_TKB || e.key === PROC_KEY_INDEP)) {
         renderHomeCard();
       }
     });
