@@ -1967,10 +1967,59 @@
     return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   }
 
+  function parseExamHmMins(str) {
+    if (!str) return null;
+    const matches = String(str).match(/\d{1,2}\s*[:hH]\s*\d{2}/g);
+    if (!matches || !matches.length) return null;
+    const last = matches[matches.length - 1];
+    const m = last.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
+    if (!m) return null;
+    const h = parseInt(m[1], 10);
+    const mi = parseInt(m[2], 10);
+    if (Number.isNaN(h) || Number.isNaN(mi) || h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+
+  function getExamSlotEndMins(slot) {
+    const ends = [];
+    const pushEnd = (v) => {
+      const m = parseExamHmMins(v);
+      if (m !== null) ends.push(m);
+    };
+    if (slot) {
+      pushEnd(slot.workEnd || slot.timeEnd || slot.collectTime || slot.endTime);
+      if (slot.time && /[-–]/.test(String(slot.time))) pushEnd(slot.time);
+      if (Array.isArray(slot.subExams)) {
+        slot.subExams.forEach((se) => {
+          if (!se) return;
+          pushEnd(se.collectTime || se.endTime || se.workEnd || se.timeEnd);
+          if (se.time && /[-–]/.test(String(se.time))) pushEnd(se.time);
+        });
+      }
+    }
+    if (ends.length) return Math.max(...ends);
+    const sessNorm = stripVi((slot && slot.session) || '').toLowerCase();
+    if (sessNorm.includes('sang')) return 11 * 60 + 45;
+    if (sessNorm.includes('chieu')) return 17 * 60 + 30;
+    if (sessNorm.includes('toi')) return 21 * 60 + 30;
+    return 23 * 60 + 59;
+  }
+
+  function isExamSlotFinished(slot, now) {
+    const dt = now instanceof Date ? now : new Date();
+    const d = parseExamDateYmd(slot && slot.date);
+    if (!d) return false;
+    const today = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const diffDays = Math.round((d.getTime() - today.getTime()) / 86400000);
+    if (diffDays < 0) return true;
+    if (diffDays > 0) return false;
+    const nowMins = dt.getHours() * 60 + dt.getMinutes();
+    return nowMins >= getExamSlotEndMins(slot);
+  }
+
   function getUpcomingExamSlots() {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
     const out = [];
     const seen = new Set();
     [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((k) => {
@@ -1986,6 +2035,7 @@
           if (!d) return;
           const diffDays = Math.round((d.getTime() - today.getTime()) / 86400000);
           if (diffDays < 0 || diffDays > 7) return;
+          if (isExamSlotFinished(slot, now)) return;
           const isToday = diffDays === 0;
           const isTomorrow = diffDays === 1;
           const dd = String(d.getDate()).padStart(2, '0');
@@ -2011,6 +2061,7 @@
           const firstTimeStr = ws || String(slot.time || (Array.isArray(slot.subExams) && slot.subExams[0] ? (slot.subExams[0].startTime || slot.subExams[0].time || '') : '') || '');
           const hmMatch = firstTimeStr.match(/(\d{1,2})\s*[:hH]\s*(\d{2})/);
           const startMins = hmMatch ? (parseInt(hmMatch[1], 10) * 60 + parseInt(hmMatch[2], 10)) : 9999;
+          const startHm = hmMatch ? `${String(parseInt(hmMatch[1], 10)).padStart(2, '0')}:${hmMatch[2]}` : '';
           out.push({
             slot,
             state: st,
@@ -2020,6 +2071,7 @@
             dateTs: d.getTime(),
             sessRank,
             startMins,
+            startHm,
             dateLabel,
             title: slot.subject || slot.name || 'Buổi thi',
             session: slot.session || '',
@@ -4210,22 +4262,28 @@
     `;
 
     // Tủ 6 cuốn Sổ Bìa Màu Cao Cấp (Mẫu B) — số lớn trắng tinh, chạm mở popup tại chỗ
-    const subTileNum = totalSubToday > 0 ? `${totalSubToday} tiết` : `${todaySub.totalAllWeek}`;
+    const subTileNum = totalSubToday > 0
+      ? `${totalSubToday} hôm nay`
+      : (todaySub.totalAllWeek > 0 ? `${todaySub.totalAllWeek} tuần` : '0 tiết');
     const subTileSub = totalSubToday > 0
-      ? `Hôm nay: ${totalSubToday} • Tuần: ${todaySub.totalAllWeek}`
+      ? `Hôm nay: ${totalSubToday} • Cả tuần: ${todaySub.totalAllWeek}`
       : (todaySub.totalAllWeek > 0 ? `Hôm nay: 0 • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động');
     const freeTileTitle = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
-    const freeTileNum = freeShiftStats ? `${freeShiftStats.freeCount} GV` : '›';
+    const freeTileNum = freeShiftStats ? `${freeShiftStats.freeCount} trống` : '›';
+    const freeOffSessionCnt = freeShiftStats ? Math.max(0, freeShiftStats.freeCount - freeShiftStats.onCampusFreeCount) : 0;
     const freeTileSub = freeShiftStats
-      ? (freeShiftStats.onCampusFreeCount > 0 ? `Có mặt buổi này: ${freeShiftStats.onCampusFreeCount} GV` : `Tổng ${freeShiftStats.totalTeachers} GV`)
+      ? `Có mặt: ${freeShiftStats.onCampusFreeCount} • Nghỉ buổi: ${freeOffSessionCnt}`
       : 'Xem GV trống theo tiết';
-    const examTileNum = upcomingExams.length > 0 ? `${upcomingExams.length} buổi` : '0';
+    const examTileNum = upcomingExams.length > 0 ? `${upcomingExams.length} buổi` : '0 buổi';
+    const firstTodayExam = upcomingExams.find((ex) => ex.isToday);
     const examTileSub = upcomingExams.length > 0
-      ? (hasTodayExam ? `Có lịch thi hôm nay` : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
+      ? (firstTodayExam
+        ? `Hôm nay: ${firstTodayExam.startHm ? `${firstTodayExam.startHm} ` : ''}(${firstTodayExam.session || 'Thi'})`.replace(/\s+\(\)$/, '')
+        : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
       : 'Không có lịch thi 7 ngày tới';
     const wkDutySub = (liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length)
       ? liveDuty.dutyNames.join(', ')
-      : 'Xem lịch trực ban T2–T7';
+      : 'Phân công trực ban tuần';
 
     const dash6GridHtml = `
       <div class="thc-dash-grid">
@@ -4241,9 +4299,9 @@
         <button type="button" class="thc-dash-tile is-sublog${slPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenSubLog">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-teal">📋</span>
-            <span class="thc-dt-num">${slPending > 0 ? `${slPending} mới` : 'Sổ Web'}</span>
+            <span class="thc-dt-num">${slPending > 0 ? `${slPending} mới` : '0 mới'}</span>
           </div>
-          <div class="thc-dt-title">Sổ Dạy thay</div>
+          <div class="thc-dt-title">Sổ Dạy thay Web</div>
           <div class="thc-dt-sub">${escapeHtml(slSubText)}</div>
         </button>
 
@@ -4252,7 +4310,7 @@
             <span class="thc-dt-ico is-blue">🔄</span>
             <span class="thc-dt-num">${escapeHtml(subTileNum)}</span>
           </div>
-          <div class="thc-dt-title">Dạy thay hôm nay</div>
+          <div class="thc-dt-title">Lịch Dạy thay</div>
           <div class="thc-dt-sub">${escapeHtml(subTileSub)}</div>
         </button>
 
@@ -4879,7 +4937,7 @@
 
   function buildHomeActionAlertsHtml() {
     const items = [];
-    // 1. Kiểm tra buổi coi thi chưa xếp phòng
+    // 1. Kiểm tra buổi coi thi chưa xếp phòng (chỉ tính các buổi chưa kết thúc theo thời gian thực)
     try {
       const mode = localStorage.getItem('fet_proctoring_active_mode_v1') || 'tkb';
       const rawProc = localStorage.getItem(mode === 'independent' ? PROC_KEY_INDEP : PROC_KEY_TKB)
@@ -4887,11 +4945,15 @@
         || localStorage.getItem(PROC_KEY_INDEP);
       if (rawProc) {
         const pd = JSON.parse(rawProc);
-        const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+        const nowCheck = new Date();
+        const slots = (Array.isArray(pd && pd.slots) ? pd.slots : []).filter((sl) => sl && !isExamSlotFinished(sl, nowCheck));
         const asgs = (pd && pd.assignments) || {};
         const unallocated = slots.filter((sl) => {
           const ag = asgs[sl.id];
-          return !ag || !ag.rooms || Object.keys(ag.rooms).length === 0;
+          if (!ag) return true;
+          if (ag.rooms && Object.keys(ag.rooms).length > 0) return false;
+          if (Array.isArray(ag.subExams) && ag.subExams.some((se) => se && se.rooms && Object.keys(se.rooms).length > 0)) return false;
+          return true;
         });
         if (unallocated.length > 0) {
           items.push({
