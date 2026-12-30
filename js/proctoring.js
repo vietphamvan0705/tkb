@@ -22053,6 +22053,7 @@
     $('btnExportCalcQuotaExcel').addEventListener('click', async () => {
       if (!global.ExcelTkbImporter || !global.ExcelTkbImporter.createWorkbook) return;
       const curCfgExp = getSettings();
+      const councilSetExp = new Set(getCouncilMatchedTeacherNames(curCfgExp));
       const totalSessExp = Math.max(
         (computeExamWavesTotals() || {}).quotaSlots || 0,
         (pState.slots || []).filter((s) => s && !isSlotIgnoreQuota(s)).length
@@ -22080,7 +22081,11 @@
           notes.push(`Chặn trần ${normalCap}b (gốc ${r.baseNormalRaw})`);
         }
         if (isExemptFull || !enabledSet.has(r.t.name)) {
-          notes.push('Nghỉ/miễn cả kỳ (phần ĐM được chia đều sang GV còn khả năng coi)');
+          if (councilSetExp.has(r.t.name)) {
+            notes.push('Làm nhiệm vụ Hội đồng coi thi (không phân công coi phòng — phần ĐM chia đều sang GV coi phòng)');
+          } else {
+            notes.push('Nghỉ/miễn coi cả kỳ (phần ĐM được chia đều sang GV còn khả năng coi)');
+          }
         } else {
           const av = r.avail || getTeacherQuotaAvailability(r.t, curCfgExp, totalSessExp);
           if (av && av.hardExemptCount > 0) notes.push(`Nghỉ/miễn ${av.hardExemptCount} buổi`);

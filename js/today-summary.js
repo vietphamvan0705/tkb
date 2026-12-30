@@ -4023,47 +4023,47 @@
 
     const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
 
-    // Thẻ Trực ban Live gọn (gộp luôn Tổng quan ca học Sáng/Chiều)
-    const shiftMiniTxt = freeShiftStats
-      ? `Sáng: ${freeShiftStats.morningClasses} • Chiều: ${freeShiftStats.afternoonClasses}`
-      : '';
-    let liveHeroCardHtml = '';
-    if (liveDuty && (liveDuty.isLive || liveDuty.nextSlot || liveDuty.dutyNames.length)) {
-      const line1 = liveDuty.isLive
-        ? `Đang học ${liveDuty.activeClasses}/${liveDuty.totalClasses} lớp • Trống ${liveDuty.emptyClasses}`
-        : `Trực ban hôm nay`;
-      const ns = liveDuty.nextSlot;
-      const subParts = [];
-      if (shiftMiniTxt) subParts.push(shiftMiniTxt);
-      if (ns) subParts.push(`Tới ${ns.startHm}: ${ns.activeClasses}/${ns.totalClasses} lớp`);
-      liveHeroCardHtml = `
-        <div class="thc-card thc-live-card">
-          ${alertsRowHtml}
-          <div class="thc-live-head">
-            <span class="thc-live-ico" aria-hidden="true">🏫</span>
-            <div class="thc-duty-main">
-              <span class="thc-duty-line1">${escapeHtml(line1)}</span>
-              ${subParts.length ? `<span class="thc-duty-line3">${escapeHtml(subParts.join(' • '))}</span>` : ''}
-            </div>
-          </div>
-          ${ns ? `<div class="thc-duty-actions">
-            <button type="button" class="thc-duty-act-btn is-now" id="btnThcDutyNow">🕒 Tiết này ›</button>
-            <button type="button" class="thc-duty-act-btn is-next" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">⏭️ Tiết tới (${escapeHtml(ns.sessLabel)} T${ns.periodNum}) ›</button>
-          </div>` : `<button type="button" class="thc-duty-act-btn is-now" id="btnThcLiveDuty" style="width:100%;">🕒 Xem trực ban theo tiết ›</button>`}
-        </div>
-      `;
-    } else if (alertsRowHtml) {
-      liveHeroCardHtml = `<div class="thc-card thc-live-card">${alertsRowHtml}</div>`;
-    }
+    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — chạm mở thẳng popup Trực ban Tiết này / Tiết tới / GV trống
+    const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
+    const kpi1Num = (liveDuty && liveDuty.isLive) ? `${liveDuty.activeClasses}/${liveDuty.totalClasses}` : `${freeShiftStats ? freeShiftStats.morningClasses : 0}/${freeShiftStats ? freeShiftStats.afternoonClasses : 0}`;
+    const kpi1Lbl = (liveDuty && liveDuty.isLive) ? 'Lớp đang học' : 'Ca Sáng / Chiều';
+    const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
+    const kpi2Lbl = ns ? `Tới ${ns.startHm} (${ns.sessLabel} T${ns.periodNum})` : 'Dạy thay tuần';
+    const kpi3Num = freeShiftStats ? `${freeShiftStats.freeCount}` : '0';
+    const kpi3Lbl = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
 
-    // Lưới 6 ô quản lý đồng bộ 2x3 — chạm ô nào bật popup ô đó tại chỗ
+    const kpi3StripHtml = `
+      ${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}
+      <div class="thc-kpi-trio">
+        <button type="button" class="thc-kpi-box is-blue" id="${ns ? 'btnThcDutyNow' : 'btnThcLiveDuty'}">
+          <span class="thc-kpi-num">${escapeHtml(kpi1Num)}</span>
+          <span class="thc-kpi-lbl">${escapeHtml(kpi1Lbl)}</span>
+        </button>
+        ${ns ? `<button type="button" class="thc-kpi-box is-indigo" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">
+          <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
+          <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
+        </button>` : `<button type="button" class="thc-kpi-box is-indigo" id="btnThcKpiSubShortcut">
+          <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
+          <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
+        </button>`}
+        <button type="button" class="thc-kpi-box is-green" id="btnThcKpiFreeShortcut">
+          <span class="thc-kpi-num">${escapeHtml(kpi3Num)}</span>
+          <span class="thc-kpi-lbl">${escapeHtml(kpi3Lbl)}</span>
+        </button>
+      </div>
+    `;
+
+    // Tủ 6 cuốn Sổ Bìa Màu Cao Cấp (Mẫu B) — số lớn trắng tinh, chạm mở popup tại chỗ
+    const subTileNum = totalSubToday > 0 ? `${totalSubToday} tiết` : `${todaySub.totalAllWeek}`;
     const subTileSub = totalSubToday > 0
       ? `Hôm nay: ${totalSubToday} • Tuần: ${todaySub.totalAllWeek}`
       : (todaySub.totalAllWeek > 0 ? `Hôm nay: 0 • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động');
     const freeTileTitle = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
+    const freeTileNum = freeShiftStats ? `${freeShiftStats.freeCount} GV` : '›';
     const freeTileSub = freeShiftStats
       ? (freeShiftStats.onCampusFreeCount > 0 ? `Có mặt buổi này: ${freeShiftStats.onCampusFreeCount} GV` : `Tổng ${freeShiftStats.totalTeachers} GV`)
       : 'Xem GV trống theo tiết';
+    const examTileNum = upcomingExams.length > 0 ? `${upcomingExams.length} buổi` : '0';
     const examTileSub = upcomingExams.length > 0
       ? (hasTodayExam ? `Có lịch thi hôm nay` : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
       : 'Không có lịch thi 7 ngày tới';
@@ -4076,7 +4076,7 @@
         <button type="button" class="thc-dash-tile is-leave${lvPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenLeave">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-amber">🗓️</span>
-            ${lvPending > 0 ? `<span class="thc-dual-badge is-warn">${lvPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
+            <span class="thc-dt-num">${lvPending > 0 ? `${lvPending} mới` : '0 mới'}</span>
           </div>
           <div class="thc-dt-title">Báo nghỉ GV</div>
           <div class="thc-dt-sub">${escapeHtml(lvSubText)}</div>
@@ -4085,7 +4085,7 @@
         <button type="button" class="thc-dash-tile is-sublog${slPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenSubLog">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-teal">📋</span>
-            ${slPending > 0 ? `<span class="thc-dual-badge is-info">${slPending} mới</span>` : `<span class="thc-dual-arr">›</span>`}
+            <span class="thc-dt-num">${slPending > 0 ? `${slPending} mới` : 'Sổ Web'}</span>
           </div>
           <div class="thc-dt-title">Sổ Dạy thay</div>
           <div class="thc-dt-sub">${escapeHtml(slSubText)}</div>
@@ -4094,7 +4094,7 @@
         <button type="button" class="thc-dash-tile is-sub-today" id="btnThcOpenSub">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-blue">🔄</span>
-            ${totalSubToday > 0 ? `<span class="thc-dual-badge is-info">${totalSubToday} tiết</span>` : `<span class="thc-dual-arr">›</span>`}
+            <span class="thc-dt-num">${escapeHtml(subTileNum)}</span>
           </div>
           <div class="thc-dt-title">Dạy thay hôm nay</div>
           <div class="thc-dt-sub">${escapeHtml(subTileSub)}</div>
@@ -4103,16 +4103,16 @@
         <button type="button" class="thc-dash-tile is-free-tea" id="btnThcOpenFreeTea">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-green">👨‍🏫</span>
-            ${freeShiftStats ? `<span class="thc-dual-badge is-ok">${freeShiftStats.freeCount} GV</span>` : `<span class="thc-dual-arr">›</span>`}
+            <span class="thc-dt-num">${escapeHtml(freeTileNum)}</span>
           </div>
           <div class="thc-dt-title">${escapeHtml(freeTileTitle)}</div>
           <div class="thc-dt-sub">${escapeHtml(freeTileSub)}</div>
         </button>
 
-        <button type="button" class="thc-dash-tile is-exam-tile" id="btnThcOpenExamPopup">
+        <button type="button" class="thc-dash-tile is-exam-tile${hasTodayExam ? ' is-has-new' : ''}" id="btnThcOpenExamPopup">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-purple">📝</span>
-            ${upcomingExams.length > 0 ? `<span class="thc-dual-badge ${hasTodayExam ? 'is-warn' : 'is-info'}">${upcomingExams.length} buổi</span>` : `<span class="thc-dual-arr">›</span>`}
+            <span class="thc-dt-num">${escapeHtml(examTileNum)}</span>
           </div>
           <div class="thc-dt-title">Lịch thi sắp tới</div>
           <div class="thc-dt-sub">${escapeHtml(examTileSub)}</div>
@@ -4121,7 +4121,7 @@
         <button type="button" class="thc-dash-tile is-wkduty-tile" id="btnThcOpenWkDuty">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-indigo">🛡️</span>
-            <span class="thc-dual-arr">›</span>
+            <span class="thc-dt-num">T2–T7</span>
           </div>
           <div class="thc-dt-title">Trực ban tuần</div>
           <div class="thc-dt-sub">${escapeHtml(wkDutySub)}</div>
@@ -4131,7 +4131,7 @@
 
     const paneBodyHtml = activeScope === 'personal'
       ? `${mySchedHtml}${todoCardHtml}`
-      : `${schoolSearchHtml}${liveHeroCardHtml}${dash6GridHtml}${tomorrowPrepHtml}`;
+      : `${kpi3StripHtml}${dash6GridHtml}${schoolSearchHtml}${tomorrowPrepHtml}`;
     const animCls = _pendingScopeAnim ? ` is-slide-${_pendingScopeAnim}` : '';
     _pendingScopeAnim = '';
 
@@ -4307,6 +4307,17 @@
     const openWkDutyBtn = card.querySelector('#btnThcOpenWkDuty');
     if (openWkDutyBtn) {
       openWkDutyBtn.addEventListener('click', () => openQuickWeeklyDutyModal());
+    }
+    const kpiSubBtn = card.querySelector('#btnThcKpiSubShortcut');
+    if (kpiSubBtn) {
+      kpiSubBtn.addEventListener('click', () => {
+        if (global.innerWidth <= 900) openQuickSubstituteModal();
+        else goTab('substitute');
+      });
+    }
+    const kpiFreeBtn = card.querySelector('#btnThcKpiFreeShortcut');
+    if (kpiFreeBtn) {
+      kpiFreeBtn.addEventListener('click', () => openQuickFreeTeachersModal(null, null, null));
     }
     const examToggleBtn = card.querySelector('#btnThcExamToggle');
     if (examToggleBtn) {

@@ -7158,7 +7158,18 @@
         const k = normalizeClsKey(rawCls);
         return rec.classKey === k || normalizeClsKey(rec.origClassName) === k;
       };
-      plan.forEach((p) => {
+      // Sắp xếp thứ tự áp dụng chuẩn logic: Đổi buổi -> Đổi tiết -> Học bù/thêm tiết -> Dạy thay/ÔnTN
+      // Tránh lỗi dạy thay chạy trước lệnh đổi buổi làm lệch ngày/môn (ví dụ: Chiều T4 ⇄ Chiều T3)
+      const actionOrderRank = (p) => {
+        const t = p && p.action ? String(p.action.type || '') : '';
+        if (t === 'swapSession') return 0;
+        if (t === 'swapPeriod' || t === 'swap') return 1;
+        if (t === 'add') return 2;
+        if (t === 'sub' || t === 'ontn') return 3;
+        return 4;
+      };
+      const orderedPlan = plan.slice().sort((a, b) => actionOrderRank(a) - actionOrderRank(b));
+      orderedPlan.forEach((p) => {
         const action = p && p.action ? p.action : null;
         if (!action || !action.type) return;
         if (action.type === 'sub') {
