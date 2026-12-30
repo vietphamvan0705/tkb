@@ -21368,6 +21368,8 @@
       let fixedTurnsUsed = 0;
       rows.forEach((r) => {
         r.pct = allSumS > 0 ? +((r.sVal / allSumS) * 100).toFixed(1) : 0;
+        r.baseNormalFull = allSumS > 0 ? +((r.sVal / allSumS) * totalCombinedT).toFixed(2) : 0;
+        r.baseNormalNet = Math.max(0, +(r.baseNormalFull - r.prevCnt).toFixed(2));
         if (manualMaxMap.has(r.t.name)) {
           r.proposed = Math.max(r.assignedNow || 0, manualMaxMap.get(r.t.name));
           r.idealTarget = r.proposed;
@@ -21673,6 +21675,8 @@
               <th style="position:sticky;top:0;background:#f1f5f9;">Các lớp – môn thi</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:85px;">Số tiết (S)</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:65px;">Tỷ trọng</th>
+              <th style="position:sticky;top:0;background:#e0f2fe;color:#0b4f8a;width:88px;" title="Định mức tính bình thường nếu tất cả GV dạy môn chung đều tham gia (không ai nghỉ, miễn, bận việc)">ĐM bình thường</th>
+              <th style="position:sticky;top:0;background:#ecfdf5;color:#047857;width:96px;" title="Định mức thực tế sau khi tính GV nghỉ/miễn, bận việc, trái buổi, cấm môn &amp; cân bằng">ĐM sau nghỉ/miễn</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:72px;">Cả kỳ</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:75px;">Đã coi trước</th>
               <th style="position:sticky;top:0;background:#f1f5f9;width:96px;">Tối đa (buổi)</th>
@@ -21720,6 +21724,15 @@
                 <td style="font-size:11px;color:#475569;">${esc(r.desc || '—')}</td>
                 <td style="text-align:center;"><input type="number" class="calc-row-s" data-tea="${esc(r.t.name)}" value="${r.sVal}" min="0" style="width:56px;padding:2px 4px;font-size:12px;font-weight:700;text-align:center;border:1px solid #cbd5e1;border-radius:5px;" /></td>
                 <td style="text-align:center;color:#475569;">${r.pct}%</td>
+                <td style="text-align:center;font-weight:600;color:#0b4f8a;background:#f0f9ff;" title="${!enabledSet.has(r.t.name) ? 'Định mức lý thuyết nếu GV này không nghỉ/miễn cả kỳ' : `Tính bình thường: (${r.sVal}/${allSumS}) × ${totalCombinedT}`}">${(r.baseNormalFull != null ? r.baseNormalFull : 0).toFixed(2).replace(/\.?0+$/, '')}</td>
+                <td style="text-align:center;font-weight:700;color:#047857;background:#f0fdf4;" title="${!enabledSet.has(r.t.name) ? 'GV đang nghỉ/miễn cả kỳ' : `Sau điều chỉnh nghỉ/miễn, bận việc & cân bằng`}">${(() => {
+                  const afterVal = r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed);
+                  const diffVal = +(afterVal - (r.baseNormalFull || 0)).toFixed(2);
+                  const diffTxt = Math.abs(diffVal) >= 0.05
+                    ? ` <span style="font-size:10px;font-weight:600;color:${diffVal > 0 ? '#0f766e' : '#b91c1c'};">(${diffVal > 0 ? '+' : ''}${diffVal.toFixed(1).replace(/\.0$/, '')})</span>`
+                    : '';
+                  return `${afterVal}${diffTxt}`;
+                })()}</td>
                 <td style="text-align:center;font-weight:700;color:#1e40af;">${r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed)}</td>
                 <td style="text-align:center;font-weight:700;color:#6d28d9;">${r.prevCnt}</td>
                 <td style="text-align:center;"${redistTitle}><input type="number" class="calc-row-max" data-tea="${esc(r.t.name)}" value="${r.proposed}" min="0" style="width:58px;padding:2px 4px;font-size:12.5px;font-weight:700;text-align:center;border:1.5px solid #f59e0b;border-radius:5px;background:#fffbeb;color:#92400e;" />${bonusSubHtml}</td>
@@ -21979,14 +21992,47 @@
 
     $('btnExportCalcQuotaExcel').addEventListener('click', async () => {
       if (!global.ExcelTkbImporter || !global.ExcelTkbImporter.createWorkbook) return;
+      const curCfgExp = getSettings();
+      const totalSessExp = Math.max(
+        (computeExamWavesTotals() || {}).totalSlots || 0,
+        Array.isArray(pState.slots) ? pState.slots.length : 0
+      );
       const rows = [
         [`BẢNG GIẢI TRÌNH ĐỊNH MỨC COI THI — ${cfg.examTitle.toUpperCase()}`],
         [`Tổng lượt cần (T): ${$('inpCalcTargetT').value} • Ngày lập: ${new Date().toLocaleDateString('vi-VN')}`],
-        ['STT', 'Giáo viên', 'Các lớp – môn thi', 'Số tiết tự coi (S)', 'Tỷ trọng (%)', 'Định mức cả kỳ', 'Đã coi đợt trước', 'Tối đa đợt này']
+        ['STT', 'Giáo viên', 'Các lớp – môn thi', 'Số tiết tự coi (S)', 'Tỷ trọng (%)', 'ĐM bình thường (không nghỉ/miễn)', 'ĐM sau nghỉ/miễn, bận việc', 'Chênh lệch (+/-)', 'Đã coi đợt trước', 'Tối đa đợt này', 'Ghi chú / Lý do điều chỉnh']
       ];
-      lastRows.forEach((r, i) => rows.push([i + 1, r.t.displayName, r.desc || '', r.sVal, `${r.pct}%`, r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed), r.prevCnt, r.proposed]));
+      lastRows.forEach((r, i) => {
+        const normalVal = r.baseNormalFull != null ? +(Number(r.baseNormalFull).toFixed(2)) : 0;
+        const afterVal = r.fullTerm != null ? r.fullTerm : (r.prevCnt + r.proposed);
+        const diffVal = +(afterVal - normalVal).toFixed(2);
+        const notes = [];
+        if (!enabledSet.has(r.t.name)) notes.push('Nghỉ/miễn cả kỳ');
+        const av = r.avail || getTeacherQuotaAvailability(r.t, curCfgExp, totalSessExp);
+        if (av && av.hardExemptCount > 0) notes.push(`Nghỉ/miễn ${av.hardExemptCount} buổi`);
+        if (av && av.wrongSessionCount > 0) notes.push(`Trái buổi S–C ${av.wrongSessionCount} buổi`);
+        if (av && av.strictBlockedCount > 0) notes.push(`Cấm môn ${av.strictBlockedCount} buổi`);
+        if (r.cutByPersonalCap > 0) notes.push(`Cắt trần -${r.cutByPersonalCap}`);
+        if (r.redistributedBonus > 0) notes.push(`Dồn bù +${r.redistributedBonus}`);
+        if (r.autoCapLift > 0) notes.push(`Bù công bằng +${r.autoCapLift}`);
+        if (r.mobilizedBonus > 0) notes.push(`Huy động (S=0) +${r.mobilizedBonus}`);
+        if (manualMaxMap.has(r.t.name)) notes.push('Chỉnh tay');
+        rows.push([
+          i + 1,
+          r.t.displayName,
+          r.desc || '',
+          r.sVal,
+          `${r.pct}%`,
+          normalVal,
+          afterVal,
+          diffVal > 0 ? `+${diffVal}` : diffVal,
+          r.prevCnt,
+          r.proposed,
+          notes.join(' • ')
+        ]);
+      });
       const wb = global.ExcelTkbImporter.createWorkbook([
-        { name: 'Giai_Trinh_Dinh_Muc', rows, opts: { styled: true, headerRowIdx: 2, colWidths: [6, 24, 42, 15, 12, 15, 15, 15] } }
+        { name: 'Giai_Trinh_Dinh_Muc', rows, opts: { styled: true, headerRowIdx: 2, colWidths: [6, 24, 38, 14, 11, 20, 20, 13, 14, 14, 34] } }
       ]);
       await global.ZipExporter.triggerBlobDownload(wb, `Giai-Trinh-Dinh-Muc-Coi-Thi-${new Date().toISOString().slice(0, 10)}.xlsx`);
     });

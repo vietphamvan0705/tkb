@@ -10177,14 +10177,14 @@ body.mp-kb-open #pmvPresetWrap {
     background: #edf3fb !important;
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
   }
-  /* 1) Tab Hôm nay (v287): Banner đậm trái -> nhạt dần sang phải (90deg) mềm mại, hiện đại */
+  /* 1) Tab Hôm nay (v289): Banner xanh sáng trong đậm trái -> nhạt dần sang phải (90deg) */
   .thc-hero-banner,
   .thc-hero-banner.tone-off {
-    background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 38%, #2563eb 72%, #60a5fa 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #60a5fa 84%, #7dd3fc 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
-    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.2), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2), 0 2px 6px rgba(15, 23, 42, 0.05) !important;
   }
   .thc-hero-date {
     display: block !important;
@@ -10316,19 +10316,19 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-sec-head.is-todo,
   .thc-sec-head.is-tomorrow,
   .thc-sec-head.is-wkcheck {
-    background: linear-gradient(90deg, #1e40af 0%, #2563eb 60%, #60a5fa 100%) !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 88%, #7dd3fc 100%) !important;
     color: #ffffff !important;
     padding: 8px 12px !important;
     border-bottom: none !important;
   }
-  /* Đồng bộ hiệu ứng đậm trái -> nhạt phải (90deg) cho banner các tab Dự giờ, Họp Tổ, GV trống, Trực ban */
+  /* Đồng bộ hiệu ứng xanh sáng đậm trái -> nhạt phải (90deg) cho banner các tab Dự giờ, Họp Tổ, GV trống, Trực ban */
   #obsSuggestCard .obs-compact-header,
   #auditCard1 .free-card-title,
   #freeStickyFilterBar .free-filter-row-top {
-    background: linear-gradient(90deg, #1e40af 0%, #2563eb 60%, #60a5fa 100%) !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #60a5fa 88%, #7dd3fc 100%) !important;
   }
   #groupFreeCard > div:first-child {
-    background: linear-gradient(90deg, #0f766e 0%, #0d9488 60%, #2dd4bf 100%) !important;
+    background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #5eead4 100%) !important;
   }
   .thc-sec-head .thc-sec-title {
     color: #ffffff !important;
@@ -10526,10 +10526,10 @@ body.mp-kb-open #pmvPresetWrap {
     box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
   }
   .workspace .panel-left .seg-tab.active {
-    background: linear-gradient(90deg, #1e40af 0%, #2563eb 70%, #3b82f6 100%) !important;
-    border-color: #1d4ed8 !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 65%, #60a5fa 100%) !important;
+    border-color: #2563eb !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
   }
   .studio-toolbar #btnToggleTkbTodayHighlight {
     min-height: 38px !important;
@@ -10552,12 +10552,12 @@ body.mp-kb-open #pmvPresetWrap {
     min-height: 38px !important;
     height: 38px !important;
     border-radius: 11px !important;
-    background: linear-gradient(90deg, #1e40af 0%, #2563eb 75%, #3b82f6 100%) !important;
-    border: 1.5px solid #1d4ed8 !important;
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 65%, #60a5fa 100%) !important;
+    border: 1.5px solid #2563eb !important;
     color: #ffffff !important;
     font-size: 12.6px !important;
     font-weight: 700 !important;
-    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24) !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22) !important;
   }
   .studio-toolbar.mp-export-open #btnMobileToggleExports {
     background: linear-gradient(90deg, #0f766e 0%, #0d9488 100%) !important;
