@@ -5308,14 +5308,27 @@ body.mp-kb-open #pmvPresetWrap {
     padding-left: 0 !important;
     padding-right: 0 !important;
   }
+  #auditCard1 {
+    padding: 0 !important;
+    border-radius: 13px !important;
+    overflow: hidden !important;
+  }
   #auditCard1 .free-card-title {
-    padding: 8px 10px !important;
-    gap: 6px !important;
+    padding: 0 0 8px 0 !important;
+    gap: 8px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    margin-bottom: 8px !important;
   }
   #auditCard1 .free-card-title > div:first-child {
     width: 100% !important;
-    gap: 6px !important;
+    padding: 10px 12px !important;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    gap: 8px !important;
     flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
   }
   #auditCard1 .free-card-title > div:first-child > span:first-child {
     display: none !important;
@@ -5323,29 +5336,62 @@ body.mp-kb-open #pmvPresetWrap {
   #auditCard1 #dutyRealtimeClockBadge {
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    height: 30px !important;
-    min-height: 30px !important;
-    display: inline-flex !important;
-    align-items: center !important;
+    min-height: 0 !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    color: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     justify-content: center !important;
-    text-align: center !important;
-    border-radius: 8px !important;
-    padding: 0 8px !important;
-    font-size: 11.4px !important;
+    text-align: left !important;
+    gap: 2px !important;
+    box-sizing: border-box !important;
+  }
+  #auditCard1 #dutyRealtimeClockBadge .duty-hero-date {
+    display: block !important;
+    font-size: 11.8px !important;
+    font-weight: 600 !important;
+    color: #dbeafe !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.15px !important;
+  }
+  #auditCard1 #dutyRealtimeClockBadge .duty-hero-main {
+    display: block !important;
+    font-size: 16.5px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    line-height: 1.22 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    box-sizing: border-box !important;
+    max-width: 100% !important;
   }
   #auditCard1 .free-card-title > div:first-child > label {
     flex: 0 0 auto !important;
     height: 30px !important;
     min-height: 30px !important;
-    border-radius: 8px !important;
-    padding: 0 8px !important;
+    border-radius: 999px !important;
+    padding: 0 9px !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    color: #ffffff !important;
     white-space: nowrap !important;
     font-size: 11.4px !important;
+    font-weight: 700 !important;
     box-sizing: border-box !important;
+  }
+  #auditCard1 .free-card-title > div:first-child > label input {
+    accent-color: #34d399 !important;
+  }
+  #auditCard1 .free-filters-grid {
+    padding: 0 10px !important;
+  }
+  #auditCard1 #dutyResultContainer {
+    padding: 0 10px 10px !important;
   }
   #auditCard1 .free-card-title > div:nth-child(2) {
     display: none !important;

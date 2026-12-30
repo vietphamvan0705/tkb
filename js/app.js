@@ -9067,7 +9067,35 @@
 
   function updateDutyRealtimeBadge() {
     if (!els.dutyRealtimeClockBadge) return;
-    els.dutyRealtimeClockBadge.textContent = formatRealtimeBadgeText(getCurrentClockSlot());
+    const slot = getCurrentClockSlot();
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const dayTxt = dayNames[now.getDay()] || '';
+      let mainTxt = `${hh}:${mm}`;
+      if (slot && state.gridSpec) {
+        if (slot.status === 'lunch' || slot.status === 'evening') {
+          const cleanStatus = String(slot.statusLabel || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+          mainTxt = `${hh}:${mm} • ${cleanStatus || 'Ngoài giờ'}`;
+        } else {
+          const sess = state.gridSpec.sessions[slot.sessIdx] || state.gridSpec.sessions[0];
+          const sessLbl = slot.sessIdx === 1 ? 'Chiều' : 'Sáng';
+          const rawPer = (sess && sess.rows[slot.periodIdx] && sess.rows[slot.periodIdx].label) || String(slot.periodIdx + 1);
+          const perTxt = /^tiết/i.test(String(rawPer).trim()) ? String(rawPer).trim() : `Tiết ${String(rawPer).trim()}`;
+          mainTxt = `${hh}:${mm} • ${sessLbl} — ${perTxt}`;
+        }
+      }
+      els.dutyRealtimeClockBadge.innerHTML =
+        `<span class="duty-hero-date">${escapeHtmlText(`${dayTxt}, ${dd}/${mo}/${yyyy}`)}</span>`
+        + `<span class="duty-hero-main">${escapeHtmlText(mainTxt)}</span>`;
+      return;
+    }
+    els.dutyRealtimeClockBadge.textContent = formatRealtimeBadgeText(slot);
   }
 
   function selectFreeByCurrentClock(options) {
