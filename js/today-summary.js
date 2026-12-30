@@ -4263,8 +4263,8 @@
 
     // Tủ 6 cuốn Sổ Bìa Màu Cao Cấp (Mẫu B) — số lớn trắng tinh, chạm mở popup tại chỗ
     const subTileNum = totalSubToday > 0
-      ? `${totalSubToday} hôm nay`
-      : (todaySub.totalAllWeek > 0 ? `${todaySub.totalAllWeek} tuần` : '0 tiết');
+      ? `${totalSubToday} tiết`
+      : (todaySub.totalAllWeek > 0 ? `${todaySub.totalAllWeek} tiết` : '0 tiết');
     const subTileSub = totalSubToday > 0
       ? `Hôm nay: ${totalSubToday} • Cả tuần: ${todaySub.totalAllWeek}`
       : (todaySub.totalAllWeek > 0 ? `Hôm nay: 0 • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động');
