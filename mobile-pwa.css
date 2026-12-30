@@ -1568,7 +1568,7 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .thc-dual-badge.is-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .thc-dual-badge.is-warn { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
   .thc-dual-badge.is-info { background: #ccfbf1; color: #0f766e; border: 1px solid #14b8a6; }
   .thc-dual-sub {
     font-size: 11px;
@@ -1753,9 +1753,9 @@
     box-sizing: border-box;
   }
   .thc-alert-row.tone-amber {
-    background: #fffbeb;
-    color: #b45309;
-    border: 1px solid #fde68a;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
   }
   .thc-alert-row.tone-red {
     background: #fef2f2;
@@ -10359,8 +10359,8 @@ body.mp-kb-open #pmvPresetWrap {
     background: #f8fafc !important;
   }
   .thc-dash-tile.is-has-new {
-    background: #fffdf6 !important;
-    border-color: #fcd34d !important;
+    background: #fff5f7 !important;
+    border-color: #fda4af !important;
   }
   .thc-dash-tile.is-sublog.is-has-new {
     background: #f0fdfa !important;
@@ -10384,7 +10384,7 @@ body.mp-kb-open #pmvPresetWrap {
     justify-content: center !important;
     flex-shrink: 0 !important;
   }
-  .thc-dt-ico.is-amber { background: #fef3c7 !important; }
+  .thc-dt-ico.is-amber { background: #ffe4e6 !important; }
   .thc-dt-ico.is-teal { background: #ccfbf1 !important; }
   .thc-dt-ico.is-blue { background: #dbeafe !important; }
   .thc-dt-ico.is-green { background: #dcfce7 !important; }
