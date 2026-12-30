@@ -6932,10 +6932,16 @@
         return m2 ? (Number(m2[1]) || 0) : 0;
       };
       const targetWeekNumPlan = (() => {
-        const sessName = (state.activeSession && state.activeSession.name) || (state.settings && state.settings.fileName) || '';
+        const actSessObj = (Array.isArray(state.savedSessions) && state.activeSessionId)
+          ? state.savedSessions.find((s) => s && s.id === state.activeSessionId)
+          : null;
+        const sessName = (actSessObj && (actSessObj.name || actSessObj.sourceFileName))
+          || state.loadedFileName
+          || '';
         const bySess = extractWeekNumFromAny(sessName);
         if (bySess > 0) return bySess;
-        return extractWeekNumFromAny((activeItem && activeItem.name) || '');
+        if (!targetWeekIsoPlan) return extractWeekNumFromAny((activeItem && activeItem.name) || '');
+        return 0;
       })();
       const extractWeekIsoFromAny = (txt) => {
         const s = String(txt || '').trim();

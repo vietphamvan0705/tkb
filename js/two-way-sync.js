@@ -372,6 +372,7 @@
       }
     } catch (_) {}
     try { if (global.TodaySummary && typeof global.TodaySummary.refreshHomeCard === 'function') global.TodaySummary.refreshHomeCard(); } catch (_) {}
+    try { if (typeof global.dispatchEvent === 'function') global.dispatchEvent(new CustomEvent('tkb-sub-log-applied-changed')); } catch (_) {}
     try { if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty(); } catch (_) {}
     try {
       if (count > 0 && typeof global.showAppToast === 'function') {

@@ -1490,6 +1490,8 @@
 
   function getDayRelationInWeek(d, now) {
     // d: 1 (Thứ 2) .. 6 (Thứ 7)
+    const tkbRange = getFutureTkbInfo(now);
+    if (tkbRange.isPast) return 'past';
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayDow = now.getDay(); // 0=CN, 1=T2..6=T7
     const daysFromMon = todayDow === 0 ? 6 : (todayDow - 1);
@@ -2639,7 +2641,9 @@
       const wkFuture = getFutureTkbInfo(now);
       const wkCaptionHtml = wkFuture.isFuture
         ? `<div class="thc-week-eff-note">📅 Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></div>`
-        : '';
+        : (wkFuture.isPast
+          ? `<div class="thc-week-eff-note">🕰️ Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</div>`
+          : '');
       return `${focusStripHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }
 
@@ -2693,7 +2697,7 @@
       const targetShort = formatDateShortVn(targetDate);
       return `
         <div class="thc-future-empty-card">
-          <div class="thc-fe-title">🕰️ ${dayPrefix} (${DAY_NAMES[dow]}, ${targetShort}) không thuộc TKB tuần cũ đang mở</div>
+          <div class="thc-fe-title">🕰️ ${dayPrefix} (${DAY_NAMES[dow]}, ${targetShort}) không thuộc TKB cũ</div>
           <div class="thc-fe-desc">Phiên TKB đang chọn chỉ áp dụng từ <strong>${escapeHtml(targetFuture.effVn)}</strong> đến <strong>${escapeHtml(targetFuture.endVn)}</strong> (đã có bản mới hơn).</div>
           <div class="thc-fe-acts">
             ${swSess ? `<button type="button" class="thc-fe-btn is-primary" data-thc-switch-sess="${escapeHtml(swSess.id)}">↩ Về TKB hiện hành${swSess.effShort ? ` (từ ${escapeHtml(swSess.effShort)})` : ''}</button>` : ''}
@@ -3815,7 +3819,7 @@
     const activeScope = getHomeScopeMode(pinnedList);
     const nowForHome = new Date();
     const todayFutureInfo = getFutureTkbInfo(nowForHome);
-    const switchTodaySess = todayFutureInfo.isFuture ? getSwitchableTodaySession() : null;
+    const switchTodaySess = (todayFutureInfo.isFuture || todayFutureInfo.isPast) ? getSwitchableTodaySession() : null;
     if (!_userPickedSchedMode) {
       if (todayFutureInfo.isFuture) {
         const tmrCheck = new Date(nowForHome.getFullYear(), nowForHome.getMonth(), nowForHome.getDate() + 1);
