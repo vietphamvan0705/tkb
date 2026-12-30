@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v318';
+  const WEB_UI_VERSION = 'v319';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -4826,109 +4826,7 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       }, { passive: true });
     })();
 
-    // Kéo xuống từ đỉnh trang để làm mới (F5) trên điện thoại / PWA
-    (function wirePullToRefresh() {
-      if (isDesktopExe() || global.location.protocol === 'file:') return;
-      const THRESHOLD = 78;
-      let pill = null;
-      let sy = 0, sx = 0, pulling = false, armed = false, busy = false;
-      function ensurePill() {
-        if (pill) return pill;
-        pill = document.createElement('div');
-        pill.id = 'mpPtrPill';
-        pill.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;transform:translate(-50%,-150%);opacity:0;pointer-events:none;padding:7px 14px;border-radius:999px;background:#ffffff;border:1.5px solid #93c5fd;color:#1e40af;font-size:12.5px;font-weight:700;box-shadow:0 6px 18px rgba(15,23,42,0.18);white-space:nowrap;transition:transform 0.16s ease,opacity 0.16s ease,background 0.14s ease,color 0.14s ease;';
-        document.body.appendChild(pill);
-        return pill;
-      }
-      function hasOpenPopup() {
-        const sels = [
-          '.mp-backdrop.open', '.mobile-more-backdrop.open', '.mp-zoom-lightbox.open',
-          '.mp-bulletin-backdrop', '.thc-personal-modal', '.cloud-sync-backdrop',
-          '#globalQuickSearchBackdrop', '#mpLeaveBackdrop.open', '#slModalBackdrop.open',
-          '#mpQuickTkbBackdrop.open', '#mpSelectPickerBackdrop.open'
-        ];
-        return !!document.querySelector(sels.join(','));
-      }
-      function anyAncestorScrolled(el) {
-        let cur = el;
-        while (cur && cur !== document.body && cur !== document.documentElement) {
-          try {
-            if (cur.scrollTop > 2) {
-              const oy = getComputedStyle(cur).overflowY;
-              if (oy === 'auto' || oy === 'scroll') return true;
-            }
-          } catch (_) {}
-          cur = cur.parentElement;
-        }
-        return (global.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) > 2;
-      }
-      function resetPill() {
-        if (!pill) return;
-        pill.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
-        pill.style.transform = 'translate(-50%, -150%)';
-        pill.style.opacity = '0';
-      }
-      function isTodayTabActive() {
-        if (document.body.classList.contains('mp-exam-tab-active')) return false;
-        const act = document.querySelector('.main-nav-tab.active');
-        const k = act ? (act.dataset.mainTab || 'data') : 'data';
-        return k === 'data';
-      }
-      document.addEventListener('touchstart', (e) => {
-        if (busy || global.innerWidth > 900 || !e.touches || e.touches.length !== 1) { pulling = false; return; }
-        if (!isTodayTabActive()) { pulling = false; return; }
-        const tgt = e.target;
-        if (tgt && tgt.closest && tgt.closest('input,textarea,select,[contenteditable="true"],.canvas-stage')) { pulling = false; return; }
-        if (hasOpenPopup() || anyAncestorScrolled(tgt)) { pulling = false; return; }
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-        pulling = true;
-        armed = false;
-      }, { passive: true });
-      document.addEventListener('touchmove', (e) => {
-        if (!pulling || busy || !e.touches || e.touches.length !== 1) return;
-        const dy = e.touches[0].clientY - sy;
-        const dx = Math.abs(e.touches[0].clientX - sx);
-        if (dy < 12) return;
-        if (dx > dy * 0.7 || (global.scrollY || document.documentElement.scrollTop || 0) > 2) {
-          pulling = false; armed = false; resetPill(); return;
-        }
-        const el = ensurePill();
-        const damp = Math.min(72, Math.round(dy * 0.55));
-        armed = dy >= THRESHOLD;
-        el.style.transition = 'none';
-        el.style.transform = `translate(-50%, ${damp - 18}px)`;
-        el.style.opacity = String(Math.min(1, dy / 52));
-        if (armed) {
-          el.textContent = '↻ Thả tay để tải lại (F5)';
-          el.style.background = 'linear-gradient(135deg,#1d4ed8,#2563eb)';
-          el.style.borderColor = '#1d4ed8';
-          el.style.color = '#ffffff';
-        } else {
-          el.textContent = '↓ Kéo xuống để làm mới';
-          el.style.background = '#ffffff';
-          el.style.borderColor = '#93c5fd';
-          el.style.color = '#1e40af';
-        }
-      }, { passive: true });
-      document.addEventListener('touchend', () => {
-        if (!pulling || busy) return;
-        pulling = false;
-        if (armed) {
-          busy = true;
-          const el = ensurePill();
-          el.style.transition = 'transform 0.16s ease, opacity 0.16s ease';
-          el.style.transform = 'translate(-50%, 10px)';
-          el.style.opacity = '1';
-          el.textContent = '⏳ Đang tải lại...';
-          setTimeout(() => { forceHardReload(); }, 80);
-        } else {
-          resetPill();
-        }
-        armed = false;
-      }, { passive: true });
-      document.addEventListener('touchcancel', () => { pulling = false; armed = false; resetPill(); }, { passive: true });
-    })();
+    // (Đã bỏ kéo xuống làm mới theo yêu cầu người dùng — dùng nút Làm mới trong menu "...")
 
     // Khôi phục đúng tab đang xem sau khi kéo xuống làm mới / bấm F5 trên điện thoại
     // Chờ đến khi app nạp xong phiên TKB trong máy mới chuyển tab (tránh bật nhầm popup "Mở / Nạp nhanh TKB")
