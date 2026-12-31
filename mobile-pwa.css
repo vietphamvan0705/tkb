@@ -6663,7 +6663,8 @@ body.mp-kb-open #pmvPresetWrap {
     touch-action: pan-x pan-y !important;
     -webkit-overflow-scrolling: touch;
   }
-  /* ---- Mobile Bottom-Sheet Picker (tự co khớp Visual Viewport, không bao giờ ẩn ô tìm kiếm khi bật bàn phím iOS) ---- */
+}
+/* ---- Picker Ghim GV / Lớp (Bottom-Sheet trên Mobile, Centered Dialog trên PC) ---- */
   .mp-backdrop {
     position: fixed;
     top: var(--vv-top, 0px);
@@ -6886,7 +6887,7 @@ body.mp-kb-open #pmvPresetWrap {
     background: #1d4ed8;
     color: #ffffff;
   }
-
+@media (max-width: 900px) {
   /* CHUYỂN BẢNG "KIỂM TRA DỮ LIỆU TKB" (Cảnh báo lịch dạy dày, Sát trưa 5S+1C, Tiết thủng, Trùng giờ) THÀNH THẺ DỌC DỄ ĐỌC */
   .audit-layout-shell #auditSidebarKpis,
   .audit-layout-shell[data-active-audit-subtab] #auditSidebarKpis {
@@ -12084,5 +12085,25 @@ body.mp-kb-open #pmvPresetWrap {
     max-width: 680px;
     margin: 0 auto;
     width: 100%;
+  }
+  /* Popup Ghim GV / Lớp hiển thị gọn ở giữa màn hình PC */
+  .mp-backdrop {
+    align-items: center !important;
+    padding: 20px !important;
+    height: 100vh !important;
+  }
+  .mp-sheet {
+    max-width: 560px !important;
+    height: min(78vh, 640px) !important;
+    max-height: 85vh !important;
+    border-radius: 16px !important;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.32) !important;
+    padding-bottom: 0 !important;
+  }
+  .mp-option:hover {
+    background: #f1f5f9;
+  }
+  .mp-option.selected:hover {
+    background: #dbeafe;
   }
 }
