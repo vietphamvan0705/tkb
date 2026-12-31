@@ -3709,6 +3709,49 @@
       const alertsHtml = alerts.length
         ? `<div class="thc-my-alerts">${alerts.map((al) => `<span class="thc-my-alert ${al.cls}">${escapeHtml(al.text)}</span>`).join('')}</div>`
         : '';
+      // Thanh tiến độ tuần theo thời gian thực (chỉ hiện cho GV khi xem tuần hiện hành)
+      let wkProgHtml = '';
+      if (!isCls && isTodayView) {
+        try {
+          const curDowNow = now.getDay(); // 1..6 (0=CN)
+          const nowMinsProg = now.getHours() * 60 + now.getMinutes();
+          let wkTotalP = 0;
+          let wkDoneP = 0;
+          for (let wd = 1; wd <= 6; wd++) {
+            const wSch = buildTeacherDaySchedule(ctx, parsed.code, wd, null, 'future', subOptDay);
+            const sArr = wSch.sang || [];
+            const cArr = wSch.chieu || [];
+            wkTotalP += sArr.length + cArr.length;
+            if (curDowNow >= 1 && curDowNow <= 6) {
+              if (wd < curDowNow) {
+                wkDoneP += sArr.length + cArr.length;
+              } else if (wd === curDowNow) {
+                sArr.forEach((it) => { const m = getPeriodStartEndMins(false, it.pNum); if (m && nowMinsProg >= m.end) wkDoneP++; });
+                cArr.forEach((it) => { const m = getPeriodStartEndMins(true, it.pNum); if (m && nowMinsProg >= m.end) wkDoneP++; });
+              }
+            }
+          }
+          if (wkTotalP > 0) {
+            const wkRem = Math.max(0, wkTotalP - wkDoneP);
+            const pct = Math.min(100, Math.round((wkDoneP / wkTotalP) * 100));
+            const isAllDone = wkRem === 0;
+            const bgRecP = findSyncedBaoGiangTeacher(sch.code, sch.displayName);
+            const bgWkP = bgRecP ? pickBaoGiangWeek(bgRecP, now, { strict: true }) : null;
+            const wkLbl = bgWkP && bgWkP.weekNum ? `Tuần ${bgWkP.weekNum}` : 'Tuần này';
+            wkProgHtml = `
+              <div style="margin:6px 10px 2px;padding:6px 10px;border-radius:9px;background:${isAllDone ? '#ecfdf5' : '#f8fafc'};border:1px solid ${isAllDone ? '#a7f3d0' : '#e2e8f0'};">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+                  <span style="color:${isAllDone ? '#047857' : '#1e3a8a'};">⏳ ${wkLbl}: Đã dạy ${wkDoneP}/${wkTotalP} tiết</span>
+                  <span style="color:${isAllDone ? '#059669' : '#0284c7'};">${isAllDone ? '✓ Hoàn thành tuần!' : `Còn ${wkRem} tiết`}</span>
+                </div>
+                <div style="height:4px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+                  <div style="height:100%;width:${pct}%;border-radius:999px;background:${isAllDone ? 'linear-gradient(90deg,#10b981,#059669)' : 'linear-gradient(90deg,#2563eb,#0d9488)'};transition:width 0.3s ease;"></div>
+                </div>
+              </div>
+            `;
+          }
+        } catch (_) {}
+      }
       const bodyHtml = sch.total > 0
         ? `<div class="thc-grid-wrap">${renderColsHeader(false)}${renderGridRow(false, sch.sangMap, sch.sang, '', false, isCls)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false, isCls)}</div>`
         : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết ${isCls ? 'học' : 'dạy'}.</div>`;
@@ -3748,6 +3791,7 @@
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
           ${alertsHtml}
+          ${wkProgHtml}
           ${bodyHtml}
           ${bgDayBlk.html}
           ${examBlk.html}
@@ -6241,6 +6285,45 @@
     dayExamsRaw.sort((a, b) => (a.sessRank - b.sessRank) || (a.startMins - b.startMins));
     const dayExams = dayExamsRaw.map((ex, i) => `Buổi ${i + 1}${ex.sessTime ? ` (${ex.sessTime})` : ''}: ${ex.subj}${ex.statStr}`);
 
+    // 3b. Thành viên Hội đồng Điểm thi (khi ngày đó có buổi thi)
+    const dayCouncil = [];
+    if (dayExams.length) {
+      const cSeen = new Set();
+      [PROC_KEY_TKB, PROC_KEY_INDEP].forEach((pk) => {
+        try {
+          const raw = localStorage.getItem(pk);
+          if (!raw) return;
+          const pd = JSON.parse(raw);
+          const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+          const hasDaySlot = slots.some((sl) => {
+            if (!sl) return false;
+            const d = parseExamDateYmd(sl.date);
+            const sDate = String(sl.date || '').trim();
+            return (d && sameCalendarDay(d, target)) || (!d && (sDate.includes(shortDate) || sDate.includes(dateStr)));
+          });
+          if (!hasDaySlot) return;
+          const cfg = (pd && pd.settings && typeof pd.settings === 'object') ? pd.settings : {};
+          const defs = [
+            { raw: cfg.boardLeader, title: cfg.roleTitle1 || 'Chủ tịch HĐ' },
+            { raw: cfg.boardViceLeader, title: cfg.roleTitle2 || 'Phó Chủ tịch HĐ' },
+            { raw: cfg.boardSecretary, title: cfg.roleTitle3 || 'Thư ký HĐ' },
+            { raw: cfg.boardInspector, title: cfg.roleTitle4 || 'Thanh tra / Giám sát' },
+            { raw: cfg.boardSupport, title: cfg.roleTitle5 || 'Phục vụ / Y tế' }
+          ];
+          defs.forEach((df) => {
+            const val = String(df.raw || '').replace(/\s+/g, ' ').trim();
+            if (!val) return;
+            const shortT = String(df.title || '').replace(/\s*\([^)]*\)/g, '').trim();
+            const line = `${shortT}: ${val}`;
+            if (!cSeen.has(line)) {
+              cSeen.add(line);
+              dayCouncil.push(line);
+            }
+          });
+        } catch (_) {}
+      });
+    }
+
     // 4. Lịch / Kế hoạch Dự giờ khớp thứ trong ngày
     const dayObs = [];
     try {
@@ -6275,7 +6358,7 @@
       }
     } catch (_) {}
 
-    return { dayOffset, dayLabel, dateStr, dutyMorning, dutyAfternoon, dayAbsences, dayChanges, dayExams, dayObs, dayNotes };
+    return { dayOffset, dayLabel, dateStr, dutyMorning, dutyAfternoon, dayAbsences, dayChanges, dayExams, dayCouncil, dayObs, dayNotes };
   }
 
   function wrapBulletinLines(ctx, text, maxW) {
@@ -6307,7 +6390,11 @@
       ]
     });
     if (data.dayExams.length) {
-      sections.push({ title: `📝 LỊCH COI THI (${data.dayExams.length} buổi)`, color: '#b45309', lines: data.dayExams });
+      const examLines = data.dayExams.slice();
+      if (data.dayCouncil && data.dayCouncil.length) {
+        examLines.push(`🏛️ Hội đồng Điểm thi: ${data.dayCouncil.join(' • ')}`);
+      }
+      sections.push({ title: `📝 LỊCH COI THI & HỘI ĐỒNG (${data.dayExams.length} buổi)`, color: '#b45309', lines: examLines });
     }
     if (data.dayAbsences.length) {
       sections.push({ title: `🗓️ GIÁO VIÊN BÁO NGHỈ (${data.dayAbsences.length})`, color: '#b91c1c', lines: data.dayAbsences });
@@ -6417,7 +6504,7 @@
       : '<tr><td colspan="3" style="text-align:center;font-style:italic;">Không có biến động TKB trong ngày — thực hiện theo TKB chính khóa.</td></tr>';
     let secNo = 3;
     const examsHtml = data.dayExams.length
-      ? `<p><strong>${secNo++}. Lịch coi thi trong ngày:</strong><br>${data.dayExams.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
+      ? `<p><strong>${secNo++}. Lịch coi thi &amp; Hội đồng trong ngày:</strong><br>${data.dayExams.map((x) => `• ${escapeHtml(x)}`).join('<br>')}${data.dayCouncil && data.dayCouncil.length ? `<br>• <strong>Hội đồng Điểm thi:</strong> ${escapeHtml(data.dayCouncil.join('; '))}` : ''}</p>`
       : '';
     const obsHtml = data.dayObs && data.dayObs.length
       ? `<p><strong>${secNo++}. Lịch dự giờ trong ngày:</strong><br>${data.dayObs.map((x) => `• ${escapeHtml(x)}`).join('<br>')}</p>`
@@ -6951,6 +7038,10 @@
     const monday = getMondayForWeekOffset(options.weekOffset);
     const saturday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 5);
     const classNotes = loadClassLessonNotes();
+    const bgTeaIcs = options.includeBaoGiang !== false ? findSyncedBaoGiangTeacher(info.code, info.displayName) : null;
+    const bgWkIcs = bgTeaIcs ? pickBaoGiangWeek(bgTeaIcs, monday, { strict: true }) : null;
+    const bgRowsIcs = (bgWkIcs && Array.isArray(bgWkIcs.rows)) ? bgWkIcs.rows : [];
+    let ppctMatchedCount = 0;
     const nowStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const events = [];
     let teachBlocks = 0;
@@ -7000,13 +7091,30 @@
           const enM = getPeriodStartEndMins(isAfternoon, bl.endP).end;
           const pTag = bl.startP === bl.endP ? `T${bl.startP}` : `T${bl.startP}-T${bl.endP}`;
           const sessLbl = isAfternoon ? 'Chiều' : 'Sáng';
-          const summary = `[${pTag}] ${bl.clsText}${bl.subjText ? ` - ${bl.subjText}` : ''}`;
+          const matchedBg = bgRowsIcs.filter((r) => Number(r.d) === (d - 1) && (r.s === 'C') === isAfternoon && Number(r.p) >= bl.startP && Number(r.p) <= bl.endP);
+          let summary = `[${pTag}] ${bl.clsText}${bl.subjText ? ` - ${bl.subjText}` : ''}`;
+          const ppctDescLines = [];
+          if (matchedBg.length) {
+            ppctMatchedCount += matchedBg.length;
+            const firstBg = matchedBg[0];
+            const ppctTag = firstBg.n ? `Tiết ${firstBg.n}: ` : '';
+            const shortLesson = String(firstBg.l || '').trim();
+            if (shortLesson) {
+              const clipped = shortLesson.length > 48 ? `${shortLesson.slice(0, 47).trim()}…` : shortLesson;
+              summary = `[${pTag}] ${bl.clsText} • ${ppctTag}${clipped}`;
+            }
+            matchedBg.forEach((r) => {
+              const pInfo = r.n ? `Tiết ${r.n}${r.t ? `/${r.t}` : ''}` : `T${r.p}`;
+              ppctDescLines.push(`Báo giảng (T${r.p} - ${pInfo}): ${r.l || '(Chưa có tên bài)'}${r.nt ? ` (${r.nt})` : ''}`);
+            });
+          }
           const noteRec = getClassLessonNote(bl.primaryClass || bl.clsText, classNotes);
           const descParts = [
             `GV: ${info.displayName}`,
             `Thời gian: ${DAY_NAMES[d]} • ${sessLbl} ${pTag}`,
             `Lớp: ${bl.clsText}`,
-            bl.subjText ? `Môn: ${bl.subjText}` : ''
+            bl.subjText ? `Môn: ${bl.subjText}` : '',
+            ...ppctDescLines
           ].filter(Boolean);
           if (noteRec) descParts.push(`Ghi chú lớp: ${noteRec.text}`);
           pushEvent(`d${d}-${isAfternoon ? 'c' : 's'}-${bl.startP}`, evDate, stM, enM, summary, descParts.join('\n'), `Lớp ${bl.clsText}`);
@@ -7084,7 +7192,7 @@
 
     const dateTag = `${String(monday.getDate()).padStart(2, '0')}-${String(monday.getMonth() + 1).padStart(2, '0')}`;
     const filename = `Lich day ${safeFileSlugNoUnderscore(compactShortTeacher(info.displayName, ctx))} ${dateTag}.ics`;
-    return { icsText, filename, teachBlocks, extraCount, totalEvents: events.length, rangeLabel, displayName: info.displayName };
+    return { icsText, filename, teachBlocks, extraCount, ppctMatchedCount, totalEvents: events.length, rangeLabel, displayName: info.displayName };
   }
 
   function openIcsExportModal(defaultTeacher) {
@@ -7144,6 +7252,7 @@
             </div>
           </div>
           <div class="thc-pm-checks">
+            <label class="thc-pm-chk"><input type="checkbox" id="chkIcsBaoGiang" checked /> <span>Kèm Tiết PPCT &amp; Tên bài dạy (từ Tiến độ)</span></label>
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsMerge" checked /> <span>Gộp tiết liền nhau cùng lớp (1 chuông báo/ca)</span></label>
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsExtras" checked /> <span>Kèm Trực ban, Coi thi &amp; Dự giờ (nếu có)</span></label>
             <label class="thc-pm-chk"><input type="checkbox" id="chkIcsOrigTkb"${defaultOrigTkb ? ' checked' : ''} /> <span>Dùng TKB gốc (bỏ dạy thay tạm của tuần cũ)</span></label>
@@ -7160,6 +7269,7 @@
     document.body.appendChild(backdrop);
 
     const selTea = backdrop.querySelector('#selThcIcsTeacher');
+    const chkBaoGiang = backdrop.querySelector('#chkIcsBaoGiang');
     const chkMerge = backdrop.querySelector('#chkIcsMerge');
     const chkExtras = backdrop.querySelector('#chkIcsExtras');
     const chkOrigTkb = backdrop.querySelector('#chkIcsOrigTkb');
@@ -7171,6 +7281,7 @@
       curBuilt = buildTeacherIcsData(ctx, selTea.value, {
         weekOffset,
         alarmMins,
+        includeBaoGiang: chkBaoGiang ? chkBaoGiang.checked : true,
         mergeConsecutive: chkMerge.checked,
         includeExtras: chkExtras.checked,
         ignoreSub: chkOrigTkb.checked
@@ -7178,10 +7289,11 @@
       if (!curBuilt.totalEvents) {
         sumEl.innerHTML = `<strong>${escapeHtml(curBuilt.displayName)}</strong> không có tiết dạy nào trong tuần ${escapeHtml(curBuilt.rangeLabel)}.`;
       } else {
+        const ppctTxt = curBuilt.ppctMatchedCount ? ` • <strong>${curBuilt.ppctMatchedCount}</strong> tiết đã ghép tên bài PPCT` : '';
         const extraTxt = curBuilt.extraCount ? ` + <strong>${curBuilt.extraCount}</strong> sự kiện trực/thi/dự giờ` : '';
         const origTxt = chkOrigTkb.checked ? ' (theo TKB gốc)' : '';
         const alTxt = alarmMins > 0 ? `Báo chuông trước <strong>${alarmMins} phút</strong>.` : 'Không đặt chuông nhắc.';
-        sumEl.innerHTML = `Sẵn sàng <strong>${curBuilt.totalEvents} sự kiện</strong> (${curBuilt.teachBlocks} ca dạy${extraTxt})${origTxt} cho tuần <strong>${escapeHtml(curBuilt.rangeLabel)}</strong>.<br><span>${alTxt} Mở file .ics trên iPhone rồi bấm "Thêm tất cả".</span>`;
+        sumEl.innerHTML = `Sẵn sàng <strong>${curBuilt.totalEvents} sự kiện</strong> (${curBuilt.teachBlocks} ca dạy${ppctTxt}${extraTxt})${origTxt} cho tuần <strong>${escapeHtml(curBuilt.rangeLabel)}</strong>.<br><span>${alTxt} Mở file .ics trên iPhone rồi bấm "Thêm tất cả".</span>`;
       }
     };
 
@@ -7189,6 +7301,7 @@
     backdrop.querySelector('#btnCloseIcs')?.addEventListener('click', close);
     backdrop.querySelector('#btnIcsDone')?.addEventListener('click', close);
     selTea.addEventListener('change', refreshSummary);
+    chkBaoGiang?.addEventListener('change', refreshSummary);
     chkMerge.addEventListener('change', refreshSummary);
     chkExtras.addEventListener('change', refreshSummary);
     chkOrigTkb.addEventListener('change', refreshSummary);
@@ -7717,6 +7830,8 @@
     open,
     close,
     openPinPicker: openMultiTeacherPinPicker,
+    openBaoGiang: openTeacherBaoGiangModal,
+    hasBaoGiang: (code, disp) => Boolean(findSyncedBaoGiangTeacher(code, disp)),
     refreshHomeCard: renderHomeCard,
     refresh: renderHomeCard,
     openDailyBulletin: openDailyBulletinModal,

@@ -11393,6 +11393,8 @@
               kind: 'teacher',
               rawName: t.name,
               title: `👩‍🏫 ${disp}`,
+              dispName: disp,
+              hasBg: Boolean(window.TodaySummary && typeof window.TodaySummary.hasBaoGiang === 'function' && window.TodaySummary.hasBaoGiang(t.name, disp)),
               badge: `${t.totalPeriods || 0}t/tuần${procMap[t.name] ? ` • Coi thi: ${procMap[t.name]}t` : ''}`,
               sub: subjs || 'Giáo viên',
               liveState: info.liveState,
@@ -11454,7 +11456,8 @@
               <strong class="gqs-item-title">${escapeHtmlText(h.title)}</strong>
               <span class="gqs-item-badge">${escapeHtmlText(h.badge)}</span>
             </div>
-            <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+            <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+              ${h.kind === 'teacher' && h.hasBg ? `<button type="button" class="btn btn-sm btn-soft js-gsearch-baogiang" data-name="${escapeHtmlText(h.rawName)}" data-disp="${escapeHtmlText(h.dispName || h.rawName)}" style="border-color:#2563eb;color:#1d4ed8;background:#eff6ff;font-weight:700;padding:4px 8px;font-size:11.5px;">📋 Báo giảng</button>` : ''}
               ${h.kind === 'teacher' ? `<button type="button" class="btn btn-sm btn-soft js-gsearch-master" data-name="${escapeHtmlText(h.rawName)}" style="border-color:#0f766e;color:#0f766e;font-weight:700;padding:4px 8px;font-size:11.5px;">📋 Lịch tổng hợp</button>` : ''}
               <button type="button" class="btn btn-sm btn-primary gqs-open-btn js-gsearch-open" data-kind="${h.kind}" data-name="${escapeHtmlText(h.rawName)}">TKB ↗</button>
             </div>
@@ -11466,6 +11469,16 @@
         </div>
       `).join('');
 
+      box.querySelectorAll('.js-gsearch-baogiang').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tName = btn.dataset.name;
+          const tDisp = btn.dataset.disp || tName;
+          close();
+          if (window.TodaySummary && typeof window.TodaySummary.openBaoGiang === 'function') {
+            window.TodaySummary.openBaoGiang(tName, tDisp);
+          }
+        });
+      });
       box.querySelectorAll('.js-gsearch-master').forEach((btn) => {
         btn.addEventListener('click', () => {
           const tName = btn.dataset.name;
