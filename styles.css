@@ -8986,12 +8986,12 @@ body:not(.is-mobile-ui) #previewMoreExportFold > summary {
   font-family: var(--font-display);
 }
 
-/* Đầu trang (.topbar + .main-nav-bar) & Chân trang (#globalTkbStatusBar) chuyển sắc tối -> sáng dần từ trái sang phải (90deg) đồng bộ Banner Hôm nay */
+/* Đầu trang (.topbar + .main-nav-bar) & Chân trang (#globalTkbStatusBar) chuyển sắc tối -> sáng dần từ trái sang phải (90deg) khớp thanh tiêu đề Windows 11 (#1d4ed8) */
 body:not(.is-mobile-ui) .topbar,
 body:not(.is-mobile-ui) .main-nav-bar,
 body:not(.is-mobile-ui) #globalTkbStatusBar,
 body:not(.is-mobile-ui) .global-tkb-bar {
-  background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 30%, #2563eb 62%, #3b82f6 86%, #60a5fa 100%) !important;
+  background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 42%, #3b82f6 76%, #60a5fa 100%) !important;
 }
 body:not(.is-mobile-ui) .topbar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
