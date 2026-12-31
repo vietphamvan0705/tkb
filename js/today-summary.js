@@ -514,7 +514,9 @@
         if (!st || !Array.isArray(st.slots)) return;
         const asgs = st.assignments || {};
         const renames = st.roomRenames || {};
-        const cfg = (st.config && typeof st.config === 'object') ? st.config : st;
+        const cfg = (st.settings && typeof st.settings === 'object')
+          ? st.settings
+          : ((st.config && typeof st.config === 'object') ? st.config : st);
         const councilDefs = [
           { raw: cfg.boardLeader, title: cfg.roleTitle1 || 'Chủ tịch HĐ' },
           { raw: cfg.boardViceLeader, title: cfg.roleTitle2 || 'Phó Chủ tịch HĐ' },
