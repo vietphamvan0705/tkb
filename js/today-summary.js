@@ -2312,6 +2312,210 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10180;background:rgba(15,23,42,0.52);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;';
 
     const DAY_SHORT = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const renderBaoGiangWeekCanvas = (teaName, wkRecObj, byDayMap) => {
+      const W = 1080;
+      const PAD = 34;
+      const CARD_W = W - PAD * 2;
+      const fontFamily = '"Be Vietnam Pro", "Segoe UI", Arial, sans-serif';
+      const measCvs = document.createElement('canvas');
+      const mCtx = measCvs.getContext('2d');
+      const wrapLines = (txt, maxW, font) => {
+        mCtx.font = font;
+        const words = String(txt || '').split(/\s+/).filter(Boolean);
+        if (!words.length) return ['(Chưa có tên bài)'];
+        const lines = [];
+        let cur = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = cur + ' ' + words[i];
+          if (mCtx.measureText(test).width <= maxW) cur = test;
+          else { lines.push(cur); cur = words[i]; }
+        }
+        lines.push(cur);
+        return lines;
+      };
+      const drawRR = (ctx, x, y, w, h, r) => {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      };
+
+      const dayKeys = Array.from(byDayMap.keys()).sort((a, b) => a - b);
+      const lessonFont = `500 22px ${fontFamily}`;
+      const lessonMaxW = CARD_W - 180;
+      const layoutDays = dayKeys.map((d) => {
+        const rows = byDayMap.get(d) || [];
+        const buildGrp = (gRows, isAft) => gRows.map((r) => {
+          const txt = `${r.l || '(Chưa có tên bài)'}${r.nt ? ` (${r.nt})` : ''}`;
+          const lines = wrapLines(txt, lessonMaxW, lessonFont);
+          const rowH = Math.max(76, 36 + lines.length * 30 + 12);
+          return { r, isAft, lines, rowH };
+        });
+        const mItems = buildGrp(rows.filter((r) => r.s !== 'C'), false);
+        const aItems = buildGrp(rows.filter((r) => r.s === 'C'), true);
+        let bodyH = 18;
+        if (mItems.length) bodyH += 42 + mItems.reduce((s, x) => s + x.rowH, 0) + (aItems.length ? 14 : 0);
+        if (aItems.length) bodyH += 42 + aItems.reduce((s, x) => s + x.rowH, 0);
+        bodyH += 10;
+        return { d, count: rows.length, mItems, aItems, cardH: 54 + bodyH };
+      });
+
+      const headerH = 152;
+      const totalH = PAD + headerH + 22 + layoutDays.reduce((s, x) => s + x.cardH + 18, 0) + 42;
+      const cvs = document.createElement('canvas');
+      cvs.width = W;
+      cvs.height = totalH;
+      const ctx = cvs.getContext('2d');
+
+      ctx.fillStyle = '#edf3fb';
+      ctx.fillRect(0, 0, W, totalH);
+
+      // Header Banner
+      const hg = ctx.createLinearGradient(PAD, PAD, W - PAD, PAD + headerH);
+      hg.addColorStop(0, '#1e40af');
+      hg.addColorStop(0.6, '#2563eb');
+      hg.addColorStop(1, '#3b82f6');
+      drawRR(ctx, PAD, PAD, CARD_W, headerH, 20);
+      ctx.fillStyle = hg;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = `600 18px ${fontFamily}`;
+      ctx.fillText('SỞ GD&ĐT PHÚ THỌ • TRƯỜNG THPT SÁNG SƠN', PAD + 26, PAD + 20);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 34px ${fontFamily}`;
+      ctx.fillText(`LỊCH BÁO GIẢNG TUẦN ${wkRecObj.weekNum}`, PAD + 26, PAD + 52);
+
+      const dateSpan = (wkRecObj.startDate && wkRecObj.endDate)
+        ? ` • ${wkRecObj.startDate.split('-').reverse().join('/')} – ${wkRecObj.endDate.split('-').reverse().join('/')}`
+        : '';
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.font = `600 22px ${fontFamily}`;
+      ctx.fillText(`Giáo viên: ${teaName} • ${(wkRecObj.rows || []).length} tiết${dateSpan}`, PAD + 26, PAD + 102);
+
+      let y = PAD + headerH + 22;
+      layoutDays.forEach((dayBlk) => {
+        drawRR(ctx, PAD, y, CARD_W, dayBlk.cardH, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Day Header
+        ctx.save();
+        drawRR(ctx, PAD, y, CARD_W, 54, 16);
+        ctx.clip();
+        const dg = ctx.createLinearGradient(PAD, y, W - PAD, y);
+        dg.addColorStop(0, '#1e40af');
+        dg.addColorStop(0.65, '#2563eb');
+        dg.addColorStop(1, '#3b82f6');
+        ctx.fillStyle = dg;
+        ctx.fillRect(PAD, y, CARD_W, 54);
+        ctx.restore();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 23px ${fontFamily}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(DAY_SHORT[dayBlk.d] || `Thứ ${dayBlk.d + 2}`, PAD + 20, y + 27);
+        ctx.textAlign = 'right';
+        ctx.font = `700 19px ${fontFamily}`;
+        ctx.fillText(`${dayBlk.count} tiết`, W - PAD - 20, y + 27);
+        ctx.textAlign = 'left';
+
+        let cy = y + 54 + 14;
+        const drawSess = (items, isAft) => {
+          if (!items.length) return;
+          const sBg = isAft ? '#fff7ed' : '#eff6ff';
+          const sBd = isAft ? '#f97316' : '#3b82f6';
+          const sFg = isAft ? '#c2410c' : '#1d4ed8';
+          drawRR(ctx, PAD + 16, cy, CARD_W - 32, 34, 8);
+          ctx.fillStyle = sBg;
+          ctx.fill();
+          ctx.fillStyle = sBd;
+          ctx.fillRect(PAD + 16, cy, 6, 34);
+          ctx.fillStyle = sFg;
+          ctx.font = `700 19px ${fontFamily}`;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${isAft ? 'Buổi Chiều' : 'Buổi Sáng'} (${items.length} tiết)`, PAD + 32, cy + 17);
+          cy += 42;
+
+          items.forEach((it, idx) => {
+            const r = it.r;
+            // Left pill Tiết + Class
+            drawRR(ctx, PAD + 20, cy + 2, 98, 30, 8);
+            ctx.fillStyle = isAft ? '#ffedd5' : '#dbeafe';
+            ctx.fill();
+            ctx.fillStyle = isAft ? '#c2410c' : '#1d4ed8';
+            ctx.font = `700 18px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`Tiết ${r.p}`, PAD + 69, cy + 17);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `700 20px ${fontFamily}`;
+            ctx.fillText(String(r.c || ''), PAD + 69, cy + 50);
+            ctx.textAlign = 'left';
+
+            // Right meta tag + PPCT
+            const rx = PAD + 136;
+            const kBg = r.k === 'cdht' ? '#fef3c7' : (r.k === 'ontn' ? '#f3e8ff' : '#dcfce7');
+            const kFg = r.k === 'cdht' ? '#92400e' : (r.k === 'ontn' ? '#6b21a8' : '#166534');
+            const kLbl = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
+            ctx.font = `700 17px ${fontFamily}`;
+            const kw = Math.ceil(ctx.measureText(kLbl).width) + 20;
+            drawRR(ctx, rx, cy + 2, kw, 26, 13);
+            ctx.fillStyle = kBg;
+            ctx.fill();
+            ctx.fillStyle = kFg;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(kLbl, rx + 10, cy + 15);
+
+            if (r.n) {
+              ctx.fillStyle = '#2563eb';
+              ctx.font = `700 19px ${fontFamily}`;
+              ctx.fillText(`Tiết ${r.n}${r.t ? `/${r.t}` : ''}`, rx + kw + 10, cy + 15);
+            }
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = lessonFont;
+            ctx.textBaseline = 'top';
+            it.lines.forEach((ln, li) => {
+              ctx.fillText(ln, rx, cy + 36 + li * 30);
+            });
+
+            cy += it.rowH;
+            if (idx < items.length - 1) {
+              ctx.strokeStyle = '#e2e8f0';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(PAD + 20, cy - 6);
+              ctx.lineTo(W - PAD - 20, cy - 6);
+              ctx.stroke();
+            }
+          });
+        };
+
+        drawSess(dayBlk.mItems, false);
+        if (dayBlk.mItems.length && dayBlk.aItems.length) cy += 14;
+        drawSess(dayBlk.aItems, true);
+        y += dayBlk.cardH + 18;
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = `500 17px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TKB All-in-One • Trường THPT Sáng Sơn', W / 2, totalH - 22);
+      return cvs;
+    };
+
     const renderBody = () => {
       const wkRec = wkList.find((w) => Number(w.weekNum) === curWkNum) || wkList[0];
       const byDay = new Map();
@@ -2390,12 +2594,29 @@
           </div>
           ${wkList.length > 1 ? `<div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;flex-wrap:wrap;">${wkBtns}</div>` : ''}
           <div style="padding:10px 12px;overflow-y:auto;flex:1;background:#f1f5f9;">${daysHtml}</div>
-          <div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#ffffff;display:grid;grid-template-columns:1fr auto;gap:8px;">
-            <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 14px;border-radius:10px;border:none;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy gửi Zalo</button>
-            <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
+          <div style="padding:10px 12px;border-top:1px solid #e2e8f0;background:#ffffff;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
+            <button type="button" id="btnBgShareImg" style="height:36px;padding:0 10px;border-radius:10px;border:none;background:linear-gradient(90deg,#0d9488,#14b8a6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">🖼️ Gửi ảnh</button>
+            <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 10px;border-radius:10px;border:none;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy Zalo</button>
+            <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
+
+      const teaFull = tRec.fullName || dispName || code;
+      const safeFileName = `Lich bao giang Tuan ${wkRec.weekNum} - ${stripVi(teaFull).replace(/[^a-z0-9\s-]+/gi, '').replace(/\s+/g, ' ').trim() || 'GV'}.png`;
+      let curBgFile = null;
+      let curBgDataUrl = '';
+      let curBgCvs = null;
+      try {
+        curBgCvs = renderBaoGiangWeekCanvas(teaFull, wkRec, byDay);
+        curBgDataUrl = curBgCvs.toDataURL('image/png');
+        curBgCvs.toBlob((blob) => {
+          if (blob) {
+            try { curBgFile = new File([blob], safeFileName, { type: 'image/png' }); } catch (_) { curBgFile = blob; }
+          }
+        }, 'image/png');
+      } catch (_) {}
+
       backdrop.querySelector('#btnBgCloseX')?.addEventListener('click', () => backdrop.remove());
       backdrop.querySelector('#btnBgCloseFoot')?.addEventListener('click', () => backdrop.remove());
       backdrop.querySelectorAll('[data-bg-wk]').forEach((b) => {
@@ -2404,13 +2625,32 @@
           renderBody();
         });
       });
+      backdrop.querySelector('#btnBgShareImg')?.addEventListener('click', async () => {
+        const ms = global.MobileShare;
+        if (curBgFile && ms && typeof ms.shareFileSync === 'function') {
+          const st = await ms.shareFileSync(curBgFile, `Lịch báo giảng Tuần ${wkRec.weekNum} - ${teaFull}`);
+          if (st === 'shared' || st === 'aborted') return;
+        }
+        const blob = curBgFile || (curBgCvs ? await new Promise((resolve) => curBgCvs.toBlob(resolve, 'image/png')) : null);
+        if (blob) {
+          triggerSafeBlobDownload(blob, safeFileName, { dataUrl: curBgDataUrl, title: `Lịch báo giảng Tuần ${wkRec.weekNum}` });
+        }
+      });
       backdrop.querySelector('#btnBgCopyZalo')?.addEventListener('click', () => {
-        const lines = [`📋 BÁO GIẢNG TUẦN ${wkRec.weekNum} — ${tRec.fullName || dispName || code}`];
+        const lines = [`📋 BÁO GIẢNG TUẦN ${wkRec.weekNum} — ${teaFull}`];
         Array.from(byDay.keys()).sort((a, b) => a - b).forEach((d) => {
+          const dRows = byDay.get(d) || [];
+          const mRows = dRows.filter((r) => r.s !== 'C');
+          const aRows = dRows.filter((r) => r.s === 'C');
           lines.push(`• ${DAY_SHORT[d] || `Thứ ${d + 2}`}:`);
-          (byDay.get(d) || []).forEach((r) => {
-            lines.push(`  - ${r.s === 'C' ? 'Chiều' : 'Sáng'} T${r.p} (${r.c}): ${r.n ? `Tiết ${r.n} ` : ''}${r.l || ''}`);
-          });
+          if (mRows.length) {
+            lines.push('  ☀️ Buổi Sáng:');
+            mRows.forEach((r) => lines.push(`    - Tiết ${r.p} (${r.c}): ${r.n ? `Tiết ${r.n} ` : ''}${r.l || ''}`));
+          }
+          if (aRows.length) {
+            lines.push('  🌤️ Buổi Chiều:');
+            aRows.forEach((r) => lines.push(`    - Tiết ${r.p} (${r.c}): ${r.n ? `Tiết ${r.n} ` : ''}${r.l || ''}`));
+          }
         });
         const txt = lines.join('\n');
         if (global.TkbReminderShare && typeof global.TkbReminderShare.shareReminderText === 'function') {
