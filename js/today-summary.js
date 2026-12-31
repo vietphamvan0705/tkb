@@ -653,12 +653,26 @@
         </div>
         <div class="thc-my-exams-list">
           ${exams.slice(0, 6).map((ex) => {
+            const compactExamSubj = (raw) => {
+              const s = String(raw || '').trim();
+              if (!s.includes('/')) return s;
+              const parts = s.split(/\s*\/\s*/).filter(Boolean);
+              if (parts.length < 2) return s;
+              const firstM = parts[0].match(/(\s*\([^()]+\))$/);
+              if (!firstM) return s;
+              const suffix = firstM[1];
+              if (parts.every((p) => p.endsWith(suffix) && p.length > suffix.length)) {
+                return parts.map((p) => p.slice(0, -suffix.length).trim()).join(' / ') + suffix;
+              }
+              return s;
+            };
+            const subjDisp = compactExamSubj(ex.subject);
             const isCouncil = ex.roomLabel === 'Hội đồng';
             const remindMsg = [
               isCouncil ? '🏛️ NHẮC LỊCH LÀM VIỆC HỘI ĐỒNG THI — TRƯỜNG THPT SÁNG SƠN' : '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
               `• ${isCouncil ? 'Thành viên' : 'Giám thị'}: Thầy/Cô ${ex.teacherName}`,
               `• Ngày: ${ex.dowName}, ${ex.dateVi}${ex.session ? ` (${ex.session})` : ''}`,
-              `• Buổi / Môn: ${ex.subject}`,
+              `• Buổi / Môn: ${subjDisp}`,
               ex.timeLabel ? `• Giờ làm việc: ${ex.timeLabel}` : '',
               ex.roomLabel === 'Hành lang'
                 ? '• Nhiệm vụ: Giám sát hành lang'
@@ -673,9 +687,9 @@
             return `
               <div class="thc-pexam-item" data-thc-open-pexam="1">
                 <div class="thc-pexam-main">
-                  <div class="thc-pexam-top">${escapeHtml(topLine || ex.subject)}</div>
+                  <div class="thc-pexam-top">${escapeHtml(topLine || subjDisp)}</div>
                   <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span></div>
-                  <div class="thc-pexam-subj">${escapeHtml(ex.subject)}</div>
+                  <div class="thc-pexam-subj">${escapeHtml(subjDisp)}</div>
                 </div>
                 <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi">📤</button>
               </div>
