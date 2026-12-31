@@ -511,32 +511,65 @@
         const raw = localStorage.getItem(k);
         if (!raw) return;
         const st = JSON.parse(raw);
-        if (!st || !Array.isArray(st.slots) || !st.assignments) return;
+        if (!st || !Array.isArray(st.slots)) return;
+        const asgs = st.assignments || {};
         const renames = st.roomRenames || {};
+        const cfg = (st.config && typeof st.config === 'object') ? st.config : st;
+        const councilDefs = [
+          { raw: cfg.boardLeader, title: cfg.roleTitle1 || 'Chủ tịch HĐ' },
+          { raw: cfg.boardViceLeader, title: cfg.roleTitle2 || 'Phó Chủ tịch HĐ' },
+          { raw: cfg.boardSecretary, title: cfg.roleTitle3 || 'Thư ký HĐ' },
+          { raw: cfg.boardInspector, title: cfg.roleTitle4 || 'Thanh tra / Giám sát' },
+          { raw: cfg.boardSupport, title: cfg.roleTitle5 || 'Phục vụ / Y tế' }
+        ];
+        const councilMatchesByPin = new Map();
+        teacherPins.forEach((info) => {
+          const pinKeyId = stripVi(info.displayName || info.code);
+          for (let ci = 0; ci < councilDefs.length; ci++) {
+            const cRaw = String(councilDefs[ci].raw || '').trim();
+            if (!cRaw) continue;
+            const parts = cRaw.split(/[,;\n]+/).map((s) => s.replace(/\([^)]*\)/g, '').trim()).filter(Boolean);
+            if (parts.some((nm) => namesMatchTeacher(nm, info))) {
+              const shortTitle = String(councilDefs[ci].title || 'Hội đồng')
+                .replace(/\s*\([^)]*\)/g, '')
+                .replace(/Hội đồng/gi, 'HĐ')
+                .trim();
+              councilMatchesByPin.set(pinKeyId, shortTitle || 'Hội đồng');
+              break;
+            }
+          }
+        });
+
         st.slots.forEach((slot) => {
           const d = parseExamDateYmd(slot && slot.date);
           if (!d) return;
           const dTs = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
           if (dTs < todayStart || dTs > maxTs) return;
-          const asg = st.assignments[slot.id];
-          if (!asg) return;
+          if (isExamSlotFinished(slot, now)) return;
+          const asg = asgs[slot.id] || null;
           const dateVi = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
           const dowName = DAY_NAMES[d.getDay()] || '';
+          const matchedInThisSlot = new Set();
 
           const pushMatch = (tInfo, roomLabel, roleLabel, shiftLabel, timeLabel) => {
-            const dedup = `${dTs}|${slot.session || ''}|${shiftLabel}|${roomLabel}|${stripVi(tInfo.displayName || tInfo.code)}`;
+            const tNorm = stripVi(tInfo.displayName || tInfo.code);
+            matchedInThisSlot.add(tNorm);
+            const dedup = `${dTs}|${slot.session || ''}|${shiftLabel}|${roomLabel}|${tNorm}`;
             if (seen.has(dedup)) return;
             seen.add(dedup);
+            const fallbackTime = (slot.workStart && slot.workEnd)
+              ? `${slot.workStart}–${slot.workEnd}`
+              : (slot.startTime && slot.endTime ? `${slot.startTime}–${slot.endTime}` : (slot.workStart || slot.startTime || ''));
             out.push({
               dTs,
               sRank: sessRank(slot.session),
-              tRank: timeRank(timeLabel || slot.startTime),
+              tRank: timeRank(timeLabel || slot.workStart || slot.startTime),
               teacherName: tInfo.displayName || tInfo.code,
               dateVi,
               dowName,
               session: slot.session || '',
               subject: shiftLabel || slot.subject || slot.name || 'Buổi thi',
-              timeLabel: timeLabel || (slot.startTime && slot.endTime ? `${slot.startTime}–${slot.endTime}` : (slot.startTime || '')),
+              timeLabel: timeLabel || fallbackTime,
               roomLabel,
               roleLabel
             });
@@ -569,17 +602,29 @@
             }
           };
 
-          const asgSubs = Array.isArray(asg.subExams) ? asg.subExams : [];
-          const defSubs = Array.isArray(slot.subExams) ? slot.subExams : [];
-          if (asgSubs.some((se) => se && ((se.rooms && Object.keys(se.rooms).length > 0) || (Array.isArray(se.hall) && se.hall.length > 0)))) {
-            asgSubs.forEach((se, idx) => {
-              const def = defSubs[idx] || se || {};
-              const lbl = `Ca ${idx + 1}: ${def.subject || ('Môn ' + (idx + 1))}`;
-              const tLbl = (def.startTime && def.collectTime) ? `${def.startTime}–${def.collectTime}` : (def.startTime || '');
-              scanBlock(se && se.rooms, se && se.hall, lbl, tLbl);
+          if (asg) {
+            const asgSubs = Array.isArray(asg.subExams) ? asg.subExams : [];
+            const defSubs = Array.isArray(slot.subExams) ? slot.subExams : [];
+            if (asgSubs.some((se) => se && ((se.rooms && Object.keys(se.rooms).length > 0) || (Array.isArray(se.hall) && se.hall.length > 0)))) {
+              asgSubs.forEach((se, idx) => {
+                const def = defSubs[idx] || se || {};
+                const lbl = `Ca ${idx + 1}: ${def.subject || ('Môn ' + (idx + 1))}`;
+                const tLbl = (def.startTime && def.collectTime) ? `${def.startTime}–${def.collectTime}` : (def.startTime || '');
+                scanBlock(se && se.rooms, se && se.hall, lbl, tLbl);
+              });
+            } else {
+              scanBlock(asg.rooms, asg.hall, '', '');
+            }
+          }
+
+          // Nếu GV là thành viên Hội đồng thi (Chủ tịch, Phó CT, Thư ký, Thanh tra, Phục vụ) -> hiển thị lịch làm việc buổi thi
+          if (councilMatchesByPin.size > 0) {
+            teacherPins.forEach((info) => {
+              const tNorm = stripVi(info.displayName || info.code);
+              const cRole = councilMatchesByPin.get(tNorm);
+              if (!cRole || matchedInThisSlot.has(tNorm)) return;
+              pushMatch(info, '🏛️ Hội đồng', cRole, '', '');
             });
-          } else {
-            scanBlock(asg.rooms, asg.hall, '', '');
           }
         });
       } catch (_) {}
