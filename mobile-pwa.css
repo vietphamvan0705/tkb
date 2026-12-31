@@ -11913,6 +11913,44 @@ body.mp-kb-open #pmvPresetWrap {
     color: #1e293b !important;
     font-weight: 500 !important;
   }
+  /* Khối Coi thi / Hội đồng thi trong thẻ Cá nhân: đầu thẻ tím chàm dịu tách bạch nền nội dung trắng (v337) */
+  .thc-my-exams-box {
+    margin: 0 10px 10px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid #c7d2fe !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.07) !important;
+    overflow: hidden !important;
+  }
+  .thc-my-exams-head {
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    background: linear-gradient(90deg, #e0e7ff 0%, #eef2ff 100%) !important;
+    border-bottom: 1px solid #c7d2fe !important;
+    color: #3730a3 !important;
+    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-size: 11.8px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .thc-my-exams-link {
+    background: #ffffff !important;
+    border: 1px solid #a5b4fc !important;
+    color: #4338ca !important;
+    border-radius: 999px !important;
+    padding: 2px 9px !important;
+    font-size: 10.8px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  .thc-my-exams-list {
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+  }
   /* Hiệu ứng chuyển cảnh hiện mượt kiểu iOS khi chuyển tab / mở nội dung (v293 — bỏ trên #heroLanding để không giật) */
   .workspace.active,
   #freeTeachersSection,
