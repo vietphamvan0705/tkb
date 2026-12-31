@@ -625,7 +625,7 @@
               const tNorm = stripVi(info.displayName || info.code);
               const cRole = councilMatchesByPin.get(tNorm);
               if (!cRole || matchedInThisSlot.has(tNorm)) return;
-              pushMatch(info, '🏛️ Hội đồng', cRole, '', '');
+              pushMatch(info, 'Hội đồng', cRole, '', '');
             });
           }
         });
@@ -653,23 +653,29 @@
         </div>
         <div class="thc-my-exams-list">
           ${exams.slice(0, 6).map((ex) => {
+            const isCouncil = ex.roomLabel === 'Hội đồng';
             const remindMsg = [
-              '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
-              `• Giám thị: Thầy/Cô ${ex.teacherName}`,
+              isCouncil ? '🏛️ NHẮC LỊCH LÀM VIỆC HỘI ĐỒNG THI — TRƯỜNG THPT SÁNG SƠN' : '🏫 NHẮC LỊCH COI THI — TRƯỜNG THPT SÁNG SƠN',
+              `• ${isCouncil ? 'Thành viên' : 'Giám thị'}: Thầy/Cô ${ex.teacherName}`,
               `• Ngày: ${ex.dowName}, ${ex.dateVi}${ex.session ? ` (${ex.session})` : ''}`,
               `• Buổi / Môn: ${ex.subject}`,
-              ex.timeLabel ? `• Giờ thi: ${ex.timeLabel}` : '',
-              ex.roomLabel === 'Hành lang' ? '• Nhiệm vụ: Giám sát hành lang' : `• Phòng thi: ${ex.roomLabel} (${ex.roleLabel})`,
+              ex.timeLabel ? `• Giờ làm việc: ${ex.timeLabel}` : '',
+              ex.roomLabel === 'Hành lang'
+                ? '• Nhiệm vụ: Giám sát hành lang'
+                : (isCouncil ? `• Nhiệm vụ: ${ex.roleLabel} (Hội đồng thi)` : `• Phòng thi: ${ex.roomLabel} (${ex.roleLabel})`),
               'Có mặt trước giờ thi 15 phút.'
             ].filter(Boolean).join('\n');
-            const roleTxt = ex.roomLabel === 'Hành lang' ? '🚶 Hành lang' : `🏫 ${ex.roomLabel} • ${ex.roleLabel}`;
+            const roleTxt = ex.roomLabel === 'Hành lang'
+              ? '🚶 Hành lang'
+              : (isCouncil ? `🏛️ Hội đồng • ${ex.roleLabel}` : `🏫 ${ex.roomLabel} • ${ex.roleLabel}`);
             const datePart = filterDateObj ? (ex.session || '') : `${ex.dowName}, ${ex.dateVi.slice(0, 5)}${ex.session ? ` • ${ex.session}` : ''}`;
             const topLine = [datePart, ex.timeLabel ? `(${ex.timeLabel})` : ''].filter(Boolean).join(' ');
             return `
               <div class="thc-pexam-item" data-thc-open-pexam="1">
                 <div class="thc-pexam-main">
                   <div class="thc-pexam-top">${escapeHtml(topLine || ex.subject)}</div>
-                  <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span>${escapeHtml(ex.subject)}</div>
+                  <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span></div>
+                  <div class="thc-pexam-subj">${escapeHtml(ex.subject)}</div>
                 </div>
                 <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi">📤</button>
               </div>

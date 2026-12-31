@@ -11951,6 +11951,13 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 8px 10px !important;
     background: #ffffff !important;
   }
+  .thc-pexam-subj {
+    margin-top: 3px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    line-height: 1.38 !important;
+  }
   /* Hiệu ứng chuyển cảnh hiện mượt kiểu iOS khi chuyển tab / mở nội dung (v293 — bỏ trên #heroLanding để không giật) */
   .workspace.active,
   #freeTeachersSection,
