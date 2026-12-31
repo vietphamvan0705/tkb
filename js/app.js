@@ -1141,6 +1141,8 @@
       if (els.proctoringSection) els.proctoringSection.style.display = 'none';
       const repSecU = document.getElementById('reportsUtilitiesSection');
       if (repSecU) repSecU.style.display = 'none';
+      const pcTodaySecU = document.getElementById('pcTodaySection');
+      if (pcTodaySecU) pcTodaySecU.style.display = 'none';
       setActiveMainNavTab(state.fetData ? 'export' : 'data');
     }
     if (!state.fetData) {
@@ -16657,7 +16659,7 @@
     document.querySelectorAll('.main-nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.mainTab;
-        if (tab !== 'data' && tab !== 'proctoring' && tab !== 'reports' && !state.fetData) {
+        if (tab !== 'data' && tab !== 'today' && tab !== 'proctoring' && tab !== 'reports' && !state.fetData) {
           openQuickLoadTkbModal(() => {
             if (state.fetData) {
               btn.click();
@@ -16674,12 +16676,23 @@
         if (els.proctoringSection) els.proctoringSection.style.display = 'none';
         const repSec = document.getElementById('reportsUtilitiesSection');
         if (repSec) repSec.style.display = 'none';
+        const pcTodaySec = document.getElementById('pcTodaySection');
+        if (pcTodaySec) pcTodaySec.style.display = 'none';
         if (tab === 'reports') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'none';
           els.workspace.classList.remove('active');
           if (repSec) repSec.style.display = 'block';
           setActiveMainNavTab('reports');
+        } else if (tab === 'today') {
+          closeInlineSendCenterIfOpen();
+          els.heroLanding.style.display = 'none';
+          els.workspace.classList.remove('active');
+          if (pcTodaySec) pcTodaySec.style.display = 'block';
+          setActiveMainNavTab('today');
+          if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+            window.TodaySummary.refreshHomeCard();
+          }
         } else if (tab === 'data') {
           closeInlineSendCenterIfOpen();
           els.heroLanding.style.display = 'flex';

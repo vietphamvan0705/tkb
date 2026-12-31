@@ -4343,16 +4343,28 @@
     renderBody();
   }
 
-  function renderHomeCard() {
-    const heroContainer = document.querySelector('#heroLanding .hero-container');
-    if (!heroContainer) return;
+  function ensureTodayCardMounted() {
+    const isPcWide = typeof global.innerWidth === 'number' && global.innerWidth > 900;
+    const pcHost = isPcWide ? document.getElementById('pcTodayContainer') : null;
+    const mobHost = document.querySelector('#heroLanding .hero-container');
+    const targetHost = pcHost || mobHost;
+    if (!targetHost) return null;
     let card = document.getElementById('todayHomeCard');
     if (!card) {
       card = document.createElement('div');
       card.id = 'todayHomeCard';
       card.className = 'today-home-card';
-      heroContainer.prepend(card);
     }
+    if (card.parentElement !== targetHost) {
+      if (pcHost) targetHost.appendChild(card);
+      else targetHost.prepend(card);
+    }
+    return card;
+  }
+
+  function renderHomeCard() {
+    const card = ensureTodayCardMounted();
+    if (!card) return;
     wireHomeScopeSwipe(document.getElementById('heroLanding') || card);
     const slot = detectCurrentSlotLabel();
     const counts = countEntities();
@@ -5122,7 +5134,7 @@
     const openExamPopupBtn = card.querySelector('#btnThcOpenExamPopup');
     if (openExamPopupBtn) {
       openExamPopupBtn.addEventListener('click', () => {
-        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+        if (global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('schedule', { asPopup: true });
         } else {
           goTab('proctoring');
@@ -5162,15 +5174,17 @@
     const openExamRoomsBtn = card.querySelector('#btnThcOpenExamRooms');
     if (openExamRoomsBtn) {
       openExamRoomsBtn.addEventListener('click', () => {
-        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+        if (global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('rooms', { asPopup: true });
+        } else {
+          goTab('proctoring');
         }
       });
     }
     const openPersonalExamsBtn = card.querySelector('#btnThcOpenPersonalExams');
     if (openPersonalExamsBtn) {
       openPersonalExamsBtn.addEventListener('click', () => {
-        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+        if (global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('rooms', { asPopup: true });
         } else {
           goTab('proctoring');
@@ -5179,7 +5193,7 @@
     }
     card.querySelectorAll('[data-thc-open-pexam]').forEach((el) => {
       el.addEventListener('click', () => {
-        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+        if (global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('rooms', { asPopup: true });
         } else {
           goTab('proctoring');
@@ -5197,8 +5211,10 @@
     });
     card.querySelectorAll('.thc-exam-item').forEach((exEl) => {
       exEl.addEventListener('click', () => {
-        if (global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
+        if (global.innerWidth <= 900 && global.ProcMobileView && typeof global.ProcMobileView.open === 'function') {
           global.ProcMobileView.open('schedule', { asPopup: true });
+        } else {
+          goTab('proctoring');
         }
       });
     });
@@ -7402,6 +7418,26 @@
       if (e && (e.key === PERIOD_TIMES_STORAGE_KEY || e.key === QUICK_NOTES_KEY || e.key === WEEKLY_DUTY_KEY || e.key === SYNCED_BAOGIANG_KEY || e.key === 'tkb_tool_schedules_v2' || e.key === 'tkb_tool_drafts_v1' || e.key === PROC_KEY_TKB || e.key === PROC_KEY_INDEP)) {
         renderHomeCard();
       }
+    });
+    let _lastWasPcWide = global.innerWidth > 900;
+    let _resizeTimer = null;
+    global.addEventListener('resize', () => {
+      clearTimeout(_resizeTimer);
+      _resizeTimer = setTimeout(() => {
+        const nowPcWide = global.innerWidth > 900;
+        if (nowPcWide !== _lastWasPcWide) {
+          _lastWasPcWide = nowPcWide;
+          ensureTodayCardMounted();
+          if (!nowPcWide) {
+            const pcSec = document.getElementById('pcTodaySection');
+            if (pcSec && pcSec.style.display !== 'none') {
+              const dataBtn = document.querySelector('.main-nav-tab[data-main-tab="data"]');
+              if (dataBtn) dataBtn.click();
+            }
+          }
+          renderHomeCard();
+        }
+      }, 150);
     });
     setTimeout(injectTodayMenuItem, 120);
   }
