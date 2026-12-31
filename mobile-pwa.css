@@ -11835,12 +11835,38 @@ body.mp-kb-open #pmvPresetWrap {
   .thc-bg-list {
     display: flex !important;
     flex-direction: column !important;
-    gap: 7px !important;
+    gap: 8px !important;
     padding: 8px 10px !important;
+  }
+  .thc-bg-sess {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  .thc-bg-sess-hd {
+    padding: 4px 8px !important;
+    border-radius: 7px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+  .thc-bg-sess-hd.is-morn {
+    background: #eff6ff !important;
+    border-left: 3px solid #3b82f6 !important;
+    color: #1d4ed8 !important;
+  }
+  .thc-bg-sess-hd.is-aft {
+    background: #fff7ed !important;
+    border-left: 3px solid #f97316 !important;
+    color: #c2410c !important;
+  }
+  .thc-bg-sess-rows {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
   }
   .thc-bg-row {
     display: grid !important;
-    grid-template-columns: 62px 1fr !important;
+    grid-template-columns: 54px 1fr !important;
     align-items: start !important;
     gap: 8px !important;
     padding-bottom: 7px !important;

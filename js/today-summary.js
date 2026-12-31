@@ -2246,29 +2246,36 @@
     const dayRows = dayIdx >= 0 ? wkRec.rows.filter((r) => Number(r.d) === dayIdx) : [];
     if (!dayRows.length) return { hasAny: true, html: '' };
 
-    const itemsHtml = dayRows.map((r) => {
-      const kindCls = r.k === 'cdht' ? 'is-cdht' : (r.k === 'ontn' ? 'is-ontn' : 'is-ck');
-      const kindTxt = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
-      const isAft = r.s === 'C';
-      const slotTxt = `${isAft ? 'Chiều' : 'Sáng'} T${r.p}`;
-      const ppctTxt = r.n ? `Tiết ${r.n}` : '';
-      const lessonTxt = r.l || '(Chưa có tên bài)';
-      return `
-        <div class="thc-bg-row">
-          <div class="thc-bg-left">
-            <span class="thc-bg-slot ${isAft ? 'is-aft' : 'is-morn'}">${escapeHtml(slotTxt)}</span>
-            <span class="thc-bg-cls">${escapeHtml(r.c)}</span>
-          </div>
-          <div class="thc-bg-right">
-            <div class="thc-bg-meta">
-              <span class="thc-bg-kind ${kindCls}">${kindTxt}</span>
-              ${ppctTxt ? `<span class="thc-bg-ppct">${escapeHtml(ppctTxt)}</span>` : ''}
+    const renderInlineGroup = (grpRows, isAft) => {
+      if (!grpRows.length) return '';
+      const hdrCls = isAft ? 'is-aft' : 'is-morn';
+      const hdrTxt = isAft ? `🌤️ Buổi Chiều (${grpRows.length} tiết)` : `☀️ Buổi Sáng (${grpRows.length} tiết)`;
+      const rowsHtml = grpRows.map((r) => {
+        const kindCls = r.k === 'cdht' ? 'is-cdht' : (r.k === 'ontn' ? 'is-ontn' : 'is-ck');
+        const kindTxt = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
+        const ppctTxt = r.n ? `Tiết ${r.n}` : '';
+        const lessonTxt = r.l || '(Chưa có tên bài)';
+        return `
+          <div class="thc-bg-row">
+            <div class="thc-bg-left">
+              <span class="thc-bg-slot ${hdrCls}">Tiết ${r.p}</span>
+              <span class="thc-bg-cls">${escapeHtml(r.c)}</span>
             </div>
-            <div class="thc-bg-lesson">${escapeHtml(lessonTxt)}</div>
+            <div class="thc-bg-right">
+              <div class="thc-bg-meta">
+                <span class="thc-bg-kind ${kindCls}">${kindTxt}</span>
+                ${ppctTxt ? `<span class="thc-bg-ppct">${escapeHtml(ppctTxt)}</span>` : ''}
+              </div>
+              <div class="thc-bg-lesson">${escapeHtml(lessonTxt)}</div>
+            </div>
           </div>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('');
+      return `<div class="thc-bg-sess ${hdrCls}"><div class="thc-bg-sess-hd ${hdrCls}">${hdrTxt}</div><div class="thc-bg-sess-rows">${rowsHtml}</div></div>`;
+    };
+    const mornRows = dayRows.filter((r) => r.s !== 'C');
+    const aftRows = dayRows.filter((r) => r.s === 'C');
+    const itemsHtml = `${renderInlineGroup(mornRows, false)}${renderInlineGroup(aftRows, true)}`;
 
     return {
       hasAny: true,
@@ -2313,27 +2320,27 @@
         if (!byDay.has(d)) byDay.set(d, []);
         byDay.get(d).push(r);
       });
-      const daysHtml = Array.from(byDay.keys()).sort((a, b) => a - b).map((d) => {
-        const rows = byDay.get(d) || [];
+      const renderModalSession = (grpRows, isAft) => {
+        if (!grpRows.length) return '';
+        const hdBg = isAft ? '#fff7ed' : '#eff6ff';
+        const hdColor = isAft ? '#c2410c' : '#1d4ed8';
+        const hdBorder = isAft ? '#f97316' : '#3b82f6';
+        const sStyle = isAft
+          ? 'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;'
+          : 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;';
         return `
-          <div style="border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;margin-bottom:9px;background:#ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.04);">
-            <div style="padding:7px 11px;background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%);border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="color:#1e3a8a;font-size:12.5px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`}</span>
-              <span style="padding:1px 8px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:700;">${rows.length} tiết</span>
-            </div>
-            <div style="padding:7px 10px;display:flex;flex-direction:column;gap:7px;">
-              ${rows.map((r) => {
-                const isAft = r.s === 'C';
-                const sStyle = isAft
-                  ? 'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;'
-                  : 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;';
+          <div style="margin-bottom:${isAft ? '0' : '8px'};">
+            <div style="padding:4px 9px;border-radius:7px;background:${hdBg};border-left:3px solid ${hdBorder};color:${hdColor};font-size:11.5px;font-weight:700;margin-bottom:6px;">${isAft ? '🌤️ Buổi Chiều' : '☀️ Buổi Sáng'} (${grpRows.length} tiết)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;padding-left:2px;">
+              ${grpRows.map((r, rIdx) => {
                 const kCls = r.k === 'cdht'
                   ? 'background:#fef3c7;color:#92400e;'
                   : (r.k === 'ontn' ? 'background:#f3e8ff;color:#6b21a8;' : 'background:#dcfce7;color:#166534;');
                 const kLbl = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
-                return `<div style="display:grid;grid-template-columns:66px 1fr;gap:8px;align-items:start;padding-bottom:6px;border-bottom:1px dashed #eef2f7;">
+                const isLast = rIdx === grpRows.length - 1;
+                return `<div style="display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:start;${isLast ? '' : 'padding-bottom:6px;border-bottom:1px dashed #eef2f7;'}">
                   <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-                    <span style="display:inline-block;width:100%;text-align:center;padding:2px 4px;border-radius:7px;font-size:10.5px;font-weight:700;${sStyle}">${isAft ? 'Chiều' : 'Sáng'} T${r.p}</span>
+                    <span style="display:inline-block;width:100%;text-align:center;padding:2px 4px;border-radius:7px;font-size:10.5px;font-weight:700;${sStyle}">Tiết ${r.p}</span>
                     <span style="font-size:11.5px;font-weight:700;color:#0f172a;">${escapeHtml(r.c)}</span>
                   </div>
                   <div style="min-width:0;">
@@ -2345,6 +2352,23 @@
                   </div>
                 </div>`;
               }).join('')}
+            </div>
+          </div>
+        `;
+      };
+      const daysHtml = Array.from(byDay.keys()).sort((a, b) => a - b).map((d) => {
+        const rows = byDay.get(d) || [];
+        const mRows = rows.filter((r) => r.s !== 'C');
+        const aRows = rows.filter((r) => r.s === 'C');
+        return `
+          <div style="border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+            <div style="padding:7px 11px;background:linear-gradient(90deg,#1e40af 0%,#2563eb 65%,#3b82f6 100%);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="color:#ffffff;font-size:12.5px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`}</span>
+              <span style="padding:1px 8px;border-radius:999px;background:rgba(255,255,255,0.22);color:#ffffff;font-size:11px;font-weight:700;">${rows.length} tiết</span>
+            </div>
+            <div style="padding:8px 10px;">
+              ${renderModalSession(mRows, false)}
+              ${renderModalSession(aRows, true)}
             </div>
           </div>
         `;
