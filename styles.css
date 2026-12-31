@@ -8985,3 +8985,24 @@ body:not(.is-mobile-ui) #previewMoreExportFold > summary {
 #groupFreeCard > div:first-child {
   font-family: var(--font-display);
 }
+
+/* Tăng chiều cao thanh tab chính (.main-nav-bar) trên PC cho thoáng, dễ bấm (cả chế độ Thường & Gọn) */
+body:not(.is-mobile-ui) .main-nav-bar {
+  padding-top: 6px !important;
+  padding-bottom: 0 !important;
+}
+body:not(.is-mobile-ui) .main-nav-tab {
+  min-height: 40px !important;
+  padding: 10px 14px 10px !important;
+  font-size: 13.8px !important;
+}
+body:not(.is-mobile-ui).ui-compact .main-nav-bar {
+  padding-top: 5px !important;
+  padding-bottom: 0 !important;
+}
+body:not(.is-mobile-ui).ui-compact .main-nav-tab,
+body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
+  min-height: 38px !important;
+  padding: 9px 12px 9px !important;
+  font-size: 13.5px !important;
+}
