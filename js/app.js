@@ -1146,7 +1146,14 @@
       setActiveMainNavTab(state.fetData ? 'export' : 'data');
     }
     if (!state.fetData) {
-      els.heroLanding.style.display = 'flex';
+      const stayOnPcToday = window.innerWidth > 900 && curActiveTabBefore === 'today';
+      if (stayOnPcToday) {
+        els.heroLanding.style.display = 'none';
+        const pcTodaySecEmpty = document.getElementById('pcTodaySection');
+        if (pcTodaySecEmpty) pcTodaySecEmpty.style.display = 'block';
+      } else {
+        els.heroLanding.style.display = 'flex';
+      }
       els.workspace.classList.remove('active');
       els.fileStatusPill.classList.remove('ready');
       els.exportDropdown.style.display = 'none';
@@ -18937,10 +18944,42 @@
       });
     }
     updateGlobalTkbBanner();
+    // Khởi động mặc định vào tab Hôm nay trên PC (> 900px) trước lần vẽ đầu tiên (không chớp Nạp TKB)
+    if (window.innerWidth > 900) {
+      const pcTodayInit = document.getElementById('pcTodaySection');
+      if (pcTodayInit) {
+        els.heroLanding.style.display = 'none';
+        els.workspace.classList.remove('active');
+        pcTodayInit.style.display = 'block';
+        setActiveMainNavTab('today');
+      }
+    }
     clearTimeout(_readyTimer);
     document.body.classList.add('app-ready');
     if (window.SessionStore) {
-      refreshSessionsUI().catch(() => {});
+      refreshSessionsUI().then(async () => {
+        const sessions = Array.isArray(state.savedSessions) ? state.savedSessions : [];
+        if (!sessions.length) {
+          if (window.innerWidth > 900 && document.querySelector('.main-nav-tab.active')?.dataset.mainTab === 'today') {
+            const dataBtn = document.querySelector('.main-nav-tab[data-main-tab="data"]');
+            if (dataBtn) dataBtn.click();
+          }
+          return;
+        }
+        if (window.innerWidth > 900 && !state.fetData) {
+          const pickId = (window.TodaySummary && typeof window.TodaySummary.pickInitialSessionId === 'function'
+            ? window.TodaySummary.pickInitialSessionId(sessions)
+            : '')
+            || (window.SessionStore.getActiveSessionId ? window.SessionStore.getActiveSessionId() : '')
+            || (sessions[0] && sessions[0].id);
+          if (pickId) {
+            await activateSavedSession(pickId, false, { preserveMainTab: true, silent: true });
+            if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
+              window.TodaySummary.refreshHomeCard();
+            }
+          }
+        }
+      }).catch(() => {});
     }
   });
 

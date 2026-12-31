@@ -7460,6 +7460,10 @@
     openWallpaperModal,
     getSwitchableTodaySession,
     switchToSessionById,
+    pickInitialSessionId: (list) => {
+      const p = pickSessionForToday(list);
+      return p ? p.id : '';
+    },
     getFutureTkbInfo,
     shouldIgnoreSubForFutureTkb
   };
