@@ -4590,7 +4590,8 @@
               <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">👨‍🏫</span>
               <div style="min-width:0;">
                 <div style="font-size:14px;font-weight:700;line-height:1.25;">GV trống tiết</div>
-                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV${stats && stats.hasSubOverlay ? ' • Đã tính Dạy thay/Bù' : ''}</div>
+                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+                ${stats && stats.hasSubOverlay ? '<div style="font-size:10.8px;color:#a7f3d0;margin-top:1px;font-weight:600;">✓ Đã tính Dạy thay / Học bù / Đổi buổi</div>' : ''}
               </div>
             </div>
             <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
@@ -4613,13 +4614,13 @@
             ${subjKeys.length
               ? subjKeys.map((subj) => {
                   const arr = bySubj.get(subj);
-                  return `<div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
-                    <div style="padding:4px 9px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:#065f46;">
+                  return `<div style="flex-shrink:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
+                    <div style="padding:5px 10px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:#065f46;">
                       <span>${escapeHtml(subj)}</span>
                       <span>${arr.length} GV</span>
                     </div>
-                    <div style="padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;">
-                      ${arr.map((t) => `<span style="padding:3px 8px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? '#6ee7b7' : '#cbd5e1'};background:${t.sessBusy > 0 ? '#f0fdf4' : '#f8fafc'};color:#0f172a;font-size:11.8px;font-weight:600;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="color:#059669;font-size:10.5px;font-weight:700;">(${t.sessBusy}t)</span>` : ''}</span>`).join('')}
+                    <div style="padding:7px 9px;display:flex;flex-wrap:wrap;gap:6px;">
+                      ${arr.map((t) => `<span style="display:inline-flex;align-items:center;gap:3px;padding:4px 9px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? '#6ee7b7' : '#cbd5e1'};background:${t.sessBusy > 0 ? '#f0fdf4' : '#f8fafc'};color:#0f172a;font-size:11.8px;font-weight:600;line-height:1.2;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="color:#059669;font-size:10.5px;font-weight:700;">(${t.sessBusy}t)</span>` : ''}</span>`).join('')}
                     </div>
                   </div>`;
                 }).join('')
