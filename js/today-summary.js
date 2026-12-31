@@ -4315,7 +4315,15 @@
       const tDisp = String(tea.displayName || tea.name || '').trim();
       let entries = null;
       if (adjInfo && adjInfo.teacherCellsMap) {
-        const tg = adjInfo.teacherCellsMap.get(tName.toLowerCase()) || adjInfo.teacherCellsMap.get(tDisp.toLowerCase());
+        let tg = adjInfo.teacherCellsMap.get(tName) || adjInfo.teacherCellsMap.get(tDisp);
+        if (!tg) {
+          const tLow = tName.toLowerCase();
+          const dLow = tDisp.toLowerCase();
+          for (const [mk, mv] of adjInfo.teacherCellsMap.entries()) {
+            const ml = String(mk || '').trim().toLowerCase();
+            if (ml === tLow || ml === dLow) { tg = mv; break; }
+          }
+        }
         if (tg && tg[sIdx] && tg[sIdx][pIdx]) entries = tg[sIdx][pIdx][cIdx];
       }
       if (!entries) {
@@ -4373,6 +4381,7 @@
       periodIdx: targetPer,
       isLiveNow,
       slotTag,
+      hasSubOverlay: Boolean(adjInfo && adjInfo.planCount > 0),
       freeCount: freeList.length,
       onCampusFreeCount,
       totalTeachers: teachersList.length,
@@ -4581,7 +4590,7 @@
               <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">👨‍🏫</span>
               <div style="min-width:0;">
                 <div style="font-size:14px;font-weight:700;line-height:1.25;">GV trống tiết</div>
-                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV${stats && stats.hasSubOverlay ? ' • Đã tính Dạy thay/Bù' : ''}</div>
               </div>
             </div>
             <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
