@@ -4575,37 +4575,6 @@
       });
       const subjKeys = Array.from(bySubj.keys()).sort((a, b) => a.localeCompare(b, 'vi'));
 
-      const SUBJ_PALETTES = [
-        { bg: '#eff6ff', bd: '#bfdbfe', fg: '#1d4ed8', pillBg: '#eff6ff', pillBd: '#93c5fd' }, // xanh dương
-        { bg: '#fdf2f8', bd: '#fbcfe8', fg: '#be185d', pillBg: '#fdf2f8', pillBd: '#f9a8d4' }, // hồng dịu
-        { bg: '#f5f3ff', bd: '#ddd6fe', fg: '#6d28d9', pillBg: '#f5f3ff', pillBd: '#c4b5fd' }, // tím dịu
-        { bg: '#fffbeb', bd: '#fde68a', fg: '#b45309', pillBg: '#fffbeb', pillBd: '#fcd34d' }, // hổ phách
-        { bg: '#f0fdf4', bd: '#bbf7d0', fg: '#15803d', pillBg: '#f0fdf4', pillBd: '#86efac' }, // xanh lá
-        { bg: '#ecfeff', bd: '#a5f3fc', fg: '#0e7490', pillBg: '#ecfeff', pillBd: '#67e8f9' }, // xanh lam
-        { bg: '#fff7ed', bd: '#fed7aa', fg: '#c2410c', pillBg: '#fff7ed', pillBd: '#fdba74' }, // cam dịu
-        { bg: '#eef2ff', bd: '#c7d2fe', fg: '#4338ca', pillBg: '#eef2ff', pillBd: '#a5b4fc' }, // chàm
-        { bg: '#f0fdfa', bd: '#99f6e4', fg: '#0f766e', pillBg: '#f0fdfa', pillBd: '#5eead4' }, // xanh ngọc
-        { bg: '#fff1f2', bd: '#fecdd3', fg: '#be123c', pillBg: '#fff1f2', pillBd: '#fda4af' }, // san hô
-        { bg: '#f7fee7', bd: '#d9f99d', fg: '#4d7c0f', pillBg: '#f7fee7', pillBd: '#bef264' }, // xanh cốm
-        { bg: '#f0f9ff', bd: '#bae6fd', fg: '#0369a1', pillBg: '#f0f9ff', pillBd: '#7dd3fc' }  // da trời
-      ];
-      const getSubjPalette = (subjName, idxFallback) => {
-        const s = norm(subjName);
-        if (s.includes('toan')) return SUBJ_PALETTES[0];
-        if (s.includes('van')) return SUBJ_PALETTES[1];
-        if (s.includes('ngngu') || s.includes('anh') || s.includes('ngoai')) return SUBJ_PALETTES[2];
-        if (s.includes('hoa')) return SUBJ_PALETTES[3];
-        if (s.includes('sinh')) return SUBJ_PALETTES[4];
-        if (s === 'li' || s.includes('vat li') || s.includes('ly')) return SUBJ_PALETTES[5];
-        if (s.includes('su')) return SUBJ_PALETTES[6];
-        if (s.includes('ktpl') || s.includes('gdcd')) return SUBJ_PALETTES[7];
-        if (s.includes('dia')) return SUBJ_PALETTES[8];
-        if (s.includes('gdtc') || s.includes('the duc')) return SUBJ_PALETTES[9];
-        if (s.includes('cnghe') || s.includes('cong nghe')) return SUBJ_PALETTES[10];
-        if (s.includes('tin')) return SUBJ_PALETTES[11];
-        return SUBJ_PALETTES[idxFallback % SUBJ_PALETTES.length];
-      };
-
       const dayLbl = (ctx && ctx.gridSpec && ctx.gridSpec.dayCols && ctx.gridSpec.dayCols[curCol])
         ? ctx.gridSpec.dayCols[curCol].label
         : (DAY_NAMES[now.getDay()] || 'Hôm nay');
@@ -4643,11 +4612,10 @@
           </div>
           <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;">
             ${subjKeys.length
-              ? subjKeys.map((subj, sIdx) => {
+              ? subjKeys.map((subj) => {
                   const arr = bySubj.get(subj);
-                  const pal = getSubjPalette(subj, sIdx);
-                  return `<div style="flex-shrink:0;border:1px solid ${pal.bd};border-radius:10px;overflow:hidden;background:#ffffff;">
-                    <div style="padding:5px 10px;background:${pal.bg};border-bottom:1px solid ${pal.bd};display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:${pal.fg};">
+                  return `<div style="flex-shrink:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
+                    <div style="padding:5px 10px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:#065f46;">
                       <span>${escapeHtml(subj)}</span>
                       <span>${arr.length} GV</span>
                     </div>
