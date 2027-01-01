@@ -12664,8 +12664,14 @@ body.mp-kb-open #pmvPresetWrap {
   transform: scale(0.95);
 }
 
-/* 1) 6 quyển sổ Toàn trường: đồng bộ 100% kiểu thẻ KPI phía trên (bo góc 18px, viền nhấn trên 3px nổi bật, nền chuyển dịu xuống trắng) (v388) */
+/* 1) 6 quyển sổ Toàn trường: Thẻ trắng tinh nổi khối trên nền trầm, 1 màu chủ đạo Xanh dương + Đỏ san hô chỉ khi có việc mới (v392) */
 .thc-dash-tile,
+.thc-dash-tile.is-leave,
+.thc-dash-tile.is-sublog,
+.thc-dash-tile.is-sub-today,
+.thc-dash-tile.is-free-tea,
+.thc-dash-tile.is-exam-tile,
+.thc-dash-tile.is-wkduty-tile,
 .thc-dash-tile.is-has-new,
 .thc-dash-tile.is-leave.is-has-new,
 .thc-dash-tile.is-sublog.is-has-new,
@@ -12673,134 +12679,97 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-free-tea.is-has-new,
 .thc-dash-tile.is-exam-tile.is-has-new,
 .thc-dash-tile.is-wkduty-tile.is-has-new {
-  backdrop-filter: blur(16px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-radius: 18px !important;
-  border-width: 1px !important;
-  border-left-width: 1px !important;
-  border-top-width: 3px !important;
-  border-style: solid !important;
-  padding: 11px 12px !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055), inset 0 1px 0 #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding: 11px 13px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.09), inset 0 1px 0 #ffffff !important;
 }
 .thc-dash-tile::before {
   display: none !important;
   content: none !important;
 }
-.thc-dash-tile.is-leave,
-.thc-dash-tile.is-leave.is-has-new {
-  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%) !important;
-  border-color: #fda4af !important;
-  border-top-color: #e11d48 !important;
-}
+.thc-dash-tile .thc-dt-ico,
 .thc-dash-tile.is-leave .thc-dt-ico,
-.thc-dash-tile.is-leave.is-has-new .thc-dt-ico {
-  background: #ffe4e6 !important;
-  border: 1px solid #fecdd3 !important;
-}
-.thc-dash-tile.is-leave .thc-dt-num { color: #be123c !important; text-shadow: none !important; }
-
-.thc-dash-tile.is-sublog,
-.thc-dash-tile.is-sublog.is-has-new {
-  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
-  border-color: #5eead4 !important;
-  border-top-color: #0d9488 !important;
-}
 .thc-dash-tile.is-sublog .thc-dt-ico,
-.thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
-  background: #ccfbf1 !important;
-  border: 1px solid #99f6e4 !important;
-}
-.thc-dash-tile.is-sublog .thc-dt-num { color: #0f766e !important; text-shadow: none !important; }
-
-.thc-dash-tile.is-sub-today,
-.thc-dash-tile.is-sub-today.is-has-new {
-  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%) !important;
-  border-color: #93c5fd !important;
-  border-top-color: #2563eb !important;
-}
-.thc-dash-tile.is-sub-today .thc-dt-ico {
-  background: #dbeafe !important;
-  border: 1px solid #bfdbfe !important;
-}
-.thc-dash-tile.is-sub-today .thc-dt-num { color: #1d4ed8 !important; text-shadow: none !important; }
-
-.thc-dash-tile.is-free-tea,
-.thc-dash-tile.is-free-tea.is-has-new {
-  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
-  border-color: #86efac !important;
-  border-top-color: #16a34a !important;
-}
-.thc-dash-tile.is-free-tea .thc-dt-ico {
-  background: #dcfce7 !important;
-  border: 1px solid #bbf7d0 !important;
-}
-.thc-dash-tile.is-free-tea .thc-dt-num { color: #15803d !important; text-shadow: none !important; }
-
-.thc-dash-tile.is-exam-tile,
-.thc-dash-tile.is-exam-tile.is-has-new {
-  background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%) !important;
-  border-color: #c4b5fd !important;
-  border-top-color: #7c3aed !important;
-}
+.thc-dash-tile.is-sub-today .thc-dt-ico,
+.thc-dash-tile.is-free-tea .thc-dt-ico,
 .thc-dash-tile.is-exam-tile .thc-dt-ico,
-.thc-dash-tile.is-exam-tile.is-has-new .thc-dt-ico {
-  background: #ede9fe !important;
-  border: 1px solid #ddd6fe !important;
-}
-.thc-dash-tile.is-exam-tile .thc-dt-num { color: #6d28d9 !important; text-shadow: none !important; }
-
-.thc-dash-tile.is-wkduty-tile,
-.thc-dash-tile.is-wkduty-tile.is-has-new {
-  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%) !important;
-  border-color: #7dd3fc !important;
-  border-top-color: #0284c7 !important;
-}
 .thc-dash-tile.is-wkduty-tile .thc-dt-ico {
-  background: #e0f2fe !important;
-  border: 1px solid #bae6fd !important;
+  background: #f1f5f9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
 }
-.thc-dash-tile.is-wkduty-tile .thc-dt-num { color: #0369a1 !important; text-shadow: none !important; }
-
-.thc-dash-tile .thc-dt-title {
+.thc-dash-tile .thc-dt-num,
+.thc-dash-tile.is-leave .thc-dt-num,
+.thc-dash-tile.is-sublog .thc-dt-num,
+.thc-dash-tile.is-sub-today .thc-dt-num,
+.thc-dash-tile.is-free-tea .thc-dt-num,
+.thc-dash-tile.is-exam-tile .thc-dt-num,
+.thc-dash-tile.is-wkduty-tile .thc-dt-num {
+  color: #1e3a8a !important;
+  text-shadow: none !important;
+}
+.thc-dash-tile .thc-dt-title,
+.thc-dash-tile.is-leave .thc-dt-title,
+.thc-dash-tile.is-sublog .thc-dt-title,
+.thc-dash-tile.is-sub-today .thc-dt-title,
+.thc-dash-tile.is-free-tea .thc-dt-title,
+.thc-dash-tile.is-exam-tile .thc-dt-title,
+.thc-dash-tile.is-wkduty-tile .thc-dt-title {
   color: #0f172a !important;
   text-shadow: none !important;
 }
-.thc-dash-tile .thc-dt-sub {
-  color: #475569 !important;
-  text-shadow: none !important;
-}
-/* Phối màu chữ tiêu đề đồng tông theo từng quyển sổ + dòng mô tả phụ thống nhất 1 màu xám đá sạch mắt (v389) */
-.thc-dash-tile.is-leave .thc-dt-title { color: #9f1239 !important; }
-.thc-dash-tile.is-sublog .thc-dt-title { color: #115e59 !important; }
-.thc-dash-tile.is-sub-today .thc-dt-title { color: #1e3a8a !important; }
-.thc-dash-tile.is-free-tea .thc-dt-title { color: #166534 !important; }
-.thc-dash-tile.is-exam-tile .thc-dt-title { color: #5b21b6 !important; }
-.thc-dash-tile.is-wkduty-tile .thc-dt-title { color: #0c4a6e !important; }
+.thc-dash-tile .thc-dt-sub,
 .thc-dash-tile.is-leave .thc-dt-sub,
 .thc-dash-tile.is-sublog .thc-dt-sub,
 .thc-dash-tile.is-sub-today .thc-dt-sub,
 .thc-dash-tile.is-free-tea .thc-dt-sub,
 .thc-dash-tile.is-exam-tile .thc-dt-sub,
 .thc-dash-tile.is-wkduty-tile .thc-dt-sub {
-  color: #64748b !important;
+  color: #475569 !important;
   opacity: 1 !important;
+  text-shadow: none !important;
+}
+/* Nổi bật có chủ đích CHỈ khi sổ có thông báo mới / cần duyệt (.is-has-new) */
+.thc-dash-tile.is-has-new,
+.thc-dash-tile.is-leave.is-has-new,
+.thc-dash-tile.is-sublog.is-has-new {
+  border-color: rgba(225, 29, 72, 0.24) !important;
+  border-top: 2.5px solid #e11d48 !important;
+  box-shadow: 0 7px 20px rgba(225, 29, 72, 0.11), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile.is-has-new .thc-dt-ico,
+.thc-dash-tile.is-leave.is-has-new .thc-dt-ico,
+.thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+.thc-dash-tile.is-has-new .thc-dt-num,
+.thc-dash-tile.is-leave.is-has-new .thc-dt-num,
+.thc-dash-tile.is-sublog.is-has-new .thc-dt-num {
+  color: #e11d48 !important;
+}
+.thc-dash-tile.is-has-new::after,
+.thc-dash-tile.is-sublog.is-has-new::after {
+  background: #e11d48 !important;
 }
 
-/* Hạ màu nút Chốt tuần về nền kính trắng viền xanh ngọc ăn khớp thanh Tìm nhanh; chỉ sáng xanh lá khi 4/4 (v390) */
+/* Nút Chốt tuần đồng bộ thẻ trắng sạch cùng tông Xanh dương chủ đạo; chỉ sáng xanh lá khi 4/4 (v392) */
 .thc-wk-mini-btn {
-  background: rgba(255, 255, 255, 0.90) !important;
-  border: 1px solid rgba(20, 184, 166, 0.45) !important;
-  color: #0f766e !important;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #1e3a8a !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.08), inset 0 1px 0 #ffffff !important;
 }
 .thc-wk-mini-btn span {
-  color: #0f766e !important;
+  color: #1e3a8a !important;
 }
 .thc-wk-mini-btn strong {
-  background: #e6f7f5 !important;
-  color: #0f766e !important;
-  border: 1px solid rgba(20, 184, 166, 0.30) !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
 }
 .thc-wk-mini-btn.is-done {
   background: linear-gradient(135deg, #10b981, #059669) !important;
@@ -12816,10 +12785,8 @@ body.mp-kb-open #pmvPresetWrap {
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.35) !important;
 }
-.thc-dash-tile.is-has-new::after { background: #f43f5e !important; }
-.thc-dash-tile.is-sublog.is-has-new::after { background: #14b8a6 !important; }
 
-/* 2) Hệ thống 3 lớp tương phản hợp lý (v391 — Canvas trầm dịu #dfe8f3 -> Thẻ trắng nổi khối -> Mỏ neo đậm & chữ sắc nét) */
+/* 2) Hệ thống 3 lớp tương phản + Kính lỏng trong suốt iOS 27 ở Topbar & Dock trên nền trầm #dfe8f3 (v392) */
 @media (max-width: 900px) {
   html,
   body,
@@ -12832,14 +12799,18 @@ body.mp-kb-open #pmvPresetWrap {
   }
   body .topbar,
   body.ui-compact .topbar {
-    background: rgba(223, 232, 243, 0.86) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.35) !important;
-    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.72) !important;
+    background: rgba(223, 232, 243, 0.58) !important;
+    backdrop-filter: blur(28px) saturate(210%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07), inset 0 -1px 0 rgba(255, 255, 255, 0.78) !important;
   }
   .mobile-bottom-nav {
-    background: rgba(255, 255, 255, 0.86) !important;
-    border: 1px solid rgba(148, 163, 184, 0.32) !important;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+    background: rgba(255, 255, 255, 0.56) !important;
+    backdrop-filter: blur(28px) saturate(210%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
   }
 }
 #pcTodaySection {
@@ -12857,51 +12828,63 @@ body.mp-kb-open #pmvPresetWrap {
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
 }
-.thc-dash-tile,
-.thc-dash-tile.is-has-new,
-.thc-dash-tile.is-leave.is-has-new,
-.thc-dash-tile.is-sublog.is-has-new,
-.thc-dash-tile.is-sub-today.is-has-new,
-.thc-dash-tile.is-free-tea.is-has-new,
-.thc-dash-tile.is-exam-tile.is-has-new,
-.thc-dash-tile.is-wkduty-tile.is-has-new {
-  box-shadow: 0 6px 16px rgba(15, 35, 70, 0.10), inset 0 1px 0 #ffffff !important;
+.thc-future-banner {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 5px 15px rgba(15, 35, 70, 0.08) !important;
 }
-.thc-dash-tile.is-leave .thc-dt-sub,
-.thc-dash-tile.is-sublog .thc-dt-sub,
-.thc-dash-tile.is-sub-today .thc-dt-sub,
-.thc-dash-tile.is-free-tea .thc-dt-sub,
-.thc-dash-tile.is-exam-tile .thc-dt-sub,
-.thc-dash-tile.is-wkduty-tile .thc-dt-sub {
+.thc-future-banner .thc-fb-txt strong { color: #0f172a !important; }
+.thc-future-banner .thc-fb-txt span { color: #475569 !important; }
+.thc-future-banner .thc-fb-btn {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.thc-scope-tab {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #334155 !important;
+}
+.thc-scope-tab.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28) !important;
+}
+.thc-kpi-box,
+.thc-kpi-box.is-blue,
+.thc-kpi-box.is-indigo,
+.thc-kpi-box.is-green {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 16px rgba(15, 35, 70, 0.09), inset 0 1px 0 #ffffff !important;
+}
+.thc-kpi-box.is-blue .thc-kpi-num,
+.thc-kpi-box.is-indigo .thc-kpi-num,
+.thc-kpi-box.is-green .thc-kpi-num {
+  color: #1e3a8a !important;
+}
+.thc-kpi-lbl,
+.thc-kpi-box.is-blue .thc-kpi-lbl,
+.thc-kpi-box.is-indigo .thc-kpi-lbl,
+.thc-kpi-box.is-green .thc-kpi-lbl {
   color: #475569 !important;
 }
-.thc-kpi-box {
-  background: #ffffff !important;
-  box-shadow: 0 5px 15px rgba(15, 35, 70, 0.09), inset 0 1px 0 #ffffff !important;
-}
-.thc-kpi-box.is-blue { border-color: #93c5fd !important; border-top: 3px solid #2563eb !important; }
-.thc-kpi-box.is-indigo { border-color: #a5b4fc !important; border-top: 3px solid #4f46e5 !important; }
-.thc-kpi-box.is-green { border-color: #86efac !important; border-top: 3px solid #16a34a !important; }
-.thc-kpi-lbl { color: #334155 !important; }
 .thc-quick-lookup-btn {
   background: #ffffff !important;
-  border-color: #cbd5e1 !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #334155 !important;
   box-shadow: 0 4px 12px rgba(15, 35, 70, 0.08) !important;
 }
-.thc-wk-mini-btn {
-  background: #ffffff !important;
-  border: 1.5px solid #5eead4 !important;
-  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.08) !important;
-}
-.thc-future-banner,
 .thc-my-item,
 .thc-card {
   box-shadow: 0 5px 16px rgba(15, 35, 70, 0.09) !important;
 }
 .thc-my-pin-btn {
-  background: linear-gradient(135deg, #0f766e, #0d9488) !important;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.26) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26) !important;
 }
 
 /* 4) Đầu khung Lịch coi thi trong thẻ Cá nhân: kính phủ xanh ngọc dịu + chữ xanh ngọc đậm tương phản cao */
