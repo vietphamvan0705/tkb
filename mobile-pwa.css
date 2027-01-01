@@ -12664,12 +12664,20 @@ body.mp-kb-open #pmvPresetWrap {
   transform: scale(0.95);
 }
 
-/* 1) 6 quyển sổ Toàn trường: đồng bộ đúng kiểu thẻ KPI phía trên (bo góc 16px, nền chuyển dịu xuống trắng, viền màu đều 4 cạnh 1.5px) (v385) */
-.thc-dash-tile {
+/* 1) 6 quyển sổ Toàn trường: đồng bộ đúng kiểu thẻ KPI phía trên (kể cả khi có .is-has-new, không bao giờ bị viền trái 7px hay bóng lệch) (v386) */
+.thc-dash-tile,
+.thc-dash-tile.is-has-new,
+.thc-dash-tile.is-leave.is-has-new,
+.thc-dash-tile.is-sublog.is-has-new,
+.thc-dash-tile.is-sub-today.is-has-new,
+.thc-dash-tile.is-free-tea.is-has-new,
+.thc-dash-tile.is-exam-tile.is-has-new,
+.thc-dash-tile.is-wkduty-tile.is-has-new {
   backdrop-filter: blur(16px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
   border-radius: 16px !important;
   border-width: 1.5px !important;
+  border-left-width: 1.5px !important;
   border-style: solid !important;
   padding: 11px 12px !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055), inset 0 1px 0 #ffffff !important;
