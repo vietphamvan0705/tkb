@@ -920,6 +920,73 @@
     return 'tuần tới';
   }
 
+  function computeNextSchoolDayKpiPreview(baseDate) {
+    const base = baseDate instanceof Date ? baseDate : new Date();
+    const ctx = getActiveTimetableContext();
+    const bridge = global.__TKB_APP_BRIDGE__;
+    const appState = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+    const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
+      ? appState.classesList
+      : ((ctx && Array.isArray(ctx.classesList)) ? ctx.classesList : []);
+    if (!ctx || !ctx.gridSpec || !classesList.length) return null;
+    let adjInfo = null;
+    try {
+      if (typeof global.getSubstituteAdjustedTeacherCells === 'function') {
+        adjInfo = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+      }
+    } catch (_) {}
+    const sessArr = Array.isArray(ctx.gridSpec.sessions) ? ctx.gridSpec.sessions : [];
+    const shortDowMap = { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7' };
+    for (let off = 1; off <= 14; off++) {
+      const cand = new Date(base.getFullYear(), base.getMonth(), base.getDate() + off);
+      const cDow = cand.getDay();
+      if (cDow === 0) continue;
+      if (getVietnamHolidayInfo(cand)) continue;
+      const dayColIdx = findDayColIdx(ctx.gridSpec, cDow);
+      if (dayColIdx < 0) continue;
+      let morningClasses = 0;
+      let afternoonClasses = 0;
+      let dayClasses = 0;
+      for (let ci = 0; ci < classesList.length; ci++) {
+        const cls = classesList[ci];
+        let cg = null;
+        if (adjInfo && adjInfo.classCellsMap) {
+          const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+          const k2 = String(cls.name || '').trim().toLowerCase();
+          cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2) || null;
+        }
+        const rawCells = cls.timetable && cls.timetable.cells;
+        const hasInSess = (sIdx) => {
+          const pCount = (sessArr[sIdx] && Array.isArray(sessArr[sIdx].rows)) ? sessArr[sIdx].rows.length : 5;
+          for (let pIdx = 0; pIdx < pCount; pIdx++) {
+            let entries = (cg && cg[sIdx] && cg[sIdx][pIdx]) ? cg[sIdx][pIdx][dayColIdx] : null;
+            if (!entries && rawCells && rawCells[sIdx] && rawCells[sIdx][pIdx]) {
+              entries = rawCells[sIdx][pIdx][dayColIdx];
+            }
+            if (Array.isArray(entries) && entries.filter(Boolean).length > 0) return true;
+          }
+          return false;
+        };
+        const hasM = hasInSess(0);
+        const hasA = hasInSess(1);
+        if (hasM) morningClasses++;
+        if (hasA) afternoonClasses++;
+        if (hasM || hasA) dayClasses++;
+      }
+      if (dayClasses > 0) {
+        const dd = String(cand.getDate()).padStart(2, '0');
+        const mm = String(cand.getMonth() + 1).padStart(2, '0');
+        return {
+          morningClasses,
+          afternoonClasses,
+          dayClasses,
+          shortLabel: `${shortDowMap[cDow] || ''} ${dd}/${mm}`.trim()
+        };
+      }
+    }
+    return null;
+  }
+
   function detectCurrentSlotLabel() {
     const now = new Date();
     const dow = now.getDay();
@@ -5287,16 +5354,27 @@
 
     const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
 
-    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — không lặp số liệu giữa 3 ô và 6 cuốn sổ
+    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — ngày nghỉ tự hiển thị xem trước ngày học kế tiếp thay vì toàn số 0
     const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
     const isLiveNow = Boolean(liveDuty && liveDuty.isLive);
     const totalClsCnt = (liveDuty && liveDuty.totalClasses) || (counts && counts.classes) || 0;
-    const kpi1Num = isLiveNow ? `${liveDuty.activeClasses}/${totalClsCnt}` : `0/${totalClsCnt}`;
-    const kpi1Lbl = 'Lớp đang học';
+    const isOffOrZeroToday = Boolean(
+      (slot && slot.isOffDay)
+      || (!isLiveNow && freeShiftStats && freeShiftStats.morningClasses === 0 && freeShiftStats.afternoonClasses === 0)
+    );
+    const nextDayPreview = isOffOrZeroToday ? computeNextSchoolDayKpiPreview(new Date()) : null;
+    const kpi1Num = isLiveNow
+      ? `${liveDuty.activeClasses}/${totalClsCnt}`
+      : (nextDayPreview ? `${nextDayPreview.dayClasses}/${totalClsCnt}` : `0/${totalClsCnt}`);
+    const kpi1Lbl = isLiveNow
+      ? 'Lớp đang học'
+      : (nextDayPreview ? `Lớp học ${nextDayPreview.shortLabel}` : 'Lớp đang học');
     const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
     const kpi2Lbl = ns ? `Tới ${ns.startHm} • Tiết ${ns.periodNum}` : 'Dạy thay tuần';
-    const kpi3Num = freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0';
-    const kpi3Lbl = 'Lớp Sáng / Chiều';
+    const kpi3Num = nextDayPreview
+      ? `${nextDayPreview.morningClasses} / ${nextDayPreview.afternoonClasses}`
+      : (freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0');
+    const kpi3Lbl = nextDayPreview ? `Sáng/Chiều ${nextDayPreview.shortLabel}` : 'Lớp Sáng / Chiều';
 
     const noticeZoneHtml = (alertsRowHtml || tomorrowPrepHtml)
       ? `<div class="thc-notice-zone">${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}${tomorrowPrepHtml || ''}</div>`
