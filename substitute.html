@@ -1857,9 +1857,20 @@
 
     /* iOS 27 Liquid Glass sub-nav pill bar, chống nhảy ẩn đầu & đồng bộ màu chữ trên Mobile (<= 900px) */
     @media (max-width: 900px) {
-      html, body, body.in-iframe {
+      html {
+        display: block !important;
         height: 100% !important;
-        max-height: 100dvh !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #edf3fb !important;
+      }
+      body, body.in-iframe {
+        height: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
