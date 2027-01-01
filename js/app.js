@@ -16757,12 +16757,15 @@
           if (els.substituteSection) els.substituteSection.style.display = 'flex';
           setActiveMainNavTab('substitute');
           if (window.innerWidth <= 900) {
-            window.scrollTo(0, 0);
-            try {
-              if (sf && sf.contentWindow) sf.contentWindow.scrollTo(0, 0);
-              const sfMain = sf && sf.contentDocument && sf.contentDocument.querySelector('main');
-              if (sfMain) sfMain.scrollTop = 0;
-            } catch (_) {}
+            const _resetSubScroll = () => {
+              window.scrollTo(0, 0);
+              try {
+                if (sf && sf.contentWindow) sf.contentWindow.scrollTo(0, 0);
+              } catch (_) {}
+            };
+            _resetSubScroll();
+            requestAnimationFrame(_resetSubScroll);
+            setTimeout(_resetSubScroll, 140);
           }
           scheduleTabWork(() => {
             try {
