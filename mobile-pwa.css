@@ -12664,7 +12664,7 @@ body.mp-kb-open #pmvPresetWrap {
   transform: scale(0.95);
 }
 
-/* 1) 6 quyển sổ Toàn trường: đồng bộ đúng kiểu thẻ KPI phía trên (kể cả khi có .is-has-new, không bao giờ bị viền trái 7px hay bóng lệch) (v386) */
+/* 1) 6 quyển sổ Toàn trường: đồng bộ 100% kiểu thẻ KPI phía trên (bo góc 18px, viền nhấn trên 3px nổi bật, nền chuyển dịu xuống trắng) (v388) */
 .thc-dash-tile,
 .thc-dash-tile.is-has-new,
 .thc-dash-tile.is-leave.is-has-new,
@@ -12675,9 +12675,10 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-wkduty-tile.is-has-new {
   backdrop-filter: blur(16px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
-  border-radius: 16px !important;
-  border-width: 1.5px !important;
-  border-left-width: 1.5px !important;
+  border-radius: 18px !important;
+  border-width: 1px !important;
+  border-left-width: 1px !important;
+  border-top-width: 3px !important;
   border-style: solid !important;
   padding: 11px 12px !important;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055), inset 0 1px 0 #ffffff !important;
@@ -12690,6 +12691,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-leave.is-has-new {
   background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%) !important;
   border-color: #fda4af !important;
+  border-top-color: #e11d48 !important;
 }
 .thc-dash-tile.is-leave .thc-dt-ico,
 .thc-dash-tile.is-leave.is-has-new .thc-dt-ico {
@@ -12702,6 +12704,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-sublog.is-has-new {
   background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
   border-color: #5eead4 !important;
+  border-top-color: #0d9488 !important;
 }
 .thc-dash-tile.is-sublog .thc-dt-ico,
 .thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
@@ -12714,6 +12717,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-sub-today.is-has-new {
   background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%) !important;
   border-color: #93c5fd !important;
+  border-top-color: #2563eb !important;
 }
 .thc-dash-tile.is-sub-today .thc-dt-ico {
   background: #dbeafe !important;
@@ -12725,6 +12729,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-free-tea.is-has-new {
   background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
   border-color: #86efac !important;
+  border-top-color: #16a34a !important;
 }
 .thc-dash-tile.is-free-tea .thc-dt-ico {
   background: #dcfce7 !important;
@@ -12736,6 +12741,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-exam-tile.is-has-new {
   background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%) !important;
   border-color: #c4b5fd !important;
+  border-top-color: #7c3aed !important;
 }
 .thc-dash-tile.is-exam-tile .thc-dt-ico,
 .thc-dash-tile.is-exam-tile.is-has-new .thc-dt-ico {
@@ -12748,6 +12754,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-wkduty-tile.is-has-new {
   background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%) !important;
   border-color: #7dd3fc !important;
+  border-top-color: #0284c7 !important;
 }
 .thc-dash-tile.is-wkduty-tile .thc-dt-ico {
   background: #e0f2fe !important;
