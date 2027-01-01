@@ -12360,171 +12360,7 @@ body.mp-kb-open #pmvPresetWrap {
     flex-shrink: 0 !important;
   }
 
-  /* 8) Công tắc chọn Giao diện Sáng / Tối / Theo máy trong Menu ••• */
-  .mm-theme-pref-row {
-    margin-bottom: 6px !important;
-  }
-  .mm-theme-seg {
-    display: inline-flex !important;
-    gap: 3px !important;
-    padding: 3px !important;
-    border-radius: 999px !important;
-    background: rgba(15, 23, 42, 0.08) !important;
-    border: 1px solid rgba(148, 163, 184, 0.25) !important;
-  }
-  .mm-theme-btn {
-    border: none !important;
-    border-radius: 999px !important;
-    padding: 4px 8px !important;
-    background: transparent !important;
-    color: #475569 !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    white-space: nowrap !important;
-  }
-  .mm-theme-btn.active {
-    background: #ffffff !important;
-    color: #1d4ed8 !important;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16) !important;
-  }
-
-  /* 9) iOS 27 DARK LIQUID GLASS (Kính Đen Mờ — bật tự động theo iPhone hoặc chọn 🌙 Tối) */
-  html[data-ui-theme="dark"] body {
-    background: linear-gradient(180deg, #090e1a 0%, #0f172a 50%, #0b1120 100%) !important;
-    color: #e2e8f0 !important;
-  }
-  html[data-ui-theme="dark"] body .topbar,
-  html[data-ui-theme="dark"] body.ui-compact .topbar {
-    background: rgba(15, 23, 42, 0.78) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
-    color: #f1f5f9 !important;
-  }
-  html[data-ui-theme="dark"] .topbar .sess-topbar-select,
-  html[data-ui-theme="dark"] .topbar.mp-has-session #btnMobileMoreTop,
-  html[data-ui-theme="dark"] .topbar .topbar-mr-btn {
-    background-color: rgba(30, 41, 59, 0.88) !important;
-    background: rgba(30, 41, 59, 0.88) !important;
-    color: #e2e8f0 !important;
-    border-color: rgba(148, 163, 184, 0.32) !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  }
-  html[data-ui-theme="dark"] .topbar .sess-topbar-select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 10px center !important;
-    background-size: 13px 13px !important;
-  }
-  html[data-ui-theme="dark"] .mobile-bottom-nav {
-    background: rgba(15, 23, 42, 0.78) !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-  }
-  html[data-ui-theme="dark"] .mobile-bottom-nav .mbn-btn,
-  html[data-ui-theme="dark"] .mobile-bottom-nav .mbn-item {
-    color: #94a3b8 !important;
-  }
-  html[data-ui-theme="dark"] .mobile-bottom-nav .mbn-btn.active,
-  html[data-ui-theme="dark"] .mobile-bottom-nav .mbn-item.active {
-    background: linear-gradient(180deg, rgba(59, 130, 246, 0.28) 0%, rgba(37, 99, 235, 0.36) 100%) !important;
-    color: #93c5fd !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(96, 165, 250, 0.38) !important;
-  }
-  html[data-ui-theme="dark"] .thc-scope-bar,
-  html[data-ui-theme="dark"] .thc-day-seg,
-  html[data-ui-theme="dark"] .thc-notice-zone,
-  html[data-ui-theme="dark"] .thc-kpi-box,
-  html[data-ui-theme="dark"] .thc-my-item,
-  html[data-ui-theme="dark"] .thc-my-exams-box,
-  html[data-ui-theme="dark"] .thc-my-exams-list,
-  html[data-ui-theme="dark"] .thc-common-free-box,
-  html[data-ui-theme="dark"] .thc-search-trigger,
-  html[data-ui-theme="dark"] .thc-future-banner,
-  html[data-ui-theme="dark"] .thc-week-eff-note,
-  html[data-ui-theme="dark"] #freeTeachersSection .free-card,
-  html[data-ui-theme="dark"] #auditDutySection .free-card,
-  html[data-ui-theme="dark"] #auditCard1 {
-    background: #131c2e !important;
-    border-color: rgba(148, 163, 184, 0.22) !important;
-    color: #e2e8f0 !important;
-  }
-  html[data-ui-theme="dark"] .thc-scope-btn:not(.active),
-  html[data-ui-theme="dark"] .thc-day-seg button:not(.active) {
-    color: #cbd5e1 !important;
-    background: transparent !important;
-  }
-  html[data-ui-theme="dark"] .thc-my-item-head,
-  html[data-ui-theme="dark"] #obsSuggestCard .obs-compact-header,
-  html[data-ui-theme="dark"] #auditCard1 .free-card-title,
-  html[data-ui-theme="dark"] #auditCard1 .duty-grade-head {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.26) 0%, rgba(30, 41, 59, 0.9) 100%) !important;
-    border-bottom-color: rgba(148, 163, 184, 0.2) !important;
-    color: #93c5fd !important;
-  }
-  html[data-ui-theme="dark"] .thc-my-item-head .thc-my-name-btn,
-  html[data-ui-theme="dark"] #obsSuggestCard .obs-compact-header span,
-  html[data-ui-theme="dark"] #auditCard1 .duty-grade-head,
-  html[data-ui-theme="dark"] #auditCard1 .duty-grade-head span {
-    color: #93c5fd !important;
-  }
-  html[data-ui-theme="dark"] .thc-my-exams-head,
-  html[data-ui-theme="dark"] #groupFreeCard > div:first-child {
-    background: linear-gradient(90deg, rgba(13, 148, 136, 0.28) 0%, rgba(30, 41, 59, 0.9) 100%) !important;
-    border-bottom-color: rgba(45, 212, 191, 0.24) !important;
-    color: #5eead4 !important;
-  }
-  html[data-ui-theme="dark"] .thc-kpi-num {
-    color: #93c5fd !important;
-  }
-  html[data-ui-theme="dark"] .thc-kpi-lbl,
-  html[data-ui-theme="dark"] .thc-my-none,
-  html[data-ui-theme="dark"] .thc-pexam-subj {
-    color: #94a3b8 !important;
-  }
-  html[data-ui-theme="dark"] .thc-my-cnt,
-  html[data-ui-theme="dark"] .thc-my-share,
-  html[data-ui-theme="dark"] .thc-my-unpin,
-  html[data-ui-theme="dark"] .thc-my-exams-link,
-  html[data-ui-theme="dark"] .thc-fb-btn {
-    background: rgba(30, 41, 59, 0.92) !important;
-    color: #e2e8f0 !important;
-    border-color: rgba(148, 163, 184, 0.3) !important;
-  }
-  html[data-ui-theme="dark"] .mp-sheet,
-  html[data-ui-theme="dark"] .mobile-more-sheet,
-  html[data-ui-theme="dark"] .mp-bulletin-backdrop .mp-bul-card,
-  html[data-ui-theme="dark"] .thc-pm-card,
-  html[data-ui-theme="dark"] .mp-list,
-  html[data-ui-theme="dark"] .mp-option {
-    background: rgba(15, 23, 42, 0.95) !important;
-    color: #e2e8f0 !important;
-    border-color: rgba(148, 163, 184, 0.22) !important;
-  }
-  html[data-ui-theme="dark"] .mm-item,
-  html[data-ui-theme="dark"] .mm-exam-pref-row,
-  html[data-ui-theme="dark"] .mp-search,
-  html[data-ui-theme="dark"] .mp-search-wrap,
-  html[data-ui-theme="dark"] .mp-footer-bar {
-    background: #1e293b !important;
-    color: #e2e8f0 !important;
-    border-color: rgba(148, 163, 184, 0.24) !important;
-  }
-  html[data-ui-theme="dark"] .mm-exam-pref-lbl {
-    color: #f1f5f9 !important;
-  }
-  html[data-ui-theme="dark"] .mm-theme-seg {
-    background: rgba(15, 23, 42, 0.7) !important;
-  }
-  html[data-ui-theme="dark"] .mm-theme-btn {
-    color: #94a3b8 !important;
-  }
-  html[data-ui-theme="dark"] .mm-theme-btn.active {
-    background: #2563eb !important;
-    color: #ffffff !important;
-  }
-
-  /* 10) ÁP DỤNG TRIỆT ĐỂ iOS 27 LIQUID GLASS CHO TOÀN BỘ NÚT, VIÊN THUỐC & KHUNG CHỨC NĂNG */
+  /* 8) ÁP DỤNG TRIỆT ĐỂ iOS 27 LIQUID GLASS CHO TOÀN BỘ NÚT, VIÊN THUỐC & KHUNG CHỨC NĂNG */
   .thc-search-trigger {
     border-radius: 999px !important;
     background: rgba(255, 255, 255, 0.78) !important;
@@ -12641,24 +12477,25 @@ body.mp-kb-open #pmvPresetWrap {
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   }
 
-  /* Dark Liquid Glass đồng bộ cho các khung kính vừa nâng cấp */
-  html[data-ui-theme="dark"] #freeSubNavBar,
-  html[data-ui-theme="dark"] #auditStickyNavBar,
-  html[data-ui-theme="dark"] .thc-tomorrow-strip,
-  html[data-ui-theme="dark"] .thc-focus-strip,
-  html[data-ui-theme="dark"] .pmv-slot-card {
-    background: rgba(19, 28, 46, 0.86) !important;
-    border-color: rgba(148, 163, 184, 0.24) !important;
-    color: #e2e8f0 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  }
-  html[data-ui-theme="dark"] #auditCard1 .duty-grade-pill:not(.active),
-  html[data-ui-theme="dark"] .duty-grade-pill:not(.active),
-  html[data-ui-theme="dark"] .pmv-mode-btn:not(.active),
-  html[data-ui-theme="dark"] .pmv-tab-btn:not(.active) {
-    background: rgba(30, 41, 59, 0.88) !important;
-    border-color: rgba(148, 163, 184, 0.28) !important;
-    color: #cbd5e1 !important;
+  /* Chống rớt lẻ 1 chữ ở cuối câu / đầu câu trên mọi tiêu đề, thông báo & mô tả (v368) */
+  .thc-hero-date,
+  .thc-hero-status,
+  .thc-hero-sub,
+  .thc-dash-title,
+  .thc-dash-sub,
+  .thc-fb-txt strong,
+  .thc-fb-txt span,
+  .thc-alert-txt,
+  .thc-fe-title,
+  .thc-fe-desc,
+  .thc-pexam-subj,
+  .thc-bg-title,
+  .thc-my-none,
+  .pmv-slot-title,
+  .pmv-slot-meta,
+  .sl-box,
+  .sl-uncov-head {
+    text-wrap: balance !important;
   }
 
   /* 11) Thu gọn chiều cao Banner đầu trang & 6 quyển sổ Toàn trường để trọn vẹn 1 màn hình iPhone (v367) */

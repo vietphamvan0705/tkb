@@ -578,14 +578,6 @@
           <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
-        <div class="mm-exam-pref-row mm-theme-pref-row">
-          <span class="mm-exam-pref-lbl">🌓 Giao diện iOS</span>
-          <div class="mm-theme-seg" id="mmThemeSeg">
-            <button type="button" class="mm-theme-btn" data-ui-theme-pick="auto">Theo máy</button>
-            <button type="button" class="mm-theme-btn" data-ui-theme-pick="light">☀️ Sáng</button>
-            <button type="button" class="mm-theme-btn" data-ui-theme-pick="dark">🌙 Tối</button>
-          </div>
-        </div>
         <div class="mm-exam-pref-row">
           <span class="mm-exam-pref-lbl">📝 Tab Lịch thi ở chân trang</span>
           <div class="mm-exam-pref-acts">
@@ -597,41 +589,11 @@
     `;
     document.body.appendChild(sheet);
 
-    const THEME_MODE_KEY = 'tkb_ui_theme_mode_v1';
-    const darkMq = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
-    function applyUiThemeMode(mode) {
-      const m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
-      const resolved = m === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : m;
-      document.documentElement.setAttribute('data-ui-theme', resolved);
-      document.documentElement.setAttribute('data-ui-theme-pref', m);
-      const tcMeta = document.querySelector('meta[name="theme-color"]');
-      if (tcMeta) tcMeta.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#edf3fb');
-      sheet.querySelectorAll('[data-ui-theme-pick]').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-ui-theme-pick') === m);
-      });
-    }
     try {
-      applyUiThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'auto');
-    } catch (_) {
-      applyUiThemeMode('auto');
-    }
-    if (darkMq) {
-      const onSysThemeChg = () => {
-        try {
-          const cur = localStorage.getItem(THEME_MODE_KEY) || 'auto';
-          if (cur === 'auto') applyUiThemeMode('auto');
-        } catch (_) {}
-      };
-      if (darkMq.addEventListener) darkMq.addEventListener('change', onSysThemeChg);
-      else if (darkMq.addListener) darkMq.addListener(onSysThemeChg);
-    }
-    sheet.querySelectorAll('[data-ui-theme-pick]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const pick = b.getAttribute('data-ui-theme-pick') || 'auto';
-        try { localStorage.setItem(THEME_MODE_KEY, pick); } catch (_) {}
-        applyUiThemeMode(pick);
-      });
-    });
+      document.documentElement.removeAttribute('data-ui-theme');
+      document.documentElement.removeAttribute('data-ui-theme-pref');
+      localStorage.removeItem('tkb_ui_theme_mode_v1');
+    } catch (_) {}
 
     const HIDE_EXAM_TAB_KEY = 'tkb_mp_hide_exam_tab_v1';
     function applyExamTabPref(hide) {

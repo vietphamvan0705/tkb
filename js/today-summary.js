@@ -935,28 +935,30 @@
     const holiday = getVietnamHolidayInfo(now);
     if (holiday) {
       const nextLbl = findNextSchoolDayLabel(now);
+      const nbNext = nextLbl.replace(/\s+/g, '\u00A0');
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ lễ', period: '',
         isHoliday: true,
         holidayName: holiday.name,
         badgeText: holiday.badge,
-        countdownText: `${holiday.icon} Nghỉ lễ: ${holiday.name} • Hẹn ${nextLbl} ${firstStartHm}`,
+        countdownText: `${holiday.icon} Nghỉ lễ: ${holiday.name} • Hẹn\u00A0${nbNext} (${firstStartHm})`,
         heroMain: `${holiday.icon} Nghỉ ${holiday.name}`,
-        heroSub: `Toàn trường nghỉ lễ • Hẹn ${nextLbl} • ${firstStartHm}`,
+        heroSub: `Toàn trường nghỉ lễ • Hẹn\u00A0${nbNext}\u00A0(${firstStartHm})`,
         countdownTone: 'off'
       };
     }
 
     if (dow === 0) {
       const nextLbl = findNextSchoolDayLabel(now);
+      const nbNext = nextLbl.replace(/\s+/g, '\u00A0');
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
         badgeText: 'Chủ Nhật',
-        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn ${nextLbl} ${firstStartHm}`,
+        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn\u00A0${nbNext} (${firstStartHm})`,
         heroMain: '☀️ Hôm nay: Nghỉ học',
-        heroSub: `Hẹn ${nextLbl} • ${firstStartHm}`,
+        heroSub: `Hẹn\u00A0${nbNext}\u00A0•\u00A0${firstStartHm}`,
         countdownTone: 'off'
       };
     }
@@ -1033,14 +1035,15 @@
 
     if (hasTkbLoadedForToday && activeSlots.length === 0) {
       const nextDayLabel = findNextSchoolDayLabel(now);
+      const nbNext = nextDayLabel.replace(/\s+/g, '\u00A0');
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
         isOffDay: true,
         badgeText: 'Nghỉ học',
-        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn ${nextDayLabel} ${firstStartHm}`,
+        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn\u00A0${nbNext} (${firstStartHm})`,
         heroMain: '☀️ Hôm nay: Nghỉ học',
-        heroSub: `Không có tiết chính khóa • Hẹn ${nextDayLabel} • ${firstStartHm}`,
+        heroSub: `Không có tiết chính khóa • Hẹn\u00A0${nbNext}\u00A0(${firstStartHm})`,
         countdownTone: 'off'
       };
     }

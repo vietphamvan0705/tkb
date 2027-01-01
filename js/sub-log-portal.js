@@ -2861,7 +2861,7 @@
         <div class="sl-link-box">${esc(pubLink)}</div>
         <div class="sl-actions-bar">
           <button type="button" class="btn btn-sm btn-primary" id="btnSlCopyLink">📋 Copy link</button>
-          <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyInvite" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">💬 Copy tin nhắn mời Zalo</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnSlCopyInvite" style="color:#0f766e;border-color:#99f6e4;background:#f0fdfa;">💬 Copy lời mời Zalo</button>
           <button type="button" class="btn btn-sm btn-soft" id="btnSlOpenLink">🌐 Mở thử</button>
         </div>
         <p style="margin:6px 0 0;font-size:12px;color:#475569;">Đặt chung cùng Cổng Báo nghỉ GV — GV đã xác thực 4 số cuối SĐT ở Báo nghỉ có thể bấm chuyển sang Dạy thay ngay mà không cần nhập lại.</p>
@@ -3655,7 +3655,8 @@
       .sl-pill.is-warn-pers { background: #fff1f2; border-color: #fda4af; color: #be123c; }
       .sl-act-btn.is-applied { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
       .sl-uncov-box { border: 1px solid #bfdbfe; border-radius: 11px; background: #f8fbff; overflow: hidden; }
-      .sl-uncov-head { padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #1e3a8a; }
+      .sl-uncov-head { padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #1e3a8a; flex-wrap: wrap; }
+      .sl-uncov-head .sl-pill-btn { flex: 0 0 auto; width: auto; padding: 5px 12px; }
       .sl-uncov-list { border-top: 1px solid #dbeafe; padding: 7px 10px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
       .sl-uncov-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #ffffff; border: 1px solid #e2e8f0; font-size: 12.2px; }
       .sl-note-sm { font-size: 11.5px; color: #334155; margin-top: 2px; }
@@ -3869,6 +3870,24 @@
         .sl-scope-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
         .sl-scope-pills.sl-sum-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
         .sl-scope-pills > .sl-pill-btn { width: 100%; height: 34px; padding: 0 4px; font-size: 11.4px; box-sizing: border-box; }
+        .sl-sum-bar { width: 100%; max-width: 100%; box-sizing: border-box; }
+        .sl-sum-bar .sl-pill-btn,
+        .sl-sum-bar #btnSlExportSum,
+        .sl-sum-bar > div > button {
+          width: 100% !important;
+          min-width: 0 !important;
+          max-width: 100% !important;
+          height: auto !important;
+          min-height: 36px !important;
+          padding: 6px 8px !important;
+          font-size: 12px !important;
+          line-height: 1.25 !important;
+          white-space: normal !important;
+          text-wrap: balance;
+          box-sizing: border-box !important;
+        }
+        .sl-uncov-head { flex-wrap: wrap; gap: 6px; }
+        .sl-uncov-head .sl-pill-btn { flex: 0 0 auto !important; width: auto !important; padding: 5px 12px !important; }
         .sl-actions-bar,
         .sl-actions-bar.sl-actions-compact {
           display: grid !important;
