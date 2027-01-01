@@ -12807,11 +12807,11 @@ body.mp-kb-open #pmvPresetWrap {
   }
   body .topbar,
   body.ui-compact .topbar {
-    background: rgba(223, 232, 243, 0.72) !important;
-    backdrop-filter: blur(28px) saturate(210%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
-    box-shadow: 0 3px 16px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.78) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.84) 100%) !important;
+    backdrop-filter: blur(28px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
   }
   .mobile-bottom-nav {
     background: rgba(255, 255, 255, 0.62) !important;
@@ -12852,16 +12852,30 @@ body.mp-kb-open #pmvPresetWrap {
   border: 1px solid #bfdbfe !important;
   color: #1d4ed8 !important;
 }
-.thc-scope-tab {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  color: #334155 !important;
+.thc-scope-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 9px !important;
+  border-radius: 0 !important;
 }
-.thc-scope-tab.active {
+.thc-scope-btn,
+.thc-scope-btn.is-personal,
+.thc-scope-btn.is-school {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 999px !important;
+  color: #1e3a8a !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.08), inset 0 1px 0 #ffffff !important;
+}
+.thc-scope-btn.active,
+.thc-scope-btn.is-personal.active,
+.thc-scope-btn.is-school.active {
   background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
   border-color: transparent !important;
   color: #ffffff !important;
-  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.28) !important;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.30) !important;
 }
 .thc-kpi-box,
 .thc-kpi-box.is-blue,
