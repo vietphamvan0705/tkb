@@ -9109,6 +9109,22 @@
     if (eeEl) eeEl.value = cfg.eveningEnd || DEFAULT_PERIOD_TIMES.eveningEnd;
   }
 
+  function getVietnamHolidayLabelApp(dt) {
+    const d = dt instanceof Date ? dt : new Date();
+    const y = d.getFullYear();
+    const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const ymd = `${y}-${md}`;
+    if (md === '01-01') return '🎉 Nghỉ Tết Dương lịch';
+    if (md === '04-30') return '🇻🇳 Nghỉ lễ 30/4';
+    if (md === '05-01') return '🎉 Nghỉ lễ 1/5';
+    if (md === '09-02') return '🇻🇳 Nghỉ lễ Quốc khánh';
+    if (ymd === '2026-04-26' || ymd === '2027-04-16' || ymd === '2028-04-04') return '🏛️ Giỗ Tổ Hùng Vương';
+    if ((ymd >= '2026-02-16' && ymd <= '2026-02-22') || (ymd >= '2027-02-05' && ymd <= '2027-02-11') || (ymd >= '2028-01-25' && ymd <= '2028-01-31')) {
+      return '🧧 Nghỉ Tết Nguyên Đán';
+    }
+    return '';
+  }
+
   function getCurrentClockSlot() {
     if (!state.gridSpec) return null;
     const now = new Date();
@@ -9124,9 +9140,16 @@
     const eveS = parseTimeToMins(cfg.eveningStart, 17 * 60 + 35);
     const eveE = parseTimeToMins(cfg.eveningEnd, 7 * 60 + 15);
 
+    const holLbl = getVietnamHolidayLabelApp(now);
     let status = 'teaching';
     let statusLabel = '';
-    if (mins >= lunchS && mins < lunchE) {
+    if (holLbl) {
+      status = 'evening';
+      statusLabel = holLbl;
+    } else if (jsDay === 0) {
+      status = 'evening';
+      statusLabel = '☀️ Chủ Nhật — Nghỉ học';
+    } else if (mins >= lunchS && mins < lunchE) {
       status = 'lunch';
       statusLabel = '🍜 Nghỉ trưa';
     } else if (mins >= eveS || mins < eveE) {

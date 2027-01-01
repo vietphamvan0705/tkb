@@ -578,6 +578,14 @@
           <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
+        <div class="mm-exam-pref-row mm-theme-pref-row">
+          <span class="mm-exam-pref-lbl">🌓 Giao diện iOS</span>
+          <div class="mm-theme-seg" id="mmThemeSeg">
+            <button type="button" class="mm-theme-btn" data-ui-theme-pick="auto">Theo máy</button>
+            <button type="button" class="mm-theme-btn" data-ui-theme-pick="light">☀️ Sáng</button>
+            <button type="button" class="mm-theme-btn" data-ui-theme-pick="dark">🌙 Tối</button>
+          </div>
+        </div>
         <div class="mm-exam-pref-row">
           <span class="mm-exam-pref-lbl">📝 Tab Lịch thi ở chân trang</span>
           <div class="mm-exam-pref-acts">
@@ -588,6 +596,42 @@
       </div>
     `;
     document.body.appendChild(sheet);
+
+    const THEME_MODE_KEY = 'tkb_ui_theme_mode_v1';
+    const darkMq = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
+    function applyUiThemeMode(mode) {
+      const m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+      const resolved = m === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : m;
+      document.documentElement.setAttribute('data-ui-theme', resolved);
+      document.documentElement.setAttribute('data-ui-theme-pref', m);
+      const tcMeta = document.querySelector('meta[name="theme-color"]');
+      if (tcMeta) tcMeta.setAttribute('content', resolved === 'dark' ? '#0b1120' : '#edf3fb');
+      sheet.querySelectorAll('[data-ui-theme-pick]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-ui-theme-pick') === m);
+      });
+    }
+    try {
+      applyUiThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'auto');
+    } catch (_) {
+      applyUiThemeMode('auto');
+    }
+    if (darkMq) {
+      const onSysThemeChg = () => {
+        try {
+          const cur = localStorage.getItem(THEME_MODE_KEY) || 'auto';
+          if (cur === 'auto') applyUiThemeMode('auto');
+        } catch (_) {}
+      };
+      if (darkMq.addEventListener) darkMq.addEventListener('change', onSysThemeChg);
+      else if (darkMq.addListener) darkMq.addListener(onSysThemeChg);
+    }
+    sheet.querySelectorAll('[data-ui-theme-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const pick = b.getAttribute('data-ui-theme-pick') || 'auto';
+        try { localStorage.setItem(THEME_MODE_KEY, pick); } catch (_) {}
+        applyUiThemeMode(pick);
+      });
+    });
 
     const HIDE_EXAM_TAB_KEY = 'tkb_mp_hide_exam_tab_v1';
     function applyExamTabPref(hide) {
@@ -4837,6 +4881,128 @@ ${slotArr.map((s) => `    <Not_Available_Time>
     })();
 
     // (Đã bỏ kéo xuống làm mới theo yêu cầu người dùng — dùng nút Làm mới trong menu "...")
+
+    // iOS 27 Ambient Sky Phase theo khung giờ (Sáng / Chiều / Tối)
+    (function wireAmbientSkyPhase() {
+      const syncSky = () => {
+        const h = new Date().getHours();
+        const phase = (h >= 5 && h < 13) ? 'morning' : ((h >= 13 && h < 18) ? 'afternoon' : 'evening');
+        document.documentElement.setAttribute('data-sky-phase', phase);
+      };
+      syncSky();
+      setInterval(syncSky, 5 * 60 * 1000);
+    })();
+
+    // iOS 27 Auto-Minimize Liquid Dock khi cuộn xuống dài & tự bung lên khi vuốt ngược lên
+    (function wireAutoMinimizeDock() {
+      if (global.innerWidth > 900) return;
+      let lastY = 0;
+      let lastTgt = null;
+      const getY = (tgt) => {
+        if (tgt && tgt !== document && tgt !== global && typeof tgt.scrollTop === 'number') return tgt.scrollTop;
+        return global.scrollY || document.documentElement.scrollTop || 0;
+      };
+      const onScroll = (e) => {
+        if (global.innerWidth > 900) {
+          document.body.classList.remove('mp-dock-min');
+          return;
+        }
+        const tgt = e && e.target ? e.target : document;
+        if (tgt && tgt !== document && tgt !== global) {
+          if (tgt.closest && tgt.closest('.mp-backdrop, .mobile-more-backdrop, .mp-bulletin-backdrop, .thc-personal-modal')) return;
+        }
+        const curY = getY(tgt);
+        if (tgt !== lastTgt) {
+          lastTgt = tgt;
+          lastY = curY;
+          return;
+        }
+        const dy = curY - lastY;
+        if (curY < 36) {
+          document.body.classList.remove('mp-dock-min');
+        } else if (dy > 14 && curY > 70) {
+          document.body.classList.add('mp-dock-min');
+        } else if (dy < -10) {
+          document.body.classList.remove('mp-dock-min');
+        }
+        lastY = curY;
+      };
+      global.addEventListener('scroll', onScroll, { passive: true, capture: true });
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.mobile-bottom-nav')) {
+          document.body.classList.remove('mp-dock-min');
+        }
+      }, true);
+    })();
+
+    // iOS 27 Swipe-to-Dismiss cho Bottom Sheet & Popup (vuốt xuống từ đỉnh/tiêu đề để đóng mượt)
+    (function wireSheetSwipeToDismiss() {
+      let drag = null;
+      const findSheet = (el) => {
+        if (!el || !el.closest) return null;
+        return el.closest('.mp-sheet, .mobile-more-sheet, #thcBaoGiangBackdrop > div, #thcQuickFreeBackdrop > div, .thc-pm-card');
+      };
+      const closeSheet = (sheetEl) => {
+        const closeBtn = sheetEl.querySelector('.mp-close, .thc-pm-close, #btnBgCloseX, #btnCloseQuickFree, #btnCloseMoreSheet, [data-close-modal]');
+        if (closeBtn) { closeBtn.click(); return; }
+        const bd = sheetEl.closest('.mp-backdrop, .mobile-more-backdrop, .mp-bulletin-backdrop, .thc-personal-modal');
+        if (bd) {
+          if (bd.classList.contains('open')) bd.classList.remove('open');
+          else bd.remove();
+        }
+      };
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const sh = findSheet(e.target);
+        if (!sh) return;
+        const rect = sh.getBoundingClientRect();
+        const t = e.touches[0];
+        const inTopZone = (t.clientY - rect.top) <= 68;
+        const scrollBox = sh.querySelector('.mp-list, .thc-pm-body, [style*="overflow-y"]');
+        const atTop = !scrollBox || scrollBox.scrollTop <= 2;
+        if (!inTopZone && !atTop) return;
+        drag = { sh, startY: t.clientY, startX: t.clientX, dy: 0, active: false };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!drag || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dy = t.clientY - drag.startY;
+        const dx = Math.abs(t.clientX - drag.startX);
+        if (!drag.active) {
+          if (dy < 10) return;
+          if (dx > dy * 0.9) { drag = null; return; }
+          drag.active = true;
+          drag.sh.style.transition = 'none';
+        }
+        if (dy > 0) {
+          drag.dy = dy;
+          drag.sh.style.transform = `translateY(${Math.min(dy, 260)}px)`;
+        }
+      }, { passive: true });
+      const finishDrag = () => {
+        if (!drag) return;
+        const { sh, dy, active } = drag;
+        drag = null;
+        if (!active) return;
+        sh.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (dy > 82) {
+          sh.style.transform = 'translateY(110%)';
+          setTimeout(() => {
+            sh.style.transition = '';
+            sh.style.transform = '';
+            closeSheet(sh);
+          }, 170);
+        } else {
+          sh.style.transform = 'translateY(0)';
+          setTimeout(() => {
+            sh.style.transition = '';
+            sh.style.transform = '';
+          }, 210);
+        }
+      };
+      document.addEventListener('touchend', finishDrag, { passive: true });
+      document.addEventListener('touchcancel', finishDrag, { passive: true });
+    })();
 
     // Khôi phục đúng tab đang xem sau khi kéo xuống làm mới / bấm F5 trên điện thoại
     // Chờ đến khi app nạp xong phiên TKB trong máy mới chuyển tab (tránh bật nhầm popup "Mở / Nạp nhanh TKB")

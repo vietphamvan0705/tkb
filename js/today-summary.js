@@ -826,6 +826,53 @@
     return isNaN(n) ? 0 : n;
   }
 
+  function getVietnamHolidayInfo(dateObj) {
+    const dt = dateObj instanceof Date ? dateObj : new Date();
+    const y = dt.getFullYear();
+    const m = dt.getMonth() + 1;
+    const d = dt.getDate();
+    const md = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const ymd = `${y}-${md}`;
+
+    // Ngày lễ dương lịch cố định tại Việt Nam
+    if (md === '01-01') return { name: 'Tết Dương lịch', icon: '🎉', badge: 'Nghỉ Tết Dương lịch' };
+    if (md === '04-30') return { name: 'Giải phóng miền Nam (30/4)', icon: '🇻🇳', badge: 'Nghỉ lễ 30/4' };
+    if (md === '05-01') return { name: 'Quốc tế Lao động (1/5)', icon: '🎉', badge: 'Nghỉ lễ 1/5' };
+    if (md === '09-02') return { name: 'Quốc khánh (2/9)', icon: '🇻🇳', badge: 'Nghỉ lễ Quốc khánh' };
+
+    // Giỗ Tổ Hùng Vương (10/3 Âm lịch) 2026–2028
+    if (ymd === '2026-04-26' || ymd === '2027-04-16' || ymd === '2028-04-04') {
+      return { name: 'Giỗ Tổ Hùng Vương (10/3 ÂL)', icon: '🏛️', badge: 'Giỗ Tổ Hùng Vương' };
+    }
+
+    // Tết Nguyên Đán (29/30 Tết đến hết Mùng 5 Tết) 2026–2028
+    const tetRanges = [
+      ['2026-02-16', '2026-02-22', 'Tết Nguyên Đán Bính Ngọ'],
+      ['2027-02-05', '2027-02-11', 'Tết Nguyên Đán Đinh Mùi'],
+      ['2028-01-25', '2028-01-31', 'Tết Nguyên Đán Mậu Thân']
+    ];
+    for (let i = 0; i < tetRanges.length; i++) {
+      if (ymd >= tetRanges[i][0] && ymd <= tetRanges[i][1]) {
+        return { name: tetRanges[i][2], icon: '🧧', badge: 'Nghỉ Tết Nguyên Đán' };
+      }
+    }
+    return null;
+  }
+
+  function findNextSchoolDayLabel(fromDate) {
+    const base = fromDate instanceof Date ? fromDate : new Date();
+    for (let off = 1; off <= 12; off++) {
+      const cand = new Date(base.getFullYear(), base.getMonth(), base.getDate() + off);
+      if (cand.getDay() === 0) continue;
+      if (getVietnamHolidayInfo(cand)) continue;
+      const dLbl = DAY_NAMES[cand.getDay()] || '';
+      const dd = String(cand.getDate()).padStart(2, '0');
+      const mm = String(cand.getMonth() + 1).padStart(2, '0');
+      return off === 1 ? `ngày mai (${dLbl}, ${dd}/${mm})` : `${dLbl}, ${dd}/${mm}`;
+    }
+    return 'tuần tới';
+  }
+
   function detectCurrentSlotLabel() {
     const now = new Date();
     const dow = now.getDay();
@@ -836,14 +883,33 @@
 
     const cfg = loadPeriodTimesCfg();
     const firstStartHm = cfg.morning[0] || '07:15';
+
+    // 0) Nhận diện tự động ngày nghỉ lễ Việt Nam (Tết Dương lịch, Tết Nguyên Đán, Giỗ Tổ 10/3 ÂL, 30/4, 1/5, 2/9)
+    const holiday = getVietnamHolidayInfo(now);
+    if (holiday) {
+      const nextLbl = findNextSchoolDayLabel(now);
+      return {
+        dayName, timeStr, dateStr,
+        session: 'Nghỉ lễ', period: '',
+        isHoliday: true,
+        holidayName: holiday.name,
+        badgeText: holiday.badge,
+        countdownText: `${holiday.icon} Nghỉ lễ: ${holiday.name} • Hẹn ${nextLbl} ${firstStartHm}`,
+        heroMain: `${holiday.icon} Nghỉ ${holiday.name}`,
+        heroSub: `Toàn trường nghỉ lễ • Hẹn ${nextLbl} • ${firstStartHm}`,
+        countdownTone: 'off'
+      };
+    }
+
     if (dow === 0) {
+      const nextLbl = findNextSchoolDayLabel(now);
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
         badgeText: 'Chủ Nhật',
-        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn Thứ Hai ${firstStartHm}`,
+        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn ${nextLbl} ${firstStartHm}`,
         heroMain: '☀️ Hôm nay: Nghỉ học',
-        heroSub: `Hẹn Thứ Hai • ${firstStartHm}`,
+        heroSub: `Hẹn ${nextLbl} • ${firstStartHm}`,
         countdownTone: 'off'
       };
     }
