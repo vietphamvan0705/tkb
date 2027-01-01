@@ -12714,7 +12714,7 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-free-tea .thc-dt-title,
 .thc-dash-tile.is-exam-tile .thc-dt-title,
 .thc-dash-tile.is-wkduty-tile .thc-dt-title {
-  color: #0f172a !important;
+  color: #1e3a8a !important;
   text-shadow: none !important;
 }
 .thc-dash-tile .thc-dt-sub,
@@ -12735,6 +12735,11 @@ body.mp-kb-open #pmvPresetWrap {
   border-color: rgba(225, 29, 72, 0.24) !important;
   border-top: 2.5px solid #e11d48 !important;
   box-shadow: 0 7px 20px rgba(225, 29, 72, 0.11), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile.is-has-new .thc-dt-title,
+.thc-dash-tile.is-leave.is-has-new .thc-dt-title,
+.thc-dash-tile.is-sublog.is-has-new .thc-dt-title {
+  color: #9f1239 !important;
 }
 .thc-dash-tile.is-has-new .thc-dt-ico,
 .thc-dash-tile.is-leave.is-has-new .thc-dt-ico,
@@ -12840,7 +12845,7 @@ body.mp-kb-open #pmvPresetWrap {
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 5px 15px rgba(15, 35, 70, 0.08) !important;
 }
-.thc-future-banner .thc-fb-txt strong { color: #0f172a !important; }
+.thc-future-banner .thc-fb-txt strong { color: #1e3a8a !important; }
 .thc-future-banner .thc-fb-txt span { color: #475569 !important; }
 .thc-future-banner .thc-fb-btn {
   background: #eff6ff !important;
