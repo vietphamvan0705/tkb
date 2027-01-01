@@ -1412,8 +1412,8 @@
       display: flex;
       flex-direction: column;
     }
-    .cal-session-block.session-sang { background: linear-gradient(180deg, #fffdf7 0%, #fefce8 100%); border-color: #fde68a; }
-    .cal-session-block.session-chieu { background: linear-gradient(180deg, #f8faff 0%, #eef2ff 100%); border-color: #c7d2fe; }
+    .cal-session-block.session-sang { background: linear-gradient(180deg, #fafcff 0%, #f1f6ff 100%); border-color: #dbeafe; }
+    .cal-session-block.session-chieu { background: linear-gradient(180deg, #f8fafc 0%, #eef2f8 100%); border-color: #cbd5e1; }
     .cal-session-title {
       display: flex;
       align-items: center;
@@ -1427,8 +1427,8 @@
       border-radius: 6px;
       flex-shrink: 0;
     }
-    .session-sang .cal-session-title { background: linear-gradient(90deg, #fef3c7, #ffedd5); color: #9a3412; }
-    .session-chieu .cal-session-title { background: linear-gradient(90deg, #dbeafe, #e0e7ff); color: #1e3a8a; }
+    .session-sang .cal-session-title { background: #e8f1ff; color: #1e3a8a; }
+    .session-chieu .cal-session-title { background: #e2e8f0; color: #334155; }
     .cal-rows { display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 0; }
     .cal-row {
       display: grid;
@@ -1476,27 +1476,35 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
       filter: brightness(0.98);
     }
-    /* Subject Color Palette (Vibrant Pastel Cards) */
-    .cal-colored .subj-math { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #bfdbfe; border-left-color: #2563eb; }
-    .cal-colored .subj-math .slot-main { color: #1e3a8a; }
-    .cal-colored .subj-lit  { background: linear-gradient(135deg, #fff1f2, #ffe4e6); border-color: #fecdd3; border-left-color: #e11d48; }
-    .cal-colored .subj-lit .slot-main  { color: #9f1239; }
-    .cal-colored .subj-eng  { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #ddd6fe; border-left-color: #7c3aed; }
-    .cal-colored .subj-eng .slot-main  { color: #5b21b6; }
-    .cal-colored .subj-sci  { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #a7f3d0; border-left-color: #059669; }
-    .cal-colored .subj-sci .slot-main  { color: #065f46; }
-    .cal-colored .subj-soc  { background: linear-gradient(135deg, #fff7ed, #ffedd5); border-color: #fed7aa; border-left-color: #ea580c; }
-    .cal-colored .subj-soc .slot-main  { color: #9a3412; }
-    .cal-colored .subj-tech { background: linear-gradient(135deg, #ecfeff, #cffafe); border-color: #a5f3fc; border-left-color: #0891b2; }
-    .cal-colored .subj-tech .slot-main { color: #155e75; }
-    .cal-colored .subj-act  { background: linear-gradient(135deg, #f0fdfa, #ccfbf1); border-color: #99f6e4; border-left-color: #0d9488; }
-    .cal-colored .subj-act .slot-main  { color: #115e59; }
-    .slot-btn.is-ontn {
-      background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;
-      border-color: #fcd34d !important;
-      border-left-color: #d97706 !important;
+    /* Đồng bộ 1 bảng màu Xanh dương iOS dịu mắt cho toàn bộ các môn (tránh rối mắt), giữ riêng nhấn ÔnTN / Dạy thay / Đang chọn */
+    .cal-colored .subj-math,
+    .cal-colored .subj-lit,
+    .cal-colored .subj-eng,
+    .cal-colored .subj-sci,
+    .cal-colored .subj-soc,
+    .cal-colored .subj-tech,
+    .cal-colored .subj-act {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+      border-color: #bfdbfe;
+      border-left-color: #2563eb;
     }
-    .slot-btn.is-ontn .slot-main { color: #92400e !important; }
+    .cal-colored .subj-math .slot-main,
+    .cal-colored .subj-lit .slot-main,
+    .cal-colored .subj-eng .slot-main,
+    .cal-colored .subj-sci .slot-main,
+    .cal-colored .subj-soc .slot-main,
+    .cal-colored .subj-tech .slot-main,
+    .cal-colored .subj-act .slot-main {
+      color: #0f172a;
+    }
+    .cal-colored .slot-sub { color: #475569; }
+    .slot-btn.is-ontn {
+      background: linear-gradient(180deg, #faf8ff 0%, #f3efff 100%) !important;
+      border-color: #ddd6fe !important;
+      border-left-color: #6d28d9 !important;
+    }
+    .slot-btn.is-ontn .slot-main { color: #3b0764 !important; }
+    .slot-btn.is-ontn .slot-ontn-tag { background: #6d28d9; color: #ffffff; }
     .slot-btn.is-sub-slot {
       background: linear-gradient(135deg, #f0fdf4, #dcfce7) !important;
       border-color: #86efac !important;
@@ -2072,7 +2080,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <button id="btn-reset-sim" class="btn btn-outline btn-sm hidden" style="padding:3px 8px; font-size:11.5px;">Hoàn tác (<span id="sim-count">0</span>)</button>
-                <button class="btn btn-outline btn-sm" id="btn-swap-session" title="Hoán đổi cả 1 buổi học hoặc 2 tiết đồng loạt toàn trường" style="padding:3px 9px; font-size:11.5px; border-color:#a78bfa; color:#6d28d9; background:#f5f3ff; font-weight:700;">🗓️ Đổi buổi / tiết</button>
+                <button class="btn btn-outline btn-sm" id="btn-swap-session" title="Hoán đổi cả 1 buổi học hoặc 2 tiết đồng loạt toàn trường" style="padding:3px 9px; font-size:11.5px; border-color:#bfdbfe; color:#1d4ed8; background:#eff6ff; font-weight:700;">🗓️ Đổi buổi / tiết</button>
                 <button class="btn btn-outline btn-sm" id="btn-toggle-theme" title="Chuyển phong cách màu bảng TKB" style="padding:3px 9px; font-size:11.5px;">🎨 Màu môn</button>
                 <button class="btn btn-outline btn-sm" id="btn-export-board-word" title="Xuất TKB đang xem ra Word" style="padding:3px 8px; font-size:11.5px; color:#1d4ed8; border-color:#bfdbfe;">📄 Word</button>
                 <button class="btn btn-outline btn-sm" id="btn-export-board-excel" title="Xuất TKB đang xem ra Excel" style="padding:3px 8px; font-size:11.5px; color:#059669; border-color:#a7f3d0;">📊 Excel</button>
@@ -4885,6 +4893,63 @@
       return res;
     }
 
+    let _shortTeacherLookupCache = null;
+    function _stripViShort(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+    }
+    function _getShortTeacherLookup() {
+      if (_shortTeacherLookupCache) return _shortTeacherLookupCache;
+      const map = new Map();
+      const put = (full, shortCode) => {
+        const f = String(full || '').trim();
+        const sc = String(shortCode || '').trim();
+        if (!f || !sc) return;
+        map.set(f.toLowerCase(), sc);
+        map.set(_stripViShort(f), sc);
+      };
+      try {
+        const pBridge = window.parent && window.parent.__TKB_APP_BRIDGE__;
+        const pState = pBridge && typeof pBridge.getState === 'function' ? pBridge.getState() : null;
+        const list = (pState && Array.isArray(pState.teachersList)) ? pState.teachersList : [];
+        list.forEach((t) => {
+          if (t && t.name) {
+            if (t.displayName) put(t.displayName, t.name);
+            put(t.name, t.name);
+          }
+        });
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem('fet_img_exporter_namemap_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const tMap = parsed && parsed.teachers && typeof parsed.teachers === 'object' ? parsed.teachers : {};
+          Object.keys(tMap).forEach((shortKey) => {
+            if (tMap[shortKey]) put(tMap[shortKey], shortKey);
+          });
+        }
+      } catch (_) {}
+      if (map.size > 0) _shortTeacherLookupCache = map;
+      return map;
+    }
+    function getShortTeacherDisplay(rawName) {
+      const s = String(rawName || '').trim();
+      if (!s) return '';
+      const rev = _getShortTeacherLookup();
+      const hit = rev.get(s.toLowerCase()) || rev.get(_stripViShort(s));
+      if (hit) return hit;
+      if (s.length <= 10 || s.includes('.')) return s;
+      const parts = s.split(/\s+/).filter(Boolean);
+      if (parts.length <= 1) return s;
+      const last = parts[parts.length - 1];
+      const prev = parts[parts.length - 2];
+      const prevNorm = _stripViShort(prev);
+      if (parts.length >= 3 && (prevNorm === 'thi' || prevNorm === 'van')) {
+        return `${parts[0][0]}.${last}`;
+      }
+      const two = `${prev} ${last}`;
+      return two.length <= 10 ? two : `${prev[0]}.${last}`;
+    }
+
     function renderBoard() {
       return preserveSubScroll(renderBoardCore);
     }
@@ -4942,18 +5007,19 @@
                 const isOn = item.subject.startsWith("ÔNTN");
                 const subjCls = getSubjectThemeClass(item.subject);
                 const mainLbl = viewMode === "teacher" ? item.className : (isOn ? item.subject.slice(4) : item.subject);
-                const subLbl = viewMode === "teacher" ? (isOn ? item.subject.slice(4) : item.subject) : item.teacher;
+                const subLbl = viewMode === "teacher" ? (isOn ? item.subject.slice(4) : item.subject) : getShortTeacherDisplay(item.teacher);
+                const subTitleAttr = viewMode === "class" ? ` title="${String(item.teacher || '').replace(/"/g, '&quot;')}"` : '';
                 const badgeRight = item.isMakeup
                   ? '<span class="badge badge-blue" style="font-size:9px; padding:1px 5px; background:#0284c7; color:#fff;">Bù</span>'
                   : (item.isSub
                     ? '<span class="badge badge-green" style="font-size:9px; padding:1px 5px;">Thay</span>'
                     : (isOn ? '<span class="slot-ontn-tag">ÔnTN</span>' : (isMergedCell ? '<span class="badge badge-blue" style="font-size:9px; padding:1px 5px;">Ghép</span>' : '')));
                 const compactStyle = isMergedCell ? ' style="min-height:0; padding:4px 7px;"' : '';
-                return `<button class="slot-btn ${subjCls} ${isSel?'selected':''} ${hasPlan?'has-plan':''} ${isOn?'is-ontn':''} ${item.isSub?'is-sub-slot':''}"${compactStyle} data-day="${d}" data-session="${s}" data-period="${p}" data-class="${item.className}" data-teacher="${item.teacher}"><div class="slot-top"><span class="slot-main">${mainLbl}</span>${badgeRight}</div><span class="slot-sub">${subLbl}</span></button>`;
+                return `<button class="slot-btn ${subjCls} ${isSel?'selected':''} ${hasPlan?'has-plan':''} ${isOn?'is-ontn':''} ${item.isSub?'is-sub-slot':''}"${compactStyle} data-day="${d}" data-session="${s}" data-period="${p}" data-class="${item.className}" data-teacher="${item.teacher}"><div class="slot-top"><span class="slot-main">${mainLbl}</span>${badgeRight}</div><span class="slot-sub"${subTitleAttr}>${subLbl}</span></button>`;
               }).join('');
               html += isMergedCell ? `<div style="display:flex; flex-direction:column; gap:3px;">${btnsHtml}</div>` : btnsHtml;
             } else if (replacedOut) {
-              html += `<button class="replaced-btn" data-day="${d}" data-session="${s}" data-period="${p}" data-class="${replacedOut.className}" title="Bấm để hủy phân công và chọn lại GV khác"><span style="font-size:11px; font-weight:700; color:#15803d;">✓ ${replacedOut.className}</span><span style="font-size:10px; color:#166534; font-weight:600;">${replacedOut.teacher} thay</span></button>`;
+              html += `<button class="replaced-btn" data-day="${d}" data-session="${s}" data-period="${p}" data-class="${replacedOut.className}" title="Bấm để hủy phân công và chọn lại GV khác (${replacedOut.teacher})"><span style="font-size:11px; font-weight:700; color:#15803d;">✓ ${replacedOut.className}</span><span style="font-size:10px; color:#166534; font-weight:600;">${getShortTeacherDisplay(replacedOut.teacher)} thay</span></button>`;
             } else {
               const emptyTitle = viewMode === "teacher"
                 ? `Bấm để xếp Học bù / Dạy bù cho GV ${targetVal} vào ${shortDay[d]||d} ${s} T${p}`

@@ -12595,4 +12595,20 @@ body.mp-kb-open #pmvPresetWrap {
     display: block !important;
     background: #edf3fb !important;
   }
+
+  /* 13) Đồng bộ đầu thẻ Dự giờ sang Soft Tinted Glass dịu mắt (v371) */
+  #obsSuggestCard .obs-compact-header {
+    background: linear-gradient(90deg, #e8f1ff 0%, #f3f7ff 100%) !important;
+    color: #1e3a8a !important;
+    border-bottom: 1px solid #dbeafe !important;
+  }
+  #obsSuggestCard .obs-compact-header span,
+  #obsSuggestCard .obs-compact-header strong,
+  #obsSuggestCard .obs-compact-header > div > span:first-child,
+  #obsSuggestCard .obs-compact-header > div > span:last-child {
+    color: #1e3a8a !important;
+  }
+  #obsSuggestCard .obs-compact-header > div > span:last-child {
+    color: #475569 !important;
+  }
 }
