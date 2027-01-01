@@ -12117,14 +12117,41 @@ body.mp-kb-open #pmvPresetWrap {
     padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* 1) Topbar kính mờ trong suốt hòa mượt với safe-area đỉnh iOS 27 */
+  /* 1) Topbar Kính Sáng (Light Liquid Glass) tiệp mượt với thanh giờ/pin iOS 27 */
   body .topbar,
   body.ui-compact .topbar {
-    background: linear-gradient(90deg, rgba(29, 78, 216, 0.84) 0%, rgba(37, 99, 235, 0.80) 55%, rgba(59, 130, 246, 0.78) 100%) !important;
-    backdrop-filter: blur(22px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
-    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.22) !important;
+    background: rgba(242, 247, 255, 0.78) !important;
+    backdrop-filter: blur(26px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
+    border-bottom: 1px solid rgba(203, 213, 225, 0.55) !important;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.88) !important;
+    color: #0f172a !important;
+  }
+  .topbar .brand-title-row h1 {
+    color: #1e3a8a !important;
+    text-shadow: none !important;
+  }
+  .topbar .brand-logo.brand-logo-crest {
+    background: #ffffff !important;
+    border: 1px solid rgba(191, 219, 254, 0.9) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10) !important;
+  }
+  .topbar .sess-topbar-select {
+    color: #1e3a8a !important;
+    background-color: rgba(255, 255, 255, 0.88) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231e3a8a' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+    border: 1px solid rgba(191, 219, 254, 0.95) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  }
+  .topbar.mp-has-session #btnMobileMoreTop,
+  .topbar .topbar-mr-btn {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border: 1px solid rgba(191, 219, 254, 0.95) !important;
+    color: #1e3a8a !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff !important;
+  }
+  #btnMobileMoreTop.has-leave-dot::after {
+    border-color: #ffffff !important;
   }
 
   /* 2) Thanh điều hướng đáy nổi dạng viên thuốc kính (Floating Liquid Glass Dock) */
