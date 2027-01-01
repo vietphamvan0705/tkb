@@ -12807,11 +12807,35 @@ body.mp-kb-open #pmvPresetWrap {
   }
   body .topbar,
   body.ui-compact .topbar {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.84) 100%) !important;
-    backdrop-filter: blur(28px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+  }
+  .topbar .brand-logo.brand-logo-crest {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(26px) saturate(205%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(205%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  }
+  .topbar .sess-topbar-select {
+    background-color: rgba(255, 255, 255, 0.66) !important;
+    backdrop-filter: blur(26px) saturate(205%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(205%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+    color: #1e3a8a !important;
+  }
+  .topbar.mp-has-session #btnMobileMoreTop,
+  .topbar .topbar-mr-btn {
+    background: rgba(255, 255, 255, 0.66) !important;
+    backdrop-filter: blur(26px) saturate(205%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(205%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+    color: #1e3a8a !important;
   }
   .mobile-bottom-nav {
     background: rgba(255, 255, 255, 0.62) !important;
