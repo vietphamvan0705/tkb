@@ -1892,6 +1892,22 @@
         color: #1d4ed8 !important;
         box-shadow: 0 2px 8px rgba(30, 64, 175, 0.18), inset 0 1px 0 #ffffff !important;
       }
+      /* Khung thẻ, nút chọn GV/Lớp & nút thao tác kiểu iOS 27 Liquid Glass */
+      .card, .panel, .board-panel, .empty-selection-box {
+        border-radius: 18px !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+      }
+      .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn {
+        border-radius: 999px !important;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+        transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+      .btn:active, .mode-btn:active, .view-toggle-btn:active {
+        transform: scale(0.96) !important;
+      }
+      select, input[type="text"], input[type="search"] {
+        border-radius: 14px !important;
+      }
     }
   </style>
 </head>

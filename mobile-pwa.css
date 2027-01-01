@@ -12523,4 +12523,141 @@ body.mp-kb-open #pmvPresetWrap {
     background: #2563eb !important;
     color: #ffffff !important;
   }
+
+  /* 10) ÁP DỤNG TRIỆT ĐỂ iOS 27 LIQUID GLASS CHO TOÀN BỘ NÚT, VIÊN THUỐC & KHUNG CHỨC NĂNG */
+  .thc-search-trigger {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(18px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .thc-search-trigger:active {
+    transform: scale(0.97) !important;
+  }
+  #btnThcOpenWkModal,
+  .thc-wk-mini-btn,
+  #btnThcPinAdd,
+  .thc-fb-btn,
+  .thc-fe-btn,
+  .thc-hero-bul-btn,
+  #btnThcHeroBulletin {
+    border-radius: 999px !important;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #btnThcOpenWkModal:active,
+  .thc-wk-mini-btn:active,
+  #btnThcPinAdd:active,
+  .thc-fb-btn:active,
+  .thc-fe-btn:active,
+  .thc-hero-bul-btn:active,
+  #btnThcHeroBulletin:active {
+    transform: scale(0.95) !important;
+  }
+  .thc-notice-zone,
+  .thc-future-banner,
+  .thc-week-eff-note,
+  .thc-tomorrow-strip,
+  .thc-focus-strip {
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(16px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  }
+  .thc-kpi-box {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(14px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(175%) !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+  .thc-ptool-btn {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+  }
+
+  /* Thanh sub-tab & nút lọc ở Dự giờ, Trực ban, Lịch thi, Menu ••• */
+  #freeSubNavBar,
+  #auditStickyNavBar {
+    border-radius: 20px !important;
+    background: rgba(255, 255, 255, 0.74) !important;
+    backdrop-filter: blur(20px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff !important;
+  }
+  #freeSubNavBar .free-subtab-btn,
+  #auditStickyNavBar .free-subtab-btn {
+    border-radius: 15px !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease !important;
+  }
+  #freeSubNavBar .free-subtab-btn:active,
+  #auditStickyNavBar .free-subtab-btn:active {
+    transform: scale(0.96) !important;
+  }
+  #auditCard1 .duty-grade-pill,
+  .duty-grade-pill,
+  .pmv-mode-btn,
+  .pmv-tab-btn,
+  .mp-mode-btn,
+  .mp-footer-btn,
+  .thc-pm-btn,
+  .thc-pm-seg-btn,
+  #obsSuggestCard .btn,
+  #freeTeachersSection .btn,
+  #auditDutySection .btn {
+    border-radius: 999px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #auditCard1 .duty-grade-pill:active,
+  .duty-grade-pill:active,
+  .pmv-mode-btn:active,
+  .pmv-tab-btn:active,
+  .mp-mode-btn:active,
+  .mp-footer-btn:active,
+  .thc-pm-btn:active,
+  #obsSuggestCard .btn:active {
+    transform: scale(0.96) !important;
+  }
+  .mm-item {
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.84) !important;
+    border: 1px solid rgba(203, 213, 225, 0.65) !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+    transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .mm-item:active {
+    transform: scale(0.96) !important;
+  }
+  .pmv-slot-card,
+  #freeTeachersSection .free-card,
+  #auditDutySection .free-card,
+  #auditCard1 {
+    border-radius: 20px !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  }
+
+  /* Dark Liquid Glass đồng bộ cho các khung kính vừa nâng cấp */
+  html[data-ui-theme="dark"] #freeSubNavBar,
+  html[data-ui-theme="dark"] #auditStickyNavBar,
+  html[data-ui-theme="dark"] .thc-tomorrow-strip,
+  html[data-ui-theme="dark"] .thc-focus-strip,
+  html[data-ui-theme="dark"] .pmv-slot-card {
+    background: rgba(19, 28, 46, 0.86) !important;
+    border-color: rgba(148, 163, 184, 0.24) !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  html[data-ui-theme="dark"] #auditCard1 .duty-grade-pill:not(.active),
+  html[data-ui-theme="dark"] .duty-grade-pill:not(.active),
+  html[data-ui-theme="dark"] .pmv-mode-btn:not(.active),
+  html[data-ui-theme="dark"] .pmv-tab-btn:not(.active) {
+    background: rgba(30, 41, 59, 0.88) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #cbd5e1 !important;
+  }
 }
