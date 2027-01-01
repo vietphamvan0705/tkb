@@ -12660,4 +12660,72 @@ body.mp-kb-open #pmvPresetWrap {
     border-color: rgba(148, 163, 184, 0.28) !important;
     color: #cbd5e1 !important;
   }
+
+  /* 11) Thu gọn chiều cao Banner đầu trang & 6 quyển sổ Toàn trường để trọn vẹn 1 màn hình iPhone (v367) */
+  .today-home-card {
+    gap: 7px !important;
+    padding-top: 0 !important;
+  }
+  .thc-top-zone {
+    gap: 6px !important;
+  }
+  .thc-scope-pane-wrap {
+    gap: 7px !important;
+  }
+  .thc-hero-banner {
+    padding: 9px 12px !important;
+    border-radius: 18px !important;
+    gap: 8px !important;
+  }
+  .thc-hero-date {
+    font-size: 16px !important;
+    line-height: 1.18 !important;
+  }
+  .thc-hero-status {
+    font-size: 13.5px !important;
+    line-height: 1.22 !important;
+    margin-top: 2px !important;
+  }
+  .thc-hero-sub {
+    font-size: 11.8px !important;
+    line-height: 1.24 !important;
+    margin-top: 2px !important;
+  }
+  .thc-future-banner {
+    padding: 6px 10px !important;
+  }
+  .thc-kpi-box {
+    padding: 6px 6px !important;
+    min-height: 52px !important;
+  }
+  .thc-kpi-num {
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+  .thc-dash-grid {
+    gap: 8px !important;
+  }
+  .thc-dash-tile {
+    min-height: 84px !important;
+    padding: 9px 10px 9px 13px !important;
+    border-radius: 16px !important;
+    gap: 4px !important;
+  }
+  .thc-dash-ico {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+    font-size: 16px !important;
+  }
+  .thc-dash-num {
+    font-size: 16.5px !important;
+  }
+  .thc-dash-title {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+  }
+  .thc-dash-sub {
+    font-size: 10.8px !important;
+    line-height: 1.2 !important;
+  }
 }
