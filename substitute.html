@@ -3633,17 +3633,158 @@
     let _subWlEntries = [];
     function getWebLeaveEntriesCached() {
       try {
-        const raw = localStorage.getItem("tkb_web_leave_cache_v1") || "";
-        if (raw === _subWlRaw) return _subWlEntries;
-        _subWlRaw = raw;
-        if (!raw) { _subWlEntries = []; return _subWlEntries; }
-        const parsed = JSON.parse(raw);
-        _subWlEntries = Array.isArray(parsed && parsed.entries) ? parsed.entries : [];
+        const raw1 = localStorage.getItem("tkb_web_leave_cache_v1") || "";
+        const raw2 = localStorage.getItem("tkb_synced_web_leaves_v1") || "";
+        const raw3 = localStorage.getItem("tkb_sub_log_applied_v1") || "";
+        const sig = `${raw1.length}|${raw2.length}|${raw3.length}|${raw1.slice(0, 80)}|${raw2.slice(0, 80)}`;
+        if (sig === _subWlRaw) return _subWlEntries;
+        _subWlRaw = sig;
+        const out = [];
+        const seen = new Set();
+        const pushEntry = (en) => {
+          if (!en || en.status === "rejected" || !en.date) return;
+          const k = `${en.date}|${en.teacherName || en.teacherDisplay || ""}|${en.scope || ""}|${en.period || ""}`;
+          if (seen.has(k)) return;
+          seen.add(k);
+          out.push(en);
+        };
+        [raw1, raw2].forEach((raw) => {
+          if (!raw) return;
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed && parsed.entries)) parsed.entries.forEach(pushEntry);
+          } catch (_) {}
+        });
+        if (raw3) {
+          try {
+            const slArr = JSON.parse(raw3);
+            if (Array.isArray(slArr)) {
+              slArr.forEach((en) => {
+                if (!en || en.status === "rejected" || en.category !== "absent_only" || !en.date) return;
+                const isAft = String(en.session || "").toLowerCase().includes("chiều");
+                const per = Number(en.period) || 0;
+                pushEntry({
+                  date: en.date,
+                  teacherName: en.absentTeacher || "",
+                  teacherDisplay: en.absentDisplay || en.absentTeacher || "",
+                  scope: per > 0 ? "periods" : (isAft ? "afternoon" : "morning"),
+                  morningPeriods: (!isAft && per > 0) ? [per] : [],
+                  afternoonPeriods: (isAft && per > 0) ? [per] : [],
+                  priority: "must",
+                  reason: en.note || "Báo nghỉ dạy (Sổ Web)"
+                });
+              });
+            }
+          } catch (_) {}
+        }
+        _subWlEntries = out;
         return _subWlEntries;
       } catch (_) { return []; }
     }
     function normTeacherLeaveKey(s) {
       return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    function buildTeacherAliasSet(teacher) {
+      const set = new Set();
+      const add = (v) => { const nk = normTeacherLeaveKey(v); if (nk) set.add(nk); };
+      add(teacher);
+      if (teacher && teacherFullNames && teacherFullNames[teacher]) add(teacherFullNames[teacher]);
+      if (teacherFullNames && typeof teacherFullNames === "object") {
+        const keys = Object.keys(teacherFullNames);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const v = teacherFullNames[k];
+          const nk = normTeacherLeaveKey(k);
+          const nv = normTeacherLeaveKey(v);
+          if ((nk && set.has(nk)) || (nv && set.has(nv))) {
+            if (nk) set.add(nk);
+            if (nv) set.add(nv);
+          }
+        }
+      }
+      try {
+        const br = window.parent && window.parent.__TKB_APP_BRIDGE__;
+        const st = br && typeof br.getState === "function" ? br.getState() : null;
+        const tList = (st && Array.isArray(st.teachersList)) ? st.teachersList : [];
+        for (let i = 0; i < tList.length; i++) {
+          const t = tList[i];
+          if (!t) continue;
+          const n1 = normTeacherLeaveKey(t.name);
+          const n2 = normTeacherLeaveKey(t.displayName);
+          if ((n1 && set.has(n1)) || (n2 && set.has(n2))) {
+            if (n1) set.add(n1);
+            if (n2) set.add(n2);
+          }
+        }
+      } catch (_) {}
+      return set;
+    }
+    function getProctoringStatusForTeacherSlot(teacher, day, session) {
+      if (!teacher || !day) return null;
+      try {
+        const dVn = getDateStrForDay(day, true);
+        if (!dVn || !/^\d{2}\/\d{2}\/\d{4}$/.test(dVn)) return null;
+        const isAft = String(session || "").toLowerCase().includes("chiều");
+        const procMode = localStorage.getItem("fet_proctoring_active_mode_v1") || "tkb";
+        const procKey = procMode === "independent" ? "fet_proctoring_indep_v1" : "fet_proctoring_state_v1";
+        const rawProc = localStorage.getItem(procKey) || localStorage.getItem("fet_proctoring_state_v1") || "";
+        if (!rawProc) return null;
+        const pd = JSON.parse(rawProc);
+        const slots = Array.isArray(pd && pd.slots) ? pd.slots : [];
+        const aliasSet = buildTeacherAliasSet(teacher);
+        const matchTea = (rawName) => {
+          const nk = normTeacherLeaveKey(rawName);
+          return Boolean(nk && aliasSet.has(nk));
+        };
+        const normDateVn = (s) => {
+          const str = String(s || "").trim();
+          const m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+          return m ? `${String(m[1]).padStart(2, "0")}/${String(m[2]).padStart(2, "0")}/${m[3]}` : str;
+        };
+        const sCfg = (pd && pd.settings) || {};
+        const councilStr = normTeacherLeaveKey([sCfg.boardLeader, sCfg.boardViceLeader, sCfg.boardSecretary, sCfg.boardInspector, sCfg.boardSupport].filter(Boolean).join(" , "));
+        const isCouncilMember = Boolean(councilStr && Array.from(aliasSet).some((ak) => ak.length >= 4 && councilStr.includes(ak)));
+        for (let i = 0; i < slots.length; i++) {
+          const sl = slots[i];
+          if (!sl) continue;
+          if (normDateVn(sl.date) !== dVn) continue;
+          const slIsAft = String(sl.session || "").toLowerCase().includes("chiều");
+          if (slIsAft !== isAft) continue;
+          const asg = pd.assignments && pd.assignments[sl.id];
+          if (asg) {
+            const checkBlock = (blk) => {
+              if (!blk) return "";
+              if (blk.rooms && typeof blk.rooms === "object") {
+                const rKeys = Object.keys(blk.rooms);
+                for (let r = 0; r < rKeys.length; r++) {
+                  const arr = blk.rooms[rKeys[r]];
+                  if (Array.isArray(arr) && arr.some(matchTea)) return `Phòng ${rKeys[r]}`;
+                }
+              }
+              if (Array.isArray(blk.hall) && blk.hall.some(matchTea)) return "Hành lang";
+              return "";
+            };
+            let hitPos = checkBlock(asg);
+            if (!hitPos && Array.isArray(asg.subExams)) {
+              for (let se = 0; se < asg.subExams.length; se++) {
+                hitPos = checkBlock(asg.subExams[se]);
+                if (hitPos) break;
+              }
+            }
+            if (hitPos) {
+              return { kind: "proctoring", detail: hitPos, slotTitle: `${sl.subject || "Coi thi"} (${hitPos})` };
+            }
+          }
+          if (isCouncilMember) {
+            return { kind: "council", detail: "Hội đồng thi", slotTitle: "Làm nhiệm vụ Hội đồng coi thi" };
+          }
+          const exArr = (pd.userSlotExemptMap && Array.isArray(pd.userSlotExemptMap[sl.id])) ? pd.userSlotExemptMap[sl.id] : [];
+          if (exArr.some(matchTea)) {
+            return { kind: "exempt", detail: sl.subject || "Nghỉ/Miễn buổi thi", slotTitle: "Nghỉ/Miễn coi thi buổi này" };
+          }
+        }
+        return null;
+      } catch (_) { return null; }
     }
     function getWebLeaveForTeacherSlot(teacher, day, session, period) {
       const entries = getWebLeaveEntriesCached();
@@ -3653,15 +3794,14 @@
       if (!m) return null;
       const targetIso = `${m[3]}-${m[2]}-${m[1]}`;
       const isAft = String(session || "").toLowerCase().includes("chiều");
-      const k1 = normTeacherLeaveKey(teacher);
-      const k2 = normTeacherLeaveKey(teacherFullNames[teacher] || "");
+      const aliasSet = buildTeacherAliasSet(teacher);
       let best = null;
       for (let i = 0; i < entries.length; i++) {
         const en = entries[i];
         if (!en || en.status === "rejected" || String(en.date || "").trim() !== targetIso) continue;
         const ek1 = normTeacherLeaveKey(en.teacherName);
         const ek2 = normTeacherLeaveKey(en.teacherDisplay);
-        if (ek1 !== k1 && ek1 !== k2 && ek2 !== k1 && ek2 !== k2) continue;
+        if (!((ek1 && aliasSet.has(ek1)) || (ek2 && aliasSet.has(ek2)))) continue;
         const sc = String(en.scope || "full");
         let hits = false;
         if (sc === "full") hits = true;
@@ -3777,8 +3917,9 @@
     let activeVersionMode = "original"; // "original" | "combined" | versionId
 
     function getActiveScheduleItem() { return store.items[store.activeId] || null; }
-    function ensureScheduleVersions(sch) {
+    function ensureScheduleVersions(sch, autoSelectCurrentWeek) {
       if (!sch) return [];
+      let mutated = false;
       if (!Array.isArray(sch.versions) || !sch.versions.length) {
         const drafts = loadDraftsMap();
         const legacy = drafts[sch.id];
@@ -3793,8 +3934,47 @@
           absences: legacyAbs.slice()
         }];
         sch.lastVersionMode = sch.versions[0].id;
-        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        mutated = true;
       }
+      // Tự động đảm bảo có sẵn phiên bản khớp đúng tuần của TKB đang mở (VD: TKB lan 20 - 2027.01.04 -> Tuần 20)
+      try {
+        const hayName = String(sch.name || "");
+        const mWk = hayName.match(/\b(?:tu[ầa]n|l[ầa]n|lan)\s*(\d{1,2})(?!\s*\/)\b/i);
+        const curWkNum = mWk ? Number(mWk[1]) : 0;
+        const mIso = hayName.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+        const mVn = hayName.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        const curWkIso = mIso
+          ? `${mIso[1]}-${String(mIso[2]).padStart(2, "0")}-${String(mIso[3]).padStart(2, "0")}`
+          : (mVn ? `${mVn[3]}-${String(mVn[2]).padStart(2, "0")}-${String(mVn[1]).padStart(2, "0")}` : "");
+        if (curWkNum > 0) {
+          const wkId = `wk_${curWkNum}`;
+          let hit = sch.versions.find((v) => v && (v.id === wkId || Number(v.weekNum) === curWkNum || (curWkIso && v.weekStart === curWkIso)));
+          if (!hit) {
+            const ddmm = curWkIso ? `${curWkIso.slice(8, 10)}/${curWkIso.slice(5, 7)}/${curWkIso.slice(0, 4)}` : "";
+            hit = {
+              id: wkId,
+              name: `Tuần ${curWkNum}${ddmm ? ` (${ddmm})` : ""}`,
+              createdAt: new Date().toLocaleDateString("vi-VN"),
+              source: "week",
+              weekStart: curWkIso,
+              weekNum: curWkNum,
+              plan: [],
+              absences: []
+            };
+            sch.versions.push(hit);
+            sch.lastVersionMode = hit.id;
+            mutated = true;
+          } else if (autoSelectCurrentWeek && sch.lastVersionMode && sch.lastVersionMode !== "original" && sch.lastVersionMode !== "combined" && sch.lastVersionMode !== hit.id) {
+            const curSel = sch.versions.find((v) => v && v.id === sch.lastVersionMode);
+            const curSelNum = curSel ? (Number(curSel.weekNum) || 0) : 0;
+            if (curSelNum > 0 && curSelNum !== curWkNum) {
+              sch.lastVersionMode = hit.id;
+              mutated = true;
+            }
+          }
+        }
+      } catch (_) {}
+      if (mutated) localStorage.setItem(STORE_KEY, JSON.stringify(store));
       return sch.versions;
     }
     function getCurrentVersionObj() {
@@ -4017,7 +4197,7 @@
       });
       baseSchedule.forEach(x => { if (!teacherSubjects[x.teacher].size) teacherSubjects[x.teacher].add(normalizeSubject(x.subject)); });
       teacherList = Array.from(tSet).sort((a,b) => a.localeCompare(b, "vi"));
-      const vers = ensureScheduleVersions(it);
+      const vers = ensureScheduleVersions(it, true);
       const targetMode = it.lastVersionMode || vers[vers.length - 1].id;
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
       $("schedule-subtitle").textContent = `${it.name} • ${classList.length} lớp • ${teacherList.length} giáo viên`;
@@ -4825,9 +5005,10 @@
           const isBusy = busyMap.has(`${pr.teacher}__${tKey}`);
           const isAbs = isTeacherAbsent(pr.teacher, d, s);
           const wl = getWebLeaveForTeacherSlot(pr.teacher, d, s, p);
+          const proc = getProctoringStatusForTeacherSlot(pr.teacher, d, s);
           const sessCnt = getSessionCount(pr.teacher, d, s);
-          const free = !isBusy && !isAbs && !(wl && wl.isMust);
-          return Object.assign({}, pr, { isBusy, isAbs, wl, free, sessCnt });
+          const free = !isBusy && !isAbs && !(wl && wl.isMust) && !proc;
+          return Object.assign({}, pr, { isBusy, isAbs, wl, proc, free, sessCnt });
         }).sort((a, b) => (Number(b.free) - Number(a.free)) || (Number(b.sessCnt > 0) - Number(a.sessCnt > 0)) || a.subject.localeCompare(b.subject, "vi"));
 
         if (!pairs.length) {
@@ -4841,9 +5022,11 @@
           const bg = active ? "#0284c7" : (pr.free ? (pr.wl ? "#fffbeb" : "#ffffff") : "#fef2f2");
           const col = active ? "#ffffff" : (pr.free ? (pr.wl ? "#92400e" : "#0f172a") : "#991b1b");
           const bd = active ? "#0284c7" : (pr.free ? (pr.wl ? "#fcd34d" : "#7dd3fc") : "#fca5a5");
-          const stTag = pr.wl
-            ? (pr.wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
-            : (pr.isAbs ? "🚫 Nghỉ" : (pr.isBusy ? "⚠️ Bận" : (pr.sessCnt > 0 ? "✓ Trống • Có giờ" : "✓ Trống")));
+          const stTag = pr.proc
+            ? (pr.proc.kind === "proctoring" ? `📝 Coi thi (${pr.proc.detail})` : (pr.proc.kind === "council" ? "🏛️ Hội đồng thi" : "🚫 Nghỉ/Miễn coi thi"))
+            : (pr.wl
+              ? (pr.wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
+              : (pr.isAbs ? "🚫 Nghỉ" : (pr.isBusy ? "⚠️ Bận" : (pr.sessCnt > 0 ? "✓ Trống • Có giờ" : "✓ Trống"))));
           return `<button type="button" class="qm-pair-chip" data-tea="${pr.teacher.replace(/"/g, '&quot;')}" data-sub="${pr.subject.replace(/"/g, '&quot;')}" style="padding:5px 9px;border-radius:8px;border:1.5px solid ${bd};background:${bg};color:${col};font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.12s;">
             <span>${pr.subject} — ${pr.teacher}</span>
             <span style="font-size:10.5px;opacity:${active ? '0.95' : '0.8'};font-weight:600;">[${stTag}]</span>
@@ -4875,16 +5058,19 @@
           const isBusy = busyMap.has(`${t}__${tKey}`);
           const isAbs = isTeacherAbsent(t, d, s);
           const wl = getWebLeaveForTeacherSlot(t, d, s, p);
+          const proc = getProctoringStatusForTeacherSlot(t, d, s);
           const teachesCls = classTeacherSubj.has(t);
           const sessCnt = getSessionCount(t, d, s);
           const subj = classTeacherSubj.get(t) || getMainSubjectOfTeacher(t) || "";
           let score = 0;
-          if (!isBusy && !isAbs && !(wl && wl.isMust)) score += 100;
+          if (!isBusy && !isAbs && !(wl && wl.isMust) && !proc) score += 100;
           if (teachesCls) score += 40;
           if (sessCnt > 0) score += 10;
-          const statusTxt = wl
-            ? (wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
-            : (isAbs ? "🚫 Nghỉ" : (isBusy ? "⚠️ Bận" : (sessCnt > 0 ? "✓ Trống • Có giờ buổi này" : "✓ Trống tiết")));
+          const statusTxt = proc
+            ? (proc.kind === "proctoring" ? `📝 Coi thi (${proc.detail})` : (proc.kind === "council" ? "🏛️ Hội đồng thi" : "🚫 Nghỉ/Miễn coi thi"))
+            : (wl
+              ? (wl.isMust ? "🔴 Nghỉ Web" : "🟡 Ưu tiên nghỉ Web")
+              : (isAbs ? "🚫 Nghỉ" : (isBusy ? "⚠️ Bận" : (sessCnt > 0 ? "✓ Trống • Có giờ buổi này" : "✓ Trống tiết"))));
           const prefix = subj ? `${subj} — ` : "";
           const clsNote = teachesCls ? ` • Dạy ${cls}` : "";
           return { t, score, label: `${prefix}${t} [${statusTxt}${clsNote}]`, subj };
@@ -4906,6 +5092,12 @@
         const clsBusy = simSchedule.find(x => x.className === cls && x.day === d && x.session === s && x.period === p);
         if (clsBusy) warns.push(`Lớp ${cls} đang có tiết ${clsBusy.subject} (${clsBusy.teacher}) ở vị trí này.`);
         if (tea) {
+          const proc = getProctoringStatusForTeacherSlot(tea, d, s);
+          if (proc) warns.push(proc.kind === "proctoring"
+            ? `GV ${tea} đang được phân công COI THI buổi này (${proc.slotTitle}).`
+            : (proc.kind === "council"
+              ? `GV ${tea} thuộc HỘI ĐỒNG COI THI đang làm nhiệm vụ buổi này.`
+              : `GV ${tea} nằm trong danh sách NGHỈ / MIỄN coi thi buổi này.`));
           const wl = getWebLeaveForTeacherSlot(tea, d, s, p);
           if (wl) warns.push(`GV ${tea} có đơn Báo nghỉ Web (${wl.isMust ? "Bắt buộc" : "Ưu tiên"})${wl.reason ? ` — Lý do: ${wl.reason}` : ""}.`);
           else if (isTeacherAbsent(tea, d, s)) warns.push(`GV ${tea} đang có trong danh sách báo nghỉ buổi này.`);

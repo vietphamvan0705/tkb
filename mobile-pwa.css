@@ -12110,3 +12110,107 @@ body.mp-kb-open #pmvPresetWrap {
     background: #dbeafe;
   }
 }
+
+/* ==================== iOS 27 LIQUID GLASS UI (MOBILE / PWA <= 900px) ==================== */
+@media (max-width: 900px) {
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* 1) Topbar kính mờ trong suốt hòa mượt với safe-area đỉnh iOS 27 */
+  body .topbar,
+  body.ui-compact .topbar {
+    background: linear-gradient(90deg, rgba(29, 78, 216, 0.84) 0%, rgba(37, 99, 235, 0.80) 55%, rgba(59, 130, 246, 0.78) 100%) !important;
+    backdrop-filter: blur(22px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.22) !important;
+  }
+
+  /* 2) Thanh điều hướng đáy nổi dạng viên thuốc kính (Floating Liquid Glass Dock) */
+  .mobile-bottom-nav {
+    left: max(10px, env(safe-area-inset-left, 0px)) !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 60px !important;
+    padding: 4px 5px !important;
+    gap: 3px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.74) !important;
+    backdrop-filter: blur(26px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  }
+  .mobile-bottom-nav .mbn-btn,
+  .mobile-bottom-nav .mbn-item {
+    border-radius: 999px !important;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .mobile-bottom-nav .mbn-btn:active,
+  .mobile-bottom-nav .mbn-item:active {
+    transform: scale(0.93) !important;
+  }
+  .mobile-bottom-nav .mbn-btn.active,
+  .mobile-bottom-nav .mbn-item.active {
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, rgba(59, 130, 246, 0.24) 100%) !important;
+    color: #1d4ed8 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(59, 130, 246, 0.28), 0 2px 8px rgba(37, 99, 235, 0.16) !important;
+  }
+  .mobile-bottom-nav .mbn-btn.active::before,
+  .mobile-bottom-nav .mbn-item.active::before {
+    display: none !important;
+  }
+
+  /* 3) Bo góc đồng tâm mềm mại chuẩn iOS 27 cho Banner, Thẻ, Thanh chọn & Popup */
+  .thc-hero-banner {
+    border-radius: 22px !important;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  }
+  .thc-scope-bar,
+  .thc-day-seg {
+    border-radius: 999px !important;
+    padding: 3px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+  .thc-scope-btn,
+  .thc-day-seg button {
+    border-radius: 999px !important;
+    transition: transform 0.12s ease, background 0.16s ease !important;
+  }
+  .thc-scope-btn:active,
+  .thc-day-seg button:active,
+  .thc-dash-tile:active,
+  .thc-ptool-btn:active {
+    transform: scale(0.97) !important;
+  }
+  .thc-dash-tile {
+    border-radius: 20px !important;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  }
+  .thc-my-item,
+  .thc-kpi-box,
+  .thc-notice-zone,
+  .thc-common-free-box {
+    border-radius: 18px !important;
+  }
+  .thc-ptool-btn {
+    border-radius: 999px !important;
+  }
+  .mp-sheet,
+  .mobile-more-sheet {
+    border-radius: 26px 26px 0 0 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+  .mp-bulletin-backdrop .mp-bul-card,
+  .thc-pm-card {
+    border-radius: 22px !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  }
+}

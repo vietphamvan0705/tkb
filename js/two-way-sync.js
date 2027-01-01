@@ -214,6 +214,13 @@
     const byDate = resolveWeekByDate(weekStartIso || dateIso, cachedWeekRanges);
     const weekNum = byDate > 0 ? byDate : ((Number(activeWeekNum) > 0) ? Number(activeWeekNum) : (Number(meta.weekNum) || 0));
 
+    const resolvedToTeacher = String(a.toTeacher || a.teacher || meta.toTeacher || '').trim();
+    const resolvedSubject = String(a.subject || meta.subject || '').trim();
+    const resolvedNewVal = String(meta.newVal || '').trim()
+      || ((kind === 'add' || kind === 'ontn') && (resolvedSubject || resolvedToTeacher)
+        ? `${resolvedSubject}${resolvedSubject && resolvedToTeacher ? ' - ' : ''}${resolvedToTeacher}`.trim()
+        : '');
+
     return {
       syncId: String(meta.syncId),
       source: meta.source === 'tiendo-gioday' ? 'tiendo' : 'allinone',
@@ -233,11 +240,11 @@
       a: a.a ? { day: a.a.day, session: a.a.session, period: Number(a.a.period || 0) } : null,
       b: a.b ? { day: a.b.day, session: a.b.session, period: Number(a.b.period || 0) } : null,
       fromTeacher: String(meta.fromTeacher || a.fromTeacher || ''),
-      toTeacher: String(a.toTeacher || a.teacher || meta.toTeacher || ''),
-      subject: String(a.subject || meta.subject || ''),
+      toTeacher: resolvedToTeacher,
+      subject: resolvedSubject,
       origSubject: String(meta.origSubject || ''),
       oldVal: String(meta.oldVal || ''),
-      newVal: String(meta.newVal || ''),
+      newVal: resolvedNewVal,
       deltaHours: meta.deltaHours != null ? Number(meta.deltaHours) : null,
       isTab6Sub: Boolean(meta.isTab6Sub || kind === 'sub'),
       bulkSwapPairs: Array.isArray(meta.bulkSwapPairs) ? meta.bulkSwapPairs.slice() : null,
@@ -614,7 +621,13 @@
               if (!hadSyncId) mutatedLocal = true;
               const prev = merged.get(item.syncId);
               if (!prev || Number(item.updatedAt) > Number(prev.updatedAt || 0)) {
-                merged.set(item.syncId, item);
+                const safeItem = prev ? Object.assign({}, item, {
+                  newVal: item.newVal || prev.newVal || '',
+                  oldVal: item.oldVal || prev.oldVal || '',
+                  bulkSwapPairs: (Array.isArray(item.bulkSwapPairs) && item.bulkSwapPairs.length) ? item.bulkSwapPairs : (prev.bulkSwapPairs || null),
+                  swapSnapshots: (Array.isArray(item.swapSnapshots) && item.swapSnapshots.length) ? item.swapSnapshots : (prev.swapSnapshots || null)
+                }) : item;
+                merged.set(item.syncId, safeItem);
                 changed = true;
               }
             });
@@ -865,6 +878,12 @@
         });
       });
 
+      // Luôn giữ/tạo sẵn phiên bản rỗng cho đúng tuần của bộ TKB đang mở (VD: Tuần 20 - 04/01/2027) để không rơi về Tuần 19
+      if (schWeek > 0) {
+        const schIso = toIsoDate(sch.weekStart || sch.startDate || sch.applyDate || sch.effectiveDate || sch.name || '');
+        getBucket(schWeek, schIso ? { weekStart: schIso } : null);
+      }
+
       const allMergedVers = Array.from(buckets.values())
         .sort((a, b) => (a.wkNum || 999) - (b.wkNum || 999))
         .map((bk) => ({
@@ -877,7 +896,7 @@
           plan: bk.plan,
           absences: bk.absences
         }));
-      const nonEmptyVers = allMergedVers.filter((x) => (x.plan && x.plan.length > 0) || (x.absences && x.absences.length > 0));
+      const nonEmptyVers = allMergedVers.filter((x) => (x.plan && x.plan.length > 0) || (x.absences && x.absences.length > 0) || (schWeek > 0 && x.weekNum === schWeek));
       const mergedVers = nonEmptyVers.length > 0 ? nonEmptyVers : allMergedVers;
 
       if (mergedVers.length > 0) {
@@ -911,6 +930,26 @@
     return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
+  function hasUpperChar(s) {
+    const str = String(s || '');
+    return str !== str.toLowerCase();
+  }
+
+  function titleCaseTeacherShort(s) {
+    const str = String(s || '').trim().replace(/\s+/g, ' ');
+    if (!str) return '';
+    return str.replace(/(^|[\s.\-\/])([^\s.\-\/])/g, (_, sep, ch) => sep + ch.toUpperCase());
+  }
+
+  function preferCasedShortName(a, b) {
+    const sa = String(a || '').trim();
+    const sb = String(b || '').trim();
+    if (!sa && !sb) return '';
+    if (sa && hasUpperChar(sa)) return sa;
+    if (sb && hasUpperChar(sb)) return sb;
+    return titleCaseTeacherShort(sa || sb);
+  }
+
   function collectLocalTeacherDirectory(store) {
     const entries = {};
     const now = Date.now();
@@ -930,7 +969,7 @@
     } catch (_) {}
 
     const upsert = (shortName, fullName, dept, ts) => {
-      const sh = String(shortName || '').trim();
+      const sh = preferCasedShortName(shortName, '');
       const fu = String(fullName || '').trim();
       const k = normDirKey(sh || fu);
       if (!k) return;
@@ -939,6 +978,7 @@
       if (!prev) {
         entries[k] = { shortName: sh || fu, fullName: fu || sh, dept: d, updatedAt: Number(ts) || now };
       } else {
+        prev.shortName = preferCasedShortName(prev.shortName, sh);
         if (!prev.fullName && fu) prev.fullName = fu;
         if (!prev.dept && d) prev.dept = d;
         if (Number(ts) > Number(prev.updatedAt || 0)) prev.updatedAt = Number(ts);
@@ -971,23 +1011,30 @@
     const out = {};
     let changed = false;
     const remEntries = (remoteDir && remoteDir.entries && typeof remoteDir.entries === 'object') ? remoteDir.entries : {};
-    Object.keys(remEntries).forEach((k) => { out[k] = Object.assign({}, remEntries[k]); });
+    Object.keys(remEntries).forEach((k) => {
+      const e = Object.assign({}, remEntries[k]);
+      const fixedShort = preferCasedShortName(e.shortName, '');
+      if (fixedShort && fixedShort !== e.shortName) {
+        e.shortName = fixedShort;
+        changed = true;
+      }
+      out[k] = e;
+    });
     const locEntries = (localDir && localDir.entries && typeof localDir.entries === 'object') ? localDir.entries : {};
     Object.keys(locEntries).forEach((k) => {
       const loc = locEntries[k];
       if (!loc) return;
       const rem = out[k];
       if (!rem) {
-        out[k] = Object.assign({}, loc);
+        out[k] = Object.assign({}, loc, { shortName: preferCasedShortName(loc.shortName, '') });
         changed = true;
       } else {
-        let up = false;
+        const nextShort = preferCasedShortName(loc.shortName, rem.shortName);
         const nextFull = (loc.fullName && (!rem.fullName || (Number(loc.updatedAt) >= Number(rem.updatedAt || 0) && loc.fullName !== rem.fullName))) ? loc.fullName : rem.fullName;
         const nextDept = (loc.dept && (!rem.dept || (Number(loc.updatedAt) >= Number(rem.updatedAt || 0) && loc.dept !== rem.dept))) ? loc.dept : rem.dept;
-        if (nextFull !== rem.fullName || nextDept !== rem.dept) up = true;
-        if (up) {
+        if (nextShort !== rem.shortName || nextFull !== rem.fullName || nextDept !== rem.dept) {
           out[k] = {
-            shortName: rem.shortName || loc.shortName,
+            shortName: nextShort,
             fullName: nextFull || '',
             dept: nextDept || '',
             updatedAt: Math.max(Number(rem.updatedAt) || 0, Number(loc.updatedAt) || 0, now)
@@ -1007,12 +1054,33 @@
       const sch = store.items[schId];
       if (!sch) return;
       if (!sch.teacherFullNames || typeof sch.teacherFullNames !== 'object') sch.teacherFullNames = {};
+      const byLower = new Map();
+      (Array.isArray(sch.teacherList) ? sch.teacherList : []).forEach((t) => {
+        const lk = normDirKey(t);
+        if (lk) byLower.set(lk, String(t).trim());
+      });
+      // Dọn các khóa chữ thường trùng lặp trong teacherFullNames
+      Object.keys(sch.teacherFullNames).forEach((rawKey) => {
+        const lk = normDirKey(rawKey);
+        if (!lk) return;
+        const preferred = byLower.get(lk) || preferCasedShortName(rawKey, '');
+        if (preferred && preferred !== rawKey) {
+          if (!sch.teacherFullNames[preferred]) sch.teacherFullNames[preferred] = sch.teacherFullNames[rawKey];
+          delete sch.teacherFullNames[rawKey];
+          changed = true;
+        } else if (!byLower.has(lk)) {
+          byLower.set(lk, rawKey);
+        }
+      });
       Object.keys(entries).forEach((k) => {
         const e = entries[k];
         if (!e || !e.shortName || !e.fullName) return;
-        const prev = sch.teacherFullNames[e.shortName];
+        const lk = normDirKey(e.shortName);
+        const targetKey = byLower.get(lk) || preferCasedShortName(e.shortName, '');
+        if (!targetKey) return;
+        const prev = sch.teacherFullNames[targetKey];
         if (!prev || prev !== e.fullName) {
-          sch.teacherFullNames[e.shortName] = e.fullName;
+          sch.teacherFullNames[targetKey] = e.fullName;
           changed = true;
         }
       });

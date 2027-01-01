@@ -228,17 +228,26 @@
   function resolveSubTeacherName(sch, rawName, dispName) {
     const targetA = stripVi(rawName || '');
     const targetB = stripVi(dispName || '');
+    const list = (sch && Array.isArray(sch.teacherList)) ? sch.teacherList : [];
     const fullMap = (sch && sch.teacherFullNames && typeof sch.teacherFullNames === 'object') ? sch.teacherFullNames : {};
-    const keys = Object.keys(fullMap);
+    // 1) Ưu tiên tên chuẩn viết hoa từ teacherList của bộ TKB
+    for (let i = 0; i < list.length; i++) {
+      const k = String(list[i] || '').trim();
+      if (!k) continue;
+      if (stripVi(k) === targetA || (targetB && stripVi(k) === targetB)) return k;
+      const fn = fullMap[k] || fullMap[k.toLowerCase()] || '';
+      if (fn && (stripVi(fn) === targetA || (targetB && stripVi(fn) === targetB))) return k;
+    }
+    // 2) Fallback sang teacherFullNames (ưu tiên khóa có chữ hoa chuẩn)
+    const keys = Object.keys(fullMap).sort((a, b) => ((b !== b.toLowerCase()) ? 1 : 0) - ((a !== a.toLowerCase()) ? 1 : 0));
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
-      if (stripVi(k) === targetA || stripVi(fullMap[k] || '') === targetA) return k;
-      if (targetB && (stripVi(k) === targetB || stripVi(fullMap[k] || '') === targetB)) return k;
-    }
-    const list = (sch && Array.isArray(sch.teacherList)) ? sch.teacherList : [];
-    for (let i = 0; i < list.length; i++) {
-      const k = String(list[i] || '');
-      if (stripVi(k) === targetA || (targetB && stripVi(k) === targetB)) return k;
+      if (stripVi(k) === targetA || stripVi(fullMap[k] || '') === targetA) {
+        return (k !== k.toLowerCase()) ? k : k.replace(/(^|[\s.\-\/])([^\s.\-\/])/g, (_, s, c) => s + c.toUpperCase());
+      }
+      if (targetB && (stripVi(k) === targetB || stripVi(fullMap[k] || '') === targetB)) {
+        return (k !== k.toLowerCase()) ? k : k.replace(/(^|[\s.\-\/])([^\s.\-\/])/g, (_, s, c) => s + c.toUpperCase());
+      }
     }
     return String(dispName || rawName || '').trim();
   }

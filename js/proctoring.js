@@ -2302,7 +2302,7 @@
     if (!t || !slot) return false;
     const cfg = cfgInput || getSettings();
     const maxAllow = getTeacherMaxSessions(t.name, cfg.maxSessions);
-    if (!allowZeroQuota && maxAllow <= 0) return false;
+    if (!allowZeroQuota && !isSlotIgnoreQuota(slot) && maxAllow <= 0) return false;
     const cons = (pState.teacherConstraintMap && pState.teacherConstraintMap[t.name]) || '';
     if (!cons) return true;
     const sessLower = String(slot.session || '').toLowerCase();
@@ -4291,10 +4291,29 @@
         lastWaveKeyRendered = wk;
         const g = waveGroupMap.get(wk);
         const wTitle = g && g.name ? g.name : 'Các buổi thi khác';
+        const waveObj = Array.isArray(pState.examWaves) ? pState.examWaves.find((wv, wi) => (wv && (wv.id || String(wi)) === wk) || (wv && wv.name === wk)) : null;
+        const waveSlots = pState.slots.filter((sl) => (sl.waveId || sl.waveName || '__none__') === wk);
+        const firstTkb = waveSlots.length ? (waveSlots[0].tkbSessionId || '') : (waveObj ? (waveObj.tkbSessionId || '') : '');
+        const allSameTkb = waveSlots.length > 0 && waveSlots.every((sl) => (sl.tkbSessionId || '') === firstTkb);
+        const waveSelVal = allSameTkb ? firstTkb : '__mixed__';
+        const waveTkbSelectHtml = isTkbMode
+          ? `<label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#0369a1;margin-left:auto;" title="Đổi nhanh phiên TKB cho toàn bộ các buổi thuộc đợt này">
+              <span>📅 TKB đợt:</span>
+              <select class="proc-quick-wave-tkb sc-filter-select" data-wave-key="${esc(wk)}" style="max-width:210px;padding:2px 6px;font-size:11px;font-weight:700;border-radius:6px;background:${waveSelVal === '__pending_tkb__' ? '#fef3c7' : '#ffffff'};border:1px solid ${waveSelVal === '__pending_tkb__' ? '#f59e0b' : '#38bdf8'};color:${waveSelVal === '__pending_tkb__' ? '#92400e' : '#0c4a6e'};cursor:pointer;">
+                ${!allSameTkb ? '<option value="__mixed__" selected>(Nhiều phiên khác nhau)</option>' : ''}
+                <option value=""${waveSelVal === '' ? ' selected' : ''}>TKB đang mở</option>
+                <option value="__pending_tkb__"${waveSelVal === '__pending_tkb__' ? ' selected' : ''}>⏳ Chờ TKB tuần sau</option>
+                ${tkbSessionsListCache.map((ts) => `<option value="${esc(ts.id)}"${waveSelVal === ts.id ? ' selected' : ''}>${esc(ts.name)}</option>`).join('')}
+              </select>
+            </label>`
+          : '';
         waveDividerRow = `
           <tr style="background:linear-gradient(90deg,#e0f2fe 0%,#eff6ff 100%);">
             <td colspan="5" style="padding:5px 8px;font-weight:700;font-size:11.5px;color:#0c4a6e;border-top:2px solid #7dd3fc;border-bottom:1px solid #bae6fd;">
-              📅 ${esc(wTitle)} <span style="font-weight:700;color:#0369a1;margin-left:4px;">(${g ? g.count : 0} buổi • ${g ? g.turns : 0} lượt)</span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span>📅 ${esc(wTitle)} <span style="font-weight:700;color:#0369a1;margin-left:4px;">(${g ? g.count : 0} buổi • ${g ? g.turns : 0} lượt)</span></span>
+                ${waveTkbSelectHtml}
+              </div>
             </td>
           </tr>
         `;
@@ -4371,13 +4390,15 @@
           freeBadge = `<span class="free-badge free-badge-green" style="font-size:10.5px;padding:1px 5px;">✓ ${freeCnt}/${perSlotNeed}</span>`;
         }
       }
-      const tkbFullName = (isTkbMode && s.tkbSessionId && s.tkbSessionId !== '__pending_tkb__')
-        ? ((tkbSessionCache.get(s.tkbSessionId) && tkbSessionCache.get(s.tkbSessionId).name) || 'Phiên riêng')
-        : '';
-      const tkbTag = (isTkbMode && s.tkbSessionId)
-        ? (s.tkbSessionId === '__pending_tkb__'
-            ? `<span style="display:inline-block;margin-left:4px;font-size:10px;color:#b45309;font-weight:700;background:#fef3c7;padding:0 5px;border-radius:4px;">⏳ Chờ TKB</span>`
-            : `<span title="Phiên TKB áp dụng: ${esc(tkbFullName)}" style="display:inline-block;max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin-left:4px;font-size:10px;color:#4338ca;font-weight:600;background:#eef2ff;border:1px solid #c7d2fe;padding:0 5px;border-radius:4px;">📅 ${esc(tkbFullName)}</span>`)
+      const tkbCurVal = s.tkbSessionId || '';
+      const tkbTag = isTkbMode
+        ? `<div style="margin-top:3px;display:flex;align-items:center;gap:4px;">
+            <select class="proc-quick-slot-tkb sc-filter-select" data-id="${esc(s.id)}" title="Chọn nhanh phiên TKB đối chiếu riêng cho buổi thi này" style="max-width:220px;padding:2px 6px;font-size:10.5px;font-weight:700;border-radius:5px;cursor:pointer;background:${tkbCurVal === '__pending_tkb__' ? '#fef3c7' : (tkbCurVal ? '#eef2ff' : '#f8fafc')};border:1px solid ${tkbCurVal === '__pending_tkb__' ? '#f59e0b' : (tkbCurVal ? '#a5b4fc' : '#cbd5e1')};color:${tkbCurVal === '__pending_tkb__' ? '#92400e' : (tkbCurVal ? '#3730a3' : '#475569')};">
+              <option value=""${tkbCurVal === '' ? ' selected' : ''}>📅 TKB đang mở</option>
+              <option value="__pending_tkb__"${tkbCurVal === '__pending_tkb__' ? ' selected' : ''}>⏳ Chờ TKB tuần sau</option>
+              ${tkbSessionsListCache.map((ts) => `<option value="${esc(ts.id)}"${tkbCurVal === ts.id ? ' selected' : ''}>📅 ${esc(ts.name)}</option>`).join('')}
+            </select>
+          </div>`
         : '';
       const avoidBadgeHtml = `<div style="margin-top:2px;">${formatSlotAvoidBadgeHtml(s, cfg)}</div>`;
       const roomRangeHtml = ((s.roomPrefix && String(s.roomPrefix).trim()) || (s.customRooms && String(s.customRooms).trim()) || (Number(s.startRoom) > 1)) && slotRoomsArr.length
@@ -4445,6 +4466,53 @@
       </div>
     `;
     renderDuplicateSessionBanner();
+    box.querySelectorAll('.proc-quick-slot-tkb').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const slot = pState.slots.find((x) => x.id === sel.dataset.id);
+        if (!slot) return;
+        slot.tkbSessionId = sel.value || '';
+        saveState();
+        ensureSlotTkbSessionsLoaded().then(() => {
+          renderSlotsList();
+          updateCapacityBanner();
+          renderScheduleAndFairness();
+        });
+        if (global.showAppToast) {
+          const lbl = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+          global.showAppToast(`✓ Đã đổi nguồn TKB buổi ${slot.date} (${slot.session}) → ${lbl}`);
+        }
+      });
+    });
+    box.querySelectorAll('.proc-quick-wave-tkb').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const wKey = sel.dataset.waveKey || '';
+        const newSid = sel.value || '';
+        if (newSid === '__mixed__') return;
+        if (Array.isArray(pState.examWaves)) {
+          const wObj = pState.examWaves.find((wv, wi) => wv && ((wv.id || String(wi)) === wKey || wv.name === wKey));
+          if (wObj) wObj.tkbSessionId = newSid;
+        }
+        let cnt = 0;
+        pState.slots.forEach((sl) => {
+          if ((sl.waveId || sl.waveName || '__none__') === wKey) {
+            sl.tkbSessionId = newSid;
+            cnt++;
+          }
+        });
+        saveState();
+        ensureSlotTkbSessionsLoaded().then(() => {
+          renderExamWavesPlanner();
+          renderTeachersChecklist();
+          renderSlotsList();
+          updateCapacityBanner();
+          renderScheduleAndFairness();
+        });
+        if (global.showAppToast) {
+          const lbl = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+          global.showAppToast(`✓ Đã áp nguồn TKB "${lbl}" cho ${cnt} buổi của đợt!`);
+        }
+      });
+    });
     box.querySelectorAll('.proc-avoid-rule-slot').forEach((btn) => {
       btn.addEventListener('click', () => openSlotAvoidRuleModal(btn.dataset.id));
     });
@@ -5139,6 +5207,7 @@
 
     const runSingleTrial = (trialIdx) => {
       const totalCount = new Map();
+      const ignTotalCount = new Map();
       const gt1Count = new Map();
       const gt2Count = new Map();
       const hallCountMap = new Map();
@@ -5147,6 +5216,7 @@
       const daySessionsMap = new Map(); // tName -> Map(dateKey -> Set(sessKey))
       enabled.forEach((t) => {
         totalCount.set(t.name, 0);
+        ignTotalCount.set(t.name, 0);
         gt1Count.set(t.name, 0);
         gt2Count.set(t.name, 0);
         hallCountMap.set(t.name, 0);
@@ -5167,7 +5237,11 @@
       let repeatRoomCount = 0;
 
       const recordAssign = (tName, roomName, rolePos, partnerName, meta) => {
-        totalCount.set(tName, (totalCount.get(tName) || 0) + 1);
+        if (meta && meta.slot && isSlotIgnoreQuota(meta.slot)) {
+          ignTotalCount.set(tName, (ignTotalCount.get(tName) || 0) + 1);
+        } else {
+          totalCount.set(tName, (totalCount.get(tName) || 0) + 1);
+        }
         if (rolePos === 0) gt1Count.set(tName, (gt1Count.get(tName) || 0) + 1);
         else if (rolePos === 1) gt2Count.set(tName, (gt2Count.get(tName) || 0) + 1);
         else hallCountMap.set(tName, (hallCountMap.get(tName) || 0) + 1);
@@ -5377,7 +5451,7 @@
           const slotIgnoreQuota = isSlotIgnoreQuota(slot);
           for (let i = 0; i < pool.length; i++) {
             const t = pool[i];
-            const cnt = totalCount.get(t.name) || 0;
+            const cnt = slotIgnoreQuota ? (ignTotalCount.get(t.name) || 0) : (totalCount.get(t.name) || 0);
             const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
             const rem = Math.max(0, maxAllowed - cnt);
             const overBy = (!slotIgnoreQuota && cnt >= maxAllowed) ? (cnt - maxAllowed + 1) : 0;
@@ -7111,6 +7185,7 @@
               <div style="font-size:11.5px;color:#475569;font-weight:600;">${esc(slot.subject || '(Chưa ghi môn)')} • ${esc(et.issueTime)}–${esc(et.collectTime)} • <strong>${rooms.length}p × ${slotGtPer} GT${slotHallCnt ? ` + ${slotHallCnt} HL` : ''}</strong>${tkbMatched ? ` • 🟢 ${freeTkbCount} GV trống TKB` : ''}</div>
             </div>
             <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:600;">
+              ${pState.workMode === 'tkb' ? `<select class="proc-card-slot-tkb sc-filter-select" data-slot="${esc(slot.id)}" title="Đổi nhanh phiên TKB đối chiếu cho buổi thi này" style="max-width:175px;padding:3px 6px;font-size:11px;font-weight:700;border-radius:6px;cursor:pointer;background:${slot.tkbSessionId === '__pending_tkb__' ? '#fef3c7' : (slot.tkbSessionId ? '#eef2ff' : '#ffffff')};border:1px solid ${slot.tkbSessionId === '__pending_tkb__' ? '#f59e0b' : (slot.tkbSessionId ? '#818cf8' : '#cbd5e1')};color:${slot.tkbSessionId === '__pending_tkb__' ? '#92400e' : (slot.tkbSessionId ? '#3730a3' : '#334155')};"><option value=""${!slot.tkbSessionId ? ' selected' : ''}>📅 TKB đang mở</option><option value="__pending_tkb__"${slot.tkbSessionId === '__pending_tkb__' ? ' selected' : ''}>⏳ Chờ TKB</option>${tkbSessionsListCache.map((ts) => `<option value="${esc(ts.id)}"${slot.tkbSessionId === ts.id ? ' selected' : ''}>📅 ${esc(ts.name)}</option>`).join('')}</select>` : ''}
               ${modeSwitchHtml}
               <button type="button" class="btn btn-sm btn-soft proc-toggle-slot-gt" data-slot="${esc(slot.id)}" title="Đổi nhanh ca này giữa 1 GT/phòng và 2 GT/phòng" style="padding:3px 7px;font-size:11.5px;${hasCustomGt ? 'background:#eef2ff;border-color:#818cf8;color:#3730a3;font-weight:700;' : ''}">👤 ${slotGtPer}⇄${slotGtPer >= 2 ? 1 : 2}</button>
               <button type="button" class="btn btn-sm btn-soft proc-toggle-senior-ontn" data-slot="${esc(slot.id)}" title="Bật/tắt ưu tiên GV cũ (không gắn nhãn GV mới) &amp; GV dạy Ôn thi TN (trống TKB) cho buổi này" style="padding:3px 7px;font-size:11.5px;${isSlotPreferSeniorOntn(slot) ? 'background:#ecfdf5;border-color:#10b981;color:#047857;font-weight:700;' : ''}">🎯 ${isSlotPreferSeniorOntn(slot) ? 'GV cũ+ÔnTN ✓' : 'GV cũ+ÔnTN'}</button>
@@ -7142,6 +7217,23 @@
         if (!pState.slotSubExamViewMap) pState.slotSubExamViewMap = {};
         pState.slotSubExamViewMap[sid] = seIdx;
         renderScheduleTable();
+      });
+    });
+    box.querySelectorAll('.proc-card-slot-tkb').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const slot = pState.slots.find((x) => x.id === sel.dataset.slot);
+        if (!slot) return;
+        slot.tkbSessionId = sel.value || '';
+        saveState();
+        ensureSlotTkbSessionsLoaded().then(() => {
+          renderSlotsList();
+          updateCapacityBanner();
+          renderScheduleAndFairness();
+        });
+        if (global.showAppToast) {
+          const lbl = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+          global.showAppToast(`✓ Đã đổi nguồn TKB buổi ${slot.date} (${slot.session}) → ${lbl}`);
+        }
       });
     });
     box.querySelectorAll('.proc-slot-mode-btn').forEach((btn) => {
@@ -13384,14 +13476,16 @@
       }
       return;
     }
-    const totalNeeded = slotNeeds.reduce((a, b) => a + b, 0);
+    const totalNeeded = activeSlots.reduce((acc, s, i) => isSlotIgnoreQuota(s) ? acc : (acc + slotNeeds[i]), 0);
     const totalCap = enabled.reduce((acc, t) => acc + getTeacherMaxSessions(t.name, cfg.maxSessions), 0);
     const softFlexUsed = totalNeeded > totalCap;
 
     const assignedCount = new Map();
+    const ignAssignedCount = new Map();
     const daySessionsPre = new Map();
     enabled.forEach((t) => {
       assignedCount.set(t.name, 0);
+      ignAssignedCount.set(t.name, 0);
       daySessionsPre.set(t.name, new Map());
     });
 
@@ -13441,9 +13535,14 @@
       const diP = parseExamDateInfo(sl.date);
       const dKeyP = diP.valid ? diP.formattedDate : String(sl.date || '').trim();
       const sKeyP = stripAccents(sl.session || 'sang').includes('chieu') ? 'afternoon' : 'morning';
+      const slIgnPreserved = isSlotIgnoreQuota(sl);
       enabled.forEach((t) => {
         if (curBusySet.has(t.name)) return;
-        assignedCount.set(t.name, (assignedCount.get(t.name) || 0) + 1);
+        if (slIgnPreserved) {
+          ignAssignedCount.set(t.name, (ignAssignedCount.get(t.name) || 0) + 1);
+        } else {
+          assignedCount.set(t.name, (assignedCount.get(t.name) || 0) + 1);
+        }
         if (dKeyP) {
           const dm = daySessionsPre.get(t.name);
           if (dm) {
@@ -13498,7 +13597,7 @@
         if (subjEv.strictBlocked) return; // Cấm tuyệt đối -> không đưa vào danh sách coi buổi này
         const isFixedHl = fixedHallSet.has(t.name);
         const slotIgnPre = isSlotIgnoreQuota(slot);
-        const cnt = assignedCount.get(t.name) || 0;
+        const cnt = slotIgnPre ? (ignAssignedCount.get(t.name) || 0) : (assignedCount.get(t.name) || 0);
         const maxAllowed = getTeacherMaxSessions(t.name, cfg.maxSessions);
         const rem = Math.max(0, maxAllowed - cnt);
         const overBy = (!slotIgnPre && cnt >= maxAllowed) ? (cnt - maxAllowed + 1) : 0;
@@ -13549,10 +13648,15 @@
       scored.sort((a, b) => a.score - b.score);
 
       const picked = new Set();
+      const slotIgnPick = isSlotIgnoreQuota(slot);
       for (let i = 0; i < slotNeed && i < scored.length; i++) {
         const item = scored[i];
         picked.add(item.t.name);
-        assignedCount.set(item.t.name, (assignedCount.get(item.t.name) || 0) + 1);
+        if (slotIgnPick) {
+          ignAssignedCount.set(item.t.name, (ignAssignedCount.get(item.t.name) || 0) + 1);
+        } else {
+          assignedCount.set(item.t.name, (assignedCount.get(item.t.name) || 0) + 1);
+        }
         if (dKey) {
           const dMap = daySessionsPre.get(item.t.name);
           if (dMap) {
@@ -14255,38 +14359,49 @@
         const visTeachers = q
           ? enabled.filter((t) => stripAccents(t.displayName + ' ' + t.dept + ' ' + t.subjectsText).includes(q))
           : enabled;
+        const slotIsIgn = curSlots.map((sl) => isSlotIgnoreQuota(sl));
         const headCols = curSlots.map((sl, idx) => {
           const origIdx = pState.slots.indexOf(sl);
           const sesShort = stripAccents(sl.session).includes('chieu') ? 'C' : 'S';
           const pendLbl = slotIsPending[idx] ? ' ⏳' : '';
-          return `<th style="padding:6px 5px;text-align:center;font-size:11px;min-width:58px;${slotIsPending[idx] ? 'background:#eff6ff;color:#1e40af;' : ''}" title="Buổi ${origIdx + 1}: ${esc(sl.date)} (${esc(sl.session)}) - ${esc(sl.subject)}${slotIsPending[idx] ? ' [Chờ TKB]' : ''}">B${origIdx + 1}${pendLbl}<br><span style="font-weight:600;color:#64748b;">${esc((sl.date || '').slice(0, 5))} ${sesShort}</span></th>`;
+          const ignLbl = slotIsIgn[idx] ? '<br><span style="font-size:9px;font-weight:700;color:#6d28d9;background:#ede9fe;padding:0 4px;border-radius:4px;">Ngoài ĐM</span>' : '';
+          const thBg = slotIsPending[idx] ? 'background:#eff6ff;color:#1e40af;' : (slotIsIgn[idx] ? 'background:#f5f3ff;color:#5b21b6;' : '');
+          return `<th style="padding:6px 5px;text-align:center;font-size:11px;min-width:58px;${thBg}" title="Buổi ${origIdx + 1}: ${esc(sl.date)} (${esc(sl.session)}) - ${esc(sl.subject)}${slotIsIgn[idx] ? ' [Ngoài ĐM]' : ''}${slotIsPending[idx] ? ' [Chờ TKB]' : ''}">B${origIdx + 1}${pendLbl}<br><span style="font-weight:600;color:#64748b;">${esc((sl.date || '').slice(0, 5))} ${sesShort}</span>${ignLbl}</th>`;
         }).join('');
         const bodyRows = visTeachers.map((t, i) => {
-          let cnt = 0;
+          let quotaCnt = 0;
+          let ignCnt = 0;
           const cells = slotSets.map((set, sIdx) => {
             if (slotIsPending[sIdx]) {
               return `<td style="text-align:center;padding:5px 4px;color:#94a3b8;background:#f8fafc;font-size:11px;" title="Đang chờ TKB tuần sau">⏳</td>`;
             }
             const has = set.has(t.name);
             const isFh = has && slotFhSets[sIdx].has(t.name);
-            if (has) cnt++;
+            if (has) {
+              if (slotIsIgn[sIdx]) ignCnt++;
+              else quotaCnt++;
+            }
             if (isFh) return `<td style="text-align:center;padding:5px 4px;font-weight:700;background:#ede9fe;color:#6d28d9;font-size:11px;" title="Giám thị Hành lang cố định">🔒HL</td>`;
-            return `<td style="text-align:center;padding:5px 4px;font-weight:700;${has ? 'background:#ecfdf5;color:#059669;' : 'color:#cbd5e1;'}">${has ? '✓' : '·'}</td>`;
+            const cellBg = has ? (slotIsIgn[sIdx] ? 'background:#f5f3ff;color:#6d28d9;' : 'background:#ecfdf5;color:#059669;') : 'color:#cbd5e1;';
+            return `<td style="text-align:center;padding:5px 4px;font-weight:700;${cellBg}">${has ? '✓' : '·'}</td>`;
           }).join('');
           const maxAllow = getTeacherMaxSessions(t.name, cfg.maxSessions);
-          const diff = cnt - maxAllow;
+          const diff = quotaCnt - maxAllow;
           const diffColor = diff > 0 ? '#dc2626' : (diff === 0 ? '#059669' : '#1d4ed8');
-          const hardExHere = curSlots.reduce((acc, sl, idx) => acc + (!slotIsPending[idx] && getSlotHardExemptSet(sl.id).has(t.name) ? 1 : 0), 0);
+          const hardExHere = curSlots.reduce((acc, sl, idx) => acc + (!slotIsPending[idx] && !slotIsIgn[idx] && getSlotHardExemptSet(sl.id).has(t.name) ? 1 : 0), 0);
           const statusTag = diff > 0
             ? `<span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Cao +${diff}</span>`
             : (diff === 0
               ? '<span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;background:#dcfce7;color:#166534;">Đạt</span>'
               : `<span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" title="${hardExHere > 0 ? `Nghỉ/Miễn ${hardExHere} buổi` : 'Thấp hơn định mức'}">Thấp ${diff}${hardExHere > 0 ? ` • nghỉ ${hardExHere}b` : ''}</span>`);
+          const ignTag = ignCnt > 0
+            ? `<span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;background:#f3e8ff;color:#6d28d9;border:1px solid #d8b4fe;" title="Số buổi coi thi thuộc đợt Ngoài định mức">+${ignCnt} ngoài ĐM</span>`
+            : '';
           return `<tr style="border-bottom:1px solid #e2e8f0;font-size:12px;">
             <td style="padding:5px 7px;text-align:center;color:#64748b;">${i + 1}</td>
             <td style="padding:5px 8px;white-space:nowrap;"><strong>${esc(t.displayName)}</strong>${t.dept ? ` <span style="color:#64748b;font-size:11px;">(${esc(t.dept)})</span>` : ''}</td>
             ${cells}
-            <td style="padding:5px 7px;text-align:center;font-weight:700;color:${diffColor};white-space:nowrap;">${cnt} / ${maxAllow}${statusTag}</td>
+            <td style="padding:5px 7px;text-align:center;font-weight:700;color:${diffColor};white-space:nowrap;">${quotaCnt} / ${maxAllow}${statusTag}${ignTag}</td>
           </tr>`;
         }).join('');
         const footCols = curSlots.map((sl, idx) => {
@@ -14610,9 +14725,11 @@
       }
     };
 
-    // Seed history from all OTHER already-assigned slots
+    // Seed history from all OTHER already-assigned slots (tách riêng ĐM và Ngoài ĐM)
+    const targetIsIgn = isSlotIgnoreQuota(slot);
     pState.slots.forEach((os) => {
       if (os.id === slot.id || !pState.assignments[os.id]) return;
+      if (isSlotIgnoreQuota(os) !== targetIsIgn) return;
       const oData = pState.assignments[os.id];
       const oRooms = getRoomsForSlot(os);
       const oGtPer = getProctorsPerRoomForSlot(os, cfg);
@@ -15398,7 +15515,8 @@
     });
     (activeData.hall || []).forEach((n) => { if (n) alreadyInSlot.add(n); });
 
-    const statsMap = new Map(computeFairnessStats().map((st) => [st.teacher.name, st]));
+    const quotaSlotsForStats = (pState.slots || []).filter((s) => s && !isSlotIgnoreQuota(s));
+    const statsMap = new Map(computeFairnessStats(quotaSlotsForStats).map((st) => [st.teacher.name, st]));
     const busySet = new Set((pState.slotBusyMap && pState.slotBusyMap[slotId]) || []);
     const hardExemptSet = getSlotHardExemptSet(slotId);
     const assignedSlots = [];
@@ -19041,7 +19159,12 @@
 
     $('btnMatchExcludePaste').addEventListener('click', () => {
       const raw = ($('inpProcExcludePaste') && $('inpProcExcludePaste').value) || '';
-      const items = raw.split(/[\n,;]+/).map((s) => stripAccents(s)).filter(Boolean);
+      const cleanHonorific = (s) => stripAccents(s)
+        .replace(/^[\d.\-\)\s•*]+/, '')
+        .replace(/^(?:ong|ba|thay|co|d\/c|dc|dong\s*chi)\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const items = raw.split(/[\n,;]+/).map(cleanHonorific).filter(Boolean);
       if (!items.length) return;
       const selSlotsArr = getTargetSlots();
       if (activeScope !== 'all' && !selSlotsArr.length) {
