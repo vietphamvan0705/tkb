@@ -12664,19 +12664,18 @@ body.mp-kb-open #pmvPresetWrap {
   transform: scale(0.95);
 }
 
-/* 1) Hạ dịu 6 quyển sổ Toàn trường sang Soft Tinted Liquid Glass chuẩn iOS 27 (dịu mắt, trong trẻo, giữ rõ màu nhận diện & tương phản chữ) */
+/* 1) Hạ dịu 6 quyển sổ Toàn trường sang Soft Tinted Liquid Glass chuẩn iOS 27 (viền đều 4 cạnh 1px, bo góc mượt, không méo bóng góc) */
 .thc-dash-tile {
   backdrop-filter: blur(18px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
   border-width: 1px !important;
   border-style: solid !important;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
 }
 .thc-dash-tile.is-leave,
 .thc-dash-tile.is-leave.is-has-new {
-  background: linear-gradient(145deg, rgba(255, 228, 232, 0.82) 0%, rgba(255, 250, 251, 0.92) 100%) !important;
-  border-color: rgba(244, 63, 94, 0.28) !important;
-  border-left: 4px solid #f43f5e !important;
+  background: linear-gradient(145deg, rgba(255, 228, 232, 0.80) 0%, rgba(255, 250, 251, 0.94) 100%) !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
 }
 .thc-dash-tile.is-leave .thc-dt-ico,
 .thc-dash-tile.is-leave.is-has-new .thc-dt-ico {
@@ -12687,9 +12686,8 @@ body.mp-kb-open #pmvPresetWrap {
 
 .thc-dash-tile.is-sublog,
 .thc-dash-tile.is-sublog.is-has-new {
-  background: linear-gradient(145deg, rgba(204, 251, 241, 0.78) 0%, rgba(245, 254, 252, 0.92) 100%) !important;
-  border-color: rgba(20, 184, 166, 0.28) !important;
-  border-left: 4px solid #14b8a6 !important;
+  background: linear-gradient(145deg, rgba(204, 251, 241, 0.76) 0%, rgba(245, 254, 252, 0.94) 100%) !important;
+  border: 1px solid rgba(20, 184, 166, 0.28) !important;
 }
 .thc-dash-tile.is-sublog .thc-dt-ico,
 .thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
@@ -12700,9 +12698,8 @@ body.mp-kb-open #pmvPresetWrap {
 
 .thc-dash-tile.is-sub-today,
 .thc-dash-tile.is-sub-today.is-has-new {
-  background: linear-gradient(145deg, rgba(219, 234, 254, 0.82) 0%, rgba(245, 249, 255, 0.92) 100%) !important;
-  border-color: rgba(59, 130, 246, 0.28) !important;
-  border-left: 4px solid #3b82f6 !important;
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.80) 0%, rgba(245, 249, 255, 0.94) 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.28) !important;
 }
 .thc-dash-tile.is-sub-today .thc-dt-ico {
   background: rgba(59, 130, 246, 0.14) !important;
@@ -12712,9 +12709,8 @@ body.mp-kb-open #pmvPresetWrap {
 
 .thc-dash-tile.is-free-tea,
 .thc-dash-tile.is-free-tea.is-has-new {
-  background: linear-gradient(145deg, rgba(220, 252, 231, 0.82) 0%, rgba(245, 254, 248, 0.92) 100%) !important;
-  border-color: rgba(34, 197, 94, 0.28) !important;
-  border-left: 4px solid #22c55e !important;
+  background: linear-gradient(145deg, rgba(220, 252, 231, 0.80) 0%, rgba(245, 254, 248, 0.94) 100%) !important;
+  border: 1px solid rgba(34, 197, 94, 0.28) !important;
 }
 .thc-dash-tile.is-free-tea .thc-dt-ico {
   background: rgba(34, 197, 94, 0.14) !important;
@@ -12724,9 +12720,8 @@ body.mp-kb-open #pmvPresetWrap {
 
 .thc-dash-tile.is-exam-tile,
 .thc-dash-tile.is-exam-tile.is-has-new {
-  background: linear-gradient(145deg, rgba(237, 233, 254, 0.84) 0%, rgba(249, 247, 255, 0.92) 100%) !important;
-  border-color: rgba(124, 58, 237, 0.26) !important;
-  border-left: 4px solid #7c3aed !important;
+  background: linear-gradient(145deg, rgba(237, 233, 254, 0.82) 0%, rgba(249, 247, 255, 0.94) 100%) !important;
+  border: 1px solid rgba(124, 58, 237, 0.26) !important;
 }
 .thc-dash-tile.is-exam-tile .thc-dt-ico,
 .thc-dash-tile.is-exam-tile.is-has-new .thc-dt-ico {
@@ -12737,9 +12732,8 @@ body.mp-kb-open #pmvPresetWrap {
 
 .thc-dash-tile.is-wkduty-tile,
 .thc-dash-tile.is-wkduty-tile.is-has-new {
-  background: linear-gradient(145deg, rgba(224, 242, 254, 0.84) 0%, rgba(245, 251, 255, 0.92) 100%) !important;
-  border-color: rgba(14, 165, 233, 0.28) !important;
-  border-left: 4px solid #0ea5e9 !important;
+  background: linear-gradient(145deg, rgba(224, 242, 254, 0.82) 0%, rgba(245, 251, 255, 0.94) 100%) !important;
+  border: 1px solid rgba(14, 165, 233, 0.28) !important;
 }
 .thc-dash-tile.is-wkduty-tile .thc-dt-ico {
   background: rgba(14, 165, 233, 0.14) !important;
