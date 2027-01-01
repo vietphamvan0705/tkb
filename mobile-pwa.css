@@ -12664,14 +12664,15 @@ body.mp-kb-open #pmvPresetWrap {
   transform: scale(0.95);
 }
 
-/* 1) 6 quyển sổ Toàn trường: khung bo viên thuốc mềm mại, bỏ hoàn toàn đường viền & gáy trái ::before (v384) */
+/* 1) 6 quyển sổ Toàn trường: đồng bộ đúng kiểu thẻ KPI phía trên (bo góc 16px, nền chuyển dịu xuống trắng, viền màu đều 4 cạnh 1.5px) (v385) */
 .thc-dash-tile {
-  backdrop-filter: blur(18px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-  border: none !important;
-  border-radius: 26px !important;
-  padding: 11px 13px !important;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border-radius: 16px !important;
+  border-width: 1.5px !important;
+  border-style: solid !important;
+  padding: 11px 12px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.055), inset 0 1px 0 #ffffff !important;
 }
 .thc-dash-tile::before {
   display: none !important;
@@ -12679,70 +12680,70 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .thc-dash-tile.is-leave,
 .thc-dash-tile.is-leave.is-has-new {
-  background: linear-gradient(145deg, rgba(255, 228, 232, 0.84) 0%, rgba(255, 248, 249, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%) !important;
+  border-color: #fda4af !important;
 }
 .thc-dash-tile.is-leave .thc-dt-ico,
 .thc-dash-tile.is-leave.is-has-new .thc-dt-ico {
-  background: rgba(244, 63, 94, 0.14) !important;
-  border: none !important;
+  background: #ffe4e6 !important;
+  border: 1px solid #fecdd3 !important;
 }
 .thc-dash-tile.is-leave .thc-dt-num { color: #be123c !important; text-shadow: none !important; }
 
 .thc-dash-tile.is-sublog,
 .thc-dash-tile.is-sublog.is-has-new {
-  background: linear-gradient(145deg, rgba(204, 251, 241, 0.80) 0%, rgba(244, 253, 251, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%) !important;
+  border-color: #5eead4 !important;
 }
 .thc-dash-tile.is-sublog .thc-dt-ico,
 .thc-dash-tile.is-sublog.is-has-new .thc-dt-ico {
-  background: rgba(20, 184, 166, 0.14) !important;
-  border: none !important;
+  background: #ccfbf1 !important;
+  border: 1px solid #99f6e4 !important;
 }
 .thc-dash-tile.is-sublog .thc-dt-num { color: #0f766e !important; text-shadow: none !important; }
 
 .thc-dash-tile.is-sub-today,
 .thc-dash-tile.is-sub-today.is-has-new {
-  background: linear-gradient(145deg, rgba(219, 234, 254, 0.84) 0%, rgba(244, 248, 255, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%) !important;
+  border-color: #93c5fd !important;
 }
 .thc-dash-tile.is-sub-today .thc-dt-ico {
-  background: rgba(59, 130, 246, 0.14) !important;
-  border: none !important;
+  background: #dbeafe !important;
+  border: 1px solid #bfdbfe !important;
 }
 .thc-dash-tile.is-sub-today .thc-dt-num { color: #1d4ed8 !important; text-shadow: none !important; }
 
 .thc-dash-tile.is-free-tea,
 .thc-dash-tile.is-free-tea.is-has-new {
-  background: linear-gradient(145deg, rgba(220, 252, 231, 0.84) 0%, rgba(244, 253, 247, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
+  border-color: #86efac !important;
 }
 .thc-dash-tile.is-free-tea .thc-dt-ico {
-  background: rgba(34, 197, 94, 0.14) !important;
-  border: none !important;
+  background: #dcfce7 !important;
+  border: 1px solid #bbf7d0 !important;
 }
 .thc-dash-tile.is-free-tea .thc-dt-num { color: #15803d !important; text-shadow: none !important; }
 
 .thc-dash-tile.is-exam-tile,
 .thc-dash-tile.is-exam-tile.is-has-new {
-  background: linear-gradient(145deg, rgba(237, 233, 254, 0.86) 0%, rgba(248, 246, 255, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%) !important;
+  border-color: #c4b5fd !important;
 }
 .thc-dash-tile.is-exam-tile .thc-dt-ico,
 .thc-dash-tile.is-exam-tile.is-has-new .thc-dt-ico {
-  background: rgba(124, 58, 237, 0.14) !important;
-  border: none !important;
+  background: #ede9fe !important;
+  border: 1px solid #ddd6fe !important;
 }
 .thc-dash-tile.is-exam-tile .thc-dt-num { color: #6d28d9 !important; text-shadow: none !important; }
 
 .thc-dash-tile.is-wkduty-tile,
 .thc-dash-tile.is-wkduty-tile.is-has-new {
-  background: linear-gradient(145deg, rgba(224, 242, 254, 0.86) 0%, rgba(244, 250, 255, 0.95) 100%) !important;
-  border: none !important;
+  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%) !important;
+  border-color: #7dd3fc !important;
 }
 .thc-dash-tile.is-wkduty-tile .thc-dt-ico {
-  background: rgba(14, 165, 233, 0.14) !important;
-  border: none !important;
+  background: #e0f2fe !important;
+  border: 1px solid #bae6fd !important;
 }
 .thc-dash-tile.is-wkduty-tile .thc-dt-num { color: #0369a1 !important; text-shadow: none !important; }
 
