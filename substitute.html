@@ -2012,7 +2012,7 @@
         border-color: #cbd5e1 !important;
         color: #0f172a !important;
       }
-      h1, h2, h3, .card-title, #detail-empty {
+      h1, h2, h3, .card-title, #detail-empty, #teacher-modal .modal-footer .btn {
         text-wrap: balance !important;
       }
     }
@@ -4781,16 +4781,17 @@
       const shortDay = { HAI:"Thứ 2", BA:"Thứ 3", TƯ:"Thứ 4", NĂM:"Thứ 5", SÁU:"Thứ 6", BẢY:"Thứ 7" };
       const tItems = simSchedule.filter(x => x.teacher === teacherName);
 
-      let html = `<div class="cal-board" style="--days:${useDays.length};"><div class="cal-head-row"><div></div>${useDays.map(d => {
+      let html = `<div class="cal-board ${coloredBoard ? 'cal-colored' : ''}" style="--days:${useDays.length};"><div class="cal-head-row"><div></div>${useDays.map(d => {
         const dc = tItems.filter(x => x.day === d).length;
         return `<div class="cal-day-pill"><div class="cal-day-name">${shortDay[d]||d}</div><div class="cal-day-cnt">${dc ? dc + " tiết" : "Trống"}</div></div>`;
       }).join("")}</div>`;
 
       SESSIONS.forEach(s => {
         const maxP = getMaxPeriodForSession(s);
-        html += `<div class="cal-session-block"><div class="cal-session-title"><span>${s === "Sáng" ? "☀️ Buổi Sáng" : "🌤️ Buổi Chiều"}</span><span>Tiết 1 – ${maxP}</span></div><div class="cal-rows">`;
+        const sCls = s === "Sáng" ? "session-sang" : "session-chieu";
+        html += `<div class="cal-session-block ${sCls}"><div class="cal-session-title"><span>${s === "Sáng" ? "☀️ Buổi Sáng" : "🌤️ Buổi Chiều"}</span><span>Tiết 1 – ${maxP}</span></div><div class="cal-rows">`;
         for (let p = 1; p <= maxP; p++) {
-          html += `<div class="cal-row"><div class="cal-period-tag">Tiết ${p}</div>`;
+          html += `<div class="cal-row"><div class="cal-period-tag">T${p}</div>`;
           useDays.forEach(d => {
             const slotItems = tItems.filter(x => x.day===d && x.session===s && x.period===p);
             const item = slotItems[0] || null;
@@ -4808,8 +4809,9 @@
             } else if (item) {
               const isOn = item.subject.startsWith("ÔNTN");
               const isAct = ["HĐTNHN","GDTC","GDQPAN"].includes(normalizeSubject(item.subject));
+              const subjCls = getSubjectThemeClass(item.subject);
               const clsLbl = slotItems.map(x => x.className).join(' + ');
-              html += `<div class="slot-btn ${isOn?'is-ontn':''} ${isAct?'is-activity':''}" style="cursor:default; min-height:50px;"><div class="slot-top"><span class="slot-main">${clsLbl}</span>${isOn?'<span class="slot-ontn-tag">ÔnTN</span>':(slotItems.length > 1 ? '<span class="badge badge-blue" style="font-size:9px;padding:1px 4px;">Ghép</span>' : '')}</div><span class="slot-sub">${isOn?item.subject.slice(4):item.subject}</span></div>`;
+              html += `<div class="slot-btn ${subjCls} ${isOn?'is-ontn':''} ${isAct?'is-activity':''}" style="cursor:default; min-height:50px;"><div class="slot-top"><span class="slot-main">${clsLbl}</span>${isOn?'<span class="slot-ontn-tag">ÔnTN</span>':(slotItems.length > 1 ? '<span class="badge badge-blue" style="font-size:9px;padding:1px 4px;">Ghép</span>' : '')}</div><span class="slot-sub">${isOn?item.subject.slice(4):item.subject}</span></div>`;
             } else {
               html += `<div class="empty-cell" style="min-height:50px;"></div>`;
             }
