@@ -12787,23 +12787,29 @@ body.mp-kb-open #pmvPresetWrap {
   opacity: 1 !important;
 }
 
-/* Hạ màu nút Chốt tuần về nền kính trắng viền xanh ngọc ăn khớp thanh Tìm nhanh; chỉ sáng xanh lá khi 4/4 (v389) */
+/* Hạ màu nút Chốt tuần về nền kính trắng viền xanh ngọc ăn khớp thanh Tìm nhanh; chỉ sáng xanh lá khi 4/4 (v390) */
 .thc-wk-mini-btn {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1px solid rgba(20, 184, 166, 0.42) !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(20, 184, 166, 0.45) !important;
   color: #0f766e !important;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+}
+.thc-wk-mini-btn span {
+  color: #0f766e !important;
 }
 .thc-wk-mini-btn strong {
   background: #e6f7f5 !important;
   color: #0f766e !important;
-  border: 1px solid rgba(20, 184, 166, 0.28) !important;
+  border: 1px solid rgba(20, 184, 166, 0.30) !important;
 }
 .thc-wk-mini-btn.is-done {
   background: linear-gradient(135deg, #10b981, #059669) !important;
   border-color: rgba(255, 255, 255, 0.45) !important;
   color: #ffffff !important;
   box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24) !important;
+}
+.thc-wk-mini-btn.is-done span {
+  color: #ffffff !important;
 }
 .thc-wk-mini-btn.is-done strong {
   background: rgba(255, 255, 255, 0.24) !important;
