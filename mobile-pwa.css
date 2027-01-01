@@ -12327,15 +12327,11 @@ body.mp-kb-open #pmvPresetWrap {
     text-shadow: none !important;
   }
 
-  /* 5) iOS 27 Ambient Sky Tint theo khung giờ (Sáng / Chiều / Tối) */
-  html[data-sky-phase="morning"] body {
-    background: linear-gradient(180deg, #e8f1ff 0%, #f3f7ff 45%, #edf3fb 100%) !important;
-  }
-  html[data-sky-phase="afternoon"] body {
-    background: linear-gradient(180deg, #eef2fb 0%, #fbf7f0 48%, #f1f5fb 100%) !important;
-  }
+  /* 5) Tắt nền gradient cũ để không xung đột màu đầu trang & chân trang trên iOS */
+  html[data-sky-phase="morning"] body,
+  html[data-sky-phase="afternoon"] body,
   html[data-sky-phase="evening"] body {
-    background: linear-gradient(180deg, #e6edf9 0%, #eff4fc 45%, #eaf0f8 100%) !important;
+    background: #dfe8f3 !important;
   }
 
   /* 6) iOS 27 Auto-Minimize Liquid Dock khi cuộn xuống */
@@ -12790,27 +12786,38 @@ body.mp-kb-open #pmvPresetWrap {
 @media (max-width: 900px) {
   html,
   body,
+  html[data-sky-phase] body,
   #heroLanding,
   #freeTeachersSection,
   #auditDutySection,
   #substituteSection,
   #substituteFrame {
     background: #dfe8f3 !important;
+    background-color: #dfe8f3 !important;
+    background-image: none !important;
+  }
+  html,
+  body {
+    min-height: 100dvh !important;
   }
   body .topbar,
   body.ui-compact .topbar {
-    background: rgba(223, 232, 243, 0.58) !important;
+    background: rgba(223, 232, 243, 0.72) !important;
     backdrop-filter: blur(28px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07), inset 0 -1px 0 rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 3px 16px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.78) !important;
   }
   .mobile-bottom-nav {
-    background: rgba(255, 255, 255, 0.56) !important;
+    background: rgba(255, 255, 255, 0.62) !important;
     backdrop-filter: blur(28px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
     border: 1px solid rgba(255, 255, 255, 0.88) !important;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  }
+  .mobile-bottom-nav::after {
+    display: none !important;
+    content: none !important;
   }
 }
 #pcTodaySection {
