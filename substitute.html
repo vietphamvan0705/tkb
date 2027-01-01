@@ -1888,16 +1888,13 @@
       }
       body.in-iframe header,
       header {
-        flex: 0 0 auto !important;
-        position: relative !important;
-        top: 0 !important;
-        background: rgba(242, 247, 255, 0.86) !important;
-        backdrop-filter: blur(18px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-        border-bottom: 1px solid rgba(203, 213, 225, 0.55) !important;
-        padding: 6px 10px !important;
-        z-index: 10 !important;
+        display: none !important;
+      }
+      body.in-iframe .nav-tab[data-tab="absent"],
+      body.in-iframe .nav-tab[data-tab="history"],
+      .nav-tab[data-tab="absent"],
+      .nav-tab[data-tab="history"] {
+        display: none !important;
       }
       body.in-iframe main,
       main {
@@ -1906,7 +1903,7 @@
         overflow-y: auto !important;
         overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch !important;
-        padding: 8px 10px 20px !important;
+        padding: 6px 8px 20px !important;
       }
       body.in-iframe .header-inner,
       .header-inner {
