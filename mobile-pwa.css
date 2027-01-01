@@ -12758,12 +12758,18 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-dash-tile.is-has-new::after { background: #f43f5e !important; }
 .thc-dash-tile.is-sublog.is-has-new::after { background: #14b8a6 !important; }
 
-/* 2) Banner Hôm nay: xanh trời ánh kính dịu mắt hơn, tiệp mượt với thanh đầu trang */
+/* 2) Banner Hôm nay: xanh trời ánh kính dịu mắt hơn, giữ độ tương phản chữ trắng sắc nét */
 .thc-hero-banner,
 .thc-hero-banner.tone-off {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.84) 0%, rgba(56, 189, 248, 0.78) 100%) !important;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.86) 0%, rgba(14, 165, 233, 0.84) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.55) !important;
   box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.52) !important;
+}
+.thc-hero-banner .thc-hero-date,
+.thc-hero-banner .thc-hero-status,
+.thc-hero-banner .thc-hero-sub {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
 }
 
 /* 3) Viền 3 ô KPI & nút viên thuốc hài hòa ánh kính dịu */
@@ -12780,16 +12786,23 @@ body.mp-kb-open #pmvPresetWrap {
   box-shadow: 0 3px 10px rgba(13, 148, 136, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
 }
 
-/* 4) Đầu khung Lịch coi thi trong thẻ Cá nhân: kính phủ xanh ngọc dịu */
+/* 4) Đầu khung Lịch coi thi trong thẻ Cá nhân: kính phủ xanh ngọc dịu + chữ xanh ngọc đậm tương phản cao */
+.thc-my-exams-box {
+  border-color: #a7f3d0 !important;
+}
+.thc-my-exams-head,
 .thc-pexam-head {
   background: linear-gradient(90deg, #e6f7f1 0%, #f0fdfa 100%) !important;
   color: #065f46 !important;
   border-bottom: 1px solid #a7f3d0 !important;
 }
+.thc-my-exams-head span,
+.thc-my-exams-head strong,
 .thc-pexam-head span,
 .thc-pexam-head strong {
   color: #065f46 !important;
 }
+.thc-my-exams-head .thc-my-exams-link,
 .thc-pexam-head button {
   background: #ffffff !important;
   color: #0f766e !important;
