@@ -12763,6 +12763,19 @@ body.mp-kb-open #pmvPresetWrap {
   color: #475569 !important;
   text-shadow: none !important;
 }
+/* Phối màu chữ tiêu đề & dòng phụ đồng tông đậm dịu theo từng quyển sổ (v387) */
+.thc-dash-tile.is-leave .thc-dt-title { color: #9f1239 !important; }
+.thc-dash-tile.is-leave .thc-dt-sub   { color: #be123c !important; opacity: 0.86; }
+.thc-dash-tile.is-sublog .thc-dt-title { color: #115e59 !important; }
+.thc-dash-tile.is-sublog .thc-dt-sub   { color: #0f766e !important; opacity: 0.86; }
+.thc-dash-tile.is-sub-today .thc-dt-title { color: #1e3a8a !important; }
+.thc-dash-tile.is-sub-today .thc-dt-sub   { color: #1d4ed8 !important; opacity: 0.86; }
+.thc-dash-tile.is-free-tea .thc-dt-title { color: #166534 !important; }
+.thc-dash-tile.is-free-tea .thc-dt-sub   { color: #15803d !important; opacity: 0.86; }
+.thc-dash-tile.is-exam-tile .thc-dt-title { color: #5b21b6 !important; }
+.thc-dash-tile.is-exam-tile .thc-dt-sub   { color: #6d28d9 !important; opacity: 0.86; }
+.thc-dash-tile.is-wkduty-tile .thc-dt-title { color: #0c4a6e !important; }
+.thc-dash-tile.is-wkduty-tile .thc-dt-sub   { color: #0369a1 !important; opacity: 0.86; }
 .thc-dash-tile.is-has-new::after { background: #f43f5e !important; }
 .thc-dash-tile.is-sublog.is-has-new::after { background: #14b8a6 !important; }
 
