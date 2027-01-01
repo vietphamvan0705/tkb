@@ -16756,6 +16756,14 @@
           }
           if (els.substituteSection) els.substituteSection.style.display = 'flex';
           setActiveMainNavTab('substitute');
+          if (window.innerWidth <= 900) {
+            window.scrollTo(0, 0);
+            try {
+              if (sf && sf.contentWindow) sf.contentWindow.scrollTo(0, 0);
+              const sfMain = sf && sf.contentDocument && sf.contentDocument.querySelector('main');
+              if (sfMain) sfMain.scrollTop = 0;
+            } catch (_) {}
+          }
           scheduleTabWork(() => {
             try {
               const slBtnInFrame = sf && sf.contentDocument && sf.contentDocument.getElementById('btnNavSubLogPortal');

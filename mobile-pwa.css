@@ -12565,4 +12565,22 @@ body.mp-kb-open #pmvPresetWrap {
     font-size: 10.8px !important;
     line-height: 1.2 !important;
   }
+
+  /* 12) Khóa khung Tab Dạy thay cố định theo chiều cao màn hình (chống giật nhảy & ẩn phần đầu trên iOS) */
+  #substituteSection {
+    animation: none !important;
+    height: calc(100dvh - var(--mp-topbar-h, 54px) - 74px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 54px) - 74px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    background: #edf3fb !important;
+  }
+  #substituteFrame {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    width: 100% !important;
+    display: block !important;
+  }
 }

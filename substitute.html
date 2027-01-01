@@ -1855,14 +1855,38 @@
       box-shadow: 0 8px 24px rgba(30, 58, 138, 0.16);
     }
 
-    /* iOS 27 Liquid Glass sub-nav pill bar trên Mobile (<= 900px) */
+    /* iOS 27 Liquid Glass sub-nav pill bar, chống nhảy ẩn đầu & đồng bộ màu chữ trên Mobile (<= 900px) */
     @media (max-width: 900px) {
+      html, body, body.in-iframe {
+        height: 100% !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        background: #edf3fb !important;
+        color: #0f172a !important;
+      }
       body.in-iframe header,
       header {
-        background: transparent !important;
-        box-shadow: none !important;
-        border-bottom: none !important;
-        padding: 8px 10px 4px !important;
+        flex: 0 0 auto !important;
+        position: relative !important;
+        top: 0 !important;
+        background: rgba(242, 247, 255, 0.86) !important;
+        backdrop-filter: blur(18px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+        border-bottom: 1px solid rgba(203, 213, 225, 0.55) !important;
+        padding: 6px 10px !important;
+        z-index: 10 !important;
+      }
+      body.in-iframe main,
+      main {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 8px 10px 20px !important;
       }
       body.in-iframe .header-inner,
       .header-inner {
@@ -1884,7 +1908,10 @@
         border-radius: 999px !important;
         color: #1e40af !important;
         font-weight: 700 !important;
+        text-shadow: none !important;
         box-shadow: none !important;
+        min-height: 32px !important;
+        padding: 4px 6px !important;
       }
       body.in-iframe .nav-tab.active,
       .nav-tab.active {
@@ -1892,10 +1919,46 @@
         color: #1d4ed8 !important;
         box-shadow: 0 2px 8px rgba(30, 64, 175, 0.18), inset 0 1px 0 #ffffff !important;
       }
-      /* Khung thẻ, nút chọn GV/Lớp & nút thao tác kiểu iOS 27 Liquid Glass */
-      .card, .panel, .board-panel, .empty-selection-box {
+      /* Đồng bộ bảng màu & chữ chuẩn iOS 27 Light Liquid Glass */
+      .card, .panel, .board-panel, .detail-card, .plan-card {
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #dbeafe !important;
         border-radius: 18px !important;
-        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+      }
+      .pill-group {
+        background: rgba(30, 64, 175, 0.08) !important;
+        border: 1px solid rgba(30, 64, 175, 0.15) !important;
+        border-radius: 999px !important;
+        padding: 3px !important;
+        gap: 3px !important;
+      }
+      .pill-group .pill {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 999px !important;
+        color: #1e40af !important;
+        font-weight: 700 !important;
+      }
+      .pill-group .pill.active {
+        background: #ffffff !important;
+        color: #1d4ed8 !important;
+        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.18) !important;
+      }
+      #btn-swap-session {
+        background: #eff6ff !important;
+        border: 1px solid #bfdbfe !important;
+        color: #1d4ed8 !important;
+        border-radius: 999px !important;
+      }
+      #detail-empty {
+        background: rgba(248, 251, 255, 0.85) !important;
+        border: 1.5px dashed #93c5fd !important;
+        border-radius: 14px !important;
+        color: #475569 !important;
+      }
+      #detail-empty > div {
+        color: #1e3a8a !important;
       }
       .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn {
         border-radius: 999px !important;
@@ -1907,6 +1970,11 @@
       }
       select, input[type="text"], input[type="search"] {
         border-radius: 14px !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+      h1, h2, h3, .card-title, #detail-empty {
+        text-wrap: balance !important;
       }
     }
   </style>
