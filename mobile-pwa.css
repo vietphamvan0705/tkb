@@ -12770,19 +12770,46 @@ body.mp-kb-open #pmvPresetWrap {
   color: #475569 !important;
   text-shadow: none !important;
 }
-/* Phối màu chữ tiêu đề & dòng phụ đồng tông đậm dịu theo từng quyển sổ (v387) */
+/* Phối màu chữ tiêu đề đồng tông theo từng quyển sổ + dòng mô tả phụ thống nhất 1 màu xám đá sạch mắt (v389) */
 .thc-dash-tile.is-leave .thc-dt-title { color: #9f1239 !important; }
-.thc-dash-tile.is-leave .thc-dt-sub   { color: #be123c !important; opacity: 0.86; }
 .thc-dash-tile.is-sublog .thc-dt-title { color: #115e59 !important; }
-.thc-dash-tile.is-sublog .thc-dt-sub   { color: #0f766e !important; opacity: 0.86; }
 .thc-dash-tile.is-sub-today .thc-dt-title { color: #1e3a8a !important; }
-.thc-dash-tile.is-sub-today .thc-dt-sub   { color: #1d4ed8 !important; opacity: 0.86; }
 .thc-dash-tile.is-free-tea .thc-dt-title { color: #166534 !important; }
-.thc-dash-tile.is-free-tea .thc-dt-sub   { color: #15803d !important; opacity: 0.86; }
 .thc-dash-tile.is-exam-tile .thc-dt-title { color: #5b21b6 !important; }
-.thc-dash-tile.is-exam-tile .thc-dt-sub   { color: #6d28d9 !important; opacity: 0.86; }
 .thc-dash-tile.is-wkduty-tile .thc-dt-title { color: #0c4a6e !important; }
-.thc-dash-tile.is-wkduty-tile .thc-dt-sub   { color: #0369a1 !important; opacity: 0.86; }
+.thc-dash-tile.is-leave .thc-dt-sub,
+.thc-dash-tile.is-sublog .thc-dt-sub,
+.thc-dash-tile.is-sub-today .thc-dt-sub,
+.thc-dash-tile.is-free-tea .thc-dt-sub,
+.thc-dash-tile.is-exam-tile .thc-dt-sub,
+.thc-dash-tile.is-wkduty-tile .thc-dt-sub {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Hạ màu nút Chốt tuần về nền kính trắng viền xanh ngọc ăn khớp thanh Tìm nhanh; chỉ sáng xanh lá khi 4/4 (v389) */
+.thc-wk-mini-btn {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(20, 184, 166, 0.42) !important;
+  color: #0f766e !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05), inset 0 1px 0 #ffffff !important;
+}
+.thc-wk-mini-btn strong {
+  background: #e6f7f5 !important;
+  color: #0f766e !important;
+  border: 1px solid rgba(20, 184, 166, 0.28) !important;
+}
+.thc-wk-mini-btn.is-done {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24) !important;
+}
+.thc-wk-mini-btn.is-done strong {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
 .thc-dash-tile.is-has-new::after { background: #f43f5e !important; }
 .thc-dash-tile.is-sublog.is-has-new::after { background: #14b8a6 !important; }
 
