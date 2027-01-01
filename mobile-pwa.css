@@ -12876,30 +12876,32 @@ body.mp-kb-open #pmvPresetWrap {
   border: 1px solid #bfdbfe !important;
   color: #1d4ed8 !important;
 }
+/* Thanh chuyển Cá nhân | Toàn trường: khay viên thuốc bo tròn chung chuẩn iOS (giống Theo ngày | TKB tuần) (v398) */
 .thc-scope-bar {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  gap: 9px !important;
-  border-radius: 0 !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
 }
 .thc-scope-btn,
 .thc-scope-btn.is-personal,
 .thc-scope-btn.is-school {
-  background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  background: transparent !important;
+  border: none !important;
   border-radius: 999px !important;
-  color: #1e3a8a !important;
-  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.08), inset 0 1px 0 #ffffff !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+  min-height: 36px !important;
 }
 .thc-scope-btn.active,
 .thc-scope-btn.is-personal.active,
 .thc-scope-btn.is-school.active {
   background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-  border-color: transparent !important;
+  border: none !important;
   color: #ffffff !important;
-  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.30) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30) !important;
 }
 .thc-kpi-box,
 .thc-kpi-box.is-blue,
