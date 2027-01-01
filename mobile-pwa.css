@@ -12806,12 +12806,23 @@ body.mp-kb-open #pmvPresetWrap {
     min-height: 100dvh !important;
   }
   body .topbar,
-  body.ui-compact .topbar {
+  body.ui-compact .topbar,
+  body .topbar.mp-has-session {
     background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-bottom: none !important;
     box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .topbar.mp-has-session .brand,
+  .topbar.mp-has-session .sess-topbar-wrap {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
   }
   .topbar .brand-logo.brand-logo-crest {
     background: rgba(255, 255, 255, 0.72) !important;
@@ -12820,8 +12831,12 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid rgba(255, 255, 255, 0.92) !important;
     box-shadow: 0 8px 22px rgba(15, 23, 42, 0.13), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
   }
-  .topbar .sess-topbar-select {
-    background-color: rgba(255, 255, 255, 0.66) !important;
+  .topbar .sess-topbar-select,
+  .topbar.mp-has-session .sess-topbar-select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    border-radius: 999px !important;
+    background-color: rgba(255, 255, 255, 0.68) !important;
     backdrop-filter: blur(26px) saturate(205%) !important;
     -webkit-backdrop-filter: blur(26px) saturate(205%) !important;
     border: 1px solid rgba(255, 255, 255, 0.92) !important;
