@@ -861,11 +861,58 @@
 
   function findNextSchoolDayLabel(fromDate) {
     const base = fromDate instanceof Date ? fromDate : new Date();
-    for (let off = 1; off <= 12; off++) {
+    let ctx = null;
+    let classesList = [];
+    let adjInfo = null;
+    try {
+      ctx = getActiveTimetableContext();
+      const bridge = global.__TKB_APP_BRIDGE__;
+      const appState = bridge && typeof bridge.getState === 'function' ? bridge.getState() : null;
+      if (appState && Array.isArray(appState.classesList) && appState.classesList.length) {
+        classesList = appState.classesList;
+      } else if (ctx && Array.isArray(ctx.classesList) && ctx.classesList.length) {
+        classesList = ctx.classesList;
+      }
+      if (classesList.length && typeof global.getSubstituteAdjustedTeacherCells === 'function') {
+        adjInfo = global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
+      }
+    } catch (_) {}
+
+    const hasAnyClassOnDow = (dowNum) => {
+      if (!ctx || !ctx.gridSpec || !classesList.length) return true;
+      const dayColIdx = findDayColIdx(ctx.gridSpec, dowNum);
+      if (dayColIdx < 0) return false;
+      const sessArr = Array.isArray(ctx.gridSpec.sessions) ? ctx.gridSpec.sessions : [];
+      for (let ci = 0; ci < classesList.length; ci++) {
+        const cls = classesList[ci];
+        let cg = null;
+        if (adjInfo && adjInfo.classCellsMap) {
+          const k1 = String(cls.displayName || cls.name || '').trim().toLowerCase();
+          const k2 = String(cls.name || '').trim().toLowerCase();
+          cg = adjInfo.classCellsMap.get(k1) || adjInfo.classCellsMap.get(k2) || null;
+        }
+        const rawCells = cls.timetable && cls.timetable.cells;
+        for (let sIdx = 0; sIdx < Math.max(sessArr.length, 2); sIdx++) {
+          const pCount = (sessArr[sIdx] && Array.isArray(sessArr[sIdx].rows)) ? sessArr[sIdx].rows.length : 5;
+          for (let pIdx = 0; pIdx < pCount; pIdx++) {
+            let entries = (cg && cg[sIdx] && cg[sIdx][pIdx]) ? cg[sIdx][pIdx][dayColIdx] : null;
+            if (!entries && rawCells && rawCells[sIdx] && rawCells[sIdx][pIdx]) {
+              entries = rawCells[sIdx][pIdx][dayColIdx];
+            }
+            if (Array.isArray(entries) && entries.filter(Boolean).length > 0) return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    for (let off = 1; off <= 14; off++) {
       const cand = new Date(base.getFullYear(), base.getMonth(), base.getDate() + off);
-      if (cand.getDay() === 0) continue;
+      const cDow = cand.getDay();
+      if (cDow === 0) continue;
       if (getVietnamHolidayInfo(cand)) continue;
-      const dLbl = DAY_NAMES[cand.getDay()] || '';
+      if (!hasAnyClassOnDow(cDow)) continue;
+      const dLbl = DAY_NAMES[cDow] || '';
       const dd = String(cand.getDate()).padStart(2, '0');
       const mm = String(cand.getMonth() + 1).padStart(2, '0');
       return off === 1 ? `ngày mai (${dLbl}, ${dd}/${mm})` : `${dLbl}, ${dd}/${mm}`;
@@ -1068,8 +1115,8 @@
       };
     }
 
-    // 3) Sau tiết cuối ngày (Tối Thứ Bảy tự hẹn Thứ Hai thay vì ngày mai Chủ Nhật)
-    const nextDayLabel = dow === 6 ? 'Thứ Hai' : 'ngày mai';
+    // 3) Sau tiết cuối ngày (tự bỏ qua ngày nghỉ lễ, Chủ Nhật và các ngày không có tiết)
+    const nextDayLabel = findNextSchoolDayLabel(now);
     const lastSl = activeSlots[activeSlots.length - 1];
     const offMain = lastSl && lastSl.session === 'Sáng'
       ? '🌙 Toàn trường đã nghỉ (hết ca Sáng)'
