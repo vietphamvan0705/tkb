@@ -1412,8 +1412,8 @@
       display: flex;
       flex-direction: column;
     }
-    .cal-session-block.session-sang { background: linear-gradient(180deg, #fafcff 0%, #f1f6ff 100%); border-color: #dbeafe; }
-    .cal-session-block.session-chieu { background: linear-gradient(180deg, #f8fafc 0%, #eef2f8 100%); border-color: #cbd5e1; }
+    .cal-session-block.session-sang { background: #f0f7ff; border-color: #93c5fd; }
+    .cal-session-block.session-chieu { background: #f0fdfa; border-color: #5eead4; }
     .cal-session-title {
       display: flex;
       align-items: center;
@@ -1423,12 +1423,12 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 4px;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       flex-shrink: 0;
     }
-    .session-sang .cal-session-title { background: #e8f1ff; color: #1e3a8a; }
-    .session-chieu .cal-session-title { background: #e2e8f0; color: #334155; }
+    .session-sang .cal-session-title { background: linear-gradient(90deg, #dbeafe, #bfdbfe); color: #1e3a8a; }
+    .session-chieu .cal-session-title { background: linear-gradient(90deg, #ccfbf1, #99f6e4); color: #0f766e; }
     .cal-rows { display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 0; }
     .cal-row {
       display: grid;
@@ -1476,7 +1476,7 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
       filter: brightness(0.98);
     }
-    /* Đồng bộ 1 bảng màu Xanh dương iOS dịu mắt cho toàn bộ các môn (tránh rối mắt), giữ riêng nhấn ÔnTN / Dạy thay / Đang chọn */
+    /* Bảng màu Xanh dương tươi rõ nét, nổi bật trên nền (v372), giữ riêng nhấn ÔnTN / Dạy thay / Đang chọn */
     .cal-colored .subj-math,
     .cal-colored .subj-lit,
     .cal-colored .subj-eng,
@@ -1484,9 +1484,9 @@
     .cal-colored .subj-soc,
     .cal-colored .subj-tech,
     .cal-colored .subj-act {
-      background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
-      border-color: #bfdbfe;
-      border-left-color: #2563eb;
+      background: linear-gradient(135deg, #dbeafe 0%, #c7dfff 100%);
+      border-color: #60a5fa;
+      border-left-color: #1d4ed8;
     }
     .cal-colored .subj-math .slot-main,
     .cal-colored .subj-lit .slot-main,
@@ -1495,16 +1495,17 @@
     .cal-colored .subj-soc .slot-main,
     .cal-colored .subj-tech .slot-main,
     .cal-colored .subj-act .slot-main {
-      color: #0f172a;
+      color: #1e3a8a;
     }
-    .cal-colored .slot-sub { color: #475569; }
+    .cal-colored .slot-sub { color: #1e40af; }
     .slot-btn.is-ontn {
-      background: linear-gradient(180deg, #faf8ff 0%, #f3efff 100%) !important;
-      border-color: #ddd6fe !important;
-      border-left-color: #6d28d9 !important;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+      border-color: #f59e0b !important;
+      border-left-color: #d97706 !important;
     }
-    .slot-btn.is-ontn .slot-main { color: #3b0764 !important; }
-    .slot-btn.is-ontn .slot-ontn-tag { background: #6d28d9; color: #ffffff; }
+    .slot-btn.is-ontn .slot-main { color: #78350f !important; }
+    .slot-btn.is-ontn .slot-sub { color: #92400e !important; }
+    .slot-btn.is-ontn .slot-ontn-tag { background: #d97706; color: #ffffff; }
     .slot-btn.is-sub-slot {
       background: linear-gradient(135deg, #f0fdf4, #dcfce7) !important;
       border-color: #86efac !important;
@@ -1934,9 +1935,9 @@
       }
       body.in-iframe .nav-tab.active,
       .nav-tab.active {
-        background: #ffffff !important;
-        color: #1d4ed8 !important;
-        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.18), inset 0 1px 0 #ffffff !important;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
       }
       /* Đồng bộ bảng màu & chữ chuẩn iOS 27 Light Liquid Glass */
       .card, .panel, .board-panel, .detail-card, .plan-card {
@@ -1960,13 +1961,13 @@
         font-weight: 700 !important;
       }
       .pill-group .pill.active {
-        background: #ffffff !important;
-        color: #1d4ed8 !important;
-        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.18) !important;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.26) !important;
       }
       #btn-swap-session {
-        background: #eff6ff !important;
-        border: 1px solid #bfdbfe !important;
+        background: #dbeafe !important;
+        border: 1px solid #60a5fa !important;
         color: #1d4ed8 !important;
         border-radius: 999px !important;
       }
