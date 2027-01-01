@@ -1482,28 +1482,28 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
       filter: brightness(0.98);
     }
-    /* Bảng màu Xanh dương tươi rõ nét, nổi bật trên nền (v372), giữ riêng nhấn ÔnTN / Dạy thay / Đang chọn */
-    .cal-colored .subj-math,
-    .cal-colored .subj-lit,
-    .cal-colored .subj-eng,
-    .cal-colored .subj-sci,
-    .cal-colored .subj-soc,
-    .cal-colored .subj-tech,
-    .cal-colored .subj-act {
-      background: linear-gradient(135deg, #dbeafe 0%, #c7dfff 100%);
-      border-color: #60a5fa;
-      border-left-color: #1d4ed8;
-    }
-    .cal-colored .subj-math .slot-main,
-    .cal-colored .subj-lit .slot-main,
-    .cal-colored .subj-eng .slot-main,
-    .cal-colored .subj-sci .slot-main,
-    .cal-colored .subj-soc .slot-main,
-    .cal-colored .subj-tech .slot-main,
-    .cal-colored .subj-act .slot-main {
-      color: #1e3a8a;
-    }
-    .cal-colored .slot-sub { color: #1e40af; }
+    /* Bảng màu pastel tươi phân biệt rõ theo từng môn học (đồng bộ với TKB) */
+    .cal-colored .subj-math { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #93c5fd; border-left-color: #2563eb; }
+    .cal-colored .subj-math .slot-main { color: #1e3a8a; }
+    .cal-colored .subj-math .slot-sub  { color: #1d4ed8; }
+    .cal-colored .subj-lit  { background: linear-gradient(135deg, #fff1f2, #ffe4e6); border-color: #fda4af; border-left-color: #e11d48; }
+    .cal-colored .subj-lit .slot-main  { color: #9f1239; }
+    .cal-colored .subj-lit .slot-sub   { color: #be123c; }
+    .cal-colored .subj-eng  { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #c4b5fd; border-left-color: #7c3aed; }
+    .cal-colored .subj-eng .slot-main  { color: #5b21b6; }
+    .cal-colored .subj-eng .slot-sub   { color: #6d28d9; }
+    .cal-colored .subj-sci  { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #6ee7b7; border-left-color: #059669; }
+    .cal-colored .subj-sci .slot-main  { color: #065f46; }
+    .cal-colored .subj-sci .slot-sub   { color: #047857; }
+    .cal-colored .subj-soc  { background: linear-gradient(135deg, #fff7ed, #ffedd5); border-color: #fdba74; border-left-color: #ea580c; }
+    .cal-colored .subj-soc .slot-main  { color: #9a3412; }
+    .cal-colored .subj-soc .slot-sub   { color: #c2410c; }
+    .cal-colored .subj-tech { background: linear-gradient(135deg, #ecfeff, #cffafe); border-color: #67e8f9; border-left-color: #0891b2; }
+    .cal-colored .subj-tech .slot-main { color: #155e75; }
+    .cal-colored .subj-tech .slot-sub  { color: #0e7490; }
+    .cal-colored .subj-act  { background: linear-gradient(135deg, #f0fdfa, #ccfbf1); border-color: #5eead4; border-left-color: #0d9488; }
+    .cal-colored .subj-act .slot-main  { color: #115e59; }
+    .cal-colored .subj-act .slot-sub   { color: #0f766e; }
     .slot-btn.is-ontn {
       background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
       border-color: #f59e0b !important;
