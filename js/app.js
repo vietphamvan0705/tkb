@@ -9181,8 +9181,10 @@
     const sess = state.gridSpec.sessions[sessIdx] || state.gridSpec.sessions[0];
     periodIdx = Math.min((sess ? sess.rows.length : 1) - 1, Math.max(0, periodIdx));
 
-    // Đối chiếu thực tế TKB hôm nay bằng classCellsMap / timetable.cells: nếu toàn trường đã hết tiết (VD: chỉ học đến Tiết 3) thì báo Hết ca / Hết giờ học
-    if (status === 'teaching' && jsDay >= 1 && jsDay <= 6 && Array.isArray(state.classesList) && state.classesList.length) {
+    // Đối chiếu thực tế TKB hôm nay bằng classCellsMap / timetable.cells:
+    // - Nếu cả ngày toàn trường KHÔNG có tiết nào -> luôn báo "Hôm nay nghỉ học" (kể cả sáng sớm, trưa hay tối, không ghi "Ngoài giờ")
+    // - Nếu đang trong khung giờ dạy mà toàn trường đã hết tiết (VD: chỉ học đến Tiết 3) -> báo Hết ca / Hết giờ học
+    if (!holLbl && jsDay >= 1 && jsDay <= 6 && Array.isArray(state.classesList) && state.classesList.length) {
       try {
         const adjInfo = getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true });
         const mRows = (state.gridSpec.sessions[0] && state.gridSpec.sessions[0].rows) ? state.gridSpec.sessions[0].rows.length : 5;
@@ -9210,8 +9212,8 @@
         for (let i = 0; i < aRows; i++) { if (hasClassAt(1, i)) lastA = i; }
         if (lastM === -1 && lastA === -1) {
           status = 'evening';
-          statusLabel = '📅 Không có tiết';
-        } else if (sessIdx === 0) {
+          statusLabel = '☀️ Hôm nay nghỉ học';
+        } else if (status === 'teaching' && sessIdx === 0) {
           const endM = lastM >= 0 ? (morningMins[lastM] + 45) : -1;
           if (lastM === -1 || mins >= endM) {
             if (lastA >= 0) {
@@ -9222,7 +9224,7 @@
               statusLabel = '🌙 Hết giờ học';
             }
           }
-        } else if (sessIdx === 1) {
+        } else if (status === 'teaching' && sessIdx === 1) {
           const endA = lastA >= 0 ? (afternoonMins[lastA] + 45) : -1;
           if (lastA === -1 || mins >= endA) {
             status = 'evening';

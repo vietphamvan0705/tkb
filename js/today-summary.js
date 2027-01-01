@@ -985,14 +985,15 @@
     } catch (_) {}
 
     if (hasTkbLoadedForToday && activeSlots.length === 0) {
-      const nextDayLabel = dow === 6 ? 'Thứ Hai' : 'ngày mai';
+      const nextDayLabel = findNextSchoolDayLabel(now);
       return {
         dayName, timeStr, dateStr,
         session: 'Nghỉ', period: '',
-        badgeText: 'Không có tiết',
-        countdownText: `📅 Hôm nay không có tiết chính khóa • Hẹn ${nextDayLabel} ${firstStartHm}`,
-        heroMain: '📅 Không có tiết học',
-        heroSub: `Nghỉ chính khóa • Hẹn ${nextDayLabel}`,
+        isOffDay: true,
+        badgeText: 'Nghỉ học',
+        countdownText: `☀️ Hôm nay: Nghỉ học • Hẹn ${nextDayLabel} ${firstStartHm}`,
+        heroMain: '☀️ Hôm nay: Nghỉ học',
+        heroSub: `Không có tiết chính khóa • Hẹn ${nextDayLabel} • ${firstStartHm}`,
         countdownTone: 'off'
       };
     }
