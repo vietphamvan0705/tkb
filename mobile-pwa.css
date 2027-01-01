@@ -12587,9 +12587,10 @@ body.mp-kb-open #pmvPresetWrap {
   #substituteFrame {
     position: static !important;
     inset: auto !important;
+    flex: none !important;
     width: 100% !important;
     height: calc(100dvh - var(--mp-topbar-h, 54px) - 76px - env(safe-area-inset-bottom, 0px)) !important;
-    min-height: 520px !important;
+    min-height: calc(100dvh - var(--mp-topbar-h, 54px) - 76px - env(safe-area-inset-bottom, 0px)) !important;
     max-height: none !important;
     border: 0 !important;
     display: block !important;
