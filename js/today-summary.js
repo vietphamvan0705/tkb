@@ -1000,11 +1000,13 @@
       const classesList = (appState && Array.isArray(appState.classesList) && appState.classesList.length)
         ? appState.classesList
         : [];
-      const tkbRange = getFutureTkbInfo(now);
-      if (ctx && ctx.gridSpec && classesList.length && !tkbRange.isFuture && !tkbRange.isPast) {
+      if (ctx && ctx.gridSpec && classesList.length) {
         const dayColIdx = findDayColIdx(ctx.gridSpec, dow);
-        if (dayColIdx >= 0) {
-          hasTkbLoadedForToday = true;
+        hasTkbLoadedForToday = true;
+        if (dayColIdx < 0) {
+          // Thứ hôm nay không có trong lưới TKB (ví dụ trường học T2–T6, hôm nay Thứ Bảy) → ngày nghỉ
+          activeSlots = [];
+        } else {
           const adjInfo = typeof global.getSubstituteAdjustedTeacherCells === 'function'
             ? global.getSubstituteAdjustedTeacherCells({ ignoreCheckbox: true })
             : null;
