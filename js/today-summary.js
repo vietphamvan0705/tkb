@@ -1434,6 +1434,23 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  const COLLAPSED_PINS_KEY = 'tkb_thc_collapsed_pins_v1';
+  function getCollapsedPinsSet() {
+    try {
+      const raw = localStorage.getItem(COLLAPSED_PINS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return new Set(arr.map((x) => String(x || '').trim()).filter(Boolean));
+      }
+    } catch (_) {}
+    return new Set();
+  }
+  function saveCollapsedPinsSet(set) {
+    try {
+      localStorage.setItem(COLLAPSED_PINS_KEY, JSON.stringify(Array.from(set || [])));
+    } catch (_) {}
+  }
+
   function getPinnedTeachers() {
     try {
       const raw = localStorage.getItem(PINNED_TEACHERS_KEY);
@@ -3722,17 +3739,20 @@
         const bgBtnHtml = bgRecWk
           ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(info.code)}" data-bg-name="${escapeHtml(info.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
           : '';
+        const collapsedSet = getCollapsedPinsSet();
+        const isColWk = collapsedSet.has(pinKey);
         const headBtn = isCls
           ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
           : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>`;
         return `
-          <div class="thc-my-item${isCls ? ' is-class-item' : ''}">
+          <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColWk ? ' is-collapsed' : ''}">
             <div class="thc-my-item-head">
               ${headBtn}
               <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
               ${examCntBadge}
               ${bgBtnHtml}
               <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
+              <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColWk ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColWk ? 'Mở chi tiết' : 'Thu gọn'}">${isColWk ? '▸' : '▾'}</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
             ${bodyHtml}
@@ -3762,15 +3782,17 @@
         const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
         const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+        const isColSun = getCollapsedPinsSet().has(pinKey);
         const headBtn = isCls
           ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
           : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}">${escapeHtml(info.displayName)} ›</button>`;
         return `
-          <div class="thc-my-item${isCls ? ' is-class-item' : ''}">
+          <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColSun ? ' is-collapsed' : ''}">
             <div class="thc-my-item-head">
               ${headBtn}
               <span class="thc-my-cnt">Chủ Nhật</span>
               ${examCntBadge}
+              <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColSun ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColSun ? 'Mở chi tiết' : 'Thu gọn'}">${isColSun ? '▸' : '▾'}</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
             <div class="thc-my-none">${dayPrefix} (Chủ Nhật) — không có tiết học chính khóa.</div>
@@ -3894,17 +3916,19 @@
       const bgBtnDayHtml = bgDayBlk.hasAny
         ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(sch.code)}" data-bg-name="${escapeHtml(sch.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
         : '';
+      const isColDay = getCollapsedPinsSet().has(pinKey);
       const headBtn = isCls
         ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(sch.displayName)} ›</button>`
         : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(sch.displayName)} ›</button>`;
       return `
-        <div class="thc-my-item${isCls ? ' is-class-item' : ''}">
+        <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColDay ? ' is-collapsed' : ''}">
           <div class="thc-my-item-head">
             ${headBtn}
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
             ${examCntBadge}
             ${bgBtnDayHtml}
             <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
+            <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColDay ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColDay ? 'Mở chi tiết' : 'Thu gọn'}">${isColDay ? '▸' : '▾'}</button>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>
           ${alertsHtml}
@@ -5028,6 +5052,12 @@
           <button type="button" class="thc-ptool-btn" id="btnThcWallpaper">🖼️ Hình nền</button>
         </div>`;
 
+    const _colSetNow = getCollapsedPinsSet();
+    const _allPinsCollapsed = pinnedList.length >= 2 && pinnedList.every((k) => _colSetNow.has(k));
+    const toggleAllPinsBtnHtml = pinnedList.length >= 2
+      ? `<button type="button" class="thc-my-colall-btn" id="btnThcToggleAllPins" title="${_allPinsCollapsed ? 'Mở chi tiết tất cả' : 'Thu gọn tất cả'}">${_allPinsCollapsed ? '▸ Mở hết' : '▾ Gọn'}</button>`
+      : '';
+
     const mySchedHtml = `
       <div class="thc-card thc-my-box is-scope-pane">
         <div class="thc-sec-body">
@@ -5037,6 +5067,7 @@
               <button type="button" class="thc-day-btn ${_schedViewMode === 'tomorrow' ? 'active' : ''}" data-thc-mode="tomorrow">Ngày mai</button>
               <button type="button" class="thc-day-btn ${_schedViewMode === 'week' ? 'active' : ''}" data-thc-mode="week">Cả tuần</button>
             </div>
+            ${toggleAllPinsBtnHtml}
             <button type="button" class="thc-my-pin-btn" id="btnThcPinTeacher">${pinnedList.length ? `+ Chọn (${pinnedList.length})` : '+ Chọn'}</button>
           </div>
           ${renderMyPinnedSchedulesHtml(pinnedList, slot)}
@@ -5815,6 +5846,30 @@
       if (global.innerWidth <= 900) openQuickSubstituteModal();
       else goTab('substitute');
     });
+    card.querySelectorAll('.thc-my-toggle').forEach((tgBtn) => {
+      tgBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const k = tgBtn.dataset.togglePin;
+        if (!k) return;
+        const set = getCollapsedPinsSet();
+        if (set.has(k)) set.delete(k);
+        else set.add(k);
+        saveCollapsedPinsSet(set);
+        renderHomeCard();
+      });
+    });
+    const toggleAllBtn = card.querySelector('#btnThcToggleAllPins');
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener('click', () => {
+        const pins = getPinnedTeachers();
+        const set = getCollapsedPinsSet();
+        const allCol = pins.length > 0 && pins.every((k) => set.has(k));
+        if (allCol) pins.forEach((k) => set.delete(k));
+        else pins.forEach((k) => set.add(k));
+        saveCollapsedPinsSet(set);
+        renderHomeCard();
+      });
+    }
     card.querySelectorAll('.thc-my-unpin').forEach((uBtn) => {
       uBtn.addEventListener('click', () => {
         const keyToRemove = uBtn.dataset.unpinKey;
