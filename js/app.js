@@ -9521,17 +9521,22 @@
           ? `Hiện đang giờ ra chơi (còn ${rtSlot.waitMins || 1} phút nữa vào ${rtSessLbl} — Tiết ${rtSlot.nextPeriodIdx + 1} lúc ${rtSlot.nextStartHm}).`
           : 'Hiện tại toàn trường không có lớp nào đang học. Bỏ chọn Thời gian thực hoặc chọn Thứ / Buổi / Tiết phía trên để xem trước.';
         const nextBtnHtml = isBreak && rtSlot.nextPeriodIdx >= 0
-          ? `<button type="button" id="btnDutyJumpNextBreak" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem trước ${rtSessLbl} — Tiết ${rtSlot.nextPeriodIdx + 1} ›</button>`
+          ? `<button type="button" id="btnDutyJumpNextBreak" style="height:36px;padding:0 16px;border-radius:999px;border:none;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 52%,#569ef8 100%);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.24);">Xem trước ${rtSessLbl} — Tiết ${rtSlot.nextPeriodIdx + 1} ›</button>`
           : ((rtSlot.status === 'lunch' && hasAft)
-            ? `<button type="button" id="btnDutyJumpAft1" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #2563eb;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Xem Chiều — Tiết 1 ›</button>`
+            ? `<button type="button" id="btnDutyJumpAft1" style="height:36px;padding:0 16px;border-radius:999px;border:none;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 52%,#569ef8 100%);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.24);">Xem Chiều — Tiết 1 ›</button>`
             : '');
+        const cleanLbl = String(lbl || '').replace(/^(?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?\s*/, '');
+        const dutySvgIco = isBreak
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
         els.dutyResultContainer.innerHTML = `
-          <div style="margin:10px 8px;padding:18px 14px;border-radius:14px;background:#f8fafc;border:1px dashed #cbd5e1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
-            <div style="font-size:16px;font-weight:700;color:#1e3a5f;">${escapeHtmlText(lbl)}</div>
-            <div style="font-size:12.5px;color:#475569;line-height:1.4;text-wrap:balance;">${escapeHtmlText(descTxt)}</div>
+          <div style="margin:8px 10px 12px;padding:18px 14px;border-radius:18px;background:#f8fafc;border:1px solid rgba(148,163,184,0.26);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <span aria-hidden="true" style="width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(37,99,235,0.26);">${dutySvgIco}</span>
+            <div style="font-size:15.5px;font-weight:700;color:#0f172a;">${escapeHtmlText(cleanLbl)}</div>
+            <div style="font-size:12.5px;color:#475569;line-height:1.45;text-wrap:balance;max-width:320px;">${escapeHtmlText(descTxt)}</div>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px;">
               ${nextBtnHtml}
-              <button type="button" id="btnDutyManualView" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:12.5px;font-weight:700;cursor:pointer;">Tra cứu thủ công ›</button>
+              <button type="button" id="btnDutyManualView" style="height:36px;padding:0 16px;border-radius:999px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(15,35,70,0.06);">Tra cứu thủ công ›</button>
             </div>
           </div>
         `;

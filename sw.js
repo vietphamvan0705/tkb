@@ -3,8 +3,8 @@
  * - Trang chính index.html: Network-first (chỉ timeout 2.2s khi ĐÃ có bản cache dự phòng; chưa có cache thì luôn chờ tải xong)
  * - Không bao giờ fallback index.html vào trong iframe (tránh kẹt tab Dạy thay)
  */
-const CACHE_NAME = 'tkb-allinone-pwa-v435';
-const ASSET_CACHE_NAME = 'tkb-allinone-assets-v435';
+const CACHE_NAME = 'tkb-allinone-pwa-v436';
+const ASSET_CACHE_NAME = 'tkb-allinone-assets-v436';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

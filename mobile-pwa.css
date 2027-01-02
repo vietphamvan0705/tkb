@@ -15328,4 +15328,11 @@ input[inputmode="search"]::placeholder,
     border-radius: 18px !important;
     background: #f8fafc !important;
   }
+  /* Đồng bộ lề ngang 10px cho cả Tab TKB & Tab Lịch thi (thẳng mép 100% toàn bộ 6 tab) (v436) */
+  #exportSection,
+  #proctoringSection {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+  }
 }
