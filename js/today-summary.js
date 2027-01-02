@@ -6121,8 +6121,11 @@
           if (global.SubLogPortal && typeof global.SubLogPortal.refreshFromCloud === 'function') {
             jobs.push(Promise.resolve(global.SubLogPortal.refreshFromCloud({ silent: true })).catch(() => {}));
           }
-          if (global.CloudSync && typeof global.CloudSync.pullLatest === 'function') {
-            jobs.push(Promise.resolve(global.CloudSync.pullLatest({ silent: true })).catch(() => {}));
+          if (global.CloudSync && typeof global.CloudSync.loadCfg === 'function' && typeof global.CloudSync.pull === 'function') {
+            const cCfg = global.CloudSync.loadCfg();
+            if (cCfg && cCfg.apiUrl && cCfg.secret && !global.__FET_DESKTOP_BRIDGE__) {
+              jobs.push(Promise.resolve(global.CloudSync.pull(true)).catch(() => {}));
+            }
           }
           if (jobs.length) await Promise.allSettled(jobs);
         } catch (_) {}

@@ -426,8 +426,22 @@
           const prevBgStr = localStorage.getItem('fet_baogiang_sync_v1') || '';
           if (nextBgStr !== prevBgStr) {
             localStorage.setItem('fet_baogiang_sync_v1', nextBgStr);
+            const teaCnt = Object.keys(json.data.baoGiang.teachers).length;
             if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty();
             if (global.TodaySummary && typeof global.TodaySummary.renderHomeCard === 'function') global.TodaySummary.renderHomeCard();
+            if (typeof global.showAppToast === 'function' && teaCnt > 0) {
+              global.showAppToast(`✓ Đã nhận Lịch báo giảng (${teaCnt} GV) — đang tự đẩy lên Cloud...`);
+            }
+            // Tự động đẩy ngầm lên Cloud trên PC để điện thoại nhận đủ GV mới ngay lập tức
+            if (global.__FET_DESKTOP_BRIDGE__ && global.CloudSync && typeof global.CloudSync.loadCfg === 'function' && typeof global.CloudSync.push === 'function') {
+              const cCfg = global.CloudSync.loadCfg();
+              if (cCfg && cCfg.apiUrl && cCfg.secret) {
+                if (global.__bgAutoCloudPushTimer) clearTimeout(global.__bgAutoCloudPushTimer);
+                global.__bgAutoCloudPushTimer = setTimeout(() => {
+                  try { global.CloudSync.push(false); } catch (_) {}
+                }, 900);
+              }
+            }
           }
         } catch (_) {}
       }
