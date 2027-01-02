@@ -15544,6 +15544,20 @@ input[inputmode="search"]::placeholder,
       inset 0 0 0 1px rgba(59, 130, 246, 0.22) !important;
   }
   /* Topbar nổi: đúng ID #btnMobileMoreTop & đồng bộ kính lỏng trong suốt khi nội dung cuộn xuyên qua phía sau */
+  .topbar.mp-has-session::before {
+    content: "" !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: calc(env(safe-area-inset-top, 0px) + 26px) !important;
+    background: linear-gradient(180deg, #f5f7fa 0%, #f5f7fa 56%, rgba(245, 247, 250, 0.72) 80%, rgba(245, 247, 250, 0) 100%) !important;
+    pointer-events: none !important;
+    z-index: -1 !important;
+  }
+  .mp-scroll-top-btn {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
   .topbar.mp-has-session .brand-logo.brand-logo-crest,
   .topbar.mp-has-session .sess-topbar-select,
   .topbar.mp-has-session .sess-topbar-wrap select,
