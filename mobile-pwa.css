@@ -17172,3 +17172,16 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
+
+/* ===== v492: Micro-polish đồng bộ màu nút Bản tin theo 5 theme & tiêu đề đen than Apple cho 6 ô Sổ ===== */
+html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn,
+html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn span {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn svg {
+  color: var(--tkb-theme-accent-dark) !important;
+  stroke: var(--tkb-theme-accent-dark) !important;
+}
+#todayHomeCard .thc-dash-tile:not(.is-has-new) .thc-dt-title {
+  color: #0f172a !important;
+}

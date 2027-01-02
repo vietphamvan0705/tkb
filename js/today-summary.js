@@ -5524,11 +5524,12 @@
       .trim();
     const heroCompactSub = (() => {
       let s = String(heroSubText || '')
+        .replace(/\u00A0/g, ' ')
         .replace(/Không có tiết chính khóa\s*[•·-]?\s*/gi, '')
         .replace(/Chưa có tiết chính khóa\s*[•·-]?\s*/gi, '')
-        .replace(/Thứ Hai/gi, 'T2').replace(/Thứ Ba/gi, 'T3').replace(/Thứ Tư/gi, 'T4')
-        .replace(/Thứ Năm/gi, 'T5').replace(/Thứ Sáu/gi, 'T6').replace(/Thứ Bảy/gi, 'T7')
-        .replace(/Chủ Nhật/gi, 'CN')
+        .replace(/Thứ\s+Hai/gi, 'T2').replace(/Thứ\s+Ba/gi, 'T3').replace(/Thứ\s+Tư/gi, 'T4')
+        .replace(/Thứ\s+Năm/gi, 'T5').replace(/Thứ\s+Sáu/gi, 'T6').replace(/Thứ\s+Bảy/gi, 'T7')
+        .replace(/Chủ\s+Nhật/gi, 'CN')
         .replace(/\bphút\b/gi, 'p')
         .replace(/,\s*\d{1,2}\/\d{1,2}\b/g, '')
         .trim();
@@ -5597,10 +5598,19 @@
       : 'Xem GV trống theo tiết';
     const examTileNum = upcomingExams.length > 0 ? `${upcomingExams.length} buổi` : '0 buổi';
     const firstTodayExam = upcomingExams.find((ex) => ex.isToday);
+    const fmtExamShortDate = (rawLbl) => {
+      const m = String(rawLbl || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m) return String(rawLbl || '').replace(/\/\d{4}$/, '');
+      const dd = m[1].padStart(2, '0');
+      const mm = m[2].padStart(2, '0');
+      const dow = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getDay();
+      const dowShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dow] || '';
+      return dowShort ? `${dowShort}, ${dd}/${mm}` : `${dd}/${mm}`;
+    };
     const examTileSub = upcomingExams.length > 0
       ? (firstTodayExam
         ? `Hôm nay: ${firstTodayExam.startHm ? `${firstTodayExam.startHm} ` : ''}(${firstTodayExam.session || 'Thi'})`.replace(/\s+\(\)$/, '')
-        : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
+        : `${fmtExamShortDate(upcomingExams[0].dateLabel)} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
       : 'Không có lịch thi 7 ngày tới';
     const wkDutySub = (() => {
       if (liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length) {
@@ -6583,20 +6593,7 @@
       }
     } catch (_) {}
 
-    // 3d. Kiểm tra đơn báo nghỉ mới chờ duyệt (kể cả tuần tới) nếu chưa hiện ở mục 3b
-    try {
-      const hasLeaveAlert = items.some((x) => x.tab === 'leave-today');
-      if (!hasLeaveAlert && global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function') {
-        const lvs = global.LeavePlanner.getSummary();
-        if (lvs && lvs.pendingCount > 0) {
-          items.push({
-            tab: 'leave-pending',
-            tone: 'red',
-            text: `${lvs.pendingCount} đơn báo nghỉ mới chờ duyệt`
-          });
-        }
-      }
-    } catch (_) {}
+    // 3d. Đơn báo nghỉ chờ duyệt đã hiển thị trực tiếp (kèm tên GV) ngay trên ô Báo nghỉ GV bên dưới -> không lặp thanh cảnh báo đỏ phía trên.
 
     // 4. File Tiến độ GD có mục mới chưa nạp trong thư mục app
     if (_homeTiendoHint && _homeTiendoHint.newCount > 0) {
