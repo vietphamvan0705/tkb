@@ -15067,25 +15067,26 @@ input[inputmode="search"]::placeholder,
   }
 }
 
-/* ==================== AUTO-FIT CHIỀU CAO VỪA KHÍT MÀN HÌNH CHO TAB TOÀN TRƯỜNG (MOBILE, v431) ==================== */
+/* ==================== AUTO-FIT CHIỀU CAO VỪA KHÍT MÀN HÌNH CHO TAB TOÀN TRƯỜNG (MOBILE, v432) ==================== */
 @media (max-width: 900px) {
   #todayHomeCard.is-school-view {
-    min-height: calc(100dvh - var(--mp-topbar-h, 54px) - 80px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc(100dvh - var(--mp-topbar-h, 108px) - 98px - env(safe-area-inset-bottom, 0px)) !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: clamp(7px, 1.1dvh, 11px) !important;
-    padding-bottom: 4px !important;
+    gap: clamp(6px, 1.0dvh, 10px) !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
     box-sizing: border-box !important;
   }
   #todayHomeCard.is-school-view .thc-top-zone {
     flex-shrink: 0 !important;
-    gap: clamp(7px, 1.1dvh, 10px) !important;
+    gap: clamp(6px, 1.0dvh, 10px) !important;
   }
   #todayHomeCard.is-school-view .thc-scope-pane-wrap {
     flex: 1 1 auto !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: clamp(7px, 1.1dvh, 10px) !important;
+    gap: clamp(6px, 1.0dvh, 10px) !important;
     min-height: 0 !important;
   }
   #todayHomeCard.is-school-view .thc-dash-top-row,
@@ -15099,38 +15100,56 @@ input[inputmode="search"]::placeholder,
     flex: 1 1 auto !important;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(3, minmax(92px, 1fr)) !important;
-    gap: clamp(7px, 1.15dvh, 10px) !important;
+    grid-template-rows: repeat(3, minmax(82px, 1fr)) !important;
+    gap: clamp(6px, 1.05dvh, 10px) !important;
     align-content: stretch !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
   }
   #todayHomeCard.is-school-view .thc-dash-tile {
     height: 100% !important;
-    min-height: 92px !important;
+    min-height: 82px !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    padding: clamp(10px, 1.45dvh, 14px) 13px !important;
+    padding: clamp(8px, 1.25dvh, 13px) 12px !important;
   }
   #todayHomeCard.is-school-view .thc-dash-tile .thc-dt-title {
     margin-top: auto !important;
-    padding-top: 6px !important;
+    padding-top: 4px !important;
   }
-  /* Khi có thêm thông báo mới (.thc-notice-zone) + thanh TKB áp dụng: tự động siết nhẹ nhịp dọc để vẫn vừa khít 1 màn hình */
+  /* Khi có thanh TKB áp dụng (.thc-future-banner) HOẶC thông báo mới (.thc-notice-zone): tự siết gọn nhịp dọc để vẫn vừa khít 1 màn hình */
+  #todayHomeCard.is-school-view:has(.thc-future-banner),
   #todayHomeCard.is-school-view:has(.thc-notice-zone) {
-    gap: 7px !important;
+    gap: 6px !important;
   }
+  #todayHomeCard.is-school-view:has(.thc-future-banner) .thc-top-zone,
+  #todayHomeCard.is-school-view:has(.thc-future-banner) .thc-scope-pane-wrap,
   #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-top-zone,
   #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-scope-pane-wrap {
-    gap: 7px !important;
+    gap: 6px !important;
   }
+  #todayHomeCard.is-school-view:has(.thc-future-banner) .thc-hero-banner,
   #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-hero-banner {
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
   }
+  #todayHomeCard.is-school-view:has(.thc-future-banner) .thc-kpi-trio,
   #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-kpi-trio {
-    padding-top: 6px !important;
-    padding-bottom: 8px !important;
+    padding-top: 5px !important;
+    padding-bottom: 7px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-future-banner):has(.thc-notice-zone) .thc-dash-grid {
+    grid-template-rows: repeat(3, minmax(76px, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-future-banner):has(.thc-notice-zone) .thc-dash-tile {
+    min-height: 76px !important;
+    padding: 8px 11px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-future-banner):has(.thc-notice-zone) .thc-dash-tile .thc-dt-ico {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 11px !important;
   }
 }
