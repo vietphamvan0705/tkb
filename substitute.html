@@ -1982,9 +1982,9 @@
         font-weight: 700 !important;
       }
       .pill-group .pill.active {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #60a5fa 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.26) !important;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
       }
       #btn-swap-session {
         background: #dbeafe !important;
@@ -1995,13 +1995,13 @@
       #detail-empty {
         background: rgba(248, 251, 255, 0.85) !important;
         border: 1.5px dashed #93c5fd !important;
-        border-radius: 14px !important;
+        border-radius: 20px !important;
         color: #475569 !important;
       }
       #detail-empty > div {
         color: #1e3a8a !important;
       }
-      .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn {
+      .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn, .sub-collapse-btn, .filter-pill {
         border-radius: 999px !important;
         box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
         transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -2010,13 +2010,31 @@
         transform: scale(0.96) !important;
       }
       select, input[type="text"], input[type="search"] {
-        border-radius: 14px !important;
+        border-radius: 999px !important;
         border-color: #cbd5e1 !important;
         color: #0f172a !important;
       }
       h1, h2, h3, .card-title, #detail-empty, #teacher-modal .modal-footer .btn {
         text-wrap: balance !important;
       }
+    }
+
+    /* v403: Đồng bộ viên thuốc & mảng màu tối -> sáng dần từ trái sang phải (cả PC & Mobile) */
+    .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn, .pill-group, .pill-group .pill,
+    .sub-collapse-btn, select, input[type="text"], input[type="search"] {
+      border-radius: 999px !important;
+    }
+    .board-card, .toolbar-card, .detail-card, .sug-card, .modal-content {
+      border-radius: 22px !important;
+    }
+    .btn-primary,
+    .mode-btn.active,
+    .pill-group .pill.active,
+    .cal-day-pill,
+    .detail-slot-banner {
+      background: linear-gradient(90deg, #2563eb 0%, #3b82f6 48%, #60a5fa 84%, #7dd3fc 100%) !important;
+      border-color: rgba(59, 130, 246, 0.45) !important;
+      color: #ffffff !important;
     }
   </style>
 </head>
