@@ -5365,6 +5365,7 @@
       : '';
 
     // Cụm 2 ô gọn: Báo nghỉ GV + Sổ Dạy thay (Web) nằm song song 2 cột
+    const ctxRender = getActiveTimetableContext();
     const lvSum = (global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function')
       ? global.LeavePlanner.getSummary()
       : null;
@@ -5373,7 +5374,7 @@
     if (lvSum && lvSum.totalUpcoming > 0) {
       const pNames = Array.isArray(lvSum.pendingNames) ? lvSum.pendingNames.filter(Boolean) : [];
       if (lvPending > 0 && pNames.length > 0) {
-        const shortPending = pNames.slice(0, 2).map((n) => compactShortTeacher(n, ctx));
+        const shortPending = pNames.slice(0, 2).map((n) => compactShortTeacher(n, ctxRender));
         const extraCnt = pNames.length - shortPending.length;
         lvSubText = `Chờ duyệt: ${shortPending.join(', ')}${extraCnt > 0 ? ` +${extraCnt}` : ''}`;
       } else {
@@ -5606,15 +5607,15 @@
         const seen = new Set();
         const out = [];
         raw.filter(Boolean).forEach((t) => {
-          const info = ctx ? resolveTeacherEntry(ctx, t) : { displayName: t };
-          const s = compactShortTeacher(info.displayName || t, ctx);
+          const info = ctxRender ? resolveTeacherEntry(ctxRender, t) : { displayName: t };
+          const s = compactShortTeacher(info.displayName || t, ctxRender);
           if (s && !seen.has(s)) { seen.add(s); out.push(s); }
         });
         return out;
       };
       const targetCol = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
         ? nextDayPreview.colIdx
-        : findDayColIdx(ctx && ctx.gridSpec, new Date().getDay());
+        : findDayColIdx(ctxRender && ctxRender.gridSpec, new Date().getDay());
       const targetPrefix = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
         ? `${nextDayPreview.shortDow}: `
         : 'Hôm nay: ';
