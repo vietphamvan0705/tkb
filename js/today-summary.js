@@ -6156,7 +6156,7 @@
       shBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const pk = shBtn.dataset.sharePin;
-        if (pk) sharePersonalScheduleText(pk);
+        if (pk) openPersonalShareSheet(pk);
       });
     });
     card.querySelectorAll('.thc-cls-note-pill[data-edit-cls-note]').forEach((np) => {
@@ -7920,7 +7920,7 @@
     const chkExtras = backdrop.querySelector('#chkIcsExtras');
     const chkOrigTkb = backdrop.querySelector('#chkIcsOrigTkb');
     const sumEl = backdrop.querySelector('#thcIcsSummary');
-    if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
+    if (defaultTeacher && Array.from(selTea.options).some((o) => o.value === defaultTeacher)) selTea.value = defaultTeacher;
 
     let curBuilt = null;
     const refreshSummary = () => {
@@ -8480,7 +8480,20 @@
     const padX = 28;
     const safeTop = 830;
     const safeBot = 2475;
-    const maxBodyH = 1445;
+    const bgExamParts = [];
+    if (!isClassTarget && info && info.code) {
+      try {
+        const wpExams = collectPersonalUpcomingExams([info.code]);
+        wpExams.slice(0, 2).forEach((ex) => {
+          const shortD = String(ex.dateLabel || '').replace(/\/\d{4}$/, '');
+          const sessTxt = ex.session ? ` ${ex.session}` : '';
+          bgExamParts.push(`${ex.dayName ? ex.dayName + ', ' : ''}${shortD}${sessTxt}`.trim());
+        });
+        if (wpExams.length > 2) bgExamParts.push(`+${wpExams.length - 2} buổi`);
+      } catch (_) {}
+    }
+    const examFootH = bgExamParts.length ? 56 : 0;
+    const maxBodyH = 1445 - examFootH;
 
     // Tự co giãn chiều cao từng dòng theo tổng số tiết & số ngày để luôn vừa khít 1 màn hình khóa iPhone
     const totalItems = allRows.length;
@@ -8492,7 +8505,7 @@
       ? Math.max(54, Math.min(88, Math.floor(availForRows / totalItems)))
       : 160;
     const bodyH = totalItems > 0
-      ? totalDays * (dayHdrH + dayGap) + totalItems * rowH + 28
+      ? totalDays * (dayHdrH + dayGap) + totalItems * rowH + 28 + examFootH
       : 220;
     const cardH = Math.min(safeBot - safeTop, headH + bodyH);
     const cardY = Math.max(safeTop, Math.round(safeTop + Math.max(0, (safeBot - safeTop - cardH) * 0.32)));
@@ -8521,9 +8534,9 @@
     g.font = `700 42px ${fontFamily}`;
     g.textBaseline = 'middle';
     g.textAlign = 'left';
-    g.fillText(fitText(`BÁO GIẢNG • ${teaDisp}`, cardW - 280), cardX + 34, cardY + 54);
+    g.fillText(fitText(`BÁO GIẢNG • ${teaDisp}`, cardW - 335), cardX + 34, cardY + 54);
 
-    const pillW = 200;
+    const pillW = 256;
     const pillH = 52;
     const pillX = cardX + cardW - 34 - pillW;
     const pillY = cardY + 28;
@@ -8534,9 +8547,9 @@
     g.lineWidth = 2;
     g.stroke();
     g.fillStyle = '#ffffff';
-    g.font = `700 27px ${fontFamily}`;
+    g.font = `700 26px ${fontFamily}`;
     g.textAlign = 'center';
-    g.fillText(wkRec ? `Tuần ${wkRec.weekNum} • ${totalItems}t` : 'Chưa có', pillX + pillW / 2, pillY + pillH / 2 + 1);
+    g.fillText(wkRec ? `Tuần ${wkRec.weekNum} • ${totalItems} tiết` : 'Chưa có', pillX + pillW / 2, pillY + pillH / 2 + 1);
 
     const dateSpan = (wkRec && wkRec.startDate && wkRec.endDate)
       ? `${wkRec.startDate.split('-').reverse().join('/')} – ${wkRec.endDate.split('-').reverse().join('/')}`
@@ -8586,7 +8599,7 @@
 
       dayKeys.forEach((d) => {
         const rows = byDay.get(d) || [];
-        if (curY + dayHdrH > cardY + cardH - 12) return;
+        if (curY + dayHdrH > cardY + cardH - examFootH - 12) return;
         drawRoundedRectCanvas(g, cardX + padX, curY, cardW - padX * 2, dayHdrH, 14);
         g.fillStyle = th.dayBarBg;
         g.fill();
@@ -8601,7 +8614,7 @@
         curY += dayHdrH + 4;
 
         rows.forEach((r, idx) => {
-          if (curY + rowH > cardY + cardH - 10) return;
+          if (curY + rowH > cardY + cardH - examFootH - 10) return;
           const midY = curY + rowH / 2;
           const cCol = getClsCol(r.c);
           const pH = Math.min(rowH - 12, 46);
@@ -8649,6 +8662,14 @@
       });
     }
 
+    if (bgExamParts.length) {
+      g.fillStyle = th.isDark ? '#fda4af' : '#be123c';
+      g.font = `700 26px ${fontFamily}`;
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText(fitText(`📝 Coi thi: ${bgExamParts.join(' • ')}`, cardW - 76), cardX + 34, cardY + cardH - 30);
+    }
+
     g.restore();
     drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
     g.strokeStyle = th.cardBorder;
@@ -8663,6 +8684,58 @@
     const wkSlug = wkRec ? ` Tuan ${wkRec.weekNum}` : '';
     const fname = `Hinh nen Bao giang${wkSlug} ${safeFileSlugNoUnderscore(compactShortTeacher(teaDisp, ctx))}.png`;
     return { canvas, filename: fname, displayName: teaDisp };
+  }
+
+  function openPersonalShareSheet(pinKey) {
+    const ctx = getActiveTimetableContext();
+    if (!ctx) return sharePersonalScheduleText(pinKey);
+    const parsed = parsePinKey(pinKey);
+    const isCls = parsed.kind === 'class';
+    const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
+    const hasBg = !isCls && Boolean(findSyncedBaoGiangTeacher(info.code, info.displayName));
+    const titleTxt = isCls ? `Chia sẻ Lớp ${info.displayName}` : `Chia sẻ — ${info.displayName}`;
+
+    document.getElementById('thcShareSheetBackdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'thcShareSheetBackdrop';
+    backdrop.className = 'mp-bulletin-backdrop thc-personal-modal';
+    backdrop.style.cssText = 'position:fixed;inset:0;z-index:10190;background:rgba(15,23,42,0.48);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
+    backdrop.innerHTML = `
+      <div style="width:100%;max-width:380px;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;box-shadow:0 20px 48px rgba(15,35,70,0.28);border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));">
+        <div style="padding:12px 15px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(titleTxt)}</strong>
+          <button type="button" id="btnCloseShareSheet" style="width:30px;height:30px;border-radius:10px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+        </div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+          <button type="button" data-ps-act="text" style="height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#ffffff;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span>💬 Gửi / Copy chữ Zalo</span><span style="color:var(--tkb-theme-accent-dark,#1d4ed8);">›</span>
+          </button>
+          <button type="button" data-ps-act="wp-tkb" style="height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#ffffff;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span>🖼️ Hình nền TKB khóa iPhone</span><span style="color:var(--tkb-theme-accent-dark,#1d4ed8);">›</span>
+          </button>
+          ${hasBg ? `<button type="button" data-ps-act="wp-bg" style="height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#ffffff;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span>📋 Hình nền Báo giảng tuần</span><span style="color:var(--tkb-theme-accent-dark,#1d4ed8);">›</span>
+          </button>` : ''}
+          ${!isCls ? `<button type="button" data-ps-act="ics" style="height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#ffffff;color:#0f172a;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span>📅 Xuất Lịch iPhone (.ics)</span><span style="color:var(--tkb-theme-accent-dark,#1d4ed8);">›</span>
+          </button>` : ''}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    const close = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    backdrop.querySelector('#btnCloseShareSheet')?.addEventListener('click', close);
+    backdrop.querySelectorAll('[data-ps-act]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const act = b.dataset.psAct;
+        close();
+        if (act === 'text') sharePersonalScheduleText(pinKey);
+        else if (act === 'wp-tkb') openWallpaperModal(isCls ? pinKey : info.code, { mode: 'tkb' });
+        else if (act === 'wp-bg') openWallpaperModal(info.code, { mode: 'baogiang' });
+        else if (act === 'ics') openIcsExportModal(info.code);
+      });
+    });
   }
 
   function openWallpaperModal(defaultTeacher, opts) {
@@ -8758,7 +8831,7 @@
     const clockGhost = backdrop.querySelector('.thc-wp-clock-ghost');
     const themeNameEl = backdrop.querySelector('#thcWpThemeName');
     const bgWeekWrap = backdrop.querySelector('#thcWpBgWeekWrap');
-    if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
+    if (defaultTeacher && Array.from(selTea.options).some((o) => o.value === defaultTeacher)) selTea.value = defaultTeacher;
 
     const refreshBgWeekChips = () => {
       if (!bgWeekWrap) return;

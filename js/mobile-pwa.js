@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v509';
+  const WEB_UI_VERSION = 'v510';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
