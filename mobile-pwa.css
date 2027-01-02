@@ -16503,7 +16503,22 @@ html[data-banner-theme] .thc-scope-btn.active,
 html[data-banner-theme] #todayHomeCard .thc-day-seg button.thc-day-btn.active,
 html[data-banner-theme] #freeSubNavBar .free-subtab-btn.active,
 html[data-banner-theme] #auditStickyNavBar .free-subtab-btn.active,
+html[data-banner-theme] .obs-audit-switch-btn.active,
 html[data-banner-theme] .seg-tabs .seg-tab.active,
+html[data-banner-theme] .mode-tabs .mode-tab.active,
+html[data-banner-theme] .mode-tab.active,
+html[data-banner-theme] #btnMobileToggleExports,
+html[data-banner-theme] #obsSuggestCard .obs-compact-header,
+html[data-banner-theme] #btnObsSuggestRun,
+html[data-banner-theme] .free-filter-row-top #freeRealtimeClockBadge,
+html[data-banner-theme] #freeResultContainer .sticky-sub-header,
+html[data-banner-theme] #freeResultContainer .free-view-pill.active,
+html[data-banner-theme] #auditCard1 .free-card-title > div:first-child,
+html[data-banner-theme] #auditCard1 .duty-grade-head,
+html[data-banner-theme] #auditCard1 .duty-grade-pill.active,
+html[data-banner-theme] .duty-grade-pill.active,
+html[data-banner-theme] .mp-lv-pill.active,
+html[data-banner-theme] .mp-lv-btn.is-primary,
 html[data-banner-theme] .pmv-tab-btn.active,
 html[data-banner-theme] .btn-primary,
 html[data-banner-theme] .thc-my-pin-btn,
@@ -16515,6 +16530,13 @@ html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active 
   border-color: transparent !important;
   color: #ffffff !important;
   box-shadow: 0 6px 16px var(--tkb-theme-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
+}
+html[data-banner-theme] .studio-toolbar #btnToggleTkbTodayHighlight,
+html[data-banner-theme] .mp-future-tab-ribbon button,
+html[data-banner-theme] .mobile-entity-bar button,
+html[data-banner-theme] #obsSuggestResultContainer .obs-detail-toggle-btn {
+  color: var(--tkb-theme-accent-dark) !important;
+  border-color: var(--tkb-theme-border) !important;
 }
 html[data-banner-theme] .pmv-head,
 html[data-banner-theme] #freeTeachersSection .free-card-head,

@@ -16741,7 +16741,7 @@
           if (pcTodaySec) pcTodaySec.style.display = 'block';
           setActiveMainNavTab('today');
           if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
-            window.TodaySummary.refreshHomeCard();
+            requestAnimationFrame(() => window.TodaySummary.refreshHomeCard());
           }
         } else if (tab === 'data') {
           closeInlineSendCenterIfOpen();
@@ -16749,7 +16749,7 @@
           els.workspace.classList.remove('active');
           setActiveMainNavTab('data');
           if (window.TodaySummary && typeof window.TodaySummary.refreshHomeCard === 'function') {
-            window.TodaySummary.refreshHomeCard();
+            requestAnimationFrame(() => window.TodaySummary.refreshHomeCard());
           }
         } else if (tab === 'substitute') {
           closeInlineSendCenterIfOpen();

@@ -3534,7 +3534,8 @@
           ? buildClassDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true })
           : buildTeacherDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true });
         if (sch && sch.total > 0) {
-          const shortD = String(DAY_NAMES[d] || '').replace(/^Thứ\s+/i, 'T').replace(/^Chủ\s*Nhật/i, 'CN');
+          const shortDMap = { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7', 0: 'CN' };
+          const shortD = shortDMap[d] || `T${d + 1}`;
           firstDayTxt = `Dạy từ <strong>${escapeHtml(shortD)}</strong> (${sch.total}t)`;
           break;
         }
@@ -5392,9 +5393,13 @@
 
     const svgClock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const svgBackArr = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+    const shortVnDay = (dn) => {
+      const m = { 'thứ hai': 'T2', 'thứ ba': 'T3', 'thứ tư': 'T4', 'thứ năm': 'T5', 'thứ sáu': 'T6', 'thứ bảy': 'T7', 'chủ nhật': 'CN' };
+      return m[String(dn || '').trim().toLowerCase()] || dn;
+    };
     const heroEffStripHtml = todayFutureInfo.isFuture
       ? `<div class="thc-hero-eff-strip" role="status">
-          <span class="thc-heff-txt">${svgClock}<span>Áp dụng từ <strong>${escapeHtml(todayFutureInfo.effDayName.replace(/^Thứ\s+/i, 'T'))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
+          <span class="thc-heff-txt">${svgClock}<span>Áp dụng từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
@@ -5425,21 +5430,19 @@
     const wkDoneBadge = wkDoneMatch ? wkDoneMatch[1] : '0/4';
     const wkAllDone = wkDoneBadge === '4/4';
 
-    const rawFreeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
-
-    // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — ngày nghỉ tự hiển thị xem trước ngày học kế tiếp thay vì toàn số 0
     const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
     const isLiveNow = Boolean(liveDuty && liveDuty.isLive);
     const totalClsCnt = (liveDuty && liveDuty.totalClasses) || (counts && counts.classes) || 0;
+    const rawFreeShiftStats = (slot && slot.isOffDay) ? null : computeTodayShiftAndFreeStats(slot, liveDuty);
     const isOffOrZeroToday = Boolean(
       (slot && slot.isOffDay)
       || (!isLiveNow && rawFreeShiftStats && rawFreeShiftStats.morningClasses === 0 && rawFreeShiftStats.afternoonClasses === 0)
     );
     const nextDayPreview = isOffOrZeroToday ? computeNextSchoolDayKpiPreview(new Date()) : null;
-    // Ngày nghỉ: tự động xem trước GV trống Sáng Tiết 1 của ngày học kế tiếp thay vì "Có mặt: 0 • Nghỉ buổi: 53"
+    // Ngày nghỉ: chỉ tính 1 lần duy nhất cho Sáng Tiết 1 ngày học kế tiếp (tăng tốc renderHomeCard)
     const freeShiftStats = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
       ? (computeTodayShiftAndFreeStats(slot, { isLive: true, colIdx: nextDayPreview.colIdx, sessIdx: 0, periodIdx: 0 }) || rawFreeShiftStats)
-      : rawFreeShiftStats;
+      : (rawFreeShiftStats || computeTodayShiftAndFreeStats(slot, liveDuty));
     const freeSlotTagOverride = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
       ? `${nextDayPreview.shortDow} Tiết 1`
       : (freeShiftStats ? freeShiftStats.slotTag : '');
