@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v482';
+  const WEB_UI_VERSION = 'v483';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
@@ -3388,6 +3388,7 @@
       totalUpcoming: active.length,
       pendingCount: pending.length,
       pendingTeachers: pendingTeachers.size,
+      pendingNames: Array.from(pendingTeachers).filter(Boolean),
       thisWeekCount: thisWk.length,
       thisWeekTeachers: thisTeachers.size,
       nextWeekCount: nextWk.length,

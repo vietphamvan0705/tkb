@@ -3792,6 +3792,43 @@
     const classNotesMap = loadClassLessonNotes();
     const focusStripHtml = buildPersonalFocusBannerHtml(ctx, pinnedList, currentSlot);
 
+    // Dải tóm tắt tuần 1 dòng cho GV chính + nút mở Báo giảng 1 chạm (dùng chung cả Hôm nay / Ngày mai / Cả tuần)
+    const weekPillBarHtml = (() => {
+      const firstTeaPin = pinnedList.map(parsePinKey).find((p) => p && p.kind !== 'class' && p.code);
+      if (!firstTeaPin) return '';
+      const info = resolveTeacherEntry(ctx, firstTeaPin.code);
+      if (!info || !info.code) return '';
+      const subOptStat = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
+      let totalP = 0;
+      let sangDays = 0;
+      let chieuDays = 0;
+      for (let d = 1; d <= 6; d++) {
+        const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future', subOptStat);
+        totalP += sch.total;
+        if (sch.sang.length) sangDays++;
+        if (sch.chieu.length) chieuDays++;
+      }
+      const examBlkStat = buildInlineTeacherExamsHtml(info.code, null, null);
+      const bgRecStat = findSyncedBaoGiangTeacher(info.code, info.displayName);
+      if (!totalP && !examBlkStat.count && !bgRecStat) return '';
+      const sessParts = [];
+      if (sangDays > 0) sessParts.push(`${sangDays}S`);
+      if (chieuDays > 0) sessParts.push(`${chieuDays}C`);
+      const sessTxt = sessParts.length ? ` (${sessParts.join(' • ')})` : '';
+      const svgBookSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>';
+      const svgCheckSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      const statChip = totalP > 0
+        ? `<button type="button" class="thc-mwp-chip is-stat" data-thc-go-week="1" title="Bấm xem lịch cả tuần của ${escapeHtml(info.displayName)}">${svgBookSm}<span><strong>${totalP} tiết</strong>${escapeHtml(sessTxt)}</span></button>`
+        : '';
+      const examChip = examBlkStat.count > 0
+        ? `<span class="thc-mwp-chip is-exam"><span>${examBlkStat.count} buổi thi</span></span>`
+        : '';
+      const bgChip = bgRecStat
+        ? `<button type="button" class="thc-mwp-bg-btn" data-open-bg="${escapeHtml(info.code)}" data-bg-name="${escapeHtml(info.displayName)}" title="Mở nhanh Báo giảng tuần của ${escapeHtml(info.displayName)}">${svgCheckSm}<span>Báo giảng</span></button>`
+        : '';
+      return `<div class="thc-my-week-pill-bar"><div class="thc-mwp-left">${statChip}${examChip}</div>${bgChip}</div>`;
+    })();
+
     const renderColsHeader = (forWeek) =>
       `<div class="thc-grid-cols-head"><span class="thc-grid-cols-spacer${forWeek ? ' is-week' : ''}"></span><div class="thc-grid-cols-labels"><span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span></div></div>`;
 
@@ -3901,7 +3938,7 @@
         : (wkFuture.isPast
           ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">${svgCalNote}</span><span>Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</span></div>`
           : '');
-      return `${focusStripHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
+      return `${focusStripHtml}${weekPillBarHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }
 
     // Chế độ Hôm nay / Ngày mai
@@ -3939,7 +3976,7 @@
           </div>
         `;
       }).join('');
-      return `${focusStripHtml}<div class="thc-my-list">${sunCards}</div>`;
+      return `${focusStripHtml}${weekPillBarHtml}<div class="thc-my-list">${sunCards}</div>`;
     }
 
     const targetFuture = getFutureTkbInfo(targetDate);
@@ -4084,7 +4121,7 @@
     }).join('');
 
     const commonFreeHtml = buildCommonFreeHtml(ctx, pinnedList, _schedViewMode, dow);
-    return `${focusStripHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeHtml}`;
+    return `${focusStripHtml}${weekPillBarHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeHtml}`;
   }
 
   function getAllClassesForPicker() {
@@ -5334,12 +5371,19 @@
     const lvPending = lvSum ? (lvSum.pendingCount || 0) : 0;
     let lvSubText = 'Xem lịch nghỉ & link gửi GV';
     if (lvSum && lvSum.totalUpcoming > 0) {
-      const parts = [];
-      if (lvPending > 0) parts.push(`${lvPending} chờ duyệt`);
-      if (lvSum.nextWeekTeachers > 0) parts.push(`Tuần tới: ${lvSum.nextWeekTeachers} GV`);
-      else if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
-      else parts.push(`Sắp tới: ${lvSum.totalUpcoming} lượt`);
-      lvSubText = parts.join(' • ');
+      const pNames = Array.isArray(lvSum.pendingNames) ? lvSum.pendingNames.filter(Boolean) : [];
+      if (lvPending > 0 && pNames.length > 0) {
+        const shortPending = pNames.slice(0, 2).map((n) => compactShortTeacher(n, ctx));
+        const extraCnt = pNames.length - shortPending.length;
+        lvSubText = `Chờ duyệt: ${shortPending.join(', ')}${extraCnt > 0 ? ` +${extraCnt}` : ''}`;
+      } else {
+        const parts = [];
+        if (lvPending > 0) parts.push(`${lvPending} chờ duyệt`);
+        if (lvSum.nextWeekTeachers > 0) parts.push(`Tuần tới: ${lvSum.nextWeekTeachers} GV`);
+        else if (lvSum.thisWeekTeachers > 0) parts.push(`Tuần này: ${lvSum.thisWeekTeachers} GV`);
+        else parts.push(`Sắp tới: ${lvSum.totalUpcoming} lượt`);
+        lvSubText = parts.join(' • ');
+      }
     }
 
     const slSum = (global.SubLogPortal && typeof global.SubLogPortal.getSummary === 'function')
@@ -5485,8 +5529,8 @@
         <div class="thc-command-card${activeScope === 'school' ? ' has-kpi' : ''}">
           <div class="thc-hero-banner tone-${countdownTone}">
             <div class="thc-hero-top">
-              <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
-              <div class="thc-hero-left">
+              <div class="thc-hero-ico" title="Bấm xem nhanh Trực ban / lớp đang học" aria-hidden="true">${heroSvgIco}</div>
+              <div class="thc-hero-left" title="Bấm xem nhanh Trực ban / lớp đang học">
                 <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
                 <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</span></div>
                 ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
@@ -5548,9 +5592,43 @@
         ? `Hôm nay: ${firstTodayExam.startHm ? `${firstTodayExam.startHm} ` : ''}(${firstTodayExam.session || 'Thi'})`.replace(/\s+\(\)$/, '')
         : `${upcomingExams[0].dateLabel} • ${upcomingExams[0].session || ''}`.replace(/\s*•\s*$/, ''))
       : 'Không có lịch thi 7 ngày tới';
-    const wkDutySub = (liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length)
-      ? liveDuty.dutyNames.join(', ')
-      : 'Phân công trực ban tuần';
+    const wkDutySub = (() => {
+      if (liveDuty && liveDuty.dutyNames && liveDuty.dutyNames.length) {
+        return liveDuty.dutyNames.join(', ');
+      }
+      let dMap = {};
+      try { dMap = JSON.parse(localStorage.getItem(WEEKLY_DUTY_KEY) || '{}') || {}; } catch (_) {}
+      const pickNamesForCol = (cIdx) => {
+        if (typeof cIdx !== 'number' || cIdx < 0) return [];
+        const raw = []
+          .concat(Array.isArray(dMap[`${cIdx}|0`]) ? dMap[`${cIdx}|0`] : (dMap[`${cIdx}|0`] ? [dMap[`${cIdx}|0`]] : []))
+          .concat(Array.isArray(dMap[`${cIdx}|1`]) ? dMap[`${cIdx}|1`] : (dMap[`${cIdx}|1`] ? [dMap[`${cIdx}|1`]] : []));
+        const seen = new Set();
+        const out = [];
+        raw.filter(Boolean).forEach((t) => {
+          const info = ctx ? resolveTeacherEntry(ctx, t) : { displayName: t };
+          const s = compactShortTeacher(info.displayName || t, ctx);
+          if (s && !seen.has(s)) { seen.add(s); out.push(s); }
+        });
+        return out;
+      };
+      const targetCol = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
+        ? nextDayPreview.colIdx
+        : findDayColIdx(ctx && ctx.gridSpec, new Date().getDay());
+      const targetPrefix = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
+        ? `${nextDayPreview.shortDow}: `
+        : 'Hôm nay: ';
+      const targetNames = pickNamesForCol(targetCol);
+      if (targetNames.length) {
+        const shown = targetNames.slice(0, 2).join(', ');
+        return `${targetPrefix}${shown}${targetNames.length > 2 ? ` +${targetNames.length - 2}` : ''}`;
+      }
+      let assignedDays = 0;
+      for (let c = 0; c < 6; c++) {
+        if (pickNamesForCol(c).length) assignedDays++;
+      }
+      return assignedDays > 0 ? `Đã xếp trực ${assignedDays}/6 ngày` : 'Phân công trực ban tuần';
+    })();
 
     const isSubZero = totalSubToday === 0 && todaySub.totalAllWeek === 0;
     const isExamZero = upcomingExams.length === 0;
@@ -5918,6 +5996,17 @@
           goTab('proctoring');
         }
       });
+    });
+    const heroTopEl = card.querySelector('.thc-hero-top');
+    if (heroTopEl) heroTopEl.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('button, a, [data-thc-switch-sess]')) return;
+      if (global.innerWidth <= 900) {
+        openQuickDutyModal(null, null, null);
+      } else if (global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openDutySlot === 'function') {
+        global.__TKB_APP_BRIDGE__.openDutySlot(null, null, null);
+      } else {
+        goTab('audit');
+      }
     });
     const liveDutyBtn = card.querySelector('#btnThcLiveDuty');
     if (liveDutyBtn) liveDutyBtn.addEventListener('click', () => {

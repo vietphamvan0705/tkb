@@ -16925,3 +16925,77 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
   flex-shrink: 0 !important;
   box-shadow: 0 2px 6px rgba(15, 35, 70, 0.2) !important;
 }
+
+/* ===== v483: Chạm thân Hero Banner & Dải tóm tắt nhanh Cá nhân ===== */
+.thc-hero-ico,
+.thc-hero-left {
+  cursor: pointer;
+}
+.thc-my-week-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.14));
+  box-shadow: 0 2px 8px rgba(15, 35, 70, 0.04);
+  margin: 0;
+}
+.thc-mwp-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.thc-mwp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.thc-mwp-chip.is-stat {
+  color: var(--tkb-theme-accent-dark, #1d4ed8);
+  background: var(--tkb-theme-soft, #eff6ff);
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.18));
+  cursor: pointer;
+}
+.thc-mwp-chip.is-stat strong {
+  font-weight: 700;
+}
+.thc-mwp-chip.is-exam {
+  color: #be123c;
+  background: #fff1f2;
+  border-color: rgba(225, 29, 72, 0.2);
+  font-weight: 700;
+}
+.thc-mwp-bg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(5, 150, 105, 0.26);
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.thc-mwp-bg-btn:active,
+.thc-mwp-chip.is-stat:active {
+  transform: scale(0.97);
+}
