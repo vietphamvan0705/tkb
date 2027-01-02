@@ -15019,3 +15019,50 @@ input[inputmode="search"]::placeholder,
 #proctoringSection input[type="search"] {
   border-radius: 999px !important;
 }
+
+/* ==================== NÂNG CẤP TAB TKB & KHUNG XEM BẢNG TKB CHUẨN iOS 27 LIQUID GLASS (v430) ==================== */
+#exportSection .preview-stage,
+#exportSection .preview-card,
+#exportSection .export-preview-box,
+.mp-qtkb-card {
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 26px rgba(15, 35, 70, 0.085), inset 0 1px 0 #ffffff !important;
+}
+#exportSection .export-sidebar,
+#exportSection .export-controls-card,
+#exportSection .sidebar-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 22px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+}
+#exportSection button,
+#exportSection select,
+#exportSection input[type="text"],
+#exportSection input[type="search"],
+.mp-qtkb-card button,
+.mp-qtkb-card select {
+  border-radius: 999px !important;
+}
+#exportSection .preview-stage canvas,
+#exportSection .preview-stage img {
+  border-radius: 16px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.08) !important;
+}
+@media (max-width: 900px) {
+  #exportSection .mobile-entity-bar,
+  #exportSection .mp-export-bar {
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(18px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.96) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 6px 18px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+  }
+}
