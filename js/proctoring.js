@@ -2618,7 +2618,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10070;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:12px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(660px,95vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#0f766e,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#0f766e,#0284c7));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <strong style="font-size:14px;">📥 Nạp lũy kế thừa / thiếu giờ dạy (từ Tiến độ giờ dạy)</strong>
             <div style="font-size:11.5px;color:#e0f2fe;margin-top:2px;">Số âm = đang thiếu tiết (vd: -12.5) • Số dương = đang thừa tiết (vd: +8)</div>
@@ -3230,7 +3230,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(760px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <strong style="font-size:14px;">📋 Các ca môn nối tiếp trong buổi: ${esc(slot.date)} (${esc(slot.session)})</strong>
           <button type="button" id="btnCloseSubExams" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;">✕</button>
         </div>
@@ -3651,7 +3651,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(540px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <div>
             <strong style="font-size:14.5px;">🛡️ Quy tắc tránh môn riêng cho Buổi thi</strong>
             <div style="font-size:11.5px;color:#dbeafe;margin-top:2px;">${esc(slot.date)} • Buổi ${esc(slot.session)} — ${esc(slot.subject || '(Chưa ghi môn)')}</div>
@@ -3960,7 +3960,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10065;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(820px,96vw);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <div>
             <strong style="font-size:14.5px;">🎛️ Thiết lập tránh môn / khối theo từng Buổi thi (${pState.slots.length} buổi)</strong>
             <div style="font-size:11.5px;color:#dbeafe;margin-top:2px;">Mặc định chung: <strong>${esc(baseScopeLbl)}</strong> • <strong>${esc(baseLevelLbl)}</strong>.${pState.workMode !== 'tkb' ? ' <span style="color:#fde68a;">(Chế độ Độc lập không có TKB: "Môn + Khối" tự lùi về "Chỉ theo Môn")</span>' : ''}</div>
@@ -8751,7 +8751,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10080;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(620px,95vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:14px;">👥 Chọn Giám thị coi buổi: ${esc(titleDate)}</strong>
           <button type="button" id="btnCloseSlotBusy" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
         </div>
@@ -9538,7 +9538,7 @@
 
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(1300px,97vw);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 54px rgba(15,23,42,0.34);">
-        <div style="padding:10px 16px;background:linear-gradient(90deg,#1d4ed8,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="padding:10px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <strong style="font-size:14.5px;">💬 Gửi Lịch Coi Thi (Zalo PC / Email)</strong>
             <span id="procNotifyScopeTop" style="font-size:11.5px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;font-weight:600;">${esc(exportScope.label || 'Tất cả đợt thi')} • ${targetSlots.length}/${allTargetSlots.length} buổi</span>
@@ -9765,7 +9765,7 @@
         pv.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:18px;';
         pv.innerHTML = `
           <div style="background:#fff;border-radius:12px;max-width:min(1040px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);">
-            <div style="padding:10px 14px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="padding:10px 14px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <strong style="font-size:13.5px;">🖼️ Thẻ ảnh lịch coi thi cá nhân — ${esc(st.teacher.displayName)}${hideRooms ? ' (Ẩn số phòng)' : ''}</strong>
               <button type="button" id="btnCloseProcPngPv" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700;">✕ Đóng</button>
             </div>
@@ -10315,7 +10315,7 @@
           }).join('');
           backdrop.innerHTML = `
             <div style="background:#fff;border-radius:14px;width:min(480px,95vw);overflow:hidden;box-shadow:0 22px 50px rgba(15,23,42,0.32);">
-              <div style="padding:11px 16px;background:linear-gradient(90deg,#0f766e,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+              <div style="padding:11px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#0f766e,#0284c7));color:#fff;display:flex;align-items:center;justify-content:space-between;">
                 <strong style="font-size:14px;">🔐 Khóa / Mở khóa theo từng Đợt thi</strong>
                 <button type="button" id="btnCloseLockWaveX" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:7px;cursor:pointer;font-size:15px;">✕</button>
               </div>
@@ -11456,7 +11456,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(540px,95vw);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:14px;">🏛️ Chọn ${esc(titleLabel)}</strong>
           <button type="button" id="btnCloseCouncilPick" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
         </div>
@@ -11995,7 +11995,7 @@
 
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(680px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#0369a1,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:14.5px;">📥 Nạp Danh sách Giám thị (Excel / CSV / Dán tên)</strong>
           <button type="button" id="btnCloseProcImport" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
         </div>
@@ -12777,7 +12777,7 @@
 
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(820px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 55px rgba(15,23,42,0.34);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#047857,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#047857,#0284c7));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <strong style="font-size:15px;display:block;">📊 Nhập / Cập nhật Lịch thi từ Excel (Lich_Thi)</strong>
             <span style="font-size:11.5px;opacity:0.92;">Tự tách các đợt thi • Khóa cứng 100% buổi đã thi/đã xếp • Không đụng cấu hình &amp; danh sách bận cũ</span>
@@ -13085,7 +13085,7 @@
     const hasExisting = curSlots.length > 0;
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(740px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 55px rgba(15,23,42,0.34);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#3730a3,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <strong style="font-size:15px;display:block;">⚡ Tạo nhanh / Thêm nhiều đợt thi linh hoạt (2–10 đợt)</strong>
             <span style="font-size:11.5px;opacity:0.92;">Hỗ trợ 3 đợt, 4 đợt (có KS cụm), 5 đợt hoặc N đợt tùy chọn • An toàn tuyệt đối cho các đợt đã khóa</span>
@@ -14594,7 +14594,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(560px,95vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:14.5px;">✏️ Sửa tên Phòng thi thủ công (${base.length} phòng)</strong>
           <button type="button" id="btnCloseRenameRooms" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;font-weight:700;">✕</button>
         </div>
@@ -15439,7 +15439,7 @@
       : `<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">Chưa có nhật ký thay đổi giám thị nào.</td></tr>`;
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(880px,95vw);max-height:84vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 55px rgba(15,23,42,0.32);">
-        <div style="padding:11px 16px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="padding:11px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:14px;">📜 Nhật ký thay đổi / đổi chéo giám thị (${logs.length})</strong>
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" id="btnProcExportChangeLogXlsx" class="btn btn-sm" style="background:#fff;color:#15803d;border:none;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer;" ${logs.length ? '' : 'disabled'}>📊 Xuất Excel</button>
@@ -15631,7 +15631,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(650px,95vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.3);">
-        <div style="padding:11px 16px;background:linear-gradient(90deg,#0369a1,#2563eb);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="padding:11px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong style="font-size:13.5px;">🔄 Gợi ý &amp; Đổi giám thị: ${esc(posLabel)} (${esc(slot.date)} ${esc(slot.session)})</strong>
           <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
             <button type="button" id="btnCopyQuickSwapList" title="Copy nhanh danh sách gợi ý để dán vào Zalo" style="background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11.5px;font-weight:700;">📋 Copy</button>
@@ -18106,7 +18106,7 @@
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;padding:16px;';
     backdrop.innerHTML = `
       <div style="background:#fff;border-radius:14px;width:min(880px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.35);">
-        <div style="padding:12px 16px;background:linear-gradient(90deg,#0369a1,#0284c7);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <div style="padding:12px 16px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#fff;display:flex;align-items:center;justify-content:space-between;">
           <strong style="font-size:15px;">🪪 Thẻ ảnh Lịch coi thi cá nhân (.PNG sắc nét gửi Zalo)</strong>
           <button type="button" id="btnClosePersonalCards" style="background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;line-height:1;">✕</button>
         </div>
