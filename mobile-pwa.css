@@ -14130,8 +14130,12 @@ input[inputmode="search"]::placeholder,
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
   display: flex !important;
   align-items: center !important;
-  gap: 7px !important;
+  gap: 8px !important;
   padding: 10px 14px !important;
+  text-indent: 0 !important;
+}
+.thc-common-free-box .thc-cf-head svg {
+  flex-shrink: 0 !important;
 }
 .thc-common-free-box .thc-cf-pill {
   display: inline-flex !important;
