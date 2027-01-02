@@ -17091,6 +17091,7 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
 .thc-hero-top {
   align-items: center !important;
   gap: 10px !important;
+  padding-right: 6px !important;
 }
 .thc-hero-left {
   display: flex !important;
@@ -17128,14 +17129,25 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
   align-items: center !important;
   gap: 6px !important;
 }
-.thc-hero-bul-btn {
-  height: 32px !important;
-  padding: 0 11px !important;
-  font-size: 12.2px !important;
+.thc-hero-bul-btn,
+.thc-heff-btn {
+  width: 98px !important;
+  min-width: 98px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
 }
 .thc-hero-sync-btn.is-icon-only {
-  width: 32px !important;
-  height: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
   padding: 0 !important;
   justify-content: center !important;
   border-radius: 999px !important;
@@ -17146,6 +17158,16 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
 }
 .thc-hero-eff-strip {
   margin-top: 8px !important;
-  padding: 5px 9px !important;
-  border-radius: 11px !important;
+  padding: 4px 5px 4px 10px !important;
+  border-radius: 12px !important;
+  gap: 8px !important;
+}
+.thc-heff-txt {
+  font-size: 11.6px !important;
+  overflow: hidden !important;
+}
+.thc-heff-txt > span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
