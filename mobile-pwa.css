@@ -17341,3 +17341,83 @@ html[data-banner-theme] #freeResultContainer .free-teacher-link,
 html[data-banner-theme] #groupFreeResultContainer .free-teacher-link {
   color: var(--tkb-theme-accent-dark) !important;
 }
+
+/* ===== v498: Đồng bộ 5 theme & căn chỉnh sắc nét cho GV trống, Gợi ý Dự giờ, Trực ban & Tìm kiếm nhanh ===== */
+/* 1) GV trống: đồng bộ tiêu đề mục 1/2/3, badge XX GV và vạch nhấn dọc thẻ GV theo theme */
+html[data-banner-theme] #freeResultContainer .free-view-pane > div > div:first-child > div:first-child,
+html[data-banner-theme] #freeResultContainer .free-view-pane h3 {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] #freeResultContainer .free-badge,
+html[data-banner-theme] #freeResultContainer .free-badge-purple,
+html[data-banner-theme] #freeResultContainer .free-badge-blue,
+html[data-banner-theme] #freeResultContainer .free-badge-green {
+  background: var(--tkb-theme-soft) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+  border: 1px solid var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] #freeResultContainer .free-tbl tbody tr,
+html[data-banner-theme] #groupFreeResultContainer .free-tbl tbody tr {
+  border-color: var(--tkb-theme-border) !important;
+  border-left: 3.5px solid var(--tkb-theme-accent) !important;
+}
+
+/* 2) Gợi ý Dự giờ: đồng bộ viền thẻ, chữ lớp/môn và nút Chi tiết theo theme */
+html[data-banner-theme] #obsSuggestResultContainer tbody tr {
+  border-color: var(--tkb-theme-border) !important;
+  border-left: 3.5px solid var(--tkb-theme-accent) !important;
+}
+html[data-banner-theme] #obsSuggestResultContainer .obs-detail-toggle-btn {
+  background: var(--tkb-theme-soft) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] #obsSuggestResultContainer span[style*="#1d4ed8"],
+html[data-banner-theme] #obsSuggestResultContainer strong[style*="#1d4ed8"] {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+
+/* 3) Tab Trực ban: đồng bộ pill "10 lớp", chữ tiêu đề và căn đều 2 nút tròn 📞 / 📅 */
+html[data-banner-theme] #auditDutySection .duty-grade-cnt,
+html[data-banner-theme] #auditDutySection .duty-res-title span[style*="#1d4ed8"],
+html[data-banner-theme] #auditDutySection .duty-empty-details summary span[style*="#1d4ed8"] {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+#auditDutySection .duty-cell-head-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+}
+#auditDutySection .duty-cell .duty-tkb-jump,
+#auditDutySection .duty-cell .mp-inline-call-btn.is-duty {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: rgba(248, 250, 252, 0.96) !important;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.24)) !important;
+  box-shadow: 0 1px 3px rgba(15, 35, 70, 0.06) !important;
+  box-sizing: border-box !important;
+}
+
+/* 4) Popup Tìm kiếm nhanh (🔍): đồng bộ 5 theme & viền thẻ sắc nét */
+html[data-banner-theme] .gqs-ftab.active {
+  background: var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .gqs-ftab:not(.active),
+html[data-banner-theme] .gqs-item {
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .gqs-open-btn {
+  background: var(--tkb-theme-soft) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
