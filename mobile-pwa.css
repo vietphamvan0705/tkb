@@ -15193,3 +15193,88 @@ input[inputmode="search"]::placeholder,
     min-height: calc(100dvh - var(--mp-topbar-h, 108px) - 104px - env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* ==================== ĐỒNG BỘ iOS 27: DYNAMIC ISLAND TOAST, CHUẨN BỊ NGÀY MAI & THANH TAB PC (v434) ==================== */
+/* 1) Thông báo nhanh (Toast) kiểu iOS 27 Dynamic Island Pill */
+#toastEl.toast,
+.mr-toast {
+  background: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  padding: 9px 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+@media (max-width: 900px) {
+  #toastEl.toast {
+    top: calc(var(--mp-topbar-h, 62px) + 8px) !important;
+    bottom: auto !important;
+    max-width: calc(100vw - 28px) !important;
+  }
+}
+
+/* 2) Thẻ Chuẩn bị Ngày mai & Dải cảnh báo nhanh đồng bộ kính trắng iOS 27 */
+.thc-card.thc-tmr-box,
+.thc-tmr-box {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+.thc-alert-row {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+  padding: 7px 13px !important;
+}
+.thc-alert-row.tone-amber {
+  border-color: rgba(217, 119, 6, 0.28) !important;
+  background: linear-gradient(90deg, rgba(255, 251, 235, 0.96), rgba(255, 255, 255, 0.95)) !important;
+  color: #92400e !important;
+}
+.thc-alert-row.tone-red {
+  border-color: rgba(225, 29, 72, 0.26) !important;
+  background: linear-gradient(90deg, rgba(255, 241, 242, 0.96), rgba(255, 255, 255, 0.95)) !important;
+  color: #be123c !important;
+}
+.thc-alert-row.tone-blue {
+  border-color: rgba(37, 99, 235, 0.24) !important;
+  background: linear-gradient(90deg, rgba(239, 246, 255, 0.96), rgba(255, 255, 255, 0.95)) !important;
+  color: #1d4ed8 !important;
+}
+
+/* 3) Thanh Tab chính bản PC: khay viên thuốc kính lỏng chuẩn iOS 27 đồng bộ với iPhone */
+@media (min-width: 901px) {
+  body:not(.is-mobile-ui) .main-nav-tabs {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(18px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    box-shadow: 0 6px 18px rgba(15, 35, 70, 0.08), inset 0 1px 0 #ffffff !important;
+  }
+  body:not(.is-mobile-ui) .main-nav-tab {
+    border-radius: 999px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #334155 !important;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+  }
+  body:not(.is-mobile-ui) .main-nav-tab:hover:not(.active) {
+    background: rgba(239, 246, 255, 0.85) !important;
+    color: #1d4ed8 !important;
+  }
+  body:not(.is-mobile-ui) .main-nav-tab.active {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+  }
+}
