@@ -16176,33 +16176,28 @@ input[inputmode="search"]::placeholder,
   gap: 10px !important;
 }
 @media (max-width: 900px) {
-  /* Khóa khít tuyệt đối 100dvh bằng Flexbox cho đúng cây DOM Mobile (#heroLanding > .hero-container > #todayHomeCard) — 0ms hiện ngay, 0px giật cuộn (v475) */
+  /* Khóa khít tuyệt đối 100dvh trên Safari iOS: đặt chiều cao tường minh ngay tại #heroLanding, KHÔNG lồng 5 tầng flex-basis:0 gây co dẹt 6 sổ (v476) */
   body.is-mobile-ui.mp-today-school-lock {
     height: 100dvh !important;
     max-height: 100dvh !important;
     overflow: hidden !important;
     overscroll-behavior-y: none !important;
-    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
   }
   body.is-mobile-ui.mp-today-school-lock #heroLanding,
   body.is-mobile-ui.mp-today-school-lock #pcTodaySection {
-    flex: 1 1 0 !important;
-    min-height: 0 !important;
-    height: 100% !important;
-    max-height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
+    display: block !important;
+    height: calc(100dvh - var(--mp-topbar-h, 62px) - 82px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 62px) - 82px - env(safe-area-inset-bottom, 0px)) !important;
     padding: 0 10px 4px !important;
     margin: 0 !important;
     overflow: hidden !important;
+    box-sizing: border-box !important;
   }
   body.is-mobile-ui.mp-today-school-lock #heroLanding > .hero-container {
-    flex: 1 1 0 !important;
-    min-height: 0 !important;
+    display: block !important;
     height: 100% !important;
     width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: hidden !important;
@@ -16211,10 +16206,9 @@ input[inputmode="search"]::placeholder,
     display: none !important;
   }
   body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view {
-    flex: 1 1 0 !important;
-    min-height: 0 !important;
     height: 100% !important;
     max-height: 100% !important;
+    min-height: 0 !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
@@ -16226,7 +16220,7 @@ input[inputmode="search"]::placeholder,
     flex: 0 0 auto !important;
   }
   body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-scope-pane-wrap {
-    flex: 1 1 0 !important;
+    flex: 1 1 auto !important;
     min-height: 0 !important;
     margin-top: 0 !important;
     display: flex !important;
@@ -16238,13 +16232,16 @@ input[inputmode="search"]::placeholder,
     flex: 0 0 auto !important;
   }
   body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-dash-grid {
-    flex: 1 1 0 !important;
+    flex: 1 1 auto !important;
     min-height: 0 !important;
-    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    height: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(78px, 1fr)) !important;
     gap: 7px !important;
   }
   body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-dash-tile {
-    min-height: 0 !important;
+    min-height: 78px !important;
     height: 100% !important;
     padding: 9px 11px 8px !important;
     overflow: hidden !important;
