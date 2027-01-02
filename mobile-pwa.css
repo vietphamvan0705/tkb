@@ -15644,3 +15644,29 @@ input[inputmode="search"]::placeholder,
     radial-gradient(circle at 92% 90%, rgba(165, 243, 252, 0.22) 0%, transparent 40%),
     linear-gradient(180deg, #dde7f4 0%, #e5eef8 100%) !important;
 }
+
+/* 4) Thanh cuộn siêu mảnh trong suốt & màu chọn chữ chuẩn macOS/iOS 27 (v445) */
+::selection {
+  background: rgba(59, 130, 246, 0.22);
+  color: #0f172a;
+}
+@media (min-width: 901px) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.28);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.48);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
