@@ -5547,7 +5547,6 @@
                 <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(heroStatusLine)}</span></div>
               </div>
               <div class="thc-hero-actions">
-                <button type="button" class="thc-hero-sync-btn is-icon-only" id="btnThcQuickSync" title="Làm mới dữ liệu (${escapeHtml(syncAgeLabel)})" aria-label="Làm mới dữ liệu">${svgSyncIco}</button>
                 <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
               </div>
             </div>
