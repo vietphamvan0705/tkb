@@ -14,8 +14,82 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v465';
+  const WEB_UI_VERSION = 'v466';
   global.MobilePwaVersion = WEB_UI_VERSION;
+
+  const BANNER_THEME_KEY = 'fet_banner_theme_v1';
+  const BANNER_THEMES = [
+    { id: 'default', label: 'Ocean Blue (Mặc định)', grad: 'linear-gradient(135deg,#2563eb,#569ef8)' },
+    { id: 'sapphire', label: 'Midnight Sapphire', grad: 'linear-gradient(135deg,#1e2a78,#6366f1)' },
+    { id: 'teal', label: 'Deep Ocean Teal', grad: 'linear-gradient(135deg,#0f3d4c,#14b8a6)' },
+    { id: 'titanium', label: 'Space Titanium', grad: 'linear-gradient(135deg,#0f172a,#475569)' },
+    { id: 'aurora', label: 'Aurora Cobalt', grad: 'linear-gradient(135deg,#1d4ed8,#7c3aed)' }
+  ];
+
+  function applyBannerTheme(themeId, byUser) {
+    const valid = BANNER_THEMES.some((t) => t.id === themeId) ? themeId : 'default';
+    if (valid === 'default') document.documentElement.removeAttribute('data-banner-theme');
+    else document.documentElement.setAttribute('data-banner-theme', valid);
+    try { localStorage.setItem(BANNER_THEME_KEY, valid); } catch (_) {}
+    document.querySelectorAll('.tkb-theme-dot[data-theme-id], .pc-theme-pop-item[data-theme-id]').forEach((el) => {
+      el.classList.toggle('is-active', el.getAttribute('data-theme-id') === valid);
+    });
+    try {
+      const sf = document.getElementById('substituteFrame');
+      if (sf && sf.contentWindow) sf.contentWindow.postMessage({ type: 'TKB_BANNER_THEME', theme: valid }, '*');
+    } catch (_) {}
+    if (byUser) {
+      if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty();
+      const tObj = BANNER_THEMES.find((t) => t.id === valid);
+      if (typeof global.showAppToast === 'function' && tObj) {
+        global.showAppToast(`✓ Đã đổi giao diện: ${tObj.label}`);
+      }
+    }
+  }
+  try { applyBannerTheme(localStorage.getItem(BANNER_THEME_KEY) || 'default', false); } catch (_) {}
+  global.TkbBannerTheme = { apply: applyBannerTheme, list: BANNER_THEMES };
+
+  function mountPcTopbarThemePicker() {
+    if (document.getElementById('btnTopbarThemePicker')) return;
+    const settingsBtn = document.getElementById('btnTopbarSettings');
+    if (!settingsBtn || !settingsBtn.parentElement) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnTopbarThemePicker';
+    btn.className = 'btn btn-sm btn-soft topbar-flat-btn';
+    btn.title = 'Chọn màu giao diện Banner & các tab (5 mẫu iOS 27)';
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg><span>Màu</span>';
+    settingsBtn.parentElement.insertBefore(btn, settingsBtn);
+
+    const pop = document.createElement('div');
+    pop.id = 'pcThemePopover';
+    pop.className = 'pc-theme-popover';
+    const curId = localStorage.getItem(BANNER_THEME_KEY) || 'default';
+    pop.innerHTML = `
+      <div class="pc-theme-pop-title">Màu giao diện (PC &amp; Mobile)</div>
+      ${BANNER_THEMES.map((t) => `<button type="button" class="pc-theme-pop-item${t.id === curId ? ' is-active' : ''}" data-theme-id="${t.id}"><span class="pc-theme-swatch" style="background:${t.grad};"></span><span>${t.label}</span></button>`).join('')}
+    `;
+    document.body.appendChild(pop);
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pop.classList.toggle('is-open');
+    });
+    pop.querySelectorAll('[data-theme-id]').forEach((it) => {
+      it.addEventListener('click', () => {
+        applyBannerTheme(it.getAttribute('data-theme-id'), true);
+        pop.classList.remove('is-open');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!pop.classList.contains('is-open')) return;
+      if (!pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        pop.classList.remove('is-open');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPcTopbarThemePicker);
+  else mountPcTopbarThemePicker();
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
   function isIOSDevice() {
@@ -579,6 +653,12 @@
           <button type="button" class="mm-item is-green" data-mm-action="hard-reload">${mmSvg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>')}<span>Tải lại (F5)</span></button>
           <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:linear-gradient(90deg,#2563eb,#3b82f6,#569ef8)!important;border:none!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
+        <div class="mm-theme-row">
+          <span class="mm-theme-lbl">Màu giao diện</span>
+          <div class="tkb-theme-dots" role="radiogroup" aria-label="Chọn màu giao diện">
+            ${BANNER_THEMES.map((t) => `<button type="button" class="tkb-theme-dot${(localStorage.getItem(BANNER_THEME_KEY) || 'default') === t.id ? ' is-active' : ''}" data-theme-id="${t.id}" title="${t.label}" aria-label="${t.label}"></button>`).join('')}
+          </div>
+        </div>
         <div class="mm-exam-pref-row">
           <span class="mm-exam-pref-lbl">${mmSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>')}<span>Tab Lịch thi ở chân trang</span></span>
           <div class="mm-exam-pref-acts">
@@ -589,6 +669,12 @@
       </div>
     `;
     document.body.appendChild(sheet);
+
+    sheet.querySelectorAll('.tkb-theme-dot[data-theme-id]').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        applyBannerTheme(dot.getAttribute('data-theme-id'), true);
+      });
+    });
 
     try {
       document.documentElement.removeAttribute('data-ui-theme');

@@ -16379,3 +16379,190 @@ input[inputmode="search"]::placeholder,
     gap: 6px !important;
   }
 }
+
+/* ==================== HỆ THỐNG 5 BẢNG MÀU BANNER & GIAO DIỆN iOS 27 ĐỔI 1 CHẠM (v466 — CẢ PC & MOBILE) ==================== */
+html[data-banner-theme="sapphire"] {
+  --tkb-theme-hero: radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.45) 0%, transparent 50%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.25) 0%, transparent 45%), linear-gradient(100deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%);
+  --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%);
+  --tkb-theme-shadow: rgba(59, 91, 219, 0.28);
+  --tkb-theme-accent: #3b5bdb;
+}
+html[data-banner-theme="teal"] {
+  --tkb-theme-hero: radial-gradient(circle at 88% 15%, rgba(94, 234, 212, 0.36) 0%, transparent 50%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
+  --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
+  --tkb-theme-shadow: rgba(15, 118, 110, 0.28);
+  --tkb-theme-accent: #0f766e;
+}
+html[data-banner-theme="titanium"] {
+  --tkb-theme-hero: radial-gradient(circle at 88% 14%, rgba(96, 165, 250, 0.32) 0%, transparent 50%), radial-gradient(circle at 10% 92%, rgba(148, 163, 184, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f172a 0%, #1e293b 56%, #334155 100%);
+  --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%);
+  --tkb-theme-shadow: rgba(15, 23, 42, 0.28);
+  --tkb-theme-accent: #1e293b;
+}
+html[data-banner-theme="aurora"] {
+  --tkb-theme-hero: radial-gradient(circle at 86% 16%, rgba(167, 139, 250, 0.42) 0%, transparent 48%), radial-gradient(circle at 14% 88%, rgba(56, 189, 248, 0.34) 0%, transparent 46%), linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #4f46e5 78%, #7c3aed 100%);
+  --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%);
+  --tkb-theme-shadow: rgba(79, 70, 229, 0.28);
+  --tkb-theme-accent: #4f46e5;
+}
+
+/* Áp dụng đồng loạt khi chọn 1 trong 4 theme mới (mặc định không set data-banner-theme nên giữ nguyên xanh Ocean Blue) */
+html[data-banner-theme] #todayHomeCard .thc-hero-banner,
+html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-live,
+html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-soon,
+html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-break,
+html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-off {
+  background: var(--tkb-theme-hero) !important;
+}
+html[data-banner-theme] .thc-command-card {
+  box-shadow: 0 12px 30px var(--tkb-theme-shadow), 0 2px 8px rgba(15, 35, 70, 0.05) !important;
+}
+html[data-banner-theme] .thc-scope-btn.active,
+html[data-banner-theme] #todayHomeCard .thc-day-seg button.thc-day-btn.active,
+html[data-banner-theme] #freeSubNavBar .free-subtab-btn.active,
+html[data-banner-theme] #auditStickyNavBar .free-subtab-btn.active,
+html[data-banner-theme] .seg-tabs .seg-tab.active,
+html[data-banner-theme] .pmv-tab-btn.active,
+html[data-banner-theme] body:not(.is-mobile-ui) .main-nav-tab.active,
+html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 48%), var(--tkb-theme-bar) !important;
+  box-shadow: 0 6px 16px var(--tkb-theme-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+html[data-banner-theme] .pmv-head,
+html[data-banner-theme] #freeTeachersSection .free-card-head,
+html[data-banner-theme] #auditDutySection .free-card-head,
+html[data-banner-theme] .mp-sheet-head,
+html[data-banner-theme] .thc-pm-head,
+html[data-banner-theme] .mp-bul-head,
+html[data-banner-theme] .sl-head,
+html[data-banner-theme] .mp-lv-head,
+html[data-banner-theme] .mobile-more-head,
+html[data-banner-theme] .modal-card .modal-header,
+html[data-banner-theme] .modal-card-lg .modal-header,
+html[data-banner-theme] .modal-card-xl .modal-header,
+html[data-banner-theme] .gqs-head,
+html[data-banner-theme] .mp-qtkb-head {
+  background: var(--tkb-theme-bar) !important;
+}
+html[data-banner-theme] .thc-hero-bul-btn,
+html[data-banner-theme] .thc-heff-btn {
+  color: var(--tkb-theme-accent) !important;
+}
+
+/* Bộ chọn 5 chấm màu giao diện trong Menu ••• (Mobile) & Popover Topbar (PC) */
+.mm-theme-row {
+  margin: 10px 12px 2px !important;
+  padding: 9px 12px !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.05) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.mm-theme-lbl {
+  font-size: 12.4px !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+  white-space: nowrap !important;
+}
+.tkb-theme-dots {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+.tkb-theme-dot {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 999px !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 2px 7px rgba(15, 35, 70, 0.22) !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  position: relative !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+.tkb-theme-dot:active {
+  transform: scale(0.9) !important;
+}
+.tkb-theme-dot.is-active {
+  transform: scale(1.12) !important;
+  box-shadow: 0 0 0 2.5px #2563eb, 0 3px 10px rgba(15, 35, 70, 0.28) !important;
+}
+.tkb-theme-dot.is-active::after {
+  content: "✓" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+}
+.tkb-theme-dot[data-theme-id="default"] { background: linear-gradient(135deg, #2563eb, #569ef8) !important; }
+.tkb-theme-dot[data-theme-id="sapphire"] { background: linear-gradient(135deg, #1e2a78, #6366f1) !important; }
+.tkb-theme-dot[data-theme-id="teal"] { background: linear-gradient(135deg, #0f3d4c, #14b8a6) !important; }
+.tkb-theme-dot[data-theme-id="titanium"] { background: linear-gradient(135deg, #0f172a, #475569) !important; }
+.tkb-theme-dot[data-theme-id="aurora"] { background: linear-gradient(135deg, #1d4ed8, #7c3aed) !important; }
+
+/* Popover chọn màu giao diện trên PC Topbar */
+.pc-theme-popover {
+  position: fixed !important;
+  top: 48px !important;
+  right: 14px !important;
+  z-index: 10080 !important;
+  width: 248px !important;
+  padding: 12px !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(20px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+  border: 1px solid rgba(15, 35, 70, 0.1) !important;
+  box-shadow: 0 16px 38px rgba(15, 35, 70, 0.22) !important;
+  display: none !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.pc-theme-popover.is-open {
+  display: flex !important;
+}
+.pc-theme-pop-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+.pc-theme-pop-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 7px 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  background: #f8fafc !important;
+  color: #1e293b !important;
+  font-size: 12.4px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  text-align: left !important;
+}
+.pc-theme-pop-item:hover {
+  background: #eff6ff !important;
+}
+.pc-theme-pop-item.is-active {
+  background: #eff6ff !important;
+  border-color: rgba(37, 99, 235, 0.32) !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+.pc-theme-swatch {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 2px 6px rgba(15, 35, 70, 0.2) !important;
+}

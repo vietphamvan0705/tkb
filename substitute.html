@@ -2102,12 +2102,16 @@
     .detail-slot-banner {
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%),
-        linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+        var(--tkb-theme-bar, linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%)) !important;
       box-shadow:
-        0 5px 14px rgba(37, 99, 235, 0.24),
+        0 5px 14px var(--tkb-theme-shadow, rgba(37, 99, 235, 0.24)),
         inset 0 1px 0 rgba(255, 255, 255, 0.46),
         inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
     }
+    html[data-banner-theme="sapphire"] { --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%); --tkb-theme-shadow: rgba(59, 91, 219, 0.28); }
+    html[data-banner-theme="teal"] { --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%); --tkb-theme-shadow: rgba(15, 118, 110, 0.28); }
+    html[data-banner-theme="titanium"] { --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%); --tkb-theme-shadow: rgba(15, 23, 42, 0.28); }
+    html[data-banner-theme="aurora"] { --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%); --tkb-theme-shadow: rgba(79, 70, 229, 0.28); }
     #teacher-search:focus,
     #zalo-search-teacher:focus,
     input[type="search"]:focus,
@@ -11069,6 +11073,14 @@
       }
       document.addEventListener('mousedown', tryOpenParentPicker, true);
       document.addEventListener('click', tryOpenParentPicker, true);
+      function syncSubBannerTheme(t) {
+        if (!t || t === 'default') document.documentElement.removeAttribute('data-banner-theme');
+        else document.documentElement.setAttribute('data-banner-theme', t);
+      }
+      try { syncSubBannerTheme(localStorage.getItem('fet_banner_theme_v1') || 'default'); } catch (_) {}
+      window.addEventListener('message', function (ev) {
+        if (ev && ev.data && ev.data.type === 'TKB_BANNER_THEME') syncSubBannerTheme(ev.data.theme);
+      });
     })();
   </script>
 </body>
