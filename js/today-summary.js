@@ -3921,7 +3921,10 @@
               <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColSun ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColSun ? 'Mở chi tiết' : 'Thu gọn'}">${isColSun ? '▸' : '▾'}</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
-            <div class="thc-my-none">${dayPrefix} (Chủ Nhật) — không có tiết học chính khóa.</div>
+            <div class="thc-my-none thc-my-none-row">
+              <span>${dayPrefix} (Chủ Nhật) — không có tiết chính khóa.</span>
+              <button type="button" class="thc-none-week-btn" data-thc-go-week="1">Xem cả tuần ›</button>
+            </div>
             ${examBlk.html}
           </div>
         `;
@@ -4019,7 +4022,7 @@
       }
       const bodyHtml = sch.total > 0
         ? `<div class="thc-grid-wrap">${renderColsHeader(false)}${renderGridRow(false, sch.sangMap, sch.sang, '', false, isCls)}${renderGridRow(true, sch.chieuMap, sch.chieu, '', false, isCls)}</div>`
-        : `<div class="thc-my-none">${dayPrefix} (${DAY_NAMES[dow]}) không có tiết ${isCls ? 'học' : 'dạy'}.</div>`;
+        : `<div class="thc-my-none thc-my-none-row"><span>${dayPrefix} (${DAY_NAMES[dow]}) không có tiết ${isCls ? 'học' : 'dạy'}.</span><button type="button" class="thc-none-week-btn" data-thc-go-week="1">Xem cả tuần ›</button></div>`;
       // Hiện dòng nhắc bài giảng ngắn cho đúng các lớp đang có tiết hôm nay / ngày mai
       const dayNotePills = [];
       const seenNoteCls = new Set();
@@ -7008,30 +7011,60 @@
     backdrop.className = 'mp-bulletin-backdrop';
     backdrop.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:14px;';
     backdrop.innerHTML = `
-      <div class="mp-bul-card" style="background:#fff;border-radius:14px;width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
-        <div class="mp-bul-head" style="padding:11px 16px;background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <strong style="font-size:15px;">📰 Bản tin Điều hành theo Ngày (Ảnh Zalo &amp; In A4)</strong>
+      <div class="mp-bul-card" style="background:#f5f7fa;border-radius:24px;width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,35,70,0.30);border:1px solid rgba(255,255,255,0.94);">
+        <div class="mp-bul-head" style="padding:13px 16px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <strong style="font-size:15px;">Bản tin Điều hành Ngày</strong>
           <div class="mp-bul-day-btns" style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="btn btn-sm" id="btnBulToday" style="padding:3px 10px;font-size:12px;font-weight:700;">Hôm nay</button>
-            <button type="button" class="btn btn-sm" id="btnBulTomorrow" style="padding:3px 10px;font-size:12px;font-weight:700;">Ngày mai</button>
-            <button type="button" id="btnBulClose" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);color:#fff;border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer;">×</button>
+            <button type="button" class="btn btn-sm" id="btnBulToday" style="padding:4px 12px;font-size:12px;font-weight:700;border-radius:999px;">Hôm nay</button>
+            <button type="button" class="btn btn-sm" id="btnBulTomorrow" style="padding:4px 12px;font-size:12px;font-weight:700;border-radius:999px;">Ngày mai</button>
+            <button type="button" id="btnBulClose" style="width:32px;height:32px;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.42);color:#fff;border-radius:11px;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">×</button>
           </div>
         </div>
-        <div style="padding:12px 16px;overflow-y:auto;flex:1;text-align:center;background:#f1f5f9;">
-          <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.14);background:#fff;-webkit-touch-callout:default;" />
+        <div style="padding:12px 14px;overflow-y:auto;flex:1;background:#f5f7fa;display:flex;flex-direction:column;gap:10px;">
+          <div id="bulBentoSummary" class="thc-bul-bento"></div>
+          <div style="text-align:center;">
+            <img id="imgBulPreview" alt="Bản tin ngày" style="max-width:100%;border-radius:16px;box-shadow:0 8px 24px rgba(15,35,70,0.12);border:1px solid rgba(15,35,70,0.08);background:#fff;-webkit-touch-callout:default;" />
+          </div>
         </div>
-        <div class="mp-bul-footer" style="padding:10px 16px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;background:#fff;">
-          <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;font-weight:700;">${global.innerWidth <= 900 ? '📤 Chia sẻ ảnh Zalo' : '📋 Copy ảnh gửi Zalo'}</button>
-          <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-color:#0284c7;color:#0369a1;font-weight:700;">⬇️ Lưu ảnh PNG</button>
-          <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="font-weight:700;">📄 Xuất Word A4 (In)</button>
-          <button type="button" id="btnBulDone" class="btn btn-sm btn-soft">Đóng</button>
+        <div class="mp-bul-footer" style="padding:10px 14px;border-top:1px solid rgba(15,35,70,0.08);display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;background:#fff;">
+          <button type="button" id="btnBulCopyTxt" class="btn btn-sm btn-soft" style="border-radius:999px;border-color:rgba(37,99,235,0.25);color:#1d4ed8;background:#eff6ff;font-weight:700;">Chép chữ Zalo</button>
+          <button type="button" id="btnBulCopyImg" class="btn btn-sm btn-primary" style="border-radius:999px;background:linear-gradient(90deg,#059669,#10b981);border:none;font-weight:700;">${global.innerWidth <= 900 ? 'Chia sẻ ảnh Zalo' : 'Copy ảnh gửi Zalo'}</button>
+          <button type="button" id="btnBulDlPng" class="btn btn-sm btn-soft" style="border-radius:999px;border-color:rgba(2,132,199,0.28);color:#0369a1;font-weight:700;">Lưu PNG</button>
+          <button type="button" id="btnBulWord" class="btn btn-sm btn-primary" style="border-radius:999px;font-weight:700;">Word A4</button>
+          <button type="button" id="btnBulDone" class="btn btn-sm btn-soft" style="border-radius:999px;">Đóng</button>
         </div>
       </div>
     `;
     document.body.appendChild(backdrop);
 
+    const buildBulletinPlainText = (d) => {
+      if (!d) return '';
+      const lines = [`🏫 BẢN TIN ĐIỀU HÀNH ${d.dayOffset === 0 ? 'HÔM NAY' : 'NGÀY MAI'} — ${d.dayLabel.toUpperCase()} (${d.dateStr})`];
+      if (d.dutyNames && d.dutyNames.length) lines.push(`• Trực ban: ${d.dutyNames.join(', ')}`);
+      if (d.dayAbsences && d.dayAbsences.length) lines.push(`• Báo nghỉ (${d.dayAbsences.length}): ${d.dayAbsences.join('; ')}`);
+      if (d.dayChanges && d.dayChanges.length) {
+        lines.push(`• Dạy thay / Đổi giờ (${d.dayChanges.length}):`);
+        d.dayChanges.forEach((c, idx) => lines.push(`  ${idx + 1}. ${c.text || c}`));
+      } else {
+        lines.push('• Dạy thay: Thực hiện theo TKB chính khóa.');
+      }
+      if (d.dayExams && d.dayExams.length) lines.push(`• Lịch thi (${d.dayExams.length}): ${d.dayExams.join('; ')}`);
+      if (d.dayObs && d.dayObs.length) lines.push(`• Dự giờ (${d.dayObs.length}): ${d.dayObs.join('; ')}`);
+      return lines.join('\n');
+    };
+
     const render = () => {
       curData = collectDailyBulletinData(curOffset);
+      const bentoEl = backdrop.querySelector('#bulBentoSummary');
+      if (bentoEl && curData) {
+        const cards = [
+          { lbl: 'Trực ban', val: (curData.dutyNames && curData.dutyNames.length) ? curData.dutyNames.join(', ') : 'Chưa phân công', tone: 'blue' },
+          { lbl: 'Báo nghỉ', val: curData.dayAbsences.length ? `${curData.dayAbsences.length} GV` : '0 GV', tone: curData.dayAbsences.length ? 'red' : 'muted' },
+          { lbl: 'Dạy thay', val: curData.dayChanges.length ? `${curData.dayChanges.length} tiết` : '0 tiết', tone: curData.dayChanges.length ? 'teal' : 'muted' },
+          { lbl: 'Lịch thi', val: curData.dayExams.length ? `${curData.dayExams.length} buổi` : '0 buổi', tone: curData.dayExams.length ? 'purple' : 'muted' }
+        ];
+        bentoEl.innerHTML = cards.map((c) => `<div class="thc-bul-chip is-${c.tone}"><span class="thc-bul-chip-lbl">${escapeHtml(c.lbl)}</span><strong class="thc-bul-chip-val">${escapeHtml(c.val)}</strong></div>`).join('');
+      }
       const canvas = createDailyBulletinCanvas(curData);
       curDataUrl = canvas.toDataURL('image/png');
       curPngFname = `Ban tin dieu hanh ${curData.dateStr.replace(/\//g, '-')}.png`;
@@ -7044,8 +7077,8 @@
       if (img) img.src = curDataUrl;
       const b0 = backdrop.querySelector('#btnBulToday');
       const b1 = backdrop.querySelector('#btnBulTomorrow');
-      if (b0) b0.style.cssText = `padding:3px 10px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid #fff;cursor:pointer;${curOffset === 0 ? 'background:#fff;color:#0f766e;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
-      if (b1) b1.style.cssText = `padding:3px 10px;font-size:12px;font-weight:700;border-radius:8px;border:1px solid #fff;cursor:pointer;${curOffset === 1 ? 'background:#fff;color:#0f766e;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
+      if (b0) b0.style.cssText = `padding:4px 12px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid rgba(255,255,255,0.65);cursor:pointer;${curOffset === 0 ? 'background:#fff;color:#1d4ed8;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
+      if (b1) b1.style.cssText = `padding:4px 12px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid rgba(255,255,255,0.65);cursor:pointer;${curOffset === 1 ? 'background:#fff;color:#1d4ed8;' : 'background:rgba(255,255,255,0.18);color:#fff;'}`;
     };
     render();
 
@@ -7054,6 +7087,15 @@
     backdrop.querySelector('#btnBulDone')?.addEventListener('click', close);
     backdrop.querySelector('#btnBulToday')?.addEventListener('click', () => { curOffset = 0; render(); });
     backdrop.querySelector('#btnBulTomorrow')?.addEventListener('click', () => { curOffset = 1; render(); });
+    backdrop.querySelector('#btnBulCopyTxt')?.addEventListener('click', () => {
+      const txt = buildBulletinPlainText(curData);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          if (global.showAppToast) global.showAppToast('✓ Đã chép Bản tin dạng chữ — dán ngay vào Zalo!');
+          else if (typeof global.showToast === 'function') global.showToast('Đã chép Bản tin dạng chữ!', 'success');
+        }).catch(() => {});
+      }
+    });
     backdrop.querySelector('#btnBulCopyImg')?.addEventListener('click', async () => {
       const ms = global.__TKB_MOBILE_SAVE__;
       const isMob = (ms && ms.isMobileBrowser && ms.isMobileBrowser()) || global.innerWidth <= 900;

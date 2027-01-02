@@ -16182,3 +16182,104 @@ input[inputmode="search"]::placeholder,
     min-height: 106px !important;
   }
 }
+
+/* ==================== NÂNG CẤP TAB CÁ NHÂN BENTO & POPUP BẢN TIN ĐIỀU HÀNH BENTO (v463) ==================== */
+/* 1) Dòng trống tiết ngày nghỉ kèm nút viên thuốc Xem cả tuần 1 chạm */
+.thc-my-none-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+.thc-none-week-btn {
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background: #eff6ff !important;
+  border: 1px solid rgba(37, 99, 235, 0.22) !important;
+  color: #1d4ed8 !important;
+  font-size: 11.6px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  transition: transform 0.12s ease !important;
+}
+.thc-none-week-btn:active {
+  transform: scale(0.95) !important;
+}
+
+/* 2) Thanh 3 tiện ích cuối Tab Cá nhân gom thành 1 thẻ Bento liền khối chia 3 ngăn đồng bộ dải 3 KPI */
+.thc-quick-tools-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  padding: 4px !important;
+  border-radius: 20px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.065), inset 0 1px 0 #ffffff !important;
+  overflow: hidden !important;
+}
+.thc-quick-tools-row .thc-ptool-btn {
+  position: relative !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 15px !important;
+  box-shadow: none !important;
+  padding: 9px 6px !important;
+  justify-content: center !important;
+}
+.thc-quick-tools-row .thc-ptool-btn:not(:last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 0 !important;
+  top: 22% !important;
+  bottom: 22% !important;
+  width: 1px !important;
+  background: rgba(15, 35, 70, 0.08) !important;
+}
+.thc-quick-tools-row .thc-ptool-btn:active {
+  background: rgba(239, 246, 255, 0.7) !important;
+  transform: scale(0.96) !important;
+}
+
+/* 3) Tóm tắt Bento 4 ô ngay đầu Popup Bản tin điều hành */
+.thc-bul-bento {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (max-width: 600px) {
+  .thc-bul-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+.thc-bul-chip {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  border-radius: 15px !important;
+  padding: 8px 11px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.05) !important;
+}
+.thc-bul-chip-lbl {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #64748b !important;
+}
+.thc-bul-chip-val {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.thc-bul-chip.is-blue .thc-bul-chip-val { color: #1d4ed8 !important; }
+.thc-bul-chip.is-red .thc-bul-chip-val { color: #e11d48 !important; }
+.thc-bul-chip.is-teal .thc-bul-chip-val { color: #0f766e !important; }
+.thc-bul-chip.is-purple .thc-bul-chip-val { color: #7c3aed !important; }
+.thc-bul-chip.is-muted .thc-bul-chip-val { color: #94a3b8 !important; }
