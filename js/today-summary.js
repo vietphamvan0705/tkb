@@ -4432,37 +4432,37 @@
             </div>
             <button type="button" id="btnCloseQuickDuty" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          <div style="padding:8px 10px 6px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" data-qd-sess="0" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 0 ? '#1d4ed8' : '#cbd5e1'};background:${curSess === 0 ? '#2563eb' : '#ffffff'};color:${curSess === 0 ? '#ffffff' : '#1e3a8a'};font-size:12px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
-              <button type="button" data-qd-sess="1" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 1 ? '#b45309' : '#cbd5e1'};background:${curSess === 1 ? '#d97706' : '#ffffff'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
+          <div style="padding:10px 12px 8px;background:var(--tkb-theme-bg,#f5f7fa);border-bottom:1px solid var(--tkb-theme-border,rgba(37,99,235,0.2));display:flex;flex-direction:column;gap:7px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button type="button" data-qd-sess="0" style="height:34px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 0 ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.24))'};background:${curSess === 0 ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#ffffff'};color:${curSess === 0 ? '#ffffff' : 'var(--tkb-theme-accent-dark,#1d4ed8)'};font-size:12.5px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
+              <button type="button" data-qd-sess="1" style="height:34px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 1 ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.24))'};background:${curSess === 1 ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#ffffff'};color:${curSess === 1 ? '#ffffff' : 'var(--tkb-theme-accent-dark,#1d4ed8)'};font-size:12.5px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;">
-              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qd-per="${pIdx}" style="height:30px;padding:0 2px;border-radius:7px;border:1px solid ${curPer === pIdx ? '#1d4ed8' : '#cbd5e1'};background:${curPer === pIdx ? '#1e40af' : '#ffffff'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
+              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qd-per="${pIdx}" style="height:32px;padding:0 2px;border-radius:999px;border:1px solid ${curPer === pIdx ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.22))'};background:${curPer === pIdx ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#ffffff'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:12px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
             </div>
             <div style="display:grid;grid-template-columns:repeat(${grades.length},minmax(0,1fr));gap:5px;">
-              ${grades.map((g) => `<button type="button" data-qd-grade="${g}" style="height:30px;padding:0 4px;border-radius:8px;border:1px solid ${curGrade === g ? '#2563eb' : '#cbd5e1'};background:${curGrade === g ? '#eff6ff' : '#ffffff'};color:${curGrade === g ? '#1d4ed8' : '#475569'};font-size:11.5px;font-weight:700;cursor:pointer;">${g === 'ALL' ? 'Tất cả' : 'K' + g}</button>`).join('')}
+              ${grades.map((g) => `<button type="button" data-qd-grade="${g}" style="height:32px;padding:0 4px;border-radius:999px;border:1px solid ${curGrade === g ? 'var(--tkb-theme-accent,#2563eb)' : 'var(--tkb-theme-border,rgba(37,99,235,0.22))'};background:${curGrade === g ? 'var(--tkb-theme-soft,#eff6ff)' : '#ffffff'};color:${curGrade === g ? 'var(--tkb-theme-accent-dark,#1d4ed8)' : '#475569'};font-size:12px;font-weight:700;cursor:pointer;">${g === 'ALL' ? 'Tất cả' : 'K' + g}</button>`).join('')}
             </div>
           </div>
-          <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;">
+          <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;">
             ${activeItems.length
-              ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
+              ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
                   ${activeItems.map((it) => `
-                    <div style="padding:5px 7px;border-radius:8px;border:1px solid ${it.changed ? '#0284c7' : '#cbd5e1'};border-left:3px solid ${it.changed ? '#0284c7' : '#2563eb'};background:${it.changed ? '#f0f9ff' : '#ffffff'};min-width:0;">
+                    <div style="padding:7px 9px;border-radius:12px;border:1px solid ${it.changed ? '#0284c7' : 'var(--tkb-theme-border,rgba(37,99,235,0.24))'};border-left:3.5px solid ${it.changed ? '#0284c7' : 'var(--tkb-theme-accent,#2563eb)'};background:${it.changed ? '#f0f9ff' : '#ffffff'};min-width:0;box-shadow:0 2px 6px rgba(15,35,70,0.04);">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                        <strong style="font-size:12px;color:#0f172a;">${escapeHtml(it.cls)}</strong>
-                        ${it.changed ? '<span style="font-size:9.5px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:0 5px;border-radius:999px;">Thay</span>' : ''}
+                        <strong style="font-size:13px;color:#0f172a;">${escapeHtml(it.cls)}</strong>
+                        ${it.changed ? '<span style="font-size:10px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:1px 6px;border-radius:999px;">Thay</span>' : ''}
                       </div>
-                      <div style="font-size:11.2px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;"><strong style="color:#1d4ed8;">${escapeHtml(it.subj || '—')}</strong> · ${escapeHtml(it.tea || '—')}</div>
+                      <div style="font-size:12px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;"><strong style="color:var(--tkb-theme-accent-dark,#1d4ed8);">${escapeHtml(it.subj || '—')}</strong> · ${escapeHtml(it.tea || '—')}</div>
                     </div>
                   `).join('')}
                 </div>`
-              : '<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">Không có lớp nào đang học trong tiết này.</div>'}
-            ${emptyNames.length ? `<div style="margin-top:8px;padding:6px 8px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:11.3px;color:#475569;line-height:1.45;"><strong>Trống / Nghỉ (${emptyNames.length} lớp):</strong> ${escapeHtml(emptyNames.join(', '))}</div>` : ''}
+              : '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Không có lớp nào đang học trong tiết này.</div>'}
+            ${emptyNames.length ? `<div style="margin-top:10px;padding:8px 10px;border-radius:12px;background:#ffffff;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.2));font-size:12px;color:#475569;line-height:1.5;"><strong>Trống / Nghỉ (${emptyNames.length} lớp):</strong> ${escapeHtml(emptyNames.join(', '))}</div>` : ''}
           </div>
-          <div style="padding:8px 10px;background:#f8fafc;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:6px;">
-            <button type="button" id="btnQdGoFull" style="padding:7px 10px;border-radius:9px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:12.2px;font-weight:700;cursor:pointer;">Mở tab Trực ban đầy đủ ›</button>
-            <button type="button" id="btnQdCloseFoot" style="padding:7px 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+          <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <button type="button" id="btnQdGoFull" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));background:var(--tkb-theme-soft,#eff6ff);color:var(--tkb-theme-accent-dark,#1d4ed8);font-size:12.5px;font-weight:700;cursor:pointer;">Mở tab Trực ban đầy đủ ›</button>
+            <button type="button" id="btnQdCloseFoot" style="height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.22));background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
@@ -4741,12 +4741,12 @@
       const aList = fmtList(dMap[`${cIdx}|1`]);
       const isToday = cIdx === todayCol;
       return `
-        <div style="padding:8px 10px;border-radius:10px;border:1px solid ${isToday ? '#93c5fd' : '#e2e8f0'};background:${isToday ? '#eff6ff' : '#ffffff'};display:flex;flex-direction:column;gap:4px;">
+        <div style="padding:9px 11px;border-radius:14px;border:1px solid ${isToday ? 'var(--tkb-theme-accent,#2563eb)' : 'var(--tkb-theme-border,rgba(37,99,235,0.22))'};border-left:3.5px solid ${isToday ? 'var(--tkb-theme-accent,#2563eb)' : 'var(--tkb-theme-border,rgba(37,99,235,0.34))'};background:${isToday ? 'var(--tkb-theme-soft,#eff6ff)' : '#ffffff'};display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 6px rgba(15,35,70,0.04);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <strong style="font-size:12.8px;color:${isToday ? '#1d4ed8' : '#0f172a'};">${lbl}</strong>
-            ${isToday ? '<span style="font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#2563eb;color:#ffffff;">Hôm nay</span>' : ''}
+            <strong style="font-size:13.5px;color:${isToday ? 'var(--tkb-theme-accent-dark,#1d4ed8)' : '#0f172a'};">${lbl}</strong>
+            ${isToday ? '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;">Hôm nay</span>' : ''}
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.8px;color:#334155;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;color:#334155;">
             <div><span style="color:#b45309;font-weight:700;">☀️ Sáng:</span> ${mList.length ? escapeHtml(mList.join(', ')) : '<span style="color:#94a3b8;">Chưa xếp</span>'}</div>
             <div><span style="color:#0f766e;font-weight:700;">🌤️ Chiều:</span> ${aList.length ? escapeHtml(aList.join(', ')) : '<span style="color:#94a3b8;">Chưa xếp</span>'}</div>
           </div>
