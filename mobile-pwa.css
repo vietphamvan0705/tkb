@@ -17312,3 +17312,32 @@ html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn svg {
 .thc-dash-tile.is-sublog.is-has-new {
   border-color: rgba(13, 148, 136, 0.38) !important;
 }
+
+/* ===== v497: Căn phải thẳng hàng icon gọi điện (📞) trên thẻ GV trống & Họp Tổ + đồng bộ màu tên GV theo 5 theme ===== */
+@media (max-width: 900px) {
+  #freeResultContainer .free-tbl tbody td:nth-child(2),
+  #groupFreeResultContainer .free-tbl tbody td:nth-child(2) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #freeResultContainer .free-teacher-link,
+  #groupFreeResultContainer .free-teacher-link {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  #freeResultContainer .mp-inline-call-btn.is-free,
+  #groupFreeResultContainer .mp-inline-call-btn.is-free {
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+  }
+}
+html[data-banner-theme] #freeResultContainer .free-teacher-link,
+html[data-banner-theme] #groupFreeResultContainer .free-teacher-link {
+  color: var(--tkb-theme-accent-dark) !important;
+}
