@@ -2133,9 +2133,21 @@
     .detail-card,
     .sug-card,
     #detail-empty,
+    .pill-group,
+    .mode-pills,
+    .sub-tabs,
+    .nav-tabs,
+    #teacher-select,
+    #class-select,
+    #btn-prev-teacher,
+    #btn-next-teacher,
+    #btn-prev-class,
+    #btn-next-class,
     .nav-tab:not(.active),
     .sub-tab:not(.active),
     .pill-group .pill:not(.active) { border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important; }
+    .pill-group .pill:not(.active),
+    .sub-tab:not(.active) { border-color: transparent !important; }
     html[data-banner-theme] #btn-swap-session {
       background: var(--tkb-theme-soft) !important;
       border-color: var(--tkb-theme-border) !important;
