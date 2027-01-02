@@ -1878,7 +1878,7 @@
         padding: 0 !important;
         overflow-x: hidden !important;
         overflow-y: auto !important;
-        background: #edf3fb !important;
+        background: #f5f7fa !important;
       }
       body, body.in-iframe {
         display: block !important;
@@ -1890,7 +1890,7 @@
         overflow-x: hidden !important;
         overflow-y: auto !important;
         -webkit-overflow-scrolling: touch !important;
-        background: #edf3fb !important;
+        background: #f5f7fa !important;
         color: #0f172a !important;
       }
       body.in-iframe header,
@@ -1910,7 +1910,7 @@
         height: auto !important;
         min-height: 0 !important;
         overflow: visible !important;
-        padding: 6px 8px 24px !important;
+        padding: calc(60px + env(safe-area-inset-top, 0px)) 8px calc(98px + env(safe-area-inset-bottom, 0px)) !important;
       }
       body.in-iframe .header-inner,
       .header-inner {
@@ -2073,21 +2073,20 @@
       html, body, button, select { touch-action: manipulation; }
       .board-card, .detail-card, .sug-card { contain: layout style !important; }
     }
-    /* v446: Giữ nền #dfe8f3 liền mạch tuyệt đối với app chính + giữ Liquid Lens Sheen & Viền khúc xạ 2 lớp */
+    /* v452: Nền trắng sáng Apple #f5f7fa liền mạch app chính + viền thẻ nổi sắc nét */
     body {
-      background: #dfe8f3 !important;
+      background: #f5f7fa !important;
     }
     .board-card, .toolbar-card, .detail-card, .sug-card {
-      background: rgba(255, 255, 255, 0.92) !important;
-      border: 1px solid rgba(255, 255, 255, 0.96) !important;
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 35, 70, 0.075) !important;
       box-shadow:
-        0 10px 26px rgba(15, 35, 70, 0.082),
-        0 2px 6px rgba(15, 35, 70, 0.04),
-        inset 0 1.5px 0 #ffffff,
-        inset 0 -1px 0 rgba(59, 130, 246, 0.08) !important;
+        0 8px 24px rgba(15, 35, 70, 0.075),
+        0 1.5px 5px rgba(15, 35, 70, 0.04),
+        inset 0 1.5px 0 #ffffff !important;
     }
     .board-card {
-      border-color: rgba(59, 130, 246, 0.42) !important;
+      border-color: rgba(59, 130, 246, 0.34) !important;
     }
     .mode-pills, .sub-tabs, .pill-group {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 254, 0.88) 100%) !important;
