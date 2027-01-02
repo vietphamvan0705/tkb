@@ -17490,3 +17490,113 @@ html[data-banner-theme] .mp-bul-footer button:not(.is-primary) {
     font-size: 13.8px !important;
   }
 }
+
+/* ===== v502: Cân đối tỷ lệ độ rộng/hẹp & chiều cao đồng bộ cho các hàng nút trên 5 tab ===== */
+/* 1) Tab Hôm nay — Toàn trường: đồng bộ chiều cao 42px cho Cá nhân | Toàn trường + 🔍 + 4/4 */
+#todayHomeCard .thc-cmd-bar .thc-scope-bar {
+  height: 42px !important;
+  box-sizing: border-box !important;
+}
+#todayHomeCard .thc-cmd-bar .thc-scope-bar .thc-scope-btn {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+}
+#todayHomeCard .thc-cmd-ico-btn {
+  width: 42px !important;
+  height: 42px !important;
+}
+#todayHomeCard .thc-cmd-tools .thc-wk-mini-btn {
+  height: 42px !important;
+  padding: 0 13px !important;
+}
+
+/* 2) Tab Hôm nay — Cá nhân: đồng bộ chiều cao 38px & 3 nút tiện ích đều nhau 1fr 1fr 1fr */
+#todayHomeCard .thc-personal-bar {
+  align-items: center !important;
+  gap: 6px !important;
+}
+#todayHomeCard .thc-day-seg {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  box-sizing: border-box !important;
+}
+#todayHomeCard .thc-day-seg button.thc-day-btn {
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 6px !important;
+  white-space: nowrap !important;
+}
+#todayHomeCard .thc-my-colall-btn,
+#todayHomeCard .thc-my-pin-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+#todayHomeCard .thc-personal-tools {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#todayHomeCard .thc-personal-tools .thc-ptool-btn {
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+/* 3) Tab Dự giờ, Trực ban & TKB trên Mobile: tỷ lệ nút chính/phụ & lưới 3 ô đều nhau */
+@media (max-width: 900px) {
+  .obs-compact-toolbar {
+    grid-template-columns: 1.45fr 1fr !important;
+  }
+  #freeTeachersSection .free-controls-row,
+  #auditDutySection .duty-controls-row {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  #freeTeachersSection .free-controls-row select,
+  #auditDutySection .duty-controls-row select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+  }
+  #workspace .segmented-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #workspace .seg-tab {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+  #workspace .mobile-entity-bar {
+    display: grid !important;
+    grid-template-columns: 40px minmax(0, 1fr) 40px !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  #workspace .mobile-entity-bar #btnMobilePrevEntity,
+  #workspace .mobile-entity-bar #btnMobileNextEntity {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    padding: 0 !important;
+  }
+  #workspace .mobile-entity-bar .mobile-entity-trigger {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+}

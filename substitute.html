@@ -2148,6 +2148,53 @@
     .pill-group .pill:not(.active) { border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important; }
     .pill-group .pill:not(.active),
     .sub-tab:not(.active) { border-color: transparent !important; }
+    /* v502: Cân đối độ rộng khay Giáo viên | Theo Lớp & cụm ‹ Chọn GV/Lớp › */
+    .mode-pills {
+      display: inline-grid !important;
+      grid-template-columns: repeat(2, minmax(110px, 1fr)) !important;
+    }
+    .mode-pills .pill {
+      width: 100% !important;
+      height: 34px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 12px !important;
+      font-size: 13px !important;
+      box-sizing: border-box !important;
+    }
+    #btn-prev-teacher,
+    #btn-next-teacher,
+    #btn-prev-class,
+    #btn-next-class {
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      font-size: 16px !important;
+      flex-shrink: 0 !important;
+    }
+    #teacher-select,
+    #class-select {
+      height: 34px !important;
+      padding: 0 12px !important;
+    }
+    @media (max-width: 900px) {
+      .mode-pills {
+        display: grid !important;
+        width: 100% !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      #view-teacher-controls,
+      #view-class-controls {
+        width: 100% !important;
+      }
+      #view-teacher-controls #teacher-select,
+      #view-class-controls #class-select {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+    }
     html[data-banner-theme] #btn-swap-session {
       background: var(--tkb-theme-soft) !important;
       border-color: var(--tkb-theme-border) !important;
