@@ -5543,7 +5543,7 @@
           <div class="thc-hero-banner tone-${countdownTone}">
             <div class="thc-hero-top">
               <div class="thc-hero-left" title="Bấm xem nhanh Trực ban / lớp đang học">
-                <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(heroShortDate)} • ${escapeHtml(slot.timeStr)}</div>
+                <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)} • ${escapeHtml(slot.timeStr)}</div>
                 <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(heroStatusLine)}</span></div>
               </div>
               <div class="thc-hero-actions">
@@ -5761,7 +5761,7 @@
     }
     if (!animCls && card.childElementCount > 0 && paneBodyHtml === _lastRenderedPaneBodyHtml && heroStaticSig === _lastRenderedHeroSig) {
       const dtEl = card.querySelector('.thc-hero-date');
-      if (dtEl) dtEl.textContent = `${slot.dayName}, ${heroShortDate} • ${slot.timeStr}`;
+      if (dtEl) dtEl.textContent = `${slot.dayName}, ${slot.dateStr} • ${slot.timeStr}`;
       const stTxtEl = card.querySelector('.thc-hero-status-txt') || card.querySelector('.thc-hero-status');
       if (stTxtEl) stTxtEl.textContent = heroStatusLine;
       const progEl = card.querySelector('.thc-hero-progress > span');
