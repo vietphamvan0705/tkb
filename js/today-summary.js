@@ -3545,7 +3545,7 @@
       if (examBlk.count > 0) parts.push(`<strong>${examBlk.count} buổi thi</strong>`);
       if (firstDayTxt) parts.push(firstDayTxt);
       if (!parts.length) return '';
-      return `<button type="button" class="thc-focus-strip is-tmr" id="btnThcFocusTomorrow">
+      return `<button type="button" class="thc-focus-strip is-tmr" id="btnThcFocusTomorrow" data-focus-action="week" data-focus-pin="${escapeHtml(primaryKey)}" data-focus-code="${escapeHtml(info.code)}" data-focus-kind="${isCls ? 'class' : 'teacher'}">
         <span class="thc-focus-ico" aria-hidden="true">${svgTmrIco}</span>
         <span class="thc-focus-txt">Tuần ${escapeHtml(todayRange.effShort)}: ${parts.join(' • ')}</span>
         <span class="thc-focus-arr">›</span>
@@ -6001,6 +6001,29 @@
     const focusTmrBtn = card.querySelector('#btnThcFocusTomorrow');
     if (focusTmrBtn) {
       focusTmrBtn.addEventListener('click', () => {
+        if (focusTmrBtn.dataset.focusAction === 'week') {
+          const pinK = focusTmrBtn.dataset.focusPin || '';
+          const colSet = getCollapsedPinsSet();
+          const wasCollapsed = pinK && colSet.has(pinK);
+          if (_schedViewMode !== 'week' || wasCollapsed) {
+            if (wasCollapsed) {
+              colSet.delete(pinK);
+              saveCollapsedPinsSet(colSet);
+            }
+            _userPickedSchedMode = true;
+            _schedViewMode = 'week';
+            renderHomeCard();
+            return;
+          }
+          const code = focusTmrBtn.dataset.focusCode || '';
+          const kind = focusTmrBtn.dataset.focusKind === 'class' ? 'class' : 'teacher';
+          if (code && global.__TKB_APP_BRIDGE__ && typeof global.__TKB_APP_BRIDGE__.openEntityInTkb === 'function') {
+            global.__TKB_APP_BRIDGE__.openEntityInTkb(kind, code);
+          } else {
+            goTab('export');
+          }
+          return;
+        }
         _userPickedSchedMode = true;
         _schedViewMode = 'tomorrow';
         renderHomeCard();
