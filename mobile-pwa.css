@@ -16037,3 +16037,148 @@ input[inputmode="search"]::placeholder,
   opacity: 0.55 !important;
   flex-shrink: 0 !important;
 }
+
+/* ==================== LỘT XÁC TAB HÔM NAY: BỐ CỤC BENTO 3 KHỐI CHUẨN APPLE iOS 27 (v462 — CẢ MOBILE & PC) ==================== */
+/* 1) Hero Command Card hợp nhất: Banner pha lê + Dải kỳ TKB + Ngăn KPI liền khối */
+.thc-command-card {
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.075) !important;
+  box-shadow:
+    0 12px 30px rgba(37, 99, 235, 0.14),
+    0 2px 8px rgba(15, 35, 70, 0.05) !important;
+}
+.thc-command-card #todayHomeCard .thc-hero-banner,
+#todayHomeCard .thc-command-card .thc-hero-banner {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+/* Dải kỳ TKB tương lai / cũ gọn đẹp ngay trong đáy ngăn xanh Banner */
+.thc-hero-eff-strip {
+  margin-top: 9px !important;
+  padding: 6px 8px 6px 10px !important;
+  border-radius: 13px !important;
+  background: rgba(15, 23, 42, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.thc-heff-txt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11.8px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.96) !important;
+  min-width: 0 !important;
+  line-height: 1.25 !important;
+}
+.thc-heff-txt svg {
+  flex-shrink: 0 !important;
+  opacity: 0.9 !important;
+}
+.thc-heff-txt strong {
+  font-weight: 700 !important;
+  color: #ffffff !important;
+}
+.thc-heff-btn {
+  flex-shrink: 0 !important;
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1d4ed8 !important;
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+}
+/* Ngăn KPI gắn liền dưới đáy Banner trong cùng Hero Command Card */
+.thc-command-card .thc-kpi-trio.is-docked {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(15, 35, 70, 0.06) !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  padding: 9px 4px 11px !important;
+}
+
+/* 2) Thanh điều khiển 1 hàng duy nhất: Cá nhân | Toàn trường + nút tròn Tìm nhanh + Chốt tuần */
+.thc-cmd-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+.thc-cmd-bar .thc-scope-bar {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+.thc-cmd-tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.thc-cmd-ico-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.085) !important;
+  color: #2563eb !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.065), inset 0 1px 0 #ffffff !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease !important;
+}
+.thc-cmd-ico-btn:active {
+  transform: scale(0.93) !important;
+}
+.thc-cmd-tools .thc-wk-mini-btn {
+  height: 40px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.085) !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.065), inset 0 1px 0 #ffffff !important;
+  gap: 5px !important;
+}
+.thc-cmd-tools .thc-wk-mini-btn strong {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #1d4ed8 !important;
+}
+.thc-cmd-tools .thc-wk-mini-btn.is-done {
+  background: #ecfdf5 !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+.thc-cmd-tools .thc-wk-mini-btn.is-done strong {
+  color: #047857 !important;
+}
+
+/* 3) Lưới 6 quyển sổ Bento thoáng, rộng rãi hơn trên cả Mobile & PC */
+#todayHomeCard.is-school-view .thc-scope-pane-wrap {
+  margin-top: 10px !important;
+}
+#todayHomeCard.is-school-view .thc-dash-grid {
+  gap: 10px !important;
+}
+@media (max-width: 900px) {
+  #todayHomeCard.is-school-view .thc-dash-tile {
+    padding: 13px 13px 12px !important;
+    min-height: 106px !important;
+  }
+}

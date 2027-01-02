@@ -3516,7 +3516,7 @@
     const isCls = parsed.kind === 'class';
     const svgNextIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     const svgTmrIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-    // Khi đang xem trước TKB tuần sau: hiện tóm tắt 1 chạm ngày học / coi thi đầu tiên của GV ghim chính
+    // Khi đang xem trước TKB tuần sau: hiện tóm tắt 1 chạm siêu gọn, không cắt chữ, rõ ngày coi thi & ngày dạy đầu tuần
     if (todayRange.isFuture) {
       const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
       let firstDayTxt = '';
@@ -3525,19 +3525,19 @@
           ? buildClassDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true })
           : buildTeacherDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true });
         if (sch && sch.total > 0) {
-          const segs = [];
-          if (sch.sang.length) segs.push(`Sáng ${formatPeriodsCompactRange(sch.sang)}`);
-          if (sch.chieu.length) segs.push(`Chiều ${formatPeriodsCompactRange(sch.chieu)}`);
-          firstDayTxt = `${DAY_NAMES[d]}: <strong>${sch.total} tiết</strong> (${segs.join(', ')})`;
+          const shortD = String(DAY_NAMES[d] || '').replace(/^Thứ\s+/i, 'T').replace(/^Chủ\s*Nhật/i, 'CN');
+          firstDayTxt = `Dạy từ <strong>${escapeHtml(shortD)}</strong> (${sch.total}t)`;
           break;
         }
       }
       const examBlk = isCls ? { count: 0 } : buildInlineTeacherExamsHtml(info.code, null, null);
-      const examPart = examBlk.count > 0 ? ` • <strong>${examBlk.count} buổi thi</strong>` : '';
-      if (!firstDayTxt && !examPart) return '';
+      const parts = [];
+      if (examBlk.count > 0) parts.push(`<strong>${examBlk.count} buổi thi</strong>`);
+      if (firstDayTxt) parts.push(firstDayTxt);
+      if (!parts.length) return '';
       return `<button type="button" class="thc-focus-strip is-tmr" id="btnThcFocusTomorrow">
         <span class="thc-focus-ico" aria-hidden="true">${svgTmrIco}</span>
-        <span class="thc-focus-txt">Tuần tới (${escapeHtml(todayRange.effShort)}): ${firstDayTxt || 'Chưa có tiết'}${examPart}</span>
+        <span class="thc-focus-txt">Tuần ${escapeHtml(todayRange.effShort)}: ${parts.join(' • ')}</span>
         <span class="thc-focus-arr">›</span>
       </button>`;
     }
@@ -5378,27 +5378,20 @@
       ? `<span class="thc-scope-badge is-urgent">${schoolUrgentCount}</span>`
       : '';
 
-    const svgClock = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-    const svgBackArr = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-    const futureBannerHtml = todayFutureInfo.isFuture
-      ? `<div class="thc-future-banner" role="status">
-          <span class="thc-fb-ico" aria-hidden="true">${svgClock}</span>
-          <div class="thc-fb-txt">
-            <strong>TKB áp dụng từ ${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effVn)}</strong>
-            <span>Chưa hiệu lực hôm nay (còn ${todayFutureInfo.daysLeft} ngày)</span>
-          </div>
-          ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
+    const svgClock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const svgBackArr = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+    const heroEffStripHtml = todayFutureInfo.isFuture
+      ? `<div class="thc-hero-eff-strip" role="status">
+          <span class="thc-heff-txt">${svgClock}<span>Áp dụng từ <strong>${escapeHtml(todayFutureInfo.effDayName.replace(/^Thứ\s+/i, 'T'))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
+          ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
-        ? `<div class="thc-future-banner" role="status">
-            <span class="thc-fb-ico" aria-hidden="true">${svgClock}</span>
-            <div class="thc-fb-txt">
-              <strong>Đang xem TKB cũ (${escapeHtml(todayFutureInfo.effShort)} – ${escapeHtml(todayFutureInfo.endVn)})</strong>
-              <span>Đã hết hiệu lực (có bản TKB mới hơn)</span>
-            </div>
-            ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
+        ? `<div class="thc-hero-eff-strip" role="status">
+            <span class="thc-heff-txt">${svgClock}<span>TKB cũ <strong>${escapeHtml(todayFutureInfo.effShort)}–${escapeHtml(todayFutureInfo.endVn)}</strong> (hết hiệu lực)</span></span>
+            ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
           </div>`
         : '');
+    const futureBannerHtml = heroEffStripHtml;
 
     const heroParts = String(heroMainText || '').match(/^((?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)\s*(.*)$/);
     const heroIconTxt = heroParts ? heroParts[1] : '📅';
@@ -5415,54 +5408,10 @@
     if (!global.__thcLastSyncTs) global.__thcLastSyncTs = Date.now();
     const syncDiffMin = Math.max(0, Math.floor((Date.now() - global.__thcLastSyncTs) / 60000));
     const syncAgeLabel = syncDiffMin <= 0 ? 'Vừa xong' : (syncDiffMin < 60 ? `${syncDiffMin}p trước` : 'Làm mới');
-    const heroTopZoneHtml = `
-      <div class="thc-top-zone">
-        <div class="thc-hero-banner tone-${countdownTone}">
-          <div class="thc-hero-top">
-            <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
-            <div class="thc-hero-left">
-              <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
-              <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</span></div>
-              ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
-            </div>
-            <div class="thc-hero-actions">
-              <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
-              <button type="button" class="thc-hero-sync-btn" id="btnThcQuickSync" title="Làm mới dữ liệu Báo nghỉ, Dạy thay & Cloud">${svgSyncIco}<span>${escapeHtml(syncAgeLabel)}</span></button>
-            </div>
-          </div>
-          ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
-        </div>
-        ${futureBannerHtml}
-        <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
-          <button type="button" class="thc-scope-btn is-personal ${activeScope === 'personal' ? 'active' : ''}" data-thc-scope="personal" aria-selected="${activeScope === 'personal' ? 'true' : 'false'}">
-            <span>Cá nhân</span>${personalBadgeHtml}
-          </button>
-          <button type="button" class="thc-scope-btn is-school ${activeScope === 'school' ? 'active' : ''}" data-thc-scope="school" aria-selected="${activeScope === 'school' ? 'true' : 'false'}">
-            <span>Toàn trường</span>${schoolBadgeHtml}
-          </button>
-        </div>
-      </div>
-    `;
-
     const weekendChecklistHtml = buildWeekendChecklistHtml();
     const wkDoneMatch = String(weekendChecklistHtml || '').match(/\((\d\/4)\)/);
     const wkDoneBadge = wkDoneMatch ? wkDoneMatch[1] : '0/4';
     const wkAllDone = wkDoneBadge === '4/4';
-
-    const schoolSearchHtml = `
-      <div class="thc-dash-top-row">
-        <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-          <span class="thc-ql-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
-          <span class="thc-ql-txt">Tìm nhanh GV / Lớp...</span>
-          <span class="thc-ql-chev">›</span>
-        </button>
-        <button type="button" class="thc-wk-mini-btn${wkAllDone ? ' is-done' : ''}" id="btnThcOpenWkModal" title="Bảng kiểm Chốt TKB cuối tuần">
-          <span class="thc-wk-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <span>Chốt tuần</span>
-          <strong>${wkDoneBadge}</strong>
-        </button>
-      </div>
-    `;
 
     const rawFreeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
 
@@ -5499,26 +5448,71 @@
       ? `<div class="thc-notice-zone">${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}${tomorrowPrepHtml || ''}</div>`
       : '';
 
-    const kpi3StripHtml = `
-      ${noticeZoneHtml}
-      <div class="thc-kpi-trio">
-        <button type="button" class="thc-kpi-box is-blue" id="${ns ? 'btnThcDutyNow' : 'btnThcLiveDuty'}">
-          <span class="thc-kpi-num">${escapeHtml(kpi1Num)}</span>
-          <span class="thc-kpi-lbl">${escapeHtml(kpi1Lbl)}</span>
-        </button>
-        ${ns ? `<button type="button" class="thc-kpi-box is-indigo" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">
-          <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
-          <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
-        </button>` : `<button type="button" class="thc-kpi-box is-indigo" id="btnThcKpiSubShortcut">
-          <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
-          <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
-        </button>`}
-        <button type="button" class="thc-kpi-box is-green" id="btnThcKpiFreeShortcut">
-          <span class="thc-kpi-num">${escapeHtml(kpi3Num)}</span>
-          <span class="thc-kpi-lbl">${escapeHtml(kpi3Lbl)}</span>
-        </button>
+    const kpiDockedHtml = activeScope === 'school'
+      ? `<div class="thc-kpi-trio is-docked">
+          <button type="button" class="thc-kpi-box is-blue" id="${ns ? 'btnThcDutyNow' : 'btnThcLiveDuty'}">
+            <span class="thc-kpi-num">${escapeHtml(kpi1Num)}</span>
+            <span class="thc-kpi-lbl">${escapeHtml(kpi1Lbl)}</span>
+          </button>
+          ${ns ? `<button type="button" class="thc-kpi-box is-indigo" id="btnThcDutyNext" data-duty-day="${ns.colIdx}" data-duty-sess="${ns.sessIdx}" data-duty-period="${ns.periodIdx}">
+            <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
+            <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
+          </button>` : `<button type="button" class="thc-kpi-box is-indigo" id="btnThcKpiSubShortcut">
+            <span class="thc-kpi-num">${escapeHtml(kpi2Num)}</span>
+            <span class="thc-kpi-lbl">${escapeHtml(kpi2Lbl)}</span>
+          </button>`}
+          <button type="button" class="thc-kpi-box is-green" id="btnThcKpiFreeShortcut">
+            <span class="thc-kpi-num">${escapeHtml(kpi3Num)}</span>
+            <span class="thc-kpi-lbl">${escapeHtml(kpi3Lbl)}</span>
+          </button>
+        </div>`
+      : '';
+
+    const heroTopZoneHtml = `
+      <div class="thc-top-zone">
+        <div class="thc-command-card${activeScope === 'school' ? ' has-kpi' : ''}">
+          <div class="thc-hero-banner tone-${countdownTone}">
+            <div class="thc-hero-top">
+              <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
+              <div class="thc-hero-left">
+                <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
+                <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</span></div>
+                ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
+              </div>
+              <div class="thc-hero-actions">
+                <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
+                <button type="button" class="thc-hero-sync-btn" id="btnThcQuickSync" title="Làm mới dữ liệu Báo nghỉ, Dạy thay & Cloud">${svgSyncIco}<span>${escapeHtml(syncAgeLabel)}</span></button>
+              </div>
+            </div>
+            ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
+            ${heroEffStripHtml}
+          </div>
+          ${kpiDockedHtml}
+        </div>
+        <div class="thc-cmd-bar${activeScope === 'school' ? ' is-school-bar' : ''}">
+          <div class="thc-scope-bar" role="tablist" aria-label="Chọn khu vực trang Hôm nay">
+            <button type="button" class="thc-scope-btn is-personal ${activeScope === 'personal' ? 'active' : ''}" data-thc-scope="personal" aria-selected="${activeScope === 'personal' ? 'true' : 'false'}">
+              <span>Cá nhân</span>${personalBadgeHtml}
+            </button>
+            <button type="button" class="thc-scope-btn is-school ${activeScope === 'school' ? 'active' : ''}" data-thc-scope="school" aria-selected="${activeScope === 'school' ? 'true' : 'false'}">
+              <span>Toàn trường</span>${schoolBadgeHtml}
+            </button>
+          </div>
+          ${activeScope === 'school' ? `<div class="thc-cmd-tools">
+            <button type="button" class="thc-cmd-ico-btn" id="btnThcQuickLookup" title="Tìm nhanh GV / Lớp" aria-label="Tìm nhanh GV / Lớp">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            </button>
+            <button type="button" class="thc-wk-mini-btn${wkAllDone ? ' is-done' : ''}" id="btnThcOpenWkModal" title="Bảng kiểm Chốt TKB cuối tuần">
+              <span class="thc-wk-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <strong>${wkDoneBadge}</strong>
+            </button>
+          </div>` : ''}
+        </div>
       </div>
     `;
+
+    const schoolSearchHtml = '';
+    const kpi3StripHtml = noticeZoneHtml;
 
     // Tủ 6 cuốn Sổ Bìa Màu Cao Cấp (Mẫu B) — số lớn trắng tinh, chạm mở popup tại chỗ
     const subTileNum = totalSubToday > 0
@@ -5626,7 +5620,11 @@
       activeScope,
       personalBadgeHtml,
       schoolBadgeHtml,
-      futureBannerHtml
+      futureBannerHtml,
+      kpi1Num,
+      kpi2Num,
+      kpi3Num,
+      wkDoneBadge
     ].join('|');
 
     card.classList.toggle('is-school-view', activeScope === 'school');
