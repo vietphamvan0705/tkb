@@ -5647,9 +5647,13 @@
     card.classList.toggle('is-school-view', activeScope === 'school');
     card.classList.toggle('is-personal-view', activeScope !== 'school');
     try {
+      const heroSec = document.getElementById('heroLanding');
       const pcSec = document.getElementById('pcTodaySection');
-      const isTodayVisible = !!(pcSec && pcSec.style.display !== 'none');
-      document.body.classList.toggle('mp-today-school-lock', activeScope === 'school' && isTodayVisible);
+      const isMob = typeof global.innerWidth === 'number' && global.innerWidth <= 900;
+      const isTodayVisible = isMob
+        ? !!(heroSec && heroSec.style.display !== 'none')
+        : !!(pcSec && pcSec.style.display !== 'none');
+      document.body.classList.toggle('mp-today-school-lock', isMob && activeScope === 'school' && isTodayVisible);
     } catch (_) {}
 
     const nextHomeHtml = `

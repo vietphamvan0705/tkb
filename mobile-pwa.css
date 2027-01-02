@@ -16176,7 +16176,7 @@ input[inputmode="search"]::placeholder,
   gap: 10px !important;
 }
 @media (max-width: 900px) {
-  /* Khóa khít tuyệt đối 100dvh bằng Flexbox (KHÔNG dùng html:has() gây chậm Safari iOS) — tự co giãn 6 sổ theo 0/1/2 dòng cảnh báo (v469) */
+  /* Khóa khít tuyệt đối 100dvh bằng Flexbox cho đúng cây DOM Mobile (#heroLanding > .hero-container > #todayHomeCard) — 0ms hiện ngay, 0px giật cuộn (v475) */
   body.is-mobile-ui.mp-today-school-lock {
     height: 100dvh !important;
     max-height: 100dvh !important;
@@ -16184,6 +16184,7 @@ input[inputmode="search"]::placeholder,
     overscroll-behavior-y: none !important;
     padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
   }
+  body.is-mobile-ui.mp-today-school-lock #heroLanding,
   body.is-mobile-ui.mp-today-school-lock #pcTodaySection {
     flex: 1 1 0 !important;
     min-height: 0 !important;
@@ -16194,6 +16195,20 @@ input[inputmode="search"]::placeholder,
     padding: 0 10px 4px !important;
     margin: 0 !important;
     overflow: hidden !important;
+  }
+  body.is-mobile-ui.mp-today-school-lock #heroLanding > .hero-container {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body.is-mobile-ui.mp-today-school-lock #heroLanding > .hero-container > :not(#todayHomeCard) {
+    display: none !important;
   }
   body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view {
     flex: 1 1 0 !important;
