@@ -12869,15 +12869,29 @@ body.mp-kb-open #pmvPresetWrap {
 }
 .thc-hero-banner,
 .thc-hero-banner.tone-off {
-  background: linear-gradient(135deg, #1e40af 0%, #0284c7 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.38) !important;
-  box-shadow: 0 10px 26px rgba(30, 64, 175, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.44) !important;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
 }
 .thc-hero-banner .thc-hero-date,
 .thc-hero-banner .thc-hero-status,
 .thc-hero-banner .thc-hero-sub {
   color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+}
+/* Phối sáng hơn các thanh tiêu đề popup / khung vốn dùng xanh navy đậm (v401) */
+.gqs-head,
+.mp-qtkb-head,
+.thc-pm-head,
+.mp-bul-head,
+.sl-head,
+.pmv-head,
+.mp-lv-head,
+.mobile-more-head,
+#freeTeachersSection .free-card-head,
+#auditDutySection .free-card-head {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 58%, #60a5fa 100%) !important;
+  color: #ffffff !important;
 }
 .thc-future-banner {
   background: #ffffff !important;
@@ -12913,10 +12927,10 @@ body.mp-kb-open #pmvPresetWrap {
 .thc-scope-btn.active,
 .thc-scope-btn.is-personal.active,
 .thc-scope-btn.is-school.active {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
   border: none !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26) !important;
 }
 .thc-kpi-box,
 .thc-kpi-box.is-blue,
