@@ -18917,9 +18917,25 @@
       subFrame.addEventListener('load', () => {
         if (window.TKBBridge && state.fetData) {
           window.TKBBridge.syncFetToSubstitute({ silent: true, activate: true, goToBoard: true });
+          if (window.__tkbTabPerf) {
+            window.__tkbTabPerf.lastSubSyncFet = state.fetData;
+            window.__tkbTabPerf.lastSubSyncRev = window.__tkbTabPerf.rev;
+          }
         }
       });
-      // Chỉ nạp substitute.html khi người dùng bấm mở tab Dạy thay để tiết kiệm RAM & CPU nền trên PC
+      // Nạp ngầm sẵn Tab Dạy thay khi máy rảnh (~1.2s sau khi mở app) để khi bấm sang Dạy thay bật ra tức thì 0ms, không còn khung trắng delay (v479)
+      const prewarmSubFrame = () => {
+        if (!subFrame.getAttribute('src') && subFrame.dataset && subFrame.dataset.src) {
+          subFrame.setAttribute('src', subFrame.dataset.src);
+        }
+      };
+      setTimeout(() => {
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(prewarmSubFrame, { timeout: 1500 });
+        } else {
+          prewarmSubFrame();
+        }
+      }, 1100);
     }
     const openDirectEdHandler = () => {
       if (window.TkbDirectEditor && typeof window.TkbDirectEditor.open === 'function') {
