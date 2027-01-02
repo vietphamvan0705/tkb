@@ -1102,6 +1102,19 @@
       }
     } catch (_) {}
 
+    if (!hasTkbLoadedForToday) {
+      return {
+        dayName, timeStr, dateStr,
+        session: '', period: '',
+        isLoadingTkb: true,
+        badgeText: 'Đang tải',
+        countdownText: '⏱️ Đang cập nhật lịch học hôm nay...',
+        heroMain: '⏱️ Đang cập nhật lịch học...',
+        heroSub: 'Đang đồng bộ dữ liệu theo TKB hiện hành',
+        countdownTone: 'off'
+      };
+    }
+
     if (hasTkbLoadedForToday && activeSlots.length === 0) {
       const nextDayLabel = findNextSchoolDayLabel(now);
       const nbNext = nextDayLabel.replace(/\s+/g, '\u00A0');
