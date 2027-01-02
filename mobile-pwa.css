@@ -3856,7 +3856,7 @@ body.mp-kb-open #pmvPresetWrap {
     max-width: 100vw !important;
     height: auto !important;
     min-height: 100% !important;
-    background: #edf3fb !important;
+    background: #f5f7fa !important;
     overflow-x: clip !important;
     overflow-y: visible !important;
     touch-action: pan-y !important;
@@ -3869,7 +3869,7 @@ body.mp-kb-open #pmvPresetWrap {
   body {
     display: flex !important;
     flex-direction: column !important;
-    background: #edf3fb !important;
+    background: #f5f7fa !important;
     opacity: 1 !important;
     padding-top: var(--mp-topbar-h, calc(50px + env(safe-area-inset-top, 0px))) !important;
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
@@ -10187,7 +10187,7 @@ body.mp-kb-open #pmvPresetWrap {
 /* ==================== SOFT MODERN UI POLISH (v269 — Mềm mại, hiện đại, chuyên nghiệp) ==================== */
 @media (max-width: 900px) {
   html, body {
-    background: #edf3fb !important;
+    background: #f5f7fa !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
   }
 }
@@ -12341,7 +12341,7 @@ body.mp-kb-open #pmvPresetWrap {
   html[data-sky-phase="morning"] body,
   html[data-sky-phase="afternoon"] body,
   html[data-sky-phase="evening"] body {
-    background: #dfe8f3 !important;
+    background: #f5f7fa !important;
   }
 
   /* 6) iOS 27 Auto-Minimize Liquid Dock khi cuộn xuống */
@@ -12797,7 +12797,7 @@ body.mp-kb-open #pmvPresetWrap {
   border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
-/* 2) Hệ thống 3 lớp tương phản + Kính lỏng trong suốt iOS 27 ở Topbar & Dock trên nền trầm #dfe8f3 (v392) */
+/* 2) Hệ thống 3 lớp tương phản + Kính lỏng trong suốt iOS 27 ở Topbar & Dock trên nền trắng sáng #f5f7fa (v453) */
 @media (max-width: 900px) {
   html,
   body,
@@ -12807,8 +12807,8 @@ body.mp-kb-open #pmvPresetWrap {
   #auditDutySection,
   #substituteSection,
   #substituteFrame {
-    background: #dfe8f3 !important;
-    background-color: #dfe8f3 !important;
+    background: #f5f7fa !important;
+    background-color: #f5f7fa !important;
     background-image: none !important;
   }
   html,
@@ -15481,20 +15481,28 @@ input[inputmode="search"]::placeholder,
 }
 
 /* ==================== NÂNG CẤP LIQUID GLASS iOS 27 ĐÍCH THỰC: AMBIENT SKY MESH + THẤU KÍNH PHA LÊ (0% TẢI GPU THÊM, v444) ==================== */
-/* 1) Nền trắng sáng Apple #f5f7fa liền mạch tuyệt đối với thanh trạng thái iPhone (theme-color) — không tạo vệt cắt đầu trang (v452) */
+/* 1) Nền trắng sáng Apple #f5f7fa liền mạch toàn bộ từ đầu trang, giữa trang tới chân trang (v453) */
 @media (max-width: 900px) {
   html, body,
+  html[data-sky-phase] body,
   html[data-sky-phase="morning"] body,
   html[data-sky-phase="afternoon"] body,
-  html[data-sky-phase="evening"] body {
+  html[data-sky-phase="evening"] body,
+  #heroLanding,
+  #pcTodaySection,
+  #todayHomeCard,
+  .workspace,
+  .panel-center,
+  .studio-wrap,
+  #freeTeachersSection,
+  #freeScrollBody,
+  #auditDutySection,
+  #auditScrollBody,
+  #examProctorSection,
+  #substituteSection,
+  #substituteFrame {
     background: #f5f7fa !important;
     background-color: #f5f7fa !important;
-  }
-  #pcTodaySection,
-  #freeTeachersSection,
-  #auditDutySection,
-  #substituteSection {
-    background: #f5f7fa !important;
   }
   /* Viền khúc xạ pha lê 2 lớp & kính lỏng xuyên sáng thực sự cho Dock (to hơn, dễ bấm) & Topbar nổi (v452) */
   .mobile-bottom-nav {
