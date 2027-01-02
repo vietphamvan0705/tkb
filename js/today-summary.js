@@ -2536,7 +2536,7 @@
     } catch (_) {}
 
     const renderBaoGiangWeekCanvas = (teaName, wkRecObj, byDayMap, layoutMode) => {
-      const fontFamily = '"Be Vietnam Pro", "Segoe UI", Arial, sans-serif';
+      const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
       const measCvs = document.createElement('canvas');
       const mCtx = measCvs.getContext('2d');
       const wrapLines = (txt, maxW, font) => {

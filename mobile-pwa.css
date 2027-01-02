@@ -10188,7 +10188,7 @@ body.mp-kb-open #pmvPresetWrap {
 @media (max-width: 900px) {
   html, body {
     background: #edf3fb !important;
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
   }
 }
   /* 1) Tab Hôm nay (v289): Banner xanh sáng trong đậm trái -> nhạt dần sang phải (90deg) */
@@ -10202,7 +10202,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .thc-hero-date {
     display: block !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: clamp(16px, 4.6vw, 19px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -10226,7 +10226,7 @@ body.mp-kb-open #pmvPresetWrap {
   .mp-qtkb-head strong,
   .sl-head-title strong,
   .brand-title-row h1 {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     letter-spacing: 0.05px !important;
   }
   .thc-hero-status {
@@ -10574,7 +10574,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1.5px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #1e293b !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 13.5px !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
@@ -10863,7 +10863,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .mobile-bottom-nav .mbn-btn {
     position: relative !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease !important;
   }
@@ -10887,7 +10887,7 @@ body.mp-kb-open #pmvPresetWrap {
   #freeSubNavBar .free-subtab-btn,
   #auditStickyNavBar .free-subtab-btn {
     border-radius: 13px !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 7px rgba(15, 23, 42, 0.055) !important;
   }
@@ -10903,7 +10903,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #334155 !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045) !important;
   }
@@ -10982,7 +10982,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-color: #bbf7d0 !important;
   }
   .thc-kpi-num {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: clamp(18px, 5vw, 22px) !important;
     font-weight: 700 !important;
     line-height: 1.1 !important;
@@ -11089,7 +11089,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid rgba(255, 255, 255, 0.28) !important;
   }
   .thc-dt-num {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: clamp(16px, 4.4vw, 19px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -11098,7 +11098,7 @@ body.mp-kb-open #pmvPresetWrap {
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
   }
   .thc-dash-tile .thc-dt-title {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 13.6px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -11145,7 +11145,7 @@ body.mp-kb-open #pmvPresetWrap {
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
   }
   .thc-day-seg button {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     border-radius: 10px !important;
     min-height: 34px !important;
@@ -11160,7 +11160,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid #93c5fd !important;
     background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
     color: #1d4ed8 !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     padding: 0 12px !important;
     box-shadow: 0 2px 7px rgba(37, 99, 235, 0.1) !important;
@@ -11189,14 +11189,14 @@ body.mp-kb-open #pmvPresetWrap {
     background: linear-gradient(90deg, #0d9488 0%, #14b8a6 65%, #2dd4bf 100%) !important;
   }
   .thc-my-name-btn {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
   }
 @media (max-width: 900px) {
   /* Đồng bộ tab Lịch thi sang tông Xanh Dương Sáng + cân bằng ngắt dòng mọi tab (v301) */
   .pmv-mode-btn,
   .pmv-tab-btn {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
   }
@@ -11291,7 +11291,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1.5px solid #2563eb !important;
     background: linear-gradient(90deg, #2563eb 0%, #3b82f6 68%, #60a5fa 100%) !important;
     color: #ffffff !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 12.2px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -11367,7 +11367,7 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 8px !important;
   }
   .pmv-sub-title {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 14.5px !important;
     font-weight: 700 !important;
     line-height: 1.22 !important;
@@ -11456,7 +11456,7 @@ body.mp-kb-open #pmvPresetWrap {
     z-index: 10250 !important;
   }
   .pmv-sug-name {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 13.5px !important;
     font-weight: 700 !important;
     color: #0f2942 !important;
@@ -11661,7 +11661,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: none !important;
     border-radius: 12px !important;
     color: #ffffff !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     min-height: 38px !important;
     padding: 0 8px !important;
@@ -11841,7 +11841,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 6px 10px !important;
     background: linear-gradient(90deg, #eff6ff 0%, #f0f9ff 100%) !important;
     border-bottom: 1px solid #dbeafe !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 11.8px !important;
     font-weight: 700 !important;
     color: #1e40af !important;
@@ -11980,7 +11980,7 @@ body.mp-kb-open #pmvPresetWrap {
     background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #2dd4bf 100%) !important;
     border-bottom: none !important;
     color: #ffffff !important;
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     display: flex !important;
@@ -13037,7 +13037,7 @@ body.mp-kb-open #pmvPresetWrap {
 /* 0) Font gốc iOS (SF Pro) trên iPhone/macOS & Be Vietnam Pro trên Windows/Android + số thẳng cột tabular-nums */
 html, body, button, input, select, textarea,
 .thc-hero, .thc-dash-tile, .thc-kpi-box, .free-subtab-btn, .free-view-pill, .btn {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Be Vietnam Pro', 'Segoe UI', Roboto, sans-serif !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, sans-serif !important;
   -webkit-font-smoothing: antialiased;
 }
 .thc-kpi-num,

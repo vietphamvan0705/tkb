@@ -1,6 +1,6 @@
 :root {
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Arial, sans-serif;
   --bg-surface: #ffffff;
   --bg-subtle: #f8fafc;
   --bg-muted: #f1f5f9;
@@ -8976,7 +8976,7 @@ body:not(.is-mobile-ui) #previewMoreExportFold > summary {
   }
 }
 
-/* Phối cặp font (v285): Quicksand cho tiêu đề lớn / tên thẻ, Be Vietnam Pro cho bảng & chữ nhỏ */
+/* Font hệ thống thuần 0ms (v448): SF Pro trên iOS/macOS, Segoe UI trên Windows, Roboto trên Android */
 .brand-title-row h1,
 .free-subnav-title-txt,
 .modal-header h3,
