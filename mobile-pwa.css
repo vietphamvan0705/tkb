@@ -15561,22 +15561,19 @@ input[inputmode="search"]::placeholder,
 }
 
 /* ==================== NÂNG CẤP LIQUID GLASS iOS 27 ĐÍCH THỰC: AMBIENT SKY MESH + THẤU KÍNH PHA LÊ (0% TẢI GPU THÊM, v444) ==================== */
-/* 1) Nền môi trường Ambient Sky Mesh cực dịu để Topbar & Dock kính lỏng khúc xạ có chiều sâu tự nhiên */
+/* 1) Giữ nền chuẩn #dfe8f3 liền mạch tuyệt đối với thanh trạng thái iPhone (theme-color) — không tạo vệt cắt đầu trang */
 @media (max-width: 900px) {
   html, body,
   html[data-sky-phase="morning"] body,
   html[data-sky-phase="afternoon"] body,
   html[data-sky-phase="evening"] body {
-    background:
-      radial-gradient(circle at 12% 8%, rgba(147, 197, 253, 0.34) 0%, transparent 46%),
-      radial-gradient(circle at 90% 88%, rgba(165, 243, 252, 0.28) 0%, transparent 44%),
-      linear-gradient(180deg, #dde7f4 0%, #e5eef8 52%, #dce7f3 100%) !important;
-    background-attachment: scroll !important;
+    background: #dfe8f3 !important;
+    background-color: #dfe8f3 !important;
   }
   #freeTeachersSection,
   #auditDutySection,
   #substituteSection {
-    background: transparent !important;
+    background: #dfe8f3 !important;
   }
   /* Viền khúc xạ pha lê 2 lớp cho Dock & Topbar nổi */
   .mobile-bottom-nav {

@@ -2077,12 +2077,9 @@
       html, body, button, select { touch-action: manipulation; }
       .board-card, .detail-card, .sug-card { contain: layout style !important; }
     }
-    /* v445: Đồng bộ Ambient Sky Mesh, Liquid Lens Sheen & Viền khúc xạ 2 lớp khớp 100% app chính */
+    /* v446: Giữ nền #dfe8f3 liền mạch tuyệt đối với app chính + giữ Liquid Lens Sheen & Viền khúc xạ 2 lớp */
     body {
-      background:
-        radial-gradient(circle at 12% 8%, rgba(147, 197, 253, 0.30) 0%, transparent 46%),
-        radial-gradient(circle at 90% 88%, rgba(165, 243, 252, 0.24) 0%, transparent 44%),
-        linear-gradient(180deg, #dde7f4 0%, #e5eef8 52%, #dce7f3 100%) !important;
+      background: #dfe8f3 !important;
     }
     .board-card, .toolbar-card, .detail-card, .sug-card {
       background: rgba(255, 255, 255, 0.92) !important;
