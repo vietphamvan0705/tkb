@@ -3860,10 +3860,9 @@ body.mp-kb-open #pmvPresetWrap {
     overflow-x: clip !important;
     overflow-y: visible !important;
     touch-action: pan-y !important;
-    overscroll-behavior: none !important;
     overscroll-behavior-x: none !important;
-    overscroll-behavior-y: none !important;
-    -webkit-overflow-scrolling: auto !important;
+    overscroll-behavior-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 
   body {
@@ -16177,68 +16176,87 @@ input[inputmode="search"]::placeholder,
   gap: 10px !important;
 }
 @media (max-width: 900px) {
-  /* Khóa khít tuyệt đối 100dvh cho Toàn trường Hôm nay — tự co giãn 6 sổ theo 0/1/2 dòng cảnh báo, 0px giật cuộn (v465) */
-  body.is-mobile-ui:has(#pcTodaySection:not([style*="display: none"]) #todayHomeCard.is-school-view) {
+  /* Khóa khít tuyệt đối 100dvh bằng Flexbox (không phụ thuộc :has() trên Safari iOS) — tự co giãn 6 sổ theo 0/1/2 dòng cảnh báo, 0px giật cuộn (v467) */
+  html:has(body.is-mobile-ui.mp-today-school-lock),
+  body.is-mobile-ui.mp-today-school-lock {
     height: 100dvh !important;
     max-height: 100dvh !important;
     overflow: hidden !important;
+    overscroll-behavior-y: none !important;
   }
-  #pcTodaySection:has(#todayHomeCard.is-school-view) {
-    padding-bottom: 0 !important;
+  body.is-mobile-ui.mp-today-school-lock {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.is-mobile-ui.mp-today-school-lock #pcTodaySection {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 10px 4px !important;
+    margin: 0 !important;
     overflow: hidden !important;
   }
-  #todayHomeCard.is-school-view {
-    height: calc(100dvh - var(--mp-topbar-h, 62px) - 86px - env(safe-area-inset-bottom, 0px)) !important;
-    max-height: calc(100dvh - var(--mp-topbar-h, 62px) - 86px - env(safe-area-inset-bottom, 0px)) !important;
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view {
+    flex: 1 1 0 !important;
     min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
-    padding-bottom: 0 !important;
-    margin-bottom: 0 !important;
+    gap: 7px !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
-  #todayHomeCard.is-school-view .thc-top-zone {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-top-zone {
     flex: 0 0 auto !important;
   }
-  #todayHomeCard.is-school-view .thc-scope-pane-wrap {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-scope-pane-wrap {
     flex: 1 1 0 !important;
     min-height: 0 !important;
     margin-top: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 7px !important;
     overflow: hidden !important;
   }
-  #todayHomeCard.is-school-view .thc-notice-zone {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-notice-zone {
     flex: 0 0 auto !important;
   }
-  #todayHomeCard.is-school-view .thc-dash-grid {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-dash-grid {
     flex: 1 1 0 !important;
     min-height: 0 !important;
     grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px !important;
+    gap: 7px !important;
   }
-  #todayHomeCard.is-school-view .thc-dash-tile {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-dash-tile {
     min-height: 0 !important;
     height: 100% !important;
-    padding: 10px 12px 9px !important;
+    padding: 9px 11px 8px !important;
     overflow: hidden !important;
   }
-  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-hero-banner {
-    padding-top: 9px !important;
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-dash-tile .thc-dt-ico {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+  }
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-hero-banner {
+    padding-top: 10px !important;
     padding-bottom: 9px !important;
   }
-  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-command-card .thc-kpi-trio.is-docked {
+  body.is-mobile-ui.mp-today-school-lock #todayHomeCard.is-school-view .thc-command-card .thc-kpi-trio.is-docked {
     padding: 6px 4px 8px !important;
   }
-  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-dash-tile {
-    padding: 8px 11px !important;
-  }
-  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-dash-tile .thc-dt-ico {
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 11px !important;
+  /* Mượt cuộn 120Hz ProMotion iOS 27: giảm tải blur nhẹ từ 20px -> 14px để không tụt khung hình khi vuốt nhanh */
+  .mobile-bottom-nav,
+  .topbar.mp-has-session .brand-logo.brand-logo-crest,
+  .topbar.mp-has-session .sess-topbar-select,
+  .topbar.mp-has-session .sess-topbar-wrap select,
+  .topbar.mp-has-session #btnMobileMoreTop {
+    backdrop-filter: blur(14px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(185%) !important;
   }
 }
 
@@ -16386,24 +16404,36 @@ html[data-banner-theme="sapphire"] {
   --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%);
   --tkb-theme-shadow: rgba(59, 91, 219, 0.28);
   --tkb-theme-accent: #3b5bdb;
+  --tkb-theme-accent-dark: #1e2a78;
+  --tkb-theme-soft: rgba(59, 91, 219, 0.12);
+  --tkb-theme-border: rgba(59, 91, 219, 0.28);
 }
 html[data-banner-theme="teal"] {
   --tkb-theme-hero: radial-gradient(circle at 88% 15%, rgba(94, 234, 212, 0.36) 0%, transparent 50%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
   --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
   --tkb-theme-shadow: rgba(15, 118, 110, 0.28);
   --tkb-theme-accent: #0f766e;
+  --tkb-theme-accent-dark: #0f3d4c;
+  --tkb-theme-soft: rgba(15, 118, 110, 0.12);
+  --tkb-theme-border: rgba(15, 118, 110, 0.28);
 }
 html[data-banner-theme="titanium"] {
   --tkb-theme-hero: radial-gradient(circle at 88% 14%, rgba(96, 165, 250, 0.32) 0%, transparent 50%), radial-gradient(circle at 10% 92%, rgba(148, 163, 184, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f172a 0%, #1e293b 56%, #334155 100%);
   --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%);
   --tkb-theme-shadow: rgba(15, 23, 42, 0.28);
   --tkb-theme-accent: #1e293b;
+  --tkb-theme-accent-dark: #0f172a;
+  --tkb-theme-soft: rgba(30, 41, 59, 0.10);
+  --tkb-theme-border: rgba(30, 41, 59, 0.24);
 }
 html[data-banner-theme="aurora"] {
   --tkb-theme-hero: radial-gradient(circle at 86% 16%, rgba(167, 139, 250, 0.42) 0%, transparent 48%), radial-gradient(circle at 14% 88%, rgba(56, 189, 248, 0.34) 0%, transparent 46%), linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #4f46e5 78%, #7c3aed 100%);
   --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%);
   --tkb-theme-shadow: rgba(79, 70, 229, 0.28);
   --tkb-theme-accent: #4f46e5;
+  --tkb-theme-accent-dark: #3730a3;
+  --tkb-theme-soft: rgba(79, 70, 229, 0.12);
+  --tkb-theme-border: rgba(79, 70, 229, 0.28);
 }
 
 /* Áp dụng đồng loạt khi chọn 1 trong 4 theme mới (mặc định không set data-banner-theme nên giữ nguyên xanh Ocean Blue) */
@@ -16446,7 +16476,41 @@ html[data-banner-theme] .mp-qtkb-head {
 }
 html[data-banner-theme] .thc-hero-bul-btn,
 html[data-banner-theme] .thc-heff-btn {
-  color: var(--tkb-theme-accent) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
+/* Đồng bộ toàn bộ màu chữ điểm nhấn, icon đang chọn, nút công cụ & danh sách PC theo đúng bảng màu theme (v467) */
+html[data-banner-theme] .topbar.mp-has-session .sess-topbar-select,
+html[data-banner-theme] .topbar.mp-has-session #btnMobileMoreTop,
+html[data-banner-theme] .thc-cmd-ico-btn,
+html[data-banner-theme] .thc-cmd-tools .thc-wk-mini-btn strong,
+html[data-banner-theme] .thc-none-week-btn,
+html[data-banner-theme] .mobile-bottom-nav .mbn-item.active .mbn-ico,
+html[data-banner-theme] .mobile-bottom-nav .mbn-item.active span:last-child,
+html[data-banner-theme] .thc-kpi-trio .thc-kpi-box.is-blue .thc-kpi-num,
+html[data-banner-theme] .entity-item.active .entity-name,
+html[data-banner-theme] .entity-item.active .entity-meta,
+html[data-banner-theme] .pc-theme-pop-item.is-active {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] .thc-none-week-btn,
+html[data-banner-theme] .entity-item.active,
+html[data-banner-theme] .entity-item.active:hover,
+html[data-banner-theme] .pc-theme-pop-item.is-active {
+  background: var(--tkb-theme-soft) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .entity-item.active .entity-avatar,
+html[data-banner-theme] .mp-scroll-top-btn {
+  background: var(--tkb-theme-bar) !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .mobile-bottom-nav .mbn-item.active,
+html[data-banner-theme] .mobile-bottom-nav .mbn-btn.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, var(--tkb-theme-soft) 100%) !important;
+  box-shadow: 0 4px 12px var(--tkb-theme-shadow), inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .thc-kpi-trio .thc-kpi-box.is-blue::after {
+  background: var(--tkb-theme-accent) !important;
 }
 
 /* Bộ chọn 5 chấm màu giao diện trong Menu ••• (Mobile) & Popover Topbar (PC) */

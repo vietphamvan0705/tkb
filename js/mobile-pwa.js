@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v466';
+  const WEB_UI_VERSION = 'v467';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
@@ -561,6 +561,8 @@
     const activeTab = forceTab || (examOpen ? 'exam' : (document.querySelector('.main-nav-tab.active')?.dataset?.mainTab || 'data'));
     document.body.classList.toggle('mobile-tab-export-active', activeTab === 'export');
     const mapKey = activeTab === 'data' ? 'today' : activeTab;
+    const isTodaySchool = (mapKey === 'today') && !!document.querySelector('#todayHomeCard.is-school-view');
+    document.body.classList.toggle('mp-today-school-lock', isTodaySchool);
     nav.querySelectorAll('.mbn-item[data-mbn-tab]').forEach((el) => {
       const k = el.dataset.mbnTab;
       el.classList.toggle('active', k === mapKey);
@@ -5008,11 +5010,10 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       let isMin = false;
       let dockRaf = 0;
       let pendingEvtTgt = null;
-      const setDockMin = (flag) => {
-        if (flag === isMin) return;
-        isMin = flag;
+      const setDockMin = () => {
+        // v467: Giữ Dock cố định mượt 120Hz trên Safari iOS (tránh re-composite backdrop-filter gây giật khi cuộn)
         const navEl = document.getElementById('mobileBottomNav');
-        if (navEl) navEl.classList.toggle('is-dock-min', flag);
+        if (navEl) navEl.classList.remove('is-dock-min');
       };
       const getY = (tgt) => {
         if (tgt && tgt !== document && tgt !== global && typeof tgt.scrollTop === 'number') return tgt.scrollTop;

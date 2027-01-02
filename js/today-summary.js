@@ -5643,6 +5643,11 @@
 
     card.classList.toggle('is-school-view', activeScope === 'school');
     card.classList.toggle('is-personal-view', activeScope !== 'school');
+    try {
+      const pcSec = document.getElementById('pcTodaySection');
+      const isTodayVisible = !!(pcSec && pcSec.style.display !== 'none');
+      document.body.classList.toggle('mp-today-school-lock', activeScope === 'school' && isTodayVisible);
+    } catch (_) {}
 
     const nextHomeHtml = `
       ${heroTopZoneHtml}
