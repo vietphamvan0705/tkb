@@ -13917,11 +13917,32 @@ input[inputmode="search"]::placeholder,
 /* ==================== TAB HÔM NAY ĐỈNH CAO iOS 27 LIQUID GLASS: BANNER SHEEN, THẺ CÁ NHÂN, BOTTOM SHEET (v413) ==================== */
 /* 1) Nhịp khoảng cách đều 10px toàn bộ Tab Hôm nay + ánh phản chiếu kính lỏng trên Banner */
 #todayHomeCard .thc-top-zone,
-#todayHomeCard .thc-scope-pane,
-#todayHomeCard .thc-my-list {
+#todayHomeCard .thc-scope-pane {
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important;
+}
+@media (max-width: 900px) {
+  #todayHomeCard .thc-my-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+}
+@media (min-width: 901px) {
+  #pcTodaySection #todayHomeCard .thc-my-list,
+  #todayHomeCard .thc-my-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)) !important;
+    gap: 14px !important;
+    align-items: start !important;
+  }
+  #pcTodaySection #todayHomeCard .thc-my-item,
+  #todayHomeCard .thc-my-item {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
 }
 #todayHomeCard .thc-hero-banner {
   position: relative !important;
