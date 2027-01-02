@@ -3816,16 +3816,19 @@
           else cntText = `${totalWeek} tiết/tuần`;
         }
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
-        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+        const svgExamSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
+        const svgTeaAva = '<span class="thc-my-ava is-tea" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>';
+        const svgClsAva = '<span class="thc-my-ava is-cls" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>';
+        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">${svgExamSm}<span>${examBlk.count} thi</span></span>` : '';
         const bgRecWk = !isCls ? findSyncedBaoGiangTeacher(info.code, info.displayName) : null;
         const bgBtnHtml = bgRecWk
-          ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(info.code)}" data-bg-name="${escapeHtml(info.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
+          ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(info.code)}" data-bg-name="${escapeHtml(info.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>`
           : '';
         const collapsedSet = getCollapsedPinsSet();
         const isColWk = collapsedSet.has(pinKey);
         const headBtn = isCls
-          ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
-          : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(info.displayName)} ›</button>`;
+          ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB lớp">${svgClsAva}<span>Lớp ${escapeHtml(info.displayName)} ›</span></button>`
+          : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}" title="Bấm xem nhanh TKB giáo viên">${svgTeaAva}<span>${escapeHtml(info.displayName)} ›</span></button>`;
         return `
           <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColWk ? ' is-collapsed' : ''}">
             <div class="thc-my-item-head">
@@ -3863,11 +3866,14 @@
         const isCls = parsed.kind === 'class';
         const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
-        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+        const svgExamSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
+        const svgTeaAva = '<span class="thc-my-ava is-tea" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>';
+        const svgClsAva = '<span class="thc-my-ava is-cls" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>';
+        const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">${svgExamSm}<span>${examBlk.count} thi</span></span>` : '';
         const isColSun = getCollapsedPinsSet().has(pinKey);
         const headBtn = isCls
-          ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}">🏫 Lớp ${escapeHtml(info.displayName)} ›</button>`
-          : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}">${escapeHtml(info.displayName)} ›</button>`;
+          ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(info.code)}">${svgClsAva}<span>Lớp ${escapeHtml(info.displayName)} ›</span></button>`
+          : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(info.code)}">${svgTeaAva}<span>${escapeHtml(info.displayName)} ›</span></button>`;
         return `
           <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColSun ? ' is-collapsed' : ''}">
             <div class="thc-my-item-head">
@@ -3993,15 +3999,18 @@
         ? `<div class="thc-cls-notes-strip">${dayNotePills.join('')}</div>`
         : '';
       const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(sch.code, targetDate, `📝 Coi thi ${dayPrefix.toLowerCase()}`);
-      const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">📝 ${examBlk.count} thi</span>` : '';
+      const svgExamSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
+      const svgTeaAva = '<span class="thc-my-ava is-tea" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>';
+      const svgClsAva = '<span class="thc-my-ava is-cls" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></span>';
+      const examCntBadge = examBlk.count > 0 ? `<span class="thc-my-exam-cnt">${svgExamSm}<span>${examBlk.count} thi</span></span>` : '';
       const bgDayBlk = isCls ? { hasAny: false, html: '' } : buildInlineBaoGiangDayHtml(sch.code, sch.displayName, targetDate, dayPrefix.toLowerCase());
       const bgBtnDayHtml = bgDayBlk.hasAny
-        ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(sch.code)}" data-bg-name="${escapeHtml(sch.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần">📋</button>`
+        ? `<button type="button" class="thc-my-share thc-my-bg-btn" data-open-bg="${escapeHtml(sch.code)}" data-bg-name="${escapeHtml(sch.displayName)}" title="Xem Báo giảng tuần" aria-label="Xem Báo giảng tuần"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>`
         : '';
       const isColDay = getCollapsedPinsSet().has(pinKey);
       const headBtn = isCls
-        ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB lớp">🏫 Lớp ${escapeHtml(sch.displayName)} ›</button>`
-        : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${escapeHtml(sch.displayName)} ›</button>`;
+        ? `<button type="button" class="thc-my-name-btn is-class" data-open-cls="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB lớp">${svgClsAva}<span>Lớp ${escapeHtml(sch.displayName)} ›</span></button>`
+        : `<button type="button" class="thc-my-name-btn" data-open-tea="${escapeHtml(sch.code)}" title="Bấm xem nhanh TKB giáo viên">${svgTeaAva}<span>${escapeHtml(sch.displayName)} ›</span></button>`;
       return `
         <div class="thc-my-item${isCls ? ' is-class-item' : ''}${isColDay ? ' is-collapsed' : ''}">
           <div class="thc-my-item-head">
@@ -4009,7 +4018,7 @@
             <span class="thc-my-cnt ${sch.total > 0 ? 'has' : ''}">${sch.total > 0 ? `${sch.total} tiết` : 'Trống'}</span>
             ${examCntBadge}
             ${bgBtnDayHtml}
-            <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
+            <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch qua Zalo" aria-label="Gửi nhanh lịch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
             <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColDay ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColDay ? 'Mở chi tiết' : 'Thu gọn'}">${isColDay ? '▸' : '▾'}</button>
             <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
           </div>

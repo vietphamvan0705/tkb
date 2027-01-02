@@ -13913,3 +13913,148 @@ input[inputmode="search"]::placeholder,
   padding-left: 12px !important;
   padding-right: 10px !important;
 }
+
+/* ==================== TAB HÔM NAY ĐỈNH CAO iOS 27 LIQUID GLASS: BANNER SHEEN, THẺ CÁ NHÂN, BOTTOM SHEET (v413) ==================== */
+/* 1) Nhịp khoảng cách đều 10px toàn bộ Tab Hôm nay + ánh phản chiếu kính lỏng trên Banner */
+#todayHomeCard .thc-top-zone,
+#todayHomeCard .thc-scope-pane,
+#todayHomeCard .thc-my-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+#todayHomeCard .thc-hero-banner {
+  position: relative !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 10px 26px rgba(37, 99, 235, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.12) !important;
+}
+#todayHomeCard .thc-hero-banner::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 0 auto 0 !important;
+  height: 46% !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  pointer-events: none !important;
+}
+#todayHomeCard .thc-hero-progress {
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  overflow: hidden !important;
+}
+#todayHomeCard .thc-hero-progress > span {
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #ffffff 0%, #dbeafe 100%) !important;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 2) Thẻ GV/Lớp ghim ở tab Cá nhân: vòng tròn icon SF Symbols, nhãn thi tinh tế, dòng tiết sắc nét */
+.thc-my-item,
+.thc-todo-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+.thc-my-item.is-collapsed {
+  border-radius: 999px !important;
+}
+.thc-my-name-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+.thc-my-ava {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.thc-my-ava.is-tea {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+}
+.thc-my-ava.is-cls {
+  background: #f0fdfa !important;
+  color: #0d9488 !important;
+}
+.thc-my-exam-cnt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  border: 1px solid rgba(225, 29, 72, 0.22) !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.thc-my-share,
+.thc-my-toggle,
+.thc-my-unpin {
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(241, 245, 249, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #475569 !important;
+}
+.thc-my-row.is-now,
+.thc-my-row.is-live {
+  background: linear-gradient(90deg, rgba(239, 246, 255, 0.95) 0%, rgba(255, 255, 255, 0.92) 100%) !important;
+  border-left: 3px solid #2563eb !important;
+  border-radius: 14px !important;
+}
+
+/* 3) Toàn bộ Popup / Bottom Sheet mở từ Tab Hôm nay chuẩn iOS 27 Liquid Glass Sheet */
+.mp-sheet,
+.mobile-more-sheet,
+.mp-bul-card,
+.thc-pm-card {
+  background: rgba(248, 251, 255, 0.92) !important;
+  backdrop-filter: blur(28px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 28px 28px 0 0 !important;
+  box-shadow: 0 -10px 36px rgba(15, 35, 70, 0.16), inset 0 1px 0 #ffffff !important;
+}
+.mp-bul-card,
+.thc-pm-card {
+  border-radius: 26px !important;
+}
+.mp-sheet-head,
+.thc-pm-head,
+.mp-bul-head {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+.mp-sheet-close,
+.thc-pm-close,
+.mp-bul-close {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.07) !important;
+  border: none !important;
+  color: #334155 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.mp-sheet button:not(.mp-sheet-close):not(.thc-pm-close):not(.mp-bul-close),
+.thc-pm-card button:not(.thc-pm-close),
+.mp-bul-card button:not(.mp-bul-close) {
+  border-radius: 999px !important;
+}
