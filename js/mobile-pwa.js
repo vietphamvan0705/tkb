@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v468';
+  const WEB_UI_VERSION = 'v469';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
@@ -5014,10 +5014,11 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       let isMin = false;
       let dockRaf = 0;
       let pendingEvtTgt = null;
-      const setDockMin = () => {
-        // v467: Giữ Dock cố định mượt 120Hz trên Safari iOS (tránh re-composite backdrop-filter gây giật khi cuộn)
+      const setDockMin = (flag) => {
+        if (flag === isMin) return;
+        isMin = flag;
         const navEl = document.getElementById('mobileBottomNav');
-        if (navEl) navEl.classList.remove('is-dock-min');
+        if (navEl) navEl.classList.toggle('is-dock-min', flag);
       };
       const getY = (tgt) => {
         if (tgt && tgt !== document && tgt !== global && typeof tgt.scrollTop === 'number') return tgt.scrollTop;

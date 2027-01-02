@@ -3,30 +3,14 @@
  * - Trang chính index.html: Network-first (chỉ timeout 2.2s khi ĐÃ có bản cache dự phòng; chưa có cache thì luôn chờ tải xong)
  * - Không bao giờ fallback index.html vào trong iframe (tránh kẹt tab Dạy thay)
  */
-const CACHE_NAME = 'tkb-allinone-pwa-v468';
-const ASSET_CACHE_NAME = 'tkb-allinone-assets-v468';
+const CACHE_NAME = 'tkb-allinone-pwa-v469';
+const ASSET_CACHE_NAME = 'tkb-allinone-assets-v469';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    (async () => {
-      try {
-        const htmlCache = await caches.open(CACHE_NAME);
-        const res = await fetch(new Request('./index.html', { cache: 'reload' }));
-        if (res && res.ok) {
-          const htmlText = await res.clone().text();
-          await htmlCache.put('./index.html', res);
-          // Tự động precache CSS + 2 file JS lõi màn hình Hôm nay đang gắn ?v= trong index.html để mở app tức thì 0ms khi mạng yếu
-          const cssLinks = [...htmlText.matchAll(/href="((?:styles|mobile-pwa)\.css\?v=[^"]+)"/g)].map((m) => './' + m[1]);
-          const coreJsLinks = [...htmlText.matchAll(/src="(js\/(?:mobile-pwa|today-summary)\.js\?v=[^"]+)"/g)].map((m) => './' + m[1]);
-          const coreAssets = [...cssLinks, ...coreJsLinks];
-          if (coreAssets.length) {
-            const assetCache = await caches.open(ASSET_CACHE_NAME);
-            await Promise.all(coreAssets.map((u) => assetCache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
-          }
-        }
-      } catch (_) {}
-      await self.skipWaiting();
-    })()
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.add(new Request('./index.html', { cache: 'reload' })).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
