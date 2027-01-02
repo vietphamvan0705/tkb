@@ -15595,10 +15595,10 @@ input[inputmode="search"]::placeholder,
 
 /* ==================== ĐỒNG BỘ GIAO DIỆN PC (TKB-AllInOne.exe) CHUẨN iOS 27 LIQUID GLASS (v449) ==================== */
 @media (min-width: 901px) {
-  /* 1) Topbar PC: mảng xanh tối -> sáng dần từ trái sang phải + nút viên thuốc kính mờ */
+  /* 1) Topbar PC: đồng màu #0078d4 liền mạch tuyệt đối với thanh tiêu đề cửa sổ Windows + nút viên thuốc kính mờ */
   body:not(.is-mobile-ui) .topbar {
-    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 46%, #3b82f6 80%, #569ef8 100%) !important;
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.22) !important;
+    background: #0078d4 !important;
+    box-shadow: 0 3px 12px rgba(0, 120, 212, 0.16) !important;
   }
   body:not(.is-mobile-ui) .brand-tag {
     border-radius: 999px !important;
