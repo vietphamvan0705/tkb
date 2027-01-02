@@ -8010,68 +8010,74 @@
     const themes = {
       default: {
         bgTop: '#0f2862', bgMid: '#1d4ed8', bgBot: '#0c234d',
-        glow1: 'rgba(96, 165, 250, 0.34)', glow2: 'rgba(56, 189, 248, 0.26)',
-        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
-        headBg: '#eff6ff', headText: '#1d4ed8', subText: '#475569',
-        colText: '#64748b', emptyBg: '#f1f5f9', emptyDot: '#cbd5e1',
-        daySangBg: '#fef3c7', daySangTxt: '#92400e',
-        dayChieuBg: '#dbeafe', dayChieuTxt: '#1d4ed8',
-        footText: 'rgba(255, 255, 255, 0.78)', dutyText: '#b45309',
+        glow1: 'rgba(96, 165, 250, 0.36)', glow2: 'rgba(56, 189, 248, 0.28)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#1d4ed8', headGrad2: '#3b82f6', headText: '#ffffff', subText: 'rgba(255, 255, 255, 0.90)',
+        colBarBg: '#eff6ff', colText: '#1e3a8a',
+        emptyBg: '#f8fafc', emptyBorder: '#e2e8f0', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangBorder: '#fcd34d', daySangTxt: '#92400e',
+        dayChieuBg: '#dbeafe', dayChieuBorder: '#93c5fd', dayChieuTxt: '#1d4ed8',
+        footText: 'rgba(255, 255, 255, 0.84)', dutyText: '#b45309',
         isDark: false
       },
       sapphire: {
         bgTop: '#0b1138', bgMid: '#1e2a78', bgBot: '#11194f',
-        glow1: 'rgba(129, 140, 248, 0.34)', glow2: 'rgba(56, 189, 248, 0.24)',
-        cardBg: 'rgba(15, 23, 58, 0.84)', cardBorder: 'rgba(165, 180, 252, 0.32)',
-        headBg: 'rgba(49, 46, 129, 0.62)', headText: '#f8fafc', subText: '#c7d2fe',
-        colText: '#a5b4fc', emptyBg: 'rgba(255, 255, 255, 0.05)', emptyDot: 'rgba(165, 180, 252, 0.32)',
-        daySangBg: 'rgba(245, 158, 11, 0.24)', daySangTxt: '#fde68a',
-        dayChieuBg: 'rgba(99, 102, 241, 0.30)', dayChieuTxt: '#e0e7ff',
-        footText: 'rgba(224, 231, 255, 0.68)', dutyText: '#fde68a',
+        glow1: 'rgba(129, 140, 248, 0.36)', glow2: 'rgba(56, 189, 248, 0.26)',
+        cardBg: 'rgba(15, 23, 58, 0.88)', cardBorder: 'rgba(165, 180, 252, 0.40)',
+        headGrad1: '#1e2a78', headGrad2: '#4f46e5', headText: '#ffffff', subText: 'rgba(224, 231, 255, 0.92)',
+        colBarBg: 'rgba(49, 46, 129, 0.45)', colText: '#c7d2fe',
+        emptyBg: 'rgba(255, 255, 255, 0.05)', emptyBorder: 'rgba(165, 180, 252, 0.14)', emptyDot: 'rgba(165, 180, 252, 0.35)',
+        daySangBg: 'rgba(245, 158, 11, 0.26)', daySangBorder: 'rgba(251, 191, 36, 0.45)', daySangTxt: '#fde68a',
+        dayChieuBg: 'rgba(99, 102, 241, 0.32)', dayChieuBorder: 'rgba(129, 140, 248, 0.48)', dayChieuTxt: '#e0e7ff',
+        footText: 'rgba(224, 231, 255, 0.78)', dutyText: '#fde68a',
         isDark: true
       },
       teal: {
         bgTop: '#062630', bgMid: '#0f766e', bgBot: '#09353c',
-        glow1: 'rgba(94, 234, 212, 0.30)', glow2: 'rgba(56, 189, 248, 0.22)',
-        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
-        headBg: '#ecfdf5', headText: '#0f3d4c', subText: '#334155',
-        colText: '#64748b', emptyBg: '#f1f5f9', emptyDot: '#cbd5e1',
-        daySangBg: '#fef3c7', daySangTxt: '#92400e',
-        dayChieuBg: '#ccfbf1', dayChieuTxt: '#0f766e',
-        footText: 'rgba(240, 253, 250, 0.80)', dutyText: '#b45309',
+        glow1: 'rgba(94, 234, 212, 0.32)', glow2: 'rgba(56, 189, 248, 0.24)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#0f3d4c', headGrad2: '#14b8a6', headText: '#ffffff', subText: 'rgba(240, 253, 250, 0.92)',
+        colBarBg: '#ecfdf5', colText: '#0f3d4c',
+        emptyBg: '#f8fafc', emptyBorder: '#e2e8f0', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangBorder: '#fcd34d', daySangTxt: '#92400e',
+        dayChieuBg: '#ccfbf1', dayChieuBorder: '#5eead4', dayChieuTxt: '#0f766e',
+        footText: 'rgba(240, 253, 250, 0.86)', dutyText: '#b45309',
         isDark: false
       },
       titanium: {
         bgTop: '#090d16', bgMid: '#1e293b', bgBot: '#0f172a',
-        glow1: 'rgba(96, 165, 250, 0.26)', glow2: 'rgba(148, 163, 184, 0.20)',
-        cardBg: 'rgba(15, 23, 42, 0.86)', cardBorder: 'rgba(148, 163, 184, 0.30)',
-        headBg: 'rgba(30, 41, 59, 0.72)', headText: '#f8fafc', subText: '#cbd5e1',
-        colText: '#94a3b8', emptyBg: 'rgba(255, 255, 255, 0.045)', emptyDot: 'rgba(148, 163, 184, 0.30)',
-        daySangBg: 'rgba(245, 158, 11, 0.22)', daySangTxt: '#fde68a',
-        dayChieuBg: 'rgba(96, 165, 250, 0.24)', dayChieuTxt: '#bfdbfe',
-        footText: 'rgba(226, 232, 240, 0.62)', dutyText: '#fde68a',
+        glow1: 'rgba(96, 165, 250, 0.28)', glow2: 'rgba(148, 163, 184, 0.22)',
+        cardBg: 'rgba(15, 23, 42, 0.88)', cardBorder: 'rgba(148, 163, 184, 0.36)',
+        headGrad1: '#0f172a', headGrad2: '#334155', headText: '#ffffff', subText: 'rgba(226, 232, 240, 0.90)',
+        colBarBg: 'rgba(51, 65, 85, 0.45)', colText: '#cbd5e1',
+        emptyBg: 'rgba(255, 255, 255, 0.045)', emptyBorder: 'rgba(148, 163, 184, 0.14)', emptyDot: 'rgba(148, 163, 184, 0.35)',
+        daySangBg: 'rgba(245, 158, 11, 0.24)', daySangBorder: 'rgba(251, 191, 36, 0.42)', daySangTxt: '#fde68a',
+        dayChieuBg: 'rgba(56, 189, 248, 0.24)', dayChieuBorder: 'rgba(96, 165, 250, 0.44)', dayChieuTxt: '#bfdbfe',
+        footText: 'rgba(226, 232, 240, 0.72)', dutyText: '#fde68a',
         isDark: true
       },
       aurora: {
         bgTop: '#171c68', bgMid: '#4f46e5', bgBot: '#3b0764',
-        glow1: 'rgba(192, 132, 252, 0.34)', glow2: 'rgba(56, 189, 248, 0.28)',
-        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
-        headBg: '#f1edff', headText: '#3730a3', subText: '#475569',
-        colText: '#64748b', emptyBg: '#f3f4f6', emptyDot: '#cbd5e1',
-        daySangBg: '#fef3c7', daySangTxt: '#92400e',
-        dayChieuBg: '#ede9fe', dayChieuTxt: '#5b21b6',
-        footText: 'rgba(245, 243, 255, 0.80)', dutyText: '#b45309',
+        glow1: 'rgba(192, 132, 252, 0.36)', glow2: 'rgba(56, 189, 248, 0.30)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#2563eb', headGrad2: '#7c3aed', headText: '#ffffff', subText: 'rgba(245, 243, 255, 0.92)',
+        colBarBg: '#f1edff', colText: '#3730a3',
+        emptyBg: '#f8fafc', emptyBorder: '#e2e8f0', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangBorder: '#fcd34d', daySangTxt: '#92400e',
+        dayChieuBg: '#ede9fe', dayChieuBorder: '#c4b5fd', dayChieuTxt: '#5b21b6',
+        footText: 'rgba(245, 243, 255, 0.86)', dutyText: '#b45309',
         isDark: false
       },
       light: {
         bgTop: '#dbeafe', bgMid: '#eef2ff', bgBot: '#e2e8f0',
-        glow1: 'rgba(59, 130, 246, 0.14)', glow2: 'rgba(245, 158, 11, 0.12)',
-        cardBg: '#ffffff', cardBorder: '#cbd5e1',
-        headBg: '#f8fafc', headText: '#0f172a', subText: '#475569',
-        colText: '#64748b', emptyBg: '#f1f5f9', emptyDot: '#cbd5e1',
-        daySangBg: '#fef3c7', daySangTxt: '#92400e',
-        dayChieuBg: '#e0e7ff', dayChieuTxt: '#3730a3',
-        footText: '#475569', dutyText: '#b45309',
+        glow1: 'rgba(59, 130, 246, 0.16)', glow2: 'rgba(245, 158, 11, 0.14)',
+        cardBg: '#ffffff', cardBorder: '#bfdbfe',
+        headGrad1: '#2563eb', headGrad2: '#569ef8', headText: '#ffffff', subText: 'rgba(255, 255, 255, 0.92)',
+        colBarBg: '#eff6ff', colText: '#1e3a8a',
+        emptyBg: '#f8fafc', emptyBorder: '#e2e8f0', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangBorder: '#fcd34d', daySangTxt: '#92400e',
+        dayChieuBg: '#e0e7ff', dayChieuBorder: '#a5b4fc', dayChieuTxt: '#3730a3',
+        footText: '#334155', dutyText: '#b45309',
         isDark: false
       }
     };
@@ -8112,23 +8118,23 @@
     // Khung TKB nằm gọn vùng an toàn iPhone (y = 830..2470 — chừa 30% trên cho đồng hồ, 11% dưới cho đèn pin/camera)
     const cardX = 52;
     const cardW = W - 104;
-    const headH = 148;
-    const colHeadH = 56;
-    const padX = 30;
+    const headH = 152;
+    const colHeadH = 62;
+    const padX = 28;
     const padBot = dutyParts.length ? 84 : 34;
-    const maxBodyH = 1390;
+    const maxBodyH = 1380;
     const rowGap = rows.length >= 10 ? 12 : 16;
     const rowH = rows.length
       ? Math.max(92, Math.min(144, Math.floor((maxBodyH - (rows.length - 1) * rowGap) / rows.length)))
       : 160;
-    const cardH = headH + colHeadH + (rows.length ? rows.length * rowH + (rows.length - 1) * rowGap : 160) + padBot;
+    const cardH = headH + colHeadH + 14 + (rows.length ? rows.length * rowH + (rows.length - 1) * rowGap : 160) + padBot;
     const safeTop = 830;
     const safeBot = 2475;
     const cardY = Math.max(safeTop, Math.round(safeTop + Math.max(0, (safeBot - safeTop - cardH) * 0.35)));
 
     g.save();
-    g.shadowColor = 'rgba(0, 0, 0, 0.28)';
-    g.shadowBlur = 42;
+    g.shadowColor = 'rgba(0, 0, 0, 0.30)';
+    g.shadowBlur = 44;
     g.shadowOffsetY = 18;
     drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
     g.fillStyle = th.cardBg;
@@ -8138,55 +8144,12 @@
     g.save();
     drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
     g.clip();
-    g.fillStyle = th.headBg;
+    // Đầu thẻ Gradient rực rỡ theo đúng chủ đề
+    const hGrad = g.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headH);
+    hGrad.addColorStop(0, th.headGrad1);
+    hGrad.addColorStop(1, th.headGrad2);
+    g.fillStyle = hGrad;
     g.fillRect(cardX, cardY, cardW, headH);
-
-    // Tiêu đề thẻ
-    g.fillStyle = th.headText;
-    g.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    g.textBaseline = 'middle';
-    g.textAlign = 'left';
-    g.fillText(`TKB • ${info.displayName}`, cardX + 38, cardY + 56);
-
-    const effDt = parseSessionEffDate();
-    const effTxt = effDt ? `Áp dụng từ ${String(effDt.getDate()).padStart(2, '0')}/${String(effDt.getMonth() + 1).padStart(2, '0')}/${effDt.getFullYear()}` : 'Lịch dạy tuần hiện tại';
-    g.fillStyle = th.subText;
-    g.font = '600 27px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    g.fillText(`${effTxt}  •  ${totalWeek} tiết/tuần`, cardX + 38, cardY + 106);
-
-    // Cột T1..T5
-    const tagW = 104;
-    const cellGap = 14;
-    const cellsStartX = cardX + padX + tagW + 14;
-    const cellW = Math.floor((cardW - padX * 2 - tagW - 14 - cellGap * 4) / 5);
-    const colY = cardY + headH + 28;
-    g.fillStyle = th.colText;
-    g.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-    g.textAlign = 'center';
-    for (let p = 1; p <= 5; p++) {
-      const cx = cellsStartX + (p - 1) * (cellW + cellGap) + cellW / 2;
-      g.fillText(`T${p}`, cx, colY);
-    }
-
-    const subjPalettes = th.isDark ? {
-      'subj-math': { bg: 'rgba(37, 99, 235, 0.30)', bar: '#60a5fa', cls: '#ffffff', sub: '#bfdbfe' },
-      'subj-lit':  { bg: 'rgba(225, 29, 72, 0.28)', bar: '#fb7185', cls: '#ffffff', sub: '#fecdd3' },
-      'subj-eng':  { bg: 'rgba(124, 58, 237, 0.30)', bar: '#a78bfa', cls: '#ffffff', sub: '#ddd6fe' },
-      'subj-sci':  { bg: 'rgba(5, 150, 105, 0.30)', bar: '#34d399', cls: '#ffffff', sub: '#a7f3d0' },
-      'subj-soc':  { bg: 'rgba(234, 88, 12, 0.30)', bar: '#fb923c', cls: '#ffffff', sub: '#fed7aa' },
-      'subj-tech': { bg: 'rgba(8, 145, 178, 0.30)', bar: '#22d3ee', cls: '#ffffff', sub: '#a5f3fc' },
-      'subj-ontn': { bg: 'rgba(217, 119, 6, 0.32)', bar: '#fbbf24', cls: '#ffffff', sub: '#fde68a' },
-      'subj-act':  { bg: 'rgba(13, 148, 136, 0.30)', bar: '#2dd4bf', cls: '#ffffff', sub: '#99f6e4' }
-    } : {
-      'subj-math': { bg: '#dbeafe', bar: '#2563eb', cls: '#1e3a8a', sub: '#1d4ed8' },
-      'subj-lit':  { bg: '#ffe4e6', bar: '#e11d48', cls: '#881337', sub: '#be123c' },
-      'subj-eng':  { bg: '#ede9fe', bar: '#7c3aed', cls: '#4c1d95', sub: '#6d28d9' },
-      'subj-sci':  { bg: '#d1fae5', bar: '#059669', cls: '#064e3b', sub: '#047857' },
-      'subj-soc':  { bg: '#ffedd5', bar: '#ea580c', cls: '#7c2d12', sub: '#c2410c' },
-      'subj-tech': { bg: '#cffafe', bar: '#0891b2', cls: '#164e63', sub: '#0e7490' },
-      'subj-ontn': { bg: '#fef3c7', bar: '#d97706', cls: '#78350f', sub: '#b45309' },
-      'subj-act':  { bg: '#ccfbf1', bar: '#0d9488', cls: '#134e4a', sub: '#0f766e' }
-    };
 
     const fitText = (text, maxW) => {
       let s = String(text || '');
@@ -8195,23 +8158,102 @@
       return `${s}…`;
     };
 
+    // Tiêu đề thẻ & viên thuốc tổng số tiết
+    g.fillStyle = th.headText;
+    g.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    g.fillText(fitText(`TKB • ${info.displayName}`, cardW - 290), cardX + 36, cardY + 56);
+
+    const pillW = 210;
+    const pillH = 54;
+    const pillX = cardX + cardW - 36 - pillW;
+    const pillY = cardY + 29;
+    drawRoundedRectCanvas(g, pillX, pillY, pillW, pillH, 27);
+    g.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    g.fill();
+    g.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(`${totalWeek} tiết/tuần`, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+    const effDt = parseSessionEffDate();
+    const effTxt = effDt ? `Áp dụng từ ${String(effDt.getDate()).padStart(2, '0')}/${String(effDt.getMonth() + 1).padStart(2, '0')}/${effDt.getFullYear()}` : 'Lịch dạy tuần hiện tại';
+    g.fillStyle = th.subText;
+    g.font = '600 27px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.textAlign = 'left';
+    g.fillText(`THPT Sáng Sơn  •  ${effTxt}`, cardX + 36, cardY + 110);
+
+    // Thanh tiêu đề cột Buổi | Tiết 1..Tiết 5 chuẩn Xuất TKB
+    g.fillStyle = th.colBarBg;
+    g.fillRect(cardX, cardY + headH, cardW, colHeadH);
+
+    const tagW = 108;
+    const cellGap = 14;
+    const cellsStartX = cardX + padX + tagW + 14;
+    const cellW = Math.floor((cardW - padX * 2 - tagW - 14 - cellGap * 4) / 5);
+    const colY = cardY + headH + colHeadH / 2;
+    g.fillStyle = th.colText;
+    g.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('Buổi', cardX + padX + tagW / 2, colY);
+    for (let p = 1; p <= 5; p++) {
+      const cx = cellsStartX + (p - 1) * (cellW + cellGap) + cellW / 2;
+      g.fillText(`Tiết ${p}`, cx, colY);
+    }
+
+    // Bảng màu Pastel rực rỡ chuẩn Xuất TKB — phân màu riêng theo từng Lớp để mỗi lớp nổi bật rõ ngay lập tức!
+    const classColorPalette = th.isDark ? [
+      { bg: 'rgba(14, 165, 233, 0.30)', border: 'rgba(56, 189, 248, 0.55)', bar: '#38bdf8', cls: '#ffffff', sub: '#bae6fd' },
+      { bg: 'rgba(234, 179, 8, 0.28)',  border: 'rgba(250, 204, 21, 0.55)', bar: '#facc15', cls: '#ffffff', sub: '#fef08a' },
+      { bg: 'rgba(16, 185, 129, 0.30)', border: 'rgba(52, 211, 153, 0.55)', bar: '#34d399', cls: '#ffffff', sub: '#a7f3d0' },
+      { bg: 'rgba(244, 63, 94, 0.28)',  border: 'rgba(251, 113, 133, 0.55)', bar: '#fb7185', cls: '#ffffff', sub: '#fecdd3' },
+      { bg: 'rgba(168, 85, 247, 0.30)', border: 'rgba(192, 132, 252, 0.55)', bar: '#c084fc', cls: '#ffffff', sub: '#e9d5ff' },
+      { bg: 'rgba(249, 115, 22, 0.30)', border: 'rgba(251, 146, 60, 0.55)', bar: '#fb923c', cls: '#ffffff', sub: '#fed7aa' },
+      { bg: 'rgba(20, 184, 166, 0.30)', border: 'rgba(45, 212, 191, 0.55)', bar: '#2dd4bf', cls: '#ffffff', sub: '#99f6e4' },
+      { bg: 'rgba(99, 102, 241, 0.32)', border: 'rgba(129, 140, 248, 0.55)', bar: '#818cf8', cls: '#ffffff', sub: '#c7d2fe' }
+    ] : [
+      { bg: '#fef08a', border: '#facc15', bar: '#ca8a04', cls: '#713f12', sub: '#854d0e' }, // Vàng kem (HĐTNHN / Xuất TKB)
+      { bg: '#bbf7d0', border: '#4ade80', bar: '#16a34a', cls: '#14532d', sub: '#15803d' }, // Xanh lá pastel (Sinh)
+      { bg: '#bae6fd', border: '#38bdf8', bar: '#0284c7', cls: '#0c4a6e', sub: '#0369a1' }, // Xanh trời pastel (Toán / Lí)
+      { bg: '#fecdd3', border: '#fb7185', bar: '#e11d48', cls: '#881337', sub: '#be123c' }, // Hồng pastel (Văn)
+      { bg: '#e9d5ff', border: '#c084fc', bar: '#9333ea', cls: '#581c87', sub: '#7e22ce' }, // Tím pastel (Sử / Hóa)
+      { bg: '#fed7aa', border: '#fb923c', bar: '#ea580c', cls: '#7c2d12', sub: '#c2410c' }, // Cam đào pastel (NgNgữ)
+      { bg: '#99f6e4', border: '#2dd4bf', bar: '#0d9488', cls: '#134e4a', sub: '#0f766e' }, // Ngọc bích pastel (GDĐP)
+      { bg: '#c7d2fe', border: '#818cf8', bar: '#4f46e5', cls: '#312e81', sub: '#4338ca' }  // Chàm pastel (Tin)
+    ];
+    const clsColorMap = new Map();
+    const pickClassPalette = (clsKey) => {
+      const k = String(clsKey || '').trim().toUpperCase();
+      if (!clsColorMap.has(k)) {
+        clsColorMap.set(k, classColorPalette[clsColorMap.size % classColorPalette.length]);
+      }
+      return clsColorMap.get(k);
+    };
+
     if (!rows.length) {
       g.fillStyle = th.subText;
       g.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       g.textAlign = 'center';
       g.fillText('Tuần này chưa có tiết dạy.', cardX + cardW / 2, cardY + headH + colHeadH + 70);
     } else {
-      const clsFs = rowH >= 120 ? 36 : (rowH >= 104 ? 32 : 28);
+      const clsFs = rowH >= 120 ? 37 : (rowH >= 104 ? 33 : 29);
       const subFs = rowH >= 120 ? 25 : (rowH >= 104 ? 23 : 20);
       rows.forEach((rw, rIdx) => {
-        const ry = cardY + headH + colHeadH + rIdx * (rowH + rowGap);
-        // Nhãn Thứ + Buổi
+        const ry = cardY + headH + colHeadH + 14 + rIdx * (rowH + rowGap);
+        // Nhãn Thứ + Buổi nổi bật có viền màu
         drawRoundedRectCanvas(g, cardX + padX, ry, tagW, rowH, 18);
         g.fillStyle = rw.isAft ? th.dayChieuBg : th.daySangBg;
         g.fill();
+        g.strokeStyle = rw.isAft ? th.dayChieuBorder : th.daySangBorder;
+        g.lineWidth = 2;
+        g.stroke();
         g.fillStyle = rw.isAft ? th.dayChieuTxt : th.daySangTxt;
         g.textAlign = 'center';
-        g.font = '700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        g.font = '700 31px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         g.fillText(rw.tag, cardX + padX + tagW / 2, ry + rowH * 0.36);
         g.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         g.fillText(rw.isAft ? 'Chiều' : 'Sáng', cardX + padX + tagW / 2, ry + rowH * 0.70);
@@ -8223,27 +8265,34 @@
             drawRoundedRectCanvas(g, cx, ry, cellW, rowH, 18);
             g.fillStyle = th.emptyBg;
             g.fill();
+            g.strokeStyle = th.emptyBorder;
+            g.lineWidth = 1.5;
+            g.stroke();
             g.fillStyle = th.emptyDot;
             g.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             g.textAlign = 'center';
             g.fillText('·', cx + cellW / 2, ry + rowH / 2);
           } else {
-            const pal = subjPalettes[getSubjectColorClass(it.subjText)] || subjPalettes['subj-math'];
+            const pal = pickClassPalette(it.clsText || it.subjText);
             g.save();
             drawRoundedRectCanvas(g, cx, ry, cellW, rowH, 18);
             g.clip();
             g.fillStyle = pal.bg;
             g.fillRect(cx, ry, cellW, rowH);
             g.fillStyle = pal.bar;
-            g.fillRect(cx, ry, 9, rowH);
+            g.fillRect(cx, ry, 10, rowH);
             g.fillStyle = pal.cls;
             g.font = `700 ${clsFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
             g.textAlign = 'center';
-            g.fillText(fitText(it.clsText, cellW - 22), cx + cellW / 2 + 3, ry + rowH * 0.37);
+            g.fillText(fitText(it.clsText, cellW - 22), cx + cellW / 2 + 4, ry + rowH * 0.37);
             g.fillStyle = pal.sub;
             g.font = `700 ${subFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-            g.fillText(fitText(formatCompactSubj(it.subjText), cellW - 22), cx + cellW / 2 + 3, ry + rowH * 0.71);
+            g.fillText(fitText(formatCompactSubj(it.subjText), cellW - 22), cx + cellW / 2 + 4, ry + rowH * 0.71);
             g.restore();
+            drawRoundedRectCanvas(g, cx, ry, cellW, rowH, 18);
+            g.strokeStyle = pal.border;
+            g.lineWidth = 2;
+            g.stroke();
           }
         }
       });
