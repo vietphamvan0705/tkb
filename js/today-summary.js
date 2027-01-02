@@ -938,6 +938,7 @@
     } catch (_) {}
     const sessArr = Array.isArray(ctx.gridSpec.sessions) ? ctx.gridSpec.sessions : [];
     const shortDowMap = { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7' };
+    const fullDowMap = { 1: 'Thứ Hai', 2: 'Thứ Ba', 3: 'Thứ Tư', 4: 'Thứ Năm', 5: 'Thứ Sáu', 6: 'Thứ Bảy' };
     for (let off = 1; off <= 14; off++) {
       const cand = new Date(base.getFullYear(), base.getMonth(), base.getDate() + off);
       const cDow = cand.getDay();
@@ -983,7 +984,9 @@
           dayClasses,
           colIdx: dayColIdx,
           shortDow: shortDowMap[cDow] || '',
-          shortLabel: `${shortDowMap[cDow] || ''} ${dd}/${mm}`.trim()
+          fullDow: fullDowMap[cDow] || '',
+          shortLabel: `${shortDowMap[cDow] || ''} ${dd}/${mm}`.trim(),
+          fullLabel: `${fullDowMap[cDow] || ''}, ${dd}/${mm}`.trim()
         };
       }
     }
@@ -3534,9 +3537,9 @@
           ? buildClassDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true })
           : buildTeacherDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true });
         if (sch && sch.total > 0) {
-          const shortDMap = { 1: 'T2', 2: 'T3', 3: 'T4', 4: 'T5', 5: 'T6', 6: 'T7', 0: 'CN' };
-          const shortD = shortDMap[d] || `T${d + 1}`;
-          firstDayTxt = `Dạy từ <strong>${escapeHtml(shortD)}</strong> (${sch.total}t)`;
+          const fullDMap = { 1: 'Thứ Hai', 2: 'Thứ Ba', 3: 'Thứ Tư', 4: 'Thứ Năm', 5: 'Thứ Sáu', 6: 'Thứ Bảy', 0: 'Chủ Nhật' };
+          const fullD = fullDMap[d] || `Thứ ${d + 1}`;
+          firstDayTxt = `Dạy từ <strong>${escapeHtml(fullD)}</strong> (${sch.total} tiết)`;
           break;
         }
       }
@@ -3812,8 +3815,8 @@
       const bgRecStat = findSyncedBaoGiangTeacher(info.code, info.displayName);
       if (!totalP && !examBlkStat.count && !bgRecStat) return '';
       const sessParts = [];
-      if (sangDays > 0) sessParts.push(`${sangDays}S`);
-      if (chieuDays > 0) sessParts.push(`${chieuDays}C`);
+      if (sangDays > 0) sessParts.push(`${sangDays} Sáng`);
+      if (chieuDays > 0) sessParts.push(`${chieuDays} Chiều`);
       const sessTxt = sessParts.length ? ` (${sessParts.join(' • ')})` : '';
       const svgBookSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>';
       const svgCheckSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -3895,8 +3898,8 @@
           : `<div class="thc-my-none">Tuần này không có tiết.</div>`;
         let cntText = 'Trống';
         if (totalWeek > 0) {
-          if (doneWeek >= totalWeek) cntText = `✓ ${totalWeek}/${totalWeek}t`;
-          else if (doneWeek > 0) cntText = `${doneWeek}/${totalWeek}t`;
+          if (doneWeek >= totalWeek) cntText = `✓ ${totalWeek}/${totalWeek} tiết`;
+          else if (doneWeek > 0) cntText = `${doneWeek}/${totalWeek} tiết`;
           else cntText = `${totalWeek} tiết`;
         }
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
@@ -5434,7 +5437,7 @@
     };
     const heroEffStripHtml = todayFutureInfo.isFuture
       ? `<div class="thc-hero-eff-strip" role="status">
-          <span class="thc-heff-txt"><span>TKB áp dụng từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
+          <span class="thc-heff-txt"><span>TKB áp dụng từ <strong>${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effShort)}</strong></span></span>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
@@ -5478,21 +5481,21 @@
     const freeShiftStats = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
       ? (computeTodayShiftAndFreeStats(slot, { isLive: true, colIdx: nextDayPreview.colIdx, sessIdx: 0, periodIdx: 0 }) || rawFreeShiftStats)
       : (rawFreeShiftStats || computeTodayShiftAndFreeStats(slot, liveDuty));
-    const freeSlotTagOverride = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
-      ? `${nextDayPreview.shortDow} Tiết 1`
+    const freeSlotTagOverride = (isOffOrZeroToday && nextDayPreview && nextDayPreview.fullDow)
+      ? `${nextDayPreview.fullDow}`
       : (freeShiftStats ? freeShiftStats.slotTag : '');
     const kpi1Num = isLiveNow
       ? `${liveDuty.activeClasses}/${totalClsCnt}`
       : (nextDayPreview ? `${nextDayPreview.dayClasses}/${totalClsCnt}` : `0/${totalClsCnt}`);
     const kpi1Lbl = isLiveNow
       ? 'Lớp đang học'
-      : (nextDayPreview ? `Lớp học ${nextDayPreview.shortLabel}` : 'Lớp đang học');
+      : (nextDayPreview ? `Lớp học ${nextDayPreview.fullDow}` : 'Lớp đang học');
     const kpi2Num = ns ? `${ns.activeClasses}/${ns.totalClasses}` : `${todaySub.totalAllWeek}`;
     const kpi2Lbl = ns ? `Tới ${ns.startHm} • Tiết ${ns.periodNum}` : 'Dạy thay tuần';
     const kpi3Num = nextDayPreview
       ? `${nextDayPreview.morningClasses} / ${nextDayPreview.afternoonClasses}`
       : (freeShiftStats ? `${freeShiftStats.morningClasses} / ${freeShiftStats.afternoonClasses}` : '0 / 0');
-    const kpi3Lbl = nextDayPreview ? `Sáng/Chiều ${nextDayPreview.shortLabel}` : 'Lớp Sáng / Chiều';
+    const kpi3Lbl = nextDayPreview ? `Sáng/Chiều ${nextDayPreview.fullDow}` : 'Lớp Sáng / Chiều';
 
     const noticeZoneHtml = (alertsRowHtml || tomorrowPrepHtml)
       ? `<div class="thc-notice-zone">${alertsRowHtml ? `<div class="thc-alerts-wrap">${alertsRowHtml}</div>` : ''}${tomorrowPrepHtml || ''}</div>`
@@ -5527,10 +5530,6 @@
         .replace(/\u00A0/g, ' ')
         .replace(/Không có tiết chính khóa\s*[•·-]?\s*/gi, '')
         .replace(/Chưa có tiết chính khóa\s*[•·-]?\s*/gi, '')
-        .replace(/Thứ\s+Hai/gi, 'T2').replace(/Thứ\s+Ba/gi, 'T3').replace(/Thứ\s+Tư/gi, 'T4')
-        .replace(/Thứ\s+Năm/gi, 'T5').replace(/Thứ\s+Sáu/gi, 'T6').replace(/Thứ\s+Bảy/gi, 'T7')
-        .replace(/Chủ\s+Nhật/gi, 'CN')
-        .replace(/\bphút\b/gi, 'p')
         .replace(/,\s*\d{1,2}\/\d{1,2}\b/g, '')
         .trim();
       if (!s || heroCompactMain.toLowerCase().includes(s.toLowerCase())) return '';
@@ -5594,7 +5593,9 @@
     const freeTileNum = freeShiftStats ? `${freeShiftStats.freeCount} trống` : '›';
     const freeOffSessionCnt = freeShiftStats ? Math.max(0, freeShiftStats.freeCount - freeShiftStats.onCampusFreeCount) : 0;
     const freeTileSub = freeShiftStats
-      ? `Có mặt: ${freeShiftStats.onCampusFreeCount} • Nghỉ buổi: ${freeOffSessionCnt}`
+      ? ((isOffOrZeroToday && nextDayPreview && nextDayPreview.fullDow)
+        ? `Tiết 1 • Có mặt: ${freeShiftStats.onCampusFreeCount} • Nghỉ: ${freeOffSessionCnt}`
+        : `Có mặt: ${freeShiftStats.onCampusFreeCount} • Nghỉ buổi: ${freeOffSessionCnt}`)
       : 'Xem GV trống theo tiết';
     const examTileNum = upcomingExams.length > 0 ? `${upcomingExams.length} buổi` : '0 buổi';
     const firstTodayExam = upcomingExams.find((ex) => ex.isToday);
@@ -5604,8 +5605,8 @@
       const dd = m[1].padStart(2, '0');
       const mm = m[2].padStart(2, '0');
       const dow = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getDay();
-      const dowShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][dow] || '';
-      return dowShort ? `${dowShort}, ${dd}/${mm}` : `${dd}/${mm}`;
+      const dowFull = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][dow] || '';
+      return dowFull ? `${dowFull}, ${dd}/${mm}` : `${dd}/${mm}`;
     };
     const examTileSub = upcomingExams.length > 0
       ? (firstTodayExam
@@ -5635,8 +5636,8 @@
       const targetCol = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
         ? nextDayPreview.colIdx
         : findDayColIdx(ctxRender && ctxRender.gridSpec, new Date().getDay());
-      const targetPrefix = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
-        ? `${nextDayPreview.shortDow}: `
+      const targetPrefix = (isOffOrZeroToday && nextDayPreview && nextDayPreview.fullDow)
+        ? `${nextDayPreview.fullDow}: `
         : 'Hôm nay: ';
       const targetNames = pickNamesForCol(targetCol);
       if (targetNames.length) {
@@ -5709,7 +5710,7 @@
         <button type="button" class="thc-dash-tile is-wkduty-tile" id="btnThcOpenWkDuty">
           <div class="thc-dt-top">
             <span class="thc-dt-ico is-indigo" aria-hidden="true">${svgIcoDuty}</span>
-            <span class="thc-dt-num">T2–T7</span>
+            <span class="thc-dt-num">Cả tuần</span>
           </div>
           <div class="thc-dt-title">Trực ban tuần</div>
           <div class="thc-dt-sub">${escapeHtml(wkDutySub)}</div>
