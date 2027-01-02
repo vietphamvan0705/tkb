@@ -13079,16 +13079,31 @@ html, body, button, input, select, textarea,
 #obsSuggestCard .obs-compact-header span,
 #obsSuggestCard .obs-compact-header strong,
 #obsSuggestCard .obs-compact-header > div > span:first-child,
+#groupFreeCard > div:first-child span,
+#groupFreeCard > div:first-child strong,
+#freeStickyFilterBar .free-filter-row-top #freeRealtimeClockBadge,
+#freeStickyFilterBar .free-filter-row-top #freeRealtimeClockBadge span,
 #freeResultContainer .sticky-sub-header > div:first-child,
 #freeResultContainer .free-view-pill.active,
 #freeResultContainer .free-view-pill.active .pill-num,
 #auditCard1 .free-card-title > div:first-child > span,
 #auditCard1 .duty-grade-head,
+#auditCard1 .duty-grade-head span,
 #freeSubNavBar .free-subtab-btn.active,
 #auditStickyNavBar .free-subtab-btn.active,
 #freeSubNavBar .free-subtab-btn.active .free-subtab-label,
 #auditStickyNavBar .free-subtab-btn.active .free-subtab-label {
   color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+}
+#groupFreeCard > div:first-child > div > div > span:last-child {
+  color: #ecfdf5 !important;
+}
+#auditCard1 .duty-grade-head .duty-grade-cnt {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  text-shadow: none !important;
 }
 #obsSuggestCard .obs-compact-header > div > div > span:last-child,
 .free-filter-row-top #freeRealtimeClockBadge .duty-hero-date {
@@ -13161,6 +13176,11 @@ html, body, button, input, select, textarea,
 .thc-wk-mini-btn,
 .thc-tomorrow-bar,
 .thc-my-pin-btn,
+.thc-day-seg,
+.thc-day-btn,
+.thc-my-toggle-all,
+.thc-fe-btn,
+.thc-bg-more-btn,
 .mp-future-tab-ribbon,
 .mp-ftr-btn,
 .obs-filter-chip,
@@ -13240,4 +13260,24 @@ html, body, button, input, select, textarea,
 }
 #freeResultContainer .free-view-pills {
   border-radius: 24px !important;
+}
+/* Khay viên thuốc Hôm nay | Ngày mai | Cả tuần ở tab Cá nhân (v405) */
+.thc-day-seg {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+}
+.thc-day-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+}
+.thc-day-btn.active {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
 }
