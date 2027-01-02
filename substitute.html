@@ -2065,15 +2065,17 @@
     input[type="search"],
     input[placeholder*="Tìm"] {
       border-radius: 999px !important;
-      background: rgba(255, 255, 255, 0.76) !important;
-      backdrop-filter: blur(18px) saturate(185%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.94) !important;
-      box-shadow: 0 4px 14px rgba(15, 35, 70, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid rgba(148, 163, 184, 0.34) !important;
+      box-shadow: 0 3px 10px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
       color: #0f172a !important;
       padding-left: 14px !important;
       padding-right: 14px !important;
-      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    @media (max-width: 900px) {
+      html, body, button, select { touch-action: manipulation; }
+      .board-card, .detail-card, .sug-card { contain: layout style !important; }
     }
     #teacher-search:focus,
     #zalo-search-teacher:focus,

@@ -15538,4 +15538,24 @@ input[inputmode="search"]::placeholder,
   .thc-pm-body {
     -webkit-overflow-scrolling: touch !important;
   }
+  /* 4) Loại bỏ độ trễ chạm 300ms & chỉ transition GPU transform (không transition box-shadow gây repaint) (v443) */
+  html, body, button, a, select, label {
+    touch-action: manipulation;
+  }
+  .thc-dash-tile,
+  .mm-item,
+  .thc-kpi-box,
+  .thc-ptool-btn,
+  .mobile-bottom-nav .mbn-item,
+  .free-subtab-btn,
+  .free-view-pill,
+  .thc-quick-lookup-btn,
+  .thc-wk-mini-btn {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  /* Cô lập render cho các hàng kết quả dài ở Dự giờ / GV trống */
+  #obsSuggestResultContainer tbody tr.mp-obs-card,
+  #freeResultContainer tbody tr {
+    contain: layout style !important;
+  }
 }

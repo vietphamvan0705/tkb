@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v442';
+  const WEB_UI_VERSION = 'v443';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -1981,25 +1981,52 @@
     });
   }
 
+  let _lastVvH = -1;
+  let _lastVvTop = -1;
+  let _lastKbOpen = null;
+  let _vvRaf = 0;
+
   function syncVisualViewportVars() {
     const vv = global.visualViewport;
     if (vv && global.innerWidth <= 900) {
-      document.documentElement.style.setProperty('--vv-height', Math.round(vv.height) + 'px');
-      document.documentElement.style.setProperty('--vv-top', Math.max(0, Math.round(vv.offsetTop)) + 'px');
+      const nextH = Math.round(vv.height);
+      const nextTop = Math.max(0, Math.round(vv.offsetTop));
       const kbOpen = (global.innerHeight - vv.height) > 120;
-      document.body.classList.toggle('mp-kb-open', kbOpen);
-    } else {
+      if (nextH !== _lastVvH) {
+        _lastVvH = nextH;
+        document.documentElement.style.setProperty('--vv-height', nextH + 'px');
+      }
+      if (nextTop !== _lastVvTop) {
+        _lastVvTop = nextTop;
+        document.documentElement.style.setProperty('--vv-top', nextTop + 'px');
+      }
+      if (kbOpen !== _lastKbOpen) {
+        _lastKbOpen = kbOpen;
+        document.body.classList.toggle('mp-kb-open', kbOpen);
+      }
+    } else if (_lastVvH !== -1 || _lastVvTop !== -1 || _lastKbOpen) {
+      _lastVvH = -1;
+      _lastVvTop = -1;
+      _lastKbOpen = false;
       document.documentElement.style.removeProperty('--vv-height');
       document.documentElement.style.removeProperty('--vv-top');
       document.body.classList.remove('mp-kb-open');
     }
   }
 
+  function scheduleVisualViewportSync() {
+    if (_vvRaf) return;
+    _vvRaf = requestAnimationFrame(() => {
+      _vvRaf = 0;
+      syncVisualViewportVars();
+    });
+  }
+
   function installVisualViewportSync() {
     syncVisualViewportVars();
     if (global.visualViewport) {
-      global.visualViewport.addEventListener('resize', syncVisualViewportVars);
-      global.visualViewport.addEventListener('scroll', syncVisualViewportVars);
+      global.visualViewport.addEventListener('resize', scheduleVisualViewportSync, { passive: true });
+      global.visualViewport.addEventListener('scroll', scheduleVisualViewportSync, { passive: true });
     }
     document.addEventListener('focusin', (e) => {
       if (global.innerWidth > 900) return;
