@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v401';
+  const WEB_UI_VERSION = 'v402';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2358,7 +2358,8 @@
       el.className = 'mp-future-tab-ribbon';
       el.setAttribute('role', 'status');
       el.innerHTML = `
-        <span class="mp-ftr-txt">⏳ <strong>${escapeQuickHtml(t.label)}</strong> đang đọc theo TKB tuần tới (từ <strong>${escapeQuickHtml(effSt.effVn)}</strong>)</span>
+        <span class="mp-ftr-ico" aria-hidden="true">⏳</span>
+        <span class="mp-ftr-txt"><strong>${escapeQuickHtml(t.label)}</strong> đang đọc theo TKB tuần tới (từ <strong>${escapeQuickHtml(effSt.effVn)}</strong>)</span>
         ${sw ? `<button type="button" class="mp-ftr-btn" data-mp-ftr-sid="${escapeQuickHtml(sw.id)}">↩ Bản ${escapeQuickHtml(sw.effShort || 'hiện hành')}</button>` : ''}
       `;
       if (!old) host.prepend(el);

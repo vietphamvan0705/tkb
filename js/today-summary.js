@@ -3833,9 +3833,9 @@
       const commonFreeWeekHtml = buildCommonFreeHtml(ctx, pinnedList, 'week', 0);
       const wkFuture = getFutureTkbInfo(now);
       const wkCaptionHtml = wkFuture.isFuture
-        ? `<div class="thc-week-eff-note">📅 Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></div>`
+        ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">📅</span><span>Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></span></div>`
         : (wkFuture.isPast
-          ? `<div class="thc-week-eff-note">🕰️ Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</div>`
+          ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">🕰️</span><span>Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</span></div>`
           : '');
       return `${focusStripHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }
@@ -5289,16 +5289,18 @@
 
     const futureBannerHtml = todayFutureInfo.isFuture
       ? `<div class="thc-future-banner" role="status">
+          <span class="thc-fb-ico" aria-hidden="true">⏳</span>
           <div class="thc-fb-txt">
-            <strong>⏳ TKB áp dụng từ ${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effVn)}</strong>
+            <strong>TKB áp dụng từ ${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effVn)}</strong>
             <span>Chưa hiệu lực hôm nay (còn ${todayFutureInfo.daysLeft} ngày)</span>
           </div>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
         ? `<div class="thc-future-banner" role="status">
+            <span class="thc-fb-ico" aria-hidden="true">🕰️</span>
             <div class="thc-fb-txt">
-              <strong>🕰️ Đang xem TKB cũ (${escapeHtml(todayFutureInfo.effShort)} – ${escapeHtml(todayFutureInfo.endVn)})</strong>
+              <strong>Đang xem TKB cũ (${escapeHtml(todayFutureInfo.effShort)} – ${escapeHtml(todayFutureInfo.endVn)})</strong>
               <span>Đã hết hiệu lực (có bản TKB mới hơn)</span>
             </div>
             ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}

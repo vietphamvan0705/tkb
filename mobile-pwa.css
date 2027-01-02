@@ -9987,9 +9987,18 @@ body.mp-kb-open #pmvPresetWrap {
   line-height: 1.3;
   box-sizing: border-box;
 }
+.mp-ftr-ico {
+  flex: 0 0 auto;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .mp-ftr-txt {
   min-width: 0;
   flex: 1 1 auto;
+  text-align: left;
 }
 .mp-ftr-txt strong {
   font-weight: 700;
@@ -12897,9 +12906,40 @@ body.mp-kb-open #pmvPresetWrap {
   background: #ffffff !important;
   border: 1px solid rgba(15, 23, 42, 0.08) !important;
   box-shadow: 0 5px 15px rgba(15, 35, 70, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding: 8px 13px !important;
 }
-.thc-future-banner .thc-fb-txt strong { color: #1e3a8a !important; }
-.thc-future-banner .thc-fb-txt span { color: #475569 !important; }
+.thc-future-banner .thc-fb-ico {
+  font-size: 18px !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.thc-future-banner .thc-fb-txt {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  gap: 2px !important;
+}
+.thc-future-banner .thc-fb-txt strong { color: #1e3a8a !important; text-wrap: pretty !important; }
+.thc-future-banner .thc-fb-txt span { color: #475569 !important; text-wrap: pretty !important; }
+.thc-week-eff-note {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+.thc-week-eff-note .thc-wen-ico {
+  flex-shrink: 0 !important;
+  line-height: 1 !important;
+}
 .thc-future-banner .thc-fb-btn {
   background: #eff6ff !important;
   border: 1px solid #bfdbfe !important;
