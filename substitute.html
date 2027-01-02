@@ -2019,10 +2019,30 @@
       }
     }
 
-    /* v403: Đồng bộ viên thuốc & mảng màu tối -> sáng dần từ trái sang phải (cả PC & Mobile) */
-    .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn, .pill-group, .pill-group .pill,
+    /* v407: Đồng bộ viên thuốc 100% & mảng màu tối -> sáng dần (gồm nút < >, ô chọn GV/Lớp, khay Giáo viên | Theo Lớp, sub-tabs) */
+    .btn, .mode-btn, .view-toggle-btn, .swap-btn, .nav-arrow-btn,
+    .pill-group, .pill-group .pill,
+    .mode-pills, .mode-pills .pill,
+    .sub-tabs, .sub-tabs .sub-tab, .sub-tab,
+    #btn-prev-teacher, #btn-next-teacher, #btn-prev-class, #btn-next-class,
+    #teacher-select, #class-select,
     .sub-collapse-btn, select, input[type="text"], input[type="search"] {
       border-radius: 999px !important;
+    }
+    .mode-pills,
+    .sub-tabs {
+      background: rgba(255, 255, 255, 0.88) !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      padding: 3px !important;
+      gap: 3px !important;
+      box-shadow: 0 3px 10px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+    }
+    .mode-pills .pill,
+    .sub-tabs .sub-tab {
+      background: transparent !important;
+      border: none !important;
+      color: #334155 !important;
+      box-shadow: none !important;
     }
     .board-card, .toolbar-card, .detail-card, .sug-card, .modal-content {
       border-radius: 22px !important;
@@ -2030,6 +2050,8 @@
     .btn-primary,
     .mode-btn.active,
     .pill-group .pill.active,
+    .mode-pills .pill.active,
+    .sub-tabs .sub-tab.active,
     .cal-day-pill,
     .detail-slot-banner {
       background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
