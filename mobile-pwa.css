@@ -16408,6 +16408,9 @@ input[inputmode="search"]::placeholder,
 }
 
 /* ==================== HỆ THỐNG 5 BẢNG MÀU TOÀN DIỆN iOS 27 (NỀN · KÍNH · KHUNG · NÚT · CHỮ — v468) ==================== */
+:root {
+  --tkb-theme-border: rgba(37, 99, 235, 0.28);
+}
 html[data-banner-theme="sapphire"] {
   --tkb-theme-bg: #f4f5fc;
   --tkb-theme-bg-fade: rgba(244, 245, 252, 0.76);
@@ -16418,7 +16421,7 @@ html[data-banner-theme="sapphire"] {
   --tkb-theme-accent: #3b5bdb;
   --tkb-theme-accent-dark: #1e2a78;
   --tkb-theme-soft: #eef2ff;
-  --tkb-theme-border: rgba(59, 91, 219, 0.22);
+  --tkb-theme-border: rgba(59, 91, 219, 0.30);
   --tkb-theme-ring: rgba(59, 91, 219, 0.16);
 }
 html[data-banner-theme="teal"] {
@@ -16431,7 +16434,7 @@ html[data-banner-theme="teal"] {
   --tkb-theme-accent: #0f766e;
   --tkb-theme-accent-dark: #0f3d4c;
   --tkb-theme-soft: #ecfdf5;
-  --tkb-theme-border: rgba(15, 118, 110, 0.22);
+  --tkb-theme-border: rgba(15, 118, 110, 0.30);
   --tkb-theme-ring: rgba(15, 118, 110, 0.16);
 }
 html[data-banner-theme="titanium"] {
@@ -16444,7 +16447,7 @@ html[data-banner-theme="titanium"] {
   --tkb-theme-accent: #1e293b;
   --tkb-theme-accent-dark: #0f172a;
   --tkb-theme-soft: #eef0f4;
-  --tkb-theme-border: rgba(30, 41, 59, 0.20);
+  --tkb-theme-border: rgba(30, 41, 59, 0.28);
   --tkb-theme-ring: rgba(30, 41, 59, 0.14);
 }
 html[data-banner-theme="aurora"] {
@@ -16457,7 +16460,7 @@ html[data-banner-theme="aurora"] {
   --tkb-theme-accent: #4f46e5;
   --tkb-theme-accent-dark: #3730a3;
   --tkb-theme-soft: #f1edff;
-  --tkb-theme-border: rgba(79, 70, 229, 0.22);
+  --tkb-theme-border: rgba(79, 70, 229, 0.30);
   --tkb-theme-ring: rgba(79, 70, 229, 0.16);
 }
 
@@ -17262,4 +17265,50 @@ html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn svg {
   .mobile-bottom-nav .mbn-btn span:last-child {
     font-size: 11px !important;
   }
+}
+
+/* ===== v496: Làm rõ khung viền đóng thẻ tách bạch trên toàn bộ 5 tab & cả 5 theme (kể cả Mặc định) ===== */
+.thc-command-card,
+.thc-kpi-trio,
+.thc-dash-tile:not(.is-has-new),
+.thc-scope-bar,
+.thc-cmd-ico-btn,
+.thc-cmd-tools .thc-wk-mini-btn,
+#todayHomeCard .thc-day-seg,
+.thc-my-colall-btn,
+.thc-my-item,
+.thc-my-week-pill-bar,
+.thc-personal-tools .thc-ptool-btn,
+.thc-common-free-box,
+.thc-todo-card,
+.mp-future-tab-ribbon,
+#workspace .preview-card,
+#workspace .preview-stage,
+#workspace .panel-left,
+#workspace .seg-tab:not(.active),
+#workspace .mobile-entity-bar,
+#workspace .mobile-entity-bar button,
+#freeTeachersSection .free-subtabs,
+#freeTeachersSection .free-subtab-btn:not(.active),
+#freeTeachersSection .free-card,
+#freeTeachersSection .obs-section-card,
+#freeResultContainer .free-view-pills,
+#freeResultContainer .free-view-pill:not(.active),
+#obsSuggestResultContainer tbody tr,
+#groupFreeResultContainer tbody tr,
+#auditDutySection .free-card,
+#auditDutySection .duty-grade-pill:not(.active),
+#auditDutySection .duty-view-bar,
+#auditDutySection .duty-empty-details,
+#auditDutySection .duty-cell:not(.is-checked),
+.topbar.mp-has-session .sess-topbar-select,
+.topbar.mp-has-session #btnMobileMoreTop,
+.mobile-bottom-nav {
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
+}
+.thc-dash-tile.is-leave.is-has-new {
+  border-color: rgba(225, 29, 72, 0.38) !important;
+}
+.thc-dash-tile.is-sublog.is-has-new {
+  border-color: rgba(13, 148, 136, 0.38) !important;
 }
