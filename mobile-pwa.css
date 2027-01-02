@@ -14976,3 +14976,46 @@ input[inputmode="search"]::placeholder,
       inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
   }
 }
+
+/* ==================== ĐỒNG BỘ TAB LỊCH THI / PHÂN PHÒNG COI THI CHUẨN iOS 27 LIQUID GLASS (v429) ==================== */
+.pmv-head {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(125, 211, 252, 0.40) 0%, transparent 48%),
+    linear-gradient(90deg, #1d4ed8 0%, #2563eb 48%, #3b82f6 82%, #60a5fa 100%) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.pmv-tabs-wrap {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+  box-shadow: 0 5px 16px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+.pmv-tab-btn {
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #334155 !important;
+}
+.pmv-tab-btn.active {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24) !important;
+}
+#proctoringSection .pmv-card,
+.pmv-card {
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 22px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+}
+#proctoringSection button,
+#proctoringSection select,
+#proctoringSection input[type="text"],
+#proctoringSection input[type="search"] {
+  border-radius: 999px !important;
+}
