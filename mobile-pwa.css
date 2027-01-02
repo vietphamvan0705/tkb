@@ -16782,6 +16782,30 @@ html[data-banner-theme] #auditCard1 .duty-grade-head .duty-grade-cnt,
 html[data-banner-theme] #auditCard1 .duty-grade-head .duty-grade-cnt span {
   color: var(--tkb-theme-accent-dark) !important;
 }
+/* 4) Đồng bộ toàn bộ Popup chọn danh sách (Chọn GV dự giờ, Chọn GV/Lớp, Phiên TKB, Tổng hợp tháng, Hộp thoại) theo 5 theme (v480) */
+html[data-banner-theme] .mp-obs-panel-hdr,
+html[data-banner-theme] .mp-head,
+html[data-banner-theme] .app-dialog-head,
+html[data-banner-theme] .mr-head,
+html[data-banner-theme] .sess-hero-head,
+html[data-banner-theme] .mp-save-img-head {
+  background: var(--tkb-theme-bar) !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .obs-dept-hdr {
+  background: var(--tkb-theme-soft) !important;
+  border-color: var(--tkb-theme-border) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] .obs-dept-cnt {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] #freeTeachersSection .group-tea-row-meta,
+html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
+  background: var(--tkb-theme-soft) !important;
+  border-color: var(--tkb-theme-border) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
 
 /* Bộ chọn 5 chấm màu giao diện trong Menu ••• (Mobile) & Popover Topbar (PC) */
 .mm-theme-row {
