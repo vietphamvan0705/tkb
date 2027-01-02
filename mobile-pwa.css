@@ -15405,3 +15405,54 @@ input[inputmode="search"]::placeholder,
 #auditDutySection .ui-fold-pill {
   border-radius: 999px !important;
 }
+
+/* ==================== ĐỒNG BỘ TOÀN BỘ MODAL PC/WEB & SIDEBAR TAB TKB SANG iOS 27 (v439) ==================== */
+.modal-card,
+.modal-card-lg,
+.modal-card-xl {
+  background: #f4f7fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  box-shadow: 0 22px 56px rgba(15, 35, 70, 0.24), inset 0 1px 0 #ffffff !important;
+  animation: ios27SheetRise 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.modal-card .modal-header,
+.modal-card-lg .modal-header,
+.modal-card-xl .modal-header {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  border-bottom: none !important;
+}
+.modal-card .modal-header h2,
+.modal-card .modal-header h3,
+.modal-card-lg .modal-header h2,
+.modal-card-lg .modal-header h3,
+.modal-card-xl .modal-header h2,
+.modal-card-xl .modal-header h3 {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+}
+.modal-card .modal-close,
+.modal-card-lg .modal-close,
+.modal-card-xl .modal-close {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 11px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+}
+.panel-left,
+.panel-right {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 35, 70, 0.08) !important;
+}
+.entity-item {
+  border-radius: 14px !important;
+  transition: background 0.14s ease, transform 0.12s ease !important;
+}
+.entity-item.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12) 0%, rgba(96, 165, 250, 0.08) 100%) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
