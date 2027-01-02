@@ -2110,10 +2110,11 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.46),
         inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
     }
-    html[data-banner-theme="sapphire"] { --tkb-theme-bg: #f4f5fc; --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%); --tkb-theme-shadow: rgba(59, 91, 219, 0.26); --tkb-theme-accent: #1e2a78; --tkb-theme-border: rgba(59, 91, 219, 0.24); --tkb-theme-soft: #eef2ff; }
-    html[data-banner-theme="teal"] { --tkb-theme-bg: #f2f9f8; --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%); --tkb-theme-shadow: rgba(15, 118, 110, 0.26); --tkb-theme-accent: #0f3d4c; --tkb-theme-border: rgba(15, 118, 110, 0.24); --tkb-theme-soft: #ecfdf5; }
-    html[data-banner-theme="titanium"] { --tkb-theme-bg: #f4f5f7; --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%); --tkb-theme-shadow: rgba(15, 23, 42, 0.24); --tkb-theme-accent: #0f172a; --tkb-theme-border: rgba(30, 41, 59, 0.22); --tkb-theme-soft: #eef0f4; }
-    html[data-banner-theme="aurora"] { --tkb-theme-bg: #f6f5fd; --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%); --tkb-theme-shadow: rgba(79, 70, 229, 0.26); --tkb-theme-accent: #3730a3; --tkb-theme-border: rgba(79, 70, 229, 0.24); --tkb-theme-soft: #f1edff; }
+    :root { --tkb-theme-border: rgba(37, 99, 235, 0.28); --tkb-theme-accent: #1d4ed8; --tkb-theme-soft: #eff6ff; }
+    html[data-banner-theme="sapphire"] { --tkb-theme-bg: #f4f5fc; --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%); --tkb-theme-shadow: rgba(59, 91, 219, 0.26); --tkb-theme-accent: #1e2a78; --tkb-theme-border: rgba(59, 91, 219, 0.30); --tkb-theme-soft: #eef2ff; }
+    html[data-banner-theme="teal"] { --tkb-theme-bg: #f2f9f8; --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%); --tkb-theme-shadow: rgba(15, 118, 110, 0.26); --tkb-theme-accent: #0f3d4c; --tkb-theme-border: rgba(15, 118, 110, 0.30); --tkb-theme-soft: #ecfdf5; }
+    html[data-banner-theme="titanium"] { --tkb-theme-bg: #f4f5f7; --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%); --tkb-theme-shadow: rgba(15, 23, 42, 0.24); --tkb-theme-accent: #0f172a; --tkb-theme-border: rgba(30, 41, 59, 0.28); --tkb-theme-soft: #eef0f4; }
+    html[data-banner-theme="aurora"] { --tkb-theme-bg: #f6f5fd; --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%); --tkb-theme-shadow: rgba(79, 70, 229, 0.26); --tkb-theme-accent: #3730a3; --tkb-theme-border: rgba(79, 70, 229, 0.30); --tkb-theme-soft: #f1edff; }
     html[data-banner-theme],
     html[data-banner-theme] body,
     html[data-banner-theme] body.in-iframe { background: var(--tkb-theme-bg) !important; }
@@ -2127,11 +2128,14 @@
       color: #ffffff !important;
       box-shadow: 0 4px 12px var(--tkb-theme-shadow) !important;
     }
-    html[data-banner-theme] .board-card,
-    html[data-banner-theme] .toolbar-card,
-    html[data-banner-theme] .detail-card,
-    html[data-banner-theme] .sug-card,
-    html[data-banner-theme] #detail-empty { border-color: var(--tkb-theme-border) !important; }
+    .board-card,
+    .toolbar-card,
+    .detail-card,
+    .sug-card,
+    #detail-empty,
+    .nav-tab:not(.active),
+    .sub-tab:not(.active),
+    .pill-group .pill:not(.active) { border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important; }
     html[data-banner-theme] #btn-swap-session {
       background: var(--tkb-theme-soft) !important;
       border-color: var(--tkb-theme-border) !important;
@@ -2152,8 +2156,8 @@
     input[placeholder*="Tìm"]:focus {
       outline: none !important;
       background: rgba(255, 255, 255, 0.96) !important;
-      border-color: rgba(59, 130, 246, 0.58) !important;
-      box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.16), 0 6px 18px rgba(37, 99, 235, 0.14) !important;
+      border-color: var(--tkb-theme-accent, #2563eb) !important;
+      box-shadow: 0 0 0 3px var(--tkb-theme-border, rgba(37, 99, 235, 0.22)), 0 6px 18px rgba(15, 35, 70, 0.08) !important;
     }
     /* v423: Đổi màu tên GV & Lớp từ đen sang xanh navy #1e3a8a đồng bộ toàn app */
     #teacher-select,

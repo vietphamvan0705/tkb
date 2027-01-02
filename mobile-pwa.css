@@ -17421,3 +17421,32 @@ html[data-banner-theme] .gqs-open-btn {
   color: var(--tkb-theme-accent-dark) !important;
   border-color: var(--tkb-theme-border) !important;
 }
+
+/* ===== v499: Đồng bộ khung viền sắc nét & cỡ chữ dễ đọc cho Menu •••, Popup Bản tin, Popup Cá nhân & TKB nhanh ===== */
+.mm-item,
+.mm-theme-row,
+.mp-bul-card,
+.thc-pm-card,
+.mp-qtkb-card,
+.gqs-card {
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
+}
+.mm-item {
+  font-size: 13.8px !important;
+}
+html[data-banner-theme] .mp-bul-day-btns button.active,
+html[data-banner-theme] .mp-bul-footer button.is-primary,
+html[data-banner-theme] .thc-pm-save-btn {
+  background: var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .mp-bul-day-btns button:not(.active),
+html[data-banner-theme] .mp-bul-footer button:not(.is-primary) {
+  border-color: var(--tkb-theme-border) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
+.thc-pm-select,
+.thc-pm-input {
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
+}
