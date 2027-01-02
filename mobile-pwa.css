@@ -14774,3 +14774,135 @@ input[inputmode="search"]::placeholder,
 .thc-my-item {
   box-shadow: 0 7px 20px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
 }
+
+/* ==================== TĂNG ĐỘ SẮC NÉT & CÓ HỒN CHO TAB HÔM NAY: GLOSSY ICON GEMS + KPI CÓ SẮC + BANNER SÂU HƠN (v426) ==================== */
+/* 1) Banner Hôm nay: tăng độ sâu sắc xanh để không bị bạc/nhạt, giữ ánh pha lê 3D */
+#todayHomeCard .thc-hero-banner.tone-off {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(125, 211, 252, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 10% 92%, rgba(255, 255, 255, 0.16) 0%, transparent 44%),
+    linear-gradient(90deg, #1d4ed8 0%, #2563eb 45%, #3b82f6 80%, #60a5fa 100%) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-live {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(103, 232, 249, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 10% 92%, rgba(255, 255, 255, 0.16) 0%, transparent 44%),
+    linear-gradient(90deg, #1d4ed8 0%, #2563eb 45%, #0284c7 82%, #38bdf8 100%) !important;
+}
+
+/* 2) Thanh 3 KPI liền khối: phân sắc tinh tế từng cột + gạch nhấn rõ nét kiểu Apple Fitness */
+.thc-kpi-trio {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.98) !important;
+  box-shadow: 0 10px 26px rgba(15, 35, 70, 0.095), inset 0 1px 0 #ffffff !important;
+}
+.thc-kpi-trio .thc-kpi-box.is-blue .thc-kpi-num { color: #1d4ed8 !important; }
+.thc-kpi-trio .thc-kpi-box.is-indigo .thc-kpi-num { color: #4338ca !important; }
+.thc-kpi-trio .thc-kpi-box.is-green .thc-kpi-num { color: #047857 !important; }
+.thc-kpi-trio .thc-kpi-lbl {
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+.thc-kpi-trio .thc-kpi-box::after {
+  width: 28px !important;
+  height: 3px !important;
+  background: linear-gradient(90deg, #2563eb, #60a5fa) !important;
+}
+.thc-kpi-trio .thc-kpi-box.is-indigo::after {
+  background: linear-gradient(90deg, #4f46e5, #818cf8) !important;
+}
+.thc-kpi-trio .thc-kpi-box.is-green::after {
+  background: linear-gradient(90deg, #059669, #34d399) !important;
+}
+
+/* 3) 6 Quyển sổ Toàn trường: vòng tròn icon Glossy Gradient Gem (nền sắc nét + icon trắng tinh chuẩn Apple App Icon) */
+.thc-dash-tile {
+  border: 1px solid rgba(15, 35, 70, 0.07) !important;
+  box-shadow: 0 9px 24px rgba(15, 35, 70, 0.088), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile.is-leave {
+  background: radial-gradient(circle at 12% 14%, rgba(225, 29, 72, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile.is-sublog {
+  background: radial-gradient(circle at 12% 14%, rgba(13, 148, 136, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile.is-sub-today {
+  background: radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile.is-free-tea {
+  background: radial-gradient(circle at 12% 14%, rgba(5, 150, 105, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile.is-exam-tile {
+  background: radial-gradient(circle at 12% 14%, rgba(124, 58, 237, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile.is-wkduty-tile {
+  background: radial-gradient(circle at 12% 14%, rgba(2, 132, 199, 0.12) 0%, transparent 58%), rgba(255, 255, 255, 0.94) !important;
+}
+.thc-dash-tile .thc-dt-ico {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 13px !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-amber {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+  box-shadow: 0 5px 12px rgba(225, 29, 72, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-teal {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
+  box-shadow: 0 5px 12px rgba(13, 148, 136, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-green {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  box-shadow: 0 5px 12px rgba(5, 150, 105, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-purple {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+  box-shadow: 0 5px 12px rgba(109, 40, 217, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-indigo {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+  box-shadow: 0 5px 12px rgba(2, 132, 199, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.thc-dash-tile .thc-dt-num:not(.is-zero):not(.is-alert-pill) {
+  font-size: 17px !important;
+  color: #1e3a8a !important;
+}
+.thc-dash-tile.is-free-tea .thc-dt-num:not(.is-zero) { color: #047857 !important; }
+.thc-dash-tile.is-exam-tile .thc-dt-num:not(.is-zero) { color: #6d28d9 !important; }
+.thc-dash-tile.is-wkduty-tile .thc-dt-num:not(.is-zero) { color: #0369a1 !important; }
+.thc-dash-tile .thc-dt-sub {
+  color: #475569 !important;
+}
+
+/* 4) Tab Cá nhân: đồng bộ icon Glossy Gem nhỏ cho avatar GV/Lớp và 3 nút tiện ích cuối trang */
+.thc-my-ava.is-tea {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.24) !important;
+}
+.thc-my-ava.is-cls {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px rgba(13, 148, 136, 0.24) !important;
+}
+.thc-pt-ico {
+  color: #ffffff !important;
+}
+.thc-pt-ico.is-amber {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  box-shadow: 0 3px 8px rgba(217, 119, 6, 0.24) !important;
+}
+.thc-pt-ico.is-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.24) !important;
+}
+.thc-pt-ico.is-purple {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+  box-shadow: 0 3px 8px rgba(109, 40, 217, 0.24) !important;
+}

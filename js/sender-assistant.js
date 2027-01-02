@@ -376,7 +376,7 @@ function escapeHtml(str) {
       'chkEmailAttachImage', 'chkEmailAttachExcel', 'chkEmailAttachPdf', 'selEmailAttachGroupTkb',
       'btnPickCommonEmailFile', 'commonEmailFileBadge', 'btnClearCommonEmailFile', 'commonEmailFileInput',
       'btnSendEmailAll', 'btnSendEmailChecked', 'btnRetryFailedEmails', 'retryFailedEmailCount',
-      'btnPreviewEmail', 'btnResetEmailTemplate', 'selEmailDelayMs', 'btnStopEmailBatch',
+      'btnPreviewEmail', 'btnResetEmailTemplate', 'btnResetEmailStatus', 'selEmailDelayMs', 'btnStopEmailBatch',
       'emailBatchProgressWrap', 'emailBatchProgressFill', 'emailBatchProgressText',
       'scEmailList',
       'btnToggleContactBulk', 'scContactBulkBox', 'scContactBulkText',
@@ -672,6 +672,29 @@ function escapeHtml(str) {
       const stBadge = document.createElement('span');
       stBadge.className = 'gz-status-badge ' + statusBadgeClass(stText);
       stBadge.textContent = stText;
+      if (modState.zaloSentKeys.has(k) || modState.zaloStatusMap.has(k)) {
+        stBadge.style.cursor = 'pointer';
+        stBadge.title = 'Bấm để đặt lại dòng này về Chờ gửi';
+        stBadge.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const dispName = item.displayName || item.name;
+          const ok = global.showAppConfirm
+            ? await global.showAppConfirm({
+                title: 'Đặt lại trạng thái 1 dòng',
+                message: `Đặt lại trạng thái gửi Zalo của "${dispName}" về Chờ gửi?`,
+                okText: '✓ Đặt lại',
+                cancelText: 'Hủy',
+                tone: 'warn'
+              })
+            : true;
+          if (!ok) return;
+          modState.zaloSentKeys.delete(k);
+          modState.zaloStatusMap.delete(k);
+          persistZaloSentForSession();
+          renderActiveTabContent();
+          modState.ctxProvider().showToast(`✓ Đã đặt lại trạng thái Zalo cho ${dispName}.`);
+        });
+      }
       tdStatus.appendChild(stBadge);
 
       tr.addEventListener('click', () => {
@@ -1287,6 +1310,32 @@ function escapeHtml(str) {
             ? 'status-err'
             : 'status-wait');
         stPill.textContent = rowStatus.msg;
+        if (rowStatus.state === 'sent' || rowStatus.state === 'error') {
+          stPill.style.cursor = 'pointer';
+          stPill.title = 'Bấm để đặt lại trạng thái gửi Email của dòng này';
+          stPill.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            const dispName = item.displayName || item.name;
+            const ok = global.showAppConfirm
+              ? await global.showAppConfirm({
+                  title: 'Đặt lại trạng thái Email',
+                  message: `Xóa dấu đã gửi Email cho "${dispName}" để cho phép gửi lại?`,
+                  okText: '✓ Đặt lại',
+                  cancelText: 'Hủy',
+                  tone: 'warn'
+                })
+              : true;
+            if (!ok) return;
+            modState.emailRowStates.delete(k);
+            const sigMap = loadSentEmailSigs();
+            if (sigMap && sigMap[k]) {
+              delete sigMap[k];
+              saveSentEmailSigs(sigMap);
+            }
+            renderActiveTabContent();
+            modState.ctxProvider().showToast(`✓ Đã đặt lại trạng thái Email cho ${dispName}.`);
+          });
+        }
         info.appendChild(stPill);
       }
 
@@ -2700,24 +2749,37 @@ function escapeHtml(str) {
       });
     }
     dom.btnResetZaloStatus.addEventListener('click', async () => {
+      const checkedKeys = Array.from(modState.zaloCheckedKeys || []);
+      const partialOnly = checkedKeys.length > 0;
       const ok = global.showAppConfirm
         ? await global.showAppConfirm({
             title: 'Đặt lại trạng thái gửi Zalo',
-            message: 'Thao tác này sẽ xóa dấu đã gửi Zalo của tuần hiện tại để cho phép gửi lại từ đầu.\nBạn có chắc muốn đặt lại không?',
+            message: partialOnly
+              ? `Bạn đang tích chọn ${checkedKeys.length} dòng. Xóa dấu "Đã gửi Zalo" cho ${checkedKeys.length} dòng này để gửi lại?`
+              : 'Thao tác này sẽ xóa toàn bộ dấu "Đã gửi Zalo" của phiên TKB hiện tại để gửi lại từ đầu.\nBạn có chắc muốn đặt lại không?',
             okText: '✓ Đặt lại',
             cancelText: 'Hủy',
             tone: 'warn'
           })
         : true;
       if (!ok) return;
-      modState.zaloSentKeys.clear();
-      modState.zaloStatusMap.clear();
+      if (partialOnly) {
+        checkedKeys.forEach((k) => {
+          modState.zaloSentKeys.delete(k);
+          modState.zaloStatusMap.delete(k);
+        });
+      } else {
+        modState.zaloSentKeys.clear();
+        modState.zaloStatusMap.clear();
+        if (dom.gzProgressFill) dom.gzProgressFill.style.width = '0%';
+        const progWrap = document.getElementById('gzProgressWrap');
+        if (progWrap) progWrap.style.display = 'none';
+      }
       persistZaloSentForSession();
-      if (dom.gzProgressFill) dom.gzProgressFill.style.width = '0%';
-      const progWrap = document.getElementById('gzProgressWrap');
-      if (progWrap) progWrap.style.display = 'none';
       renderActiveTabContent();
-      modState.ctxProvider().showToast('Đã đặt lại trạng thái chưa gửi cho tuần này.');
+      modState.ctxProvider().showToast(partialOnly
+        ? `✓ Đã đặt lại trạng thái Zalo cho ${checkedKeys.length} dòng đang tích.`
+        : '✓ Đã đặt lại toàn bộ trạng thái chưa gửi Zalo cho phiên này.');
     });
 
     if (dom.chkZaloAutoSend) {
@@ -2912,6 +2974,46 @@ function escapeHtml(str) {
         persistSenderCfg();
         const ctx = modState.ctxProvider && modState.ctxProvider();
         if (ctx && ctx.showToast) ctx.showToast('✓ Đã khôi phục mẫu Tiêu đề & Nội dung Email mặc định!');
+      });
+    }
+    if (dom.btnResetEmailStatus) {
+      dom.btnResetEmailStatus.addEventListener('click', async () => {
+        const ctx = modState.ctxProvider && modState.ctxProvider();
+        const rows = ctx ? getCombinedEntities(ctx) : [];
+        const checkedRows = rows.filter((r) => r && r.item && r.item.checked);
+        const partialOnly = checkedRows.length > 0 && checkedRows.length < rows.length;
+        const ok = global.showAppConfirm
+          ? await global.showAppConfirm({
+              title: 'Đặt lại trạng thái gửi Email',
+              message: partialOnly
+                ? `Bạn đang tích chọn ${checkedRows.length} dòng. Xóa dấu "Đã gửi Email" cho ${checkedRows.length} dòng này để gửi lại?`
+                : 'Thao tác này sẽ xóa toàn bộ dấu "Đã gửi Email" và bộ nhớ chống gửi trùng để cho phép gửi lại từ đầu.\nBạn có chắc muốn đặt lại không?',
+              okText: '✓ Đặt lại',
+              cancelText: 'Hủy',
+              tone: 'warn'
+            })
+          : true;
+        if (!ok) return;
+        const sigMap = loadSentEmailSigs();
+        if (partialOnly) {
+          checkedRows.forEach((r) => {
+            const k = entityKey(r.type, r.item.name);
+            modState.emailRowStates.delete(k);
+            if (sigMap && sigMap[k]) delete sigMap[k];
+          });
+          saveSentEmailSigs(sigMap);
+        } else {
+          modState.emailRowStates.clear();
+          saveSentEmailSigs({});
+          if (dom.emailBatchProgressFill) dom.emailBatchProgressFill.style.width = '0%';
+          if (dom.emailBatchProgressWrap) dom.emailBatchProgressWrap.style.display = 'none';
+        }
+        renderActiveTabContent();
+        if (ctx && ctx.showToast) {
+          ctx.showToast(partialOnly
+            ? `✓ Đã đặt lại trạng thái Email cho ${checkedRows.length} dòng đang tích.`
+            : '✓ Đã đặt lại toàn bộ trạng thái chưa gửi Email.');
+        }
       });
     }
     dom.btnStopEmailBatch.addEventListener('click', () => {
