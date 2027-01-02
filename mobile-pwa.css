@@ -17838,3 +17838,71 @@ html[data-banner-theme] input[type="checkbox"] {
 .duty-cell:active {
   transform: scale(0.975) !important;
 }
+
+/* ===== v512: Đồng bộ 5 theme & giao diện iOS 27 cho Tổng hợp Tháng/Học kỳ (.mr-*) và Popup Xem nhanh TKB (.mp-qtkb-*) ===== */
+.mr-modal,
+.mr-card {
+  border-radius: 22px !important;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
+  overflow: hidden !important;
+  box-shadow: 0 22px 52px rgba(15, 35, 70, 0.28) !important;
+}
+html[data-banner-theme] .mr-head,
+html[data-banner-theme] .mr-btn-primary,
+html[data-banner-theme] .mr-preset-btn.active {
+  background: var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+.mr-body {
+  background: var(--tkb-theme-bg, #f5f7fa) !important;
+}
+.mr-preset-btn,
+.mr-btn-primary,
+.mr-btn-secondary {
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.mr-preset-btn:not(.active),
+.mr-btn-secondary,
+.mr-field input,
+.mr-field select,
+.mr-kpi,
+.mr-t-card,
+.mr-table-wrap {
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.26)) !important;
+}
+.mr-t-card {
+  border-radius: 16px !important;
+  border-left: 3.5px solid var(--tkb-theme-accent, #2563eb) !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.055) !important;
+}
+html[data-banner-theme] .mr-preset-btn:not(.active),
+html[data-banner-theme] .mr-t-card-head,
+html[data-banner-theme] .mr-kpi-val {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] .mr-t-card-head {
+  background: var(--tkb-theme-soft) !important;
+}
+
+/* Popup Xem nhanh TKB (.mp-qtkb-*): đồng bộ nút chính/phụ, nền & khung ảnh theo 5 theme */
+.mp-qtkb-stage {
+  background: var(--tkb-theme-bg, #f5f7fa) !important;
+}
+.mp-qtkb-img-wrap {
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.26)) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.08) !important;
+}
+html[data-banner-theme] .mp-qtkb-foot .thc-pm-btn.is-primary,
+html[data-banner-theme] .thc-pm-footer .thc-pm-btn.is-primary {
+  background: var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+.mp-qtkb-foot .thc-pm-btn,
+.thc-pm-footer .thc-pm-btn {
+  border-radius: 999px !important;
+}
