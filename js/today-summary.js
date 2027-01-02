@@ -3844,7 +3844,14 @@
           cellsHtml.push(`<div class="thc-cell is-empty"><span class="thc-cell-dot">·</span></div>`);
         } else {
           const stCls = it.timeState !== 'normal' ? ` st-${it.timeState}` : '';
-          const subjCls = getSubjectColorClass(it.colorSubj || it.subjText);
+          const subjCls = isClassItem
+            ? getSubjectColorClass(it.colorSubj || it.subjText)
+            : (() => {
+                const k = String(it.primaryClass || it.clsText || '').trim().toUpperCase();
+                let h = 0;
+                for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+                return `cls-hue-${h % 8}`;
+              })();
           const chgCls = it.changeTag ? ' is-sub-changed' : '';
           const chgBadge = it.changeTag ? `<span class="thc-cell-chg" aria-label="${escapeHtml(it.changeTag)}">🔄</span>` : '';
           const clsNote = getClassLessonNote(it.primaryClass || it.clsText, classNotesMap);
@@ -7999,7 +8006,9 @@
   }
 
   function createLockWallpaperCanvas(ctx, teacherCode, themeKey) {
-    const info = resolveTeacherEntry(ctx, teacherCode);
+    const isClassTarget = String(teacherCode || '').startsWith(CLASS_PIN_PREFIX);
+    const rawCode = isClassTarget ? String(teacherCode).slice(CLASS_PIN_PREFIX.length) : teacherCode;
+    const info = isClassTarget ? resolveClassEntry(ctx, rawCode) : resolveTeacherEntry(ctx, rawCode);
     const W = 1290;
     const H = 2796;
     const canvas = document.createElement('canvas');
@@ -8098,21 +8107,35 @@
     r2.addColorStop(0, th.glow2); r2.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = r2; g.fillRect(0, 0, W, H);
 
-    // Thu thập các buổi có tiết (T2 -> T7) và lịch trực ban của GV
+    // Thu thập các buổi có tiết (T2 -> T7), lịch trực ban & lịch coi thi
     const rows = [];
     let totalWeek = 0;
     const dutyParts = [];
+    const examParts = [];
     const wpIsFuture = getFutureTkbInfo(new Date()).isFuture;
     const wpSubOpt = shouldIgnoreSubForFutureTkb() ? { ignoreSub: true } : undefined;
     for (let d = 1; d <= 6; d++) {
-      const sch = buildTeacherDaySchedule(ctx, info.code, d, null, 'future', wpSubOpt);
+      const sch = isClassTarget
+        ? buildClassDaySchedule(ctx, info.code, d, null, 'future', wpSubOpt)
+        : buildTeacherDaySchedule(ctx, info.code, d, null, 'future', wpSubOpt);
       totalWeek += sch.total;
       if (sch.sang.length) rows.push({ tag: `T${d + 1}`, isAft: false, map: sch.sangMap });
       if (sch.chieu.length) rows.push({ tag: `T${d + 1}`, isAft: true, map: sch.chieuMap });
-      if (!wpIsFuture) {
+      if (!isClassTarget && !wpIsFuture) {
         const dAlerts = getTeacherDayAlerts(info, new Date(), d, wpSubOpt).filter((a) => a.cls === 'is-duty');
         dAlerts.forEach((a) => dutyParts.push(`T${d + 1} (${a.text.replace('🛡️ Trực ban ', '')})`));
       }
+    }
+    if (!isClassTarget && info && info.code) {
+      try {
+        const wpExams = collectPersonalUpcomingExams([info.code]);
+        wpExams.slice(0, 2).forEach((ex) => {
+          const shortD = String(ex.dateLabel || '').replace(/\/\d{4}$/, '');
+          const sessTxt = ex.session ? ` ${ex.session}` : '';
+          examParts.push(`${ex.dayName ? ex.dayName + ', ' : ''}${shortD}${sessTxt}`.trim());
+        });
+        if (wpExams.length > 2) examParts.push(`+${wpExams.length - 2} buổi`);
+      } catch (_) {}
     }
 
     // Khung TKB nằm gọn vùng an toàn iPhone (y = 830..2470 — chừa 30% trên cho đồng hồ, 11% dưới cho đèn pin/camera)
@@ -8121,8 +8144,9 @@
     const headH = 152;
     const colHeadH = 62;
     const padX = 28;
-    const padBot = dutyParts.length ? 84 : 34;
-    const maxBodyH = 1380;
+    const extraFootLines = (dutyParts.length ? 1 : 0) + (examParts.length ? 1 : 0);
+    const padBot = extraFootLines === 2 ? 124 : (extraFootLines === 1 ? 82 : 34);
+    const maxBodyH = extraFootLines === 2 ? 1320 : 1380;
     const rowGap = rows.length >= 10 ? 12 : 16;
     const rowH = rows.length
       ? Math.max(92, Math.min(144, Math.floor((maxBodyH - (rows.length - 1) * rowGap) / rows.length)))
@@ -8163,7 +8187,7 @@
     g.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     g.textBaseline = 'middle';
     g.textAlign = 'left';
-    g.fillText(fitText(`TKB • ${info.displayName}`, cardW - 290), cardX + 36, cardY + 56);
+    g.fillText(fitText(isClassTarget ? `TKB • Lớp ${info.displayName}` : `TKB • ${info.displayName}`, cardW - 290), cardX + 36, cardY + 56);
 
     const pillW = 210;
     const pillH = 54;
@@ -8273,7 +8297,7 @@
             g.textAlign = 'center';
             g.fillText('·', cx + cellW / 2, ry + rowH / 2);
           } else {
-            const pal = pickClassPalette(it.clsText || it.subjText);
+            const pal = pickClassPalette(isClassTarget ? (it.subjText || it.clsText) : (it.clsText || it.subjText));
             g.save();
             drawRoundedRectCanvas(g, cx, ry, cellW, rowH, 18);
             g.clip();
@@ -8284,10 +8308,14 @@
             g.fillStyle = pal.cls;
             g.font = `700 ${clsFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
             g.textAlign = 'center';
-            g.fillText(fitText(it.clsText, cellW - 22), cx + cellW / 2 + 4, ry + rowH * 0.37);
-            g.fillStyle = pal.sub;
-            g.font = `700 ${subFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-            g.fillText(fitText(formatCompactSubj(it.subjText), cellW - 22), cx + cellW / 2 + 4, ry + rowH * 0.71);
+            const line1Txt = isClassTarget ? formatCompactSubj(it.subjText || it.clsText) : it.clsText;
+            const line2Txt = isClassTarget ? (it.primaryTeacher ? compactShortTeacher(it.primaryTeacher, ctx) : '') : formatCompactSubj(it.subjText);
+            g.fillText(fitText(line1Txt, cellW - 22), cx + cellW / 2 + 4, ry + rowH * (line2Txt ? 0.37 : 0.50));
+            if (line2Txt) {
+              g.fillStyle = pal.sub;
+              g.font = `700 ${subFs}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+              g.fillText(fitText(line2Txt, cellW - 22), cx + cellW / 2 + 4, ry + rowH * 0.71);
+            }
             g.restore();
             drawRoundedRectCanvas(g, cx, ry, cellW, rowH, 18);
             g.strokeStyle = pal.border;
@@ -8298,11 +8326,19 @@
       });
     }
 
+    let footLineY = cardY + cardH - (extraFootLines === 2 ? 78 : 38);
     if (dutyParts.length) {
       g.fillStyle = th.dutyText;
       g.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       g.textAlign = 'left';
-      g.fillText(fitText(`🛡️ Trực ban: ${dutyParts.join(' • ')}`, cardW - 76), cardX + 38, cardY + cardH - 36);
+      g.fillText(fitText(`🛡️ Trực ban: ${dutyParts.join(' • ')}`, cardW - 76), cardX + 36, footLineY);
+      footLineY += 42;
+    }
+    if (examParts.length) {
+      g.fillStyle = th.isDark ? '#fda4af' : '#be123c';
+      g.font = '700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      g.textAlign = 'left';
+      g.fillText(fitText(`📝 Coi thi: ${examParts.join(' • ')}`, cardW - 76), cardX + 36, footLineY);
     }
 
     g.restore();
@@ -8316,9 +8352,9 @@
     g.fillStyle = th.footText;
     g.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     g.textAlign = 'center';
-    g.fillText('THPT SÁNG SƠN  •  TKB CÁ NHÂN', W / 2, Math.min(2560, cardY + cardH + 54));
+    g.fillText(isClassTarget ? `THPT SÁNG SƠN  •  TKB LỚP ${info.displayName}` : 'THPT SÁNG SƠN  •  TKB CÁ NHÂN', W / 2, Math.min(2560, cardY + cardH + 54));
 
-    const fname = `Hinh nen TKB ${safeFileSlugNoUnderscore(compactShortTeacher(info.displayName, ctx))}.png`;
+    const fname = `Hinh nen TKB ${safeFileSlugNoUnderscore(isClassTarget ? `Lop ${info.displayName}` : compactShortTeacher(info.displayName, ctx))}.png`;
     return { canvas, filename: fname, displayName: info.displayName };
   }
 
@@ -8361,9 +8397,17 @@
         </div>
         <div class="thc-pm-body">
           <div class="thc-pm-field">
-            <label class="thc-pm-lbl" for="selThcWpTeacher">Giáo viên</label>
+            <label class="thc-pm-lbl" for="selThcWpTeacher">Giáo viên / Lớp học</label>
             <select id="selThcWpTeacher" class="thc-pm-select">
-              ${teaOpts.map((t) => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`).join('')}
+              <optgroup label="Giáo viên">
+                ${teaOpts.map((t) => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`).join('')}
+              </optgroup>
+              ${(() => {
+                const clsOpts = getAllClassesForPicker();
+                return clsOpts.length
+                  ? `<optgroup label="Lớp học">${clsOpts.map((c) => `<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`).join('')}</optgroup>`
+                  : '';
+              })()}
             </select>
           </div>
           <div class="thc-wp-theme-bar" id="thcWpThemeSeg">

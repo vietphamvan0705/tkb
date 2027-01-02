@@ -17643,3 +17643,61 @@ html[data-banner-theme] .mp-bul-footer button:not(.is-primary) {
   border-color: #ffffff;
   box-shadow: 0 0 0 2.5px var(--tkb-theme-accent, #2563eb), 0 4px 12px rgba(15, 35, 70, 0.24);
 }
+
+/* ===== v506: Đồng bộ 100% 5 theme cho Báo nghỉ GV, Sổ Dạy thay Web & Đa sắc màu theo Lớp ở Tab Cá nhân ===== */
+/* 1) Báo nghỉ GV (.mp-leave-head, .mp-lv-set-title, .mp-leave-body, .mp-lv-mat-tbl) & Sổ Dạy thay Web (.sl-wk-block-head) */
+html[data-banner-theme] .mp-leave-head,
+html[data-banner-theme] .mp-lv-set-title,
+html[data-banner-theme] .sl-wk-block-head {
+  background: var(--tkb-theme-bar) !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .mp-leave-body {
+  background: var(--tkb-theme-bg) !important;
+}
+html[data-banner-theme] .mp-lv-set-card,
+html[data-banner-theme] .mp-lv-wk-nav button,
+html[data-banner-theme] .mp-lv-wk-nav .mp-lv-wk-lbl,
+html[data-banner-theme] .mp-lv-mat-wrap {
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .mp-lv-mat-tbl th,
+html[data-banner-theme] .mp-lv-mat-day {
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] input[type="checkbox"] {
+  accent-color: var(--tkb-theme-accent) !important;
+}
+
+/* 2) Bảng 8 màu Pastel tươi chuẩn Xuất TKB cho từng Lớp trên lưới tiết Tab Cá nhân */
+.thc-cell.is-busy.cls-hue-0 { background: #fef08a !important; border-color: #facc15 !important; border-left: 3.5px solid #ca8a04 !important; }
+.thc-cell.is-busy.cls-hue-0 .thc-cell-cls { color: #713f12 !important; }
+.thc-cell.is-busy.cls-hue-0 .thc-cell-subj { color: #854d0e !important; }
+
+.thc-cell.is-busy.cls-hue-1 { background: #bbf7d0 !important; border-color: #4ade80 !important; border-left: 3.5px solid #16a34a !important; }
+.thc-cell.is-busy.cls-hue-1 .thc-cell-cls { color: #14532d !important; }
+.thc-cell.is-busy.cls-hue-1 .thc-cell-subj { color: #15803d !important; }
+
+.thc-cell.is-busy.cls-hue-2 { background: #bae6fd !important; border-color: #38bdf8 !important; border-left: 3.5px solid #0284c7 !important; }
+.thc-cell.is-busy.cls-hue-2 .thc-cell-cls { color: #0c4a6e !important; }
+.thc-cell.is-busy.cls-hue-2 .thc-cell-subj { color: #0369a1 !important; }
+
+.thc-cell.is-busy.cls-hue-3 { background: #fecdd3 !important; border-color: #fb7185 !important; border-left: 3.5px solid #e11d48 !important; }
+.thc-cell.is-busy.cls-hue-3 .thc-cell-cls { color: #881337 !important; }
+.thc-cell.is-busy.cls-hue-3 .thc-cell-subj { color: #be123c !important; }
+
+.thc-cell.is-busy.cls-hue-4 { background: #e9d5ff !important; border-color: #c084fc !important; border-left: 3.5px solid #9333ea !important; }
+.thc-cell.is-busy.cls-hue-4 .thc-cell-cls { color: #581c87 !important; }
+.thc-cell.is-busy.cls-hue-4 .thc-cell-subj { color: #7e22ce !important; }
+
+.thc-cell.is-busy.cls-hue-5 { background: #fed7aa !important; border-color: #fb923c !important; border-left: 3.5px solid #ea580c !important; }
+.thc-cell.is-busy.cls-hue-5 .thc-cell-cls { color: #7c2d12 !important; }
+.thc-cell.is-busy.cls-hue-5 .thc-cell-subj { color: #c2410c !important; }
+
+.thc-cell.is-busy.cls-hue-6 { background: #99f6e4 !important; border-color: #2dd4bf !important; border-left: 3.5px solid #0d9488 !important; }
+.thc-cell.is-busy.cls-hue-6 .thc-cell-cls { color: #134e4a !important; }
+.thc-cell.is-busy.cls-hue-6 .thc-cell-subj { color: #0f766e !important; }
+
+.thc-cell.is-busy.cls-hue-7 { background: #c7d2fe !important; border-color: #818cf8 !important; border-left: 3.5px solid #4f46e5 !important; }
+.thc-cell.is-busy.cls-hue-7 .thc-cell-cls { color: #312e81 !important; }
+.thc-cell.is-busy.cls-hue-7 .thc-cell-subj { color: #4338ca !important; }
