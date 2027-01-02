@@ -11178,6 +11178,20 @@
       window.addEventListener('message', function (ev) {
         if (ev && ev.data && ev.data.type === 'TKB_BANNER_THEME') syncSubBannerTheme(ev.data.theme);
       });
+      // v503: Đồng bộ hiệu ứng tự thu nhỏ Dock iOS 27 khi cuộn trong Tab Dạy thay (rAF throttle 60fps)
+      if (window.parent && window.parent !== window) {
+        var subScrollRaf = 0;
+        var reportSubScroll = function () {
+          subScrollRaf = 0;
+          try {
+            var y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+            window.parent.postMessage({ type: 'TKB_SUB_SCROLL', y: y }, '*');
+          } catch (_) {}
+        };
+        window.addEventListener('scroll', function () {
+          if (!subScrollRaf) subScrollRaf = requestAnimationFrame(reportSubScroll);
+        }, { passive: true });
+      }
     })();
   </script>
 </body>

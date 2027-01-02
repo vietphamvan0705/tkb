@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v502';
+  const WEB_UI_VERSION = 'v503';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
@@ -5056,6 +5056,17 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         if (!dockRaf) dockRaf = requestAnimationFrame(processScroll);
       };
       global.addEventListener('scroll', onScroll, { passive: true, capture: true });
+      let lastSubY = 0;
+      global.addEventListener('message', (ev) => {
+        if (!ev || !ev.data || ev.data.type !== 'TKB_SUB_SCROLL') return;
+        if (global.innerWidth > 900) { setDockMin(false); return; }
+        const curY = Number(ev.data.y) || 0;
+        const dy = curY - lastSubY;
+        if (curY < 36) setDockMin(false);
+        else if (dy > 14 && curY > 70) setDockMin(true);
+        else if (dy < -10) setDockMin(false);
+        lastSubY = curY;
+      });
       document.addEventListener('click', (e) => {
         if (e.target && e.target.closest && e.target.closest('.mobile-bottom-nav')) {
           setDockMin(false);
