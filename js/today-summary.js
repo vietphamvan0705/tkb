@@ -981,6 +981,8 @@
           morningClasses,
           afternoonClasses,
           dayClasses,
+          colIdx: dayColIdx,
+          shortDow: shortDowMap[cDow] || '',
           shortLabel: `${shortDowMap[cDow] || ''} ${dd}/${mm}`.trim()
         };
       }
@@ -4703,23 +4705,20 @@
     }).join('');
 
     backdrop.innerHTML = `
-      <div style="width:100%;max-width:500px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
-        <div style="padding:10px 13px;background:linear-gradient(135deg,#3730a3,#4f46e5);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
-            <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">🛡️</span>
-            <div style="min-width:0;">
-              <div style="font-size:14.2px;font-weight:700;line-height:1.25;">Lịch Trực ban tuần</div>
-              <div style="font-size:11.5px;color:#e0e7ff;margin-top:1px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
-            </div>
+      <div style="width:100%;max-width:500px;max-height:84dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
+        <div style="padding:12px 15px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-size:14.5px;font-weight:700;line-height:1.25;">Lịch Trực ban tuần</div>
+            <div style="font-size:11.6px;color:#e0f2fe;margin-top:2px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
           </div>
-          <button type="button" id="btnCloseWkDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+          <button type="button" id="btnCloseWkDuty" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
         </div>
-        <div style="padding:9px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;background:#f8fafc;">
+        <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;background:#f5f7fa;">
           ${rowsHtml}
         </div>
-        <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:6px;">
-          <button type="button" id="btnWkDutyGoTab" style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font-size:12.2px;font-weight:700;cursor:pointer;">Mở tab Trực ban ›</button>
-          <button type="button" id="btnWkDutyCloseFoot" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+        <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button type="button" id="btnWkDutyGoTab" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(37,99,235,0.22);background:#eff6ff;color:#1d4ed8;font-size:12.4px;font-weight:700;cursor:pointer;">Mở tab Trực ban ›</button>
+          <button type="button" id="btnWkDutyCloseFoot" style="height:38px;padding:0 18px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.4px;font-weight:700;cursor:pointer;">Đóng</button>
         </div>
       </div>
     `;
@@ -4754,17 +4753,28 @@
       const innerCardHtml = buildWeekendChecklistHtml();
       _wkChecklistManualToggle = prevExp;
 
+      const doneM = String(innerCardHtml || '').match(/\((\d)\/4\)/);
+      const doneCnt = doneM ? Number(doneM[1]) : 0;
+      const pct = Math.round((doneCnt / 4) * 100);
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:480px;max-height:84dvh;background:#ffffff;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
-          <div style="padding:10px 13px;background:linear-gradient(135deg,#047857,#059669);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="font-size:14.2px;font-weight:700;">⚡ Chốt TKB cuối tuần (4 bước)</div>
-            <button type="button" id="btnCloseWkModal" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+        <div style="width:100%;max-width:480px;max-height:84dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
+          <div style="padding:12px 15px;background:linear-gradient(90deg,#059669 0%,#10b981 55%,#34d399 100%);color:#ffffff;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:14.5px;font-weight:700;">Chốt TKB cuối tuần</div>
+                <div style="font-size:11.6px;color:#ecfdf5;margin-top:1px;">Tiến độ hoàn thành: ${doneCnt}/4 bước (${pct}%)</div>
+              </div>
+              <button type="button" id="btnCloseWkModal" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+            </div>
+            <div style="height:4px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
+              <div style="height:100%;width:${pct}%;border-radius:999px;background:#ffffff;transition:width 0.3s ease;"></div>
+            </div>
           </div>
-          <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;background:#f8fafc;">
+          <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;background:#f5f7fa;">
             ${innerCardHtml.replace(/<div class="thc-sec-head[\s\S]*?<\/div>/, '')}
           </div>
-          <div style="padding:8px 10px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;">
-            <button type="button" id="btnCloseWkModalFoot" style="height:34px;padding:0 16px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+          <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:flex;justify-content:flex-end;">
+            <button type="button" id="btnCloseWkModalFoot" style="height:36px;padding:0 20px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.4px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
@@ -4810,6 +4820,7 @@
     let curPer = defaultPer;
     let onlyOnCampus = true;
     let qText = '';
+    let selectedSubj = '';
 
     const backdrop = document.createElement('div');
     backdrop.id = 'thcQuickFreeBackdrop';
@@ -4829,8 +4840,11 @@
 
       const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
       const qn = norm(qText.trim());
-      const filtered = allFree.filter((t) => {
-        if (onlyOnCampus && t.sessBusy <= 0) return false;
+      const basePool = allFree.filter((t) => !(onlyOnCampus && t.sessBusy <= 0));
+      const allSubjSet = Array.from(new Set(basePool.map((t) => t.subject || 'Khác'))).sort((a, b) => a.localeCompare(b, 'vi'));
+      if (selectedSubj && !allSubjSet.includes(selectedSubj)) selectedSubj = '';
+      const filtered = basePool.filter((t) => {
+        if (selectedSubj && (t.subject || 'Khác') !== selectedSubj) return false;
         if (qn && !norm(`${t.name} ${t.shortName} ${t.subject}`).includes(qn)) return false;
         return true;
       });
@@ -4852,57 +4866,73 @@
       const isAtNext = !!(ns && curCol === ns.colIdx && curSess === ns.sessIdx && curPer === ns.periodIdx);
 
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
-          <div style="padding:10px 13px;background:linear-gradient(135deg,#047857,#059669);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
-              <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">👨‍🏫</span>
-              <div style="min-width:0;">
-                <div style="font-size:14px;font-weight:700;line-height:1.25;">GV trống tiết</div>
-                <div style="font-size:11.6px;color:#d1fae5;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
-                ${stats && stats.hasSubOverlay ? '<div style="font-size:10.8px;color:#a7f3d0;margin-top:1px;font-weight:600;">✓ Đã tính Dạy thay / Học bù / Đổi buổi</div>' : ''}
-              </div>
+        <div style="width:100%;max-width:520px;max-height:86dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
+          <div style="padding:12px 15px;background:linear-gradient(90deg,#059669 0%,#10b981 55%,#34d399 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:14.5px;font-weight:700;line-height:1.25;">GV trống tiết</div>
+              <div style="font-size:11.6px;color:#ecfdf5;margin-top:2px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+              ${stats && stats.hasSubOverlay ? '<div style="font-size:10.8px;color:#d1fae5;margin-top:1px;font-weight:600;">✓ Đã tính Dạy thay / Học bù / Đổi buổi</div>' : ''}
             </div>
-            <button type="button" id="btnCloseQuickFree" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+            <button type="button" id="btnCloseQuickFree" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          <div style="padding:8px 10px 6px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:9px 11px 7px;background:#ffffff;border-bottom:1px solid rgba(15,35,70,0.08);display:flex;flex-direction:column;gap:6px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" data-qf-sess="0" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 0 ? '#047857' : '#cbd5e1'};background:${curSess === 0 ? '#059669' : '#ffffff'};color:${curSess === 0 ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
-              <button type="button" data-qf-sess="1" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid ${curSess === 1 ? '#b45309' : '#cbd5e1'};background:${curSess === 1 ? '#d97706' : '#ffffff'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
+              <button type="button" data-qf-sess="0" style="height:33px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 0 ? '#059669' : 'rgba(15,35,70,0.12)'};background:${curSess === 0 ? 'linear-gradient(90deg,#059669,#10b981)' : '#f8fafc'};color:${curSess === 0 ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">Buổi Sáng</button>
+              <button type="button" data-qf-sess="1" style="height:33px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 1 ? '#d97706' : 'rgba(15,35,70,0.12)'};background:${curSess === 1 ? 'linear-gradient(90deg,#d97706,#f59e0b)' : '#f8fafc'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">Buổi Chiều</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;">
-              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qf-per="${pIdx}" style="height:30px;padding:0 2px;border-radius:7px;border:1px solid ${curPer === pIdx ? '#047857' : '#cbd5e1'};background:${curPer === pIdx ? '#047857' : '#ffffff'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
+              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qf-per="${pIdx}" style="height:31px;padding:0 2px;border-radius:999px;border:1px solid ${curPer === pIdx ? '#059669' : 'rgba(15,35,70,0.10)'};background:${curPer === pIdx ? '#059669' : '#f8fafc'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" id="btnQfCampus" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${onlyOnCampus ? '#047857' : '#cbd5e1'};background:${onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
-              <button type="button" id="btnQfAll" style="height:32px;padding:0 6px;border-radius:8px;border:1px solid ${!onlyOnCampus ? '#047857' : '#cbd5e1'};background:${!onlyOnCampus ? '#d1fae5' : '#ffffff'};color:${!onlyOnCampus ? '#065f46' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
+              <button type="button" id="btnQfCampus" style="height:32px;padding:0 8px;border-radius:999px;border:1px solid ${onlyOnCampus ? '#10b981' : 'rgba(15,35,70,0.10)'};background:${onlyOnCampus ? '#ecfdf5' : '#f8fafc'};color:${onlyOnCampus ? '#047857' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
+              <button type="button" id="btnQfAll" style="height:32px;padding:0 8px;border-radius:999px;border:1px solid ${!onlyOnCampus ? '#10b981' : 'rgba(15,35,70,0.10)'};background:${!onlyOnCampus ? '#ecfdf5' : '#f8fafc'};color:${!onlyOnCampus ? '#047857' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
             </div>
-            <input type="text" id="inpQfSearch" value="${escapeHtml(qText)}" placeholder="Tìm nhanh tên GV hoặc môn..." style="width:100%;height:34px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;font-size:16px;color:#0f172a;box-sizing:border-box;" />
+            ${allSubjSet.length > 1 ? `<div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
+              <button type="button" data-qf-subj="" style="flex-shrink:0;height:28px;padding:0 11px;border-radius:999px;border:1px solid ${!selectedSubj ? '#2563eb' : 'rgba(15,35,70,0.10)'};background:${!selectedSubj ? '#2563eb' : '#f8fafc'};color:${!selectedSubj ? '#ffffff' : '#334155'};font-size:11.4px;font-weight:700;cursor:pointer;">Tất cả môn</button>
+              ${allSubjSet.map((s) => `<button type="button" data-qf-subj="${escapeHtml(s)}" style="flex-shrink:0;height:28px;padding:0 11px;border-radius:999px;border:1px solid ${selectedSubj === s ? '#2563eb' : 'rgba(15,35,70,0.10)'};background:${selectedSubj === s ? '#2563eb' : '#f8fafc'};color:${selectedSubj === s ? '#ffffff' : '#334155'};font-size:11.4px;font-weight:600;cursor:pointer;">${escapeHtml(s)}</button>`).join('')}
+            </div>` : ''}
+            <input type="text" id="inpQfSearch" value="${escapeHtml(qText)}" placeholder="Tìm nhanh tên GV hoặc môn..." style="width:100%;height:35px;padding:0 13px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#f8fafc;font-size:16px;color:#0f172a;box-sizing:border-box;" />
           </div>
-          <div style="padding:8px 10px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;">
+          <div style="padding:10px 11px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:#f5f7fa;">
             ${subjKeys.length
               ? subjKeys.map((subj) => {
                   const arr = bySubj.get(subj);
-                  return `<div style="flex-shrink:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
-                    <div style="padding:5px 10px;background:#ecfdf5;border-bottom:1px solid #a7f3d0;display:flex;align-items:center;justify-content:space-between;font-size:11.8px;font-weight:700;color:#065f46;">
+                  return `<div style="flex-shrink:0;border:1px solid rgba(15,35,70,0.08);border-radius:16px;overflow:hidden;background:#ffffff;box-shadow:0 4px 12px rgba(15,35,70,0.05);">
+                    <div style="padding:6px 11px;background:#ecfdf5;border-bottom:1px solid #d1fae5;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#065f46;">
                       <span>${escapeHtml(subj)}</span>
                       <span>${arr.length} GV</span>
                     </div>
-                    <div style="padding:8px 9px;background:#ffffff;display:flex;flex-wrap:wrap;gap:6px;">
-                      ${arr.map((t) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? '#cbd5e1' : '#e2e8f0'};background:${t.sessBusy > 0 ? '#ffffff' : '#f8fafc'};box-shadow:${t.sessBusy > 0 ? '0 1px 2px rgba(15,23,42,0.06)' : 'none'};color:${t.sessBusy > 0 ? '#0f172a' : '#475569'};font-size:11.8px;font-weight:600;line-height:1.2;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="padding:1px 5px;border-radius:999px;background:#f1f5f9;color:#0f766e;font-size:10.2px;font-weight:700;">${t.sessBusy}t</span>` : ''}</span>`).join('')}
+                    <div style="padding:8px 10px;background:#ffffff;display:flex;flex-wrap:wrap;gap:6px;">
+                      ${arr.map((t) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? 'rgba(15,35,70,0.12)' : 'rgba(15,35,70,0.07)'};background:${t.sessBusy > 0 ? '#ffffff' : '#f8fafc'};box-shadow:${t.sessBusy > 0 ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};color:${t.sessBusy > 0 ? '#0f172a' : '#475569'};font-size:11.8px;font-weight:600;line-height:1.2;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="padding:1px 6px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:10.2px;font-weight:700;">${t.sessBusy}t</span>` : ''}</span>`).join('')}
                     </div>
                   </div>`;
                 }).join('')
               : '<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">Không có GV trống phù hợp bộ lọc.</div>'}
           </div>
-          <div style="padding:8px 10px;background:#f8fafc;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:1fr auto;gap:6px;">
-            <button type="button" id="btnQfGoFull" style="height:36px;padding:0 10px;border-radius:9px;border:1px solid #6ee7b7;background:#ecfdf5;color:#047857;font-size:12.2px;font-weight:700;cursor:pointer;">Mở tab Dự giờ / GV trống ›</button>
-            <button type="button" id="btnQfCloseFoot" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
+          <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:flex;align-items:center;gap:7px;">
+            <button type="button" id="btnQfCopyList" style="height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(37,99,235,0.22);background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Chép DS</button>
+            <button type="button" id="btnQfGoFull" style="flex:1;height:36px;padding:0 10px;border-radius:999px;border:1px solid rgba(16,185,129,0.28);background:#ecfdf5;color:#047857;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mở tab GV trống ›</button>
+            <button type="button" id="btnQfCloseFoot" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
 
       backdrop.querySelector('#btnCloseQuickFree')?.addEventListener('click', closeModal);
       backdrop.querySelector('#btnQfCloseFoot')?.addEventListener('click', closeModal);
+      backdrop.querySelector('#btnQfCopyList')?.addEventListener('click', () => {
+        const lines = [
+          `📋 GV TRỐNG ${dayLbl.toUpperCase()} • ${sessLbl.toUpperCase()} TIẾT ${curPer + 1}${selectedSubj ? ` (MÔN ${selectedSubj.toUpperCase()})` : ''}`,
+          ...subjKeys.map((s) => `• ${s}: ${bySubj.get(s).map((t) => t.shortName).join(', ')}`)
+        ].join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines).then(() => {
+            if (typeof global.showToast === 'function') global.showToast('Đã sao chép danh sách GV trống', 'success');
+          }).catch(() => {});
+        }
+      });
+      backdrop.querySelectorAll('[data-qf-subj]').forEach((b) => {
+        b.addEventListener('click', () => { selectedSubj = b.dataset.qfSubj || ''; renderBody(); });
+      });
       backdrop.querySelectorAll('[data-qf-sess]').forEach((b) => {
         b.addEventListener('click', () => { curSess = Number(b.dataset.qfSess) === 1 ? 1 : 0; renderBody(); });
       });
@@ -5434,7 +5464,7 @@
       </div>
     `;
 
-    const freeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
+    const rawFreeShiftStats = computeTodayShiftAndFreeStats(slot, liveDuty);
 
     // Dải 3 ô Hero KPI số liệu lớn (Mẫu A) — ngày nghỉ tự hiển thị xem trước ngày học kế tiếp thay vì toàn số 0
     const ns = liveDuty && liveDuty.nextSlot ? liveDuty.nextSlot : null;
@@ -5442,9 +5472,16 @@
     const totalClsCnt = (liveDuty && liveDuty.totalClasses) || (counts && counts.classes) || 0;
     const isOffOrZeroToday = Boolean(
       (slot && slot.isOffDay)
-      || (!isLiveNow && freeShiftStats && freeShiftStats.morningClasses === 0 && freeShiftStats.afternoonClasses === 0)
+      || (!isLiveNow && rawFreeShiftStats && rawFreeShiftStats.morningClasses === 0 && rawFreeShiftStats.afternoonClasses === 0)
     );
     const nextDayPreview = isOffOrZeroToday ? computeNextSchoolDayKpiPreview(new Date()) : null;
+    // Ngày nghỉ: tự động xem trước GV trống Sáng Tiết 1 của ngày học kế tiếp thay vì "Có mặt: 0 • Nghỉ buổi: 53"
+    const freeShiftStats = (isOffOrZeroToday && nextDayPreview && typeof nextDayPreview.colIdx === 'number')
+      ? (computeTodayShiftAndFreeStats(slot, { isLive: true, colIdx: nextDayPreview.colIdx, sessIdx: 0, periodIdx: 0 }) || rawFreeShiftStats)
+      : rawFreeShiftStats;
+    const freeSlotTagOverride = (isOffOrZeroToday && nextDayPreview && nextDayPreview.shortDow)
+      ? `${nextDayPreview.shortDow} Tiết 1`
+      : (freeShiftStats ? freeShiftStats.slotTag : '');
     const kpi1Num = isLiveNow
       ? `${liveDuty.activeClasses}/${totalClsCnt}`
       : (nextDayPreview ? `${nextDayPreview.dayClasses}/${totalClsCnt}` : `0/${totalClsCnt}`);
@@ -5490,7 +5527,7 @@
     const subTileSub = totalSubToday > 0
       ? `Hôm nay: ${totalSubToday} • Cả tuần: ${todaySub.totalAllWeek}`
       : (todaySub.totalAllWeek > 0 ? `Hôm nay: 0 • Cả tuần: ${todaySub.totalAllWeek}` : 'Chưa có biến động');
-    const freeTileTitle = freeShiftStats ? `GV trống ${freeShiftStats.slotTag}` : 'GV trống tiết';
+    const freeTileTitle = freeSlotTagOverride ? `GV trống ${freeSlotTagOverride}` : 'GV trống tiết';
     const freeTileNum = freeShiftStats ? `${freeShiftStats.freeCount} trống` : '›';
     const freeOffSessionCnt = freeShiftStats ? Math.max(0, freeShiftStats.freeCount - freeShiftStats.onCampusFreeCount) : 0;
     const freeTileSub = freeShiftStats

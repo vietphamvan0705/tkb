@@ -15402,9 +15402,29 @@ input[inputmode="search"]::placeholder,
   border-radius: 14px !important;
   transition: background 0.14s ease, transform 0.12s ease !important;
 }
-.entity-item.active {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12) 0%, rgba(96, 165, 250, 0.08) 100%) !important;
-  border-color: rgba(59, 130, 246, 0.35) !important;
+.entity-item.active,
+.entity-item.active:hover {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.14) 0%, rgba(96, 165, 250, 0.09) 100%) !important;
+  border-color: rgba(37, 99, 235, 0.38) !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+.entity-item.active .entity-name {
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+.entity-item.active .entity-subcode {
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+.entity-item.active .entity-avatar {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+}
+.entity-item.active .entity-meta {
+  background: rgba(37, 99, 235, 0.13) !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
 }
 
 /* ==================== TỐI ƯU 60FPS SAFARI IPHONE: GPU COMPOSITOR LAYER & GIẢM TẢI BLUR KHI CUỘN (v442) ==================== */
