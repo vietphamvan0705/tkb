@@ -16778,6 +16778,10 @@ html[data-banner-theme] #reportsUtilitiesSection .rep-ios-card > div:first-child
   background: var(--tkb-theme-bar) !important;
   color: #ffffff !important;
 }
+html[data-banner-theme] #auditCard1 .duty-grade-head .duty-grade-cnt,
+html[data-banner-theme] #auditCard1 .duty-grade-head .duty-grade-cnt span {
+  color: var(--tkb-theme-accent-dark) !important;
+}
 
 /* Bộ chọn 5 chấm màu giao diện trong Menu ••• (Mobile) & Popover Topbar (PC) */
 .mm-theme-row {

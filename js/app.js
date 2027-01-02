@@ -9043,8 +9043,11 @@
     els.selDutyPeriod.innerHTML = sess.rows
       .map((rowDef, idx) => `<option value="${idx}">Tiết ${escapeHtmlText(rowDef.label)}</option>`)
       .join('');
-    if (preferredVal != null && Number(preferredVal) < sess.rows.length) {
-      els.selDutyPeriod.value = String(preferredVal);
+    const pNum = Number(preferredVal);
+    if (preferredVal !== null && preferredVal !== undefined && String(preferredVal).trim() !== '' && Number.isFinite(pNum) && pNum >= 0 && pNum < sess.rows.length) {
+      els.selDutyPeriod.value = String(pNum);
+    } else if (sess.rows.length > 0) {
+      els.selDutyPeriod.value = '0';
     }
   }
 
