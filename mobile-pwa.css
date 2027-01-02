@@ -17185,3 +17185,81 @@ html[data-banner-theme] #todayHomeCard .thc-hero-banner .thc-hero-bul-btn svg {
 #todayHomeCard .thc-dash-tile:not(.is-has-new) .thc-dt-title {
   color: #0f172a !important;
 }
+
+/* ===== v495: Tăng cỡ chữ tối ưu dễ đọc (không cắt chữ, không ngắt dòng, giữ khớp 1 màn hình Toàn trường) ===== */
+/* 1) Hero Banner */
+#todayHomeCard .thc-hero-date {
+  font-size: 13px !important;
+}
+#todayHomeCard .thc-hero-status {
+  font-size: 15.5px !important;
+}
+#todayHomeCard .thc-heff-txt {
+  font-size: 12.5px !important;
+}
+#todayHomeCard .thc-hero-bul-btn,
+#todayHomeCard .thc-heff-btn {
+  width: 102px !important;
+  min-width: 102px !important;
+  height: 31px !important;
+  font-size: 12.5px !important;
+}
+
+/* 2) Thanh 3 KPI liền khối */
+#todayHomeCard .thc-kpi-trio .thc-kpi-num {
+  font-size: 19.5px !important;
+}
+#todayHomeCard .thc-kpi-trio .thc-kpi-lbl {
+  font-size: 11.8px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 3) 6 ô Sổ Toàn trường */
+#todayHomeCard .thc-dash-tile .thc-dt-num {
+  font-size: 17.5px !important;
+}
+#todayHomeCard .thc-dash-tile .thc-dt-num.is-zero {
+  font-size: 14px !important;
+}
+#todayHomeCard .thc-dash-tile .thc-dt-num.is-alert-pill {
+  font-size: 13px !important;
+}
+#todayHomeCard .thc-dash-tile .thc-dt-title,
+#todayHomeCard .thc-dash-tile.is-has-new .thc-dt-title {
+  font-size: 15px !important;
+}
+#todayHomeCard .thc-dash-tile .thc-dt-sub {
+  font-size: 12.2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 4) Tab Cá nhân */
+#todayHomeCard .thc-my-name-btn {
+  font-size: 15px !important;
+}
+#todayHomeCard .thc-mwp-chip,
+#todayHomeCard .thc-mwp-bg-btn {
+  font-size: 12.5px !important;
+}
+#todayHomeCard .thc-cell-cls {
+  font-size: 12.5px !important;
+}
+
+/* 5) Tab Trực ban & Thanh Dock trên Mobile */
+@media (max-width: 900px) {
+  #auditDutySection .duty-cell-cls {
+    font-size: 14.5px !important;
+  }
+  #auditDutySection .duty-cell-subj,
+  #auditDutySection .duty-cell-tea {
+    font-size: 13px !important;
+  }
+  .mobile-bottom-nav .mbn-item span:last-child,
+  .mobile-bottom-nav .mbn-btn span:last-child {
+    font-size: 11px !important;
+  }
+}
