@@ -15153,3 +15153,43 @@ input[inputmode="search"]::placeholder,
     border-radius: 11px !important;
   }
 }
+
+/* ==================== TỐI ƯU MƯỢT 120HZ TRÊN IPHONE: CHỈ GIỮ BLUR Ở TOPBAR/DOCK/SHEET, TẮT BLUR THỪA TRÊN THẺ TĨNH (v433) ==================== */
+@media (max-width: 900px) {
+  .thc-kpi-trio,
+  .thc-dash-tile,
+  .thc-my-item,
+  .thc-todo-card,
+  .thc-quick-lookup-btn,
+  .thc-wk-mini-btn,
+  .thc-personal-tools .thc-ptool-btn,
+  .thc-common-free-box,
+  .mp-future-tab-ribbon,
+  #freeResultContainer .free-view-pills,
+  #auditDutySection .free-card,
+  #exportSection .preview-stage,
+  #exportSection .preview-card,
+  #exportSection .export-sidebar,
+  #exportSection .mobile-entity-bar,
+  .pmv-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #todayHomeCard .thc-scope-pane,
+  #todayHomeCard .thc-scope-pane-wrap {
+    animation: none !important;
+  }
+  /* Đổi pulse sang chỉ dùng opacity + transform (chạy GPU thuần, không repaint box-shadow) */
+  @keyframes thcAlertDotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.48; transform: scale(0.86); }
+  }
+  @keyframes thcLivePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.84); }
+  }
+  /* Khóa chặt không nhảy cuộn thừa 1-2px khi vừa khít 1 màn hình ở Toàn trường */
+  #todayHomeCard.is-school-view {
+    min-height: calc(100dvh - var(--mp-topbar-h, 108px) - 104px - env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
