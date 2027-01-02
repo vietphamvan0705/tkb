@@ -14125,7 +14125,7 @@ input[inputmode="search"]::placeholder,
 .thc-pm-card,
 .sl-card,
 .mp-lv-card {
-  background: #f4f7fb !important;
+  background: #f5f7fa !important;
   border: 1px solid rgba(255, 255, 255, 0.92) !important;
   border-radius: 26px 26px 0 0 !important;
   overflow: hidden !important;
@@ -14451,7 +14451,7 @@ input[inputmode="search"]::placeholder,
 /* ==================== MENU ••• CHUẨN iOS 27 SETTINGS SHEET + TAB TKB VIÊN THUỐC + SPRING MOTION (v424) ==================== */
 /* 1) Menu ••• (Tiện ích): đầu gradient + grabber + thẻ kính lỏng SF Symbols */
 .mobile-more-panel {
-  background: #f4f7fb !important;
+  background: #f5f7fa !important;
   border: 1px solid rgba(255, 255, 255, 0.94) !important;
   border-radius: 26px 26px 0 0 !important;
   overflow: hidden !important;
@@ -15360,7 +15360,7 @@ input[inputmode="search"]::placeholder,
 .modal-card,
 .modal-card-lg,
 .modal-card-xl {
-  background: #f4f7fb !important;
+  background: #f5f7fa !important;
   border: 1px solid rgba(255, 255, 255, 0.94) !important;
   border-radius: 24px !important;
   overflow: hidden !important;
@@ -15560,17 +15560,17 @@ input[inputmode="search"]::placeholder,
   }
 }
 
-/* 2) Ánh thấu kính pha lê (Liquid Lens Sheen) cho khay chuyển & nút đang chọn trên cả Mobile và PC */
+/* 2) Ánh thấu kính pha lê (Liquid Lens Sheen) cho khay chuyển & nút đang chọn trên cả Mobile và PC (v454: viền mảnh nổi khối trên nền #f5f7fa) */
 .thc-scope-bar,
 #todayHomeCard .thc-day-seg,
 .seg-tabs,
 .pmv-tabs-wrap {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 254, 0.88) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.92) 100%) !important;
+  border: 1px solid rgba(15, 35, 70, 0.075) !important;
   box-shadow:
-    0 5px 16px rgba(15, 35, 70, 0.07),
+    0 4px 14px rgba(15, 35, 70, 0.065),
     inset 0 1.5px 0 #ffffff,
-    inset 0 -1px 0 rgba(15, 35, 70, 0.04) !important;
+    inset 0 -1px 0 rgba(15, 35, 70, 0.03) !important;
 }
 .thc-scope-btn.active,
 #todayHomeCard .thc-day-seg button.thc-day-btn.active,
