@@ -14245,3 +14245,66 @@ input[inputmode="search"]::placeholder,
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
 }
+
+/* ==================== SỬA TRIỆT ĐỂ KHUNG LỊCH COI THI BỊ TRÀN Ở TAB CÁ NHÂN (v416) ==================== */
+.thc-my-item {
+  overflow: hidden !important;
+}
+.thc-my-exams-box {
+  width: auto !important;
+  max-width: calc(100% - 20px) !important;
+  margin: 0 10px 10px !important;
+  box-sizing: border-box !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+.thc-my-exams-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+.thc-my-exams-head > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.thc-my-exams-list {
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.thc-pexam-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.thc-pexam-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.thc-pexam-top,
+.thc-pexam-meta,
+.thc-pexam-role,
+.thc-pexam-subj {
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+.thc-remind-pill {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}

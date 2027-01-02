@@ -644,11 +644,12 @@
       exams = exams.filter((ex) => ex.dTs === targetTs);
     }
     if (!exams.length) return { count: 0, html: '' };
-    const headTxt = titleLabel || `📝 Lịch coi thi (${exams.length} buổi)`;
+    const headTxt = (titleLabel || `Lịch coi thi (${exams.length} buổi)`).replace(/^📝\s*/, '');
+    const svgExamHead = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
     const html = `
       <div class="thc-my-exams-box">
         <div class="thc-my-exams-head">
-          <span>${escapeHtml(headTxt)}</span>
+          <span>${svgExamHead}<span>${escapeHtml(headTxt)}</span></span>
           <button type="button" class="thc-my-exams-link" data-thc-open-pexam="1">Phân phòng ›</button>
         </div>
         <div class="thc-my-exams-list">
@@ -691,7 +692,7 @@
                   <div class="thc-pexam-meta"><span class="thc-pexam-role">${escapeHtml(roleTxt)}</span></div>
                   <div class="thc-pexam-subj">${escapeHtml(subjDisp)}</div>
                 </div>
-                <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi">📤</button>
+                <button type="button" class="thc-remind-pill" data-thc-pexam-remind="${escapeHtml(remindMsg)}" title="Gửi / chép nhắc lịch coi thi" aria-label="Gửi nhắc lịch coi thi"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
               </div>
             `;
           }).join('')}
