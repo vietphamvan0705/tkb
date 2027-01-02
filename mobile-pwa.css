@@ -15409,26 +15409,21 @@ input[inputmode="search"]::placeholder,
 
 /* ==================== TỐI ƯU 60FPS SAFARI IPHONE: GPU COMPOSITOR LAYER & GIẢM TẢI BLUR KHI CUỘN (v442) ==================== */
 @media (max-width: 900px) {
-  /* 1) Tách Dock & Topbar lên GPU layer riêng + dùng blur(16px) chuẩn mượt 60fps trên WebKit */
+  /* 1) Dock & Topbar kính lỏng mượt 60fps trên WebKit (KHÔNG dùng contain/transform mặc định làm tắt backdrop-filter trên Safari iOS) */
   .mobile-bottom-nav {
-    backdrop-filter: blur(16px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
-    transform: translate3d(0, 0, 0) !important;
-    will-change: transform, opacity !important;
-    contain: layout style !important;
+    backdrop-filter: blur(18px) saturate(215%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(215%) !important;
   }
   .mobile-bottom-nav.is-dock-min,
   body.mp-dock-min .mobile-bottom-nav {
     transform: translate3d(0, 18px, 0) scale(0.92) !important;
-    opacity: 0.72 !important;
-  }
-  .topbar.mp-has-session {
-    transform: translate3d(0, 0, 0) !important;
+    opacity: 0.76 !important;
   }
   .topbar.mp-has-session .sess-topbar-wrap select,
-  .topbar.mp-has-session #btnMobileTopMore {
-    backdrop-filter: blur(14px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(185%) !important;
+  .topbar.mp-has-session #btnMobileMoreTop,
+  .topbar.mp-has-session .brand-logo.brand-logo-crest {
+    backdrop-filter: blur(18px) saturate(215%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(215%) !important;
   }
   /* 2) Gỡ hoàn toàn backdrop-filter trên mọi thành phần nằm trong luồng cuộn (không ảnh hưởng thẩm mỹ) */
   .thc-scope-bar,
@@ -15500,25 +15495,59 @@ input[inputmode="search"]::placeholder,
   #substituteSection {
     background: #dfe8f3 !important;
   }
-  /* Viền khúc xạ pha lê 2 lớp cho Dock & Topbar nổi */
+  /* Viền khúc xạ pha lê 2 lớp & kính lỏng xuyên sáng thực sự cho Dock (to hơn, dễ bấm) & Topbar nổi (v451) */
   .mobile-bottom-nav {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(238, 246, 255, 0.34) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.86) !important;
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 66px !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(238, 246, 255, 0.22) 100%) !important;
+    backdrop-filter: blur(18px) saturate(215%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(215%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.76) !important;
     box-shadow:
       0 14px 34px rgba(15, 35, 70, 0.14),
       0 2px 6px rgba(15, 35, 70, 0.06),
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
       inset 0 -1px 0 rgba(59, 130, 246, 0.12) !important;
+  }
+  .mobile-bottom-nav .mbn-item {
+    gap: 3px !important;
+  }
+  .mobile-bottom-nav .mbn-item .mbn-ico svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .mobile-bottom-nav .mbn-item span:last-child {
+    font-size: 11px !important;
+    letter-spacing: -0.01em !important;
   }
   .mobile-bottom-nav .mbn-item.active,
   .mobile-bottom-nav .mbn-btn.active {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(219, 234, 254, 0.56) 54%, rgba(191, 219, 254, 0.44) 100%) !important;
+      linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(219, 234, 254, 0.46) 54%, rgba(191, 219, 254, 0.34) 100%) !important;
     box-shadow:
       0 4px 12px rgba(37, 99, 235, 0.16),
-      inset 0 1.5px 0 #ffffff,
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
       inset 0 -1px 0 rgba(37, 99, 235, 0.14),
       inset 0 0 0 1px rgba(59, 130, 246, 0.22) !important;
+  }
+  /* Topbar nổi: sửa đúng ID #btnMobileMoreTop & đồng bộ kính lỏng trong suốt khi nội dung cuộn qua phía sau */
+  .topbar.mp-has-session .brand-logo.brand-logo-crest,
+  .topbar.mp-has-session .sess-topbar-select,
+  .topbar.mp-has-session .sess-topbar-wrap select,
+  .topbar.mp-has-session #btnMobileMoreTop,
+  .topbar .topbar-mr-btn {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(240, 247, 255, 0.26) 100%) !important;
+    background-color: transparent !important;
+    backdrop-filter: blur(18px) saturate(215%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(215%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow:
+      0 8px 22px rgba(15, 35, 70, 0.11),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.92) !important;
   }
 }
 
