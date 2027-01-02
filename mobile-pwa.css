@@ -16398,45 +16398,99 @@ input[inputmode="search"]::placeholder,
   }
 }
 
-/* ==================== HỆ THỐNG 5 BẢNG MÀU BANNER & GIAO DIỆN iOS 27 ĐỔI 1 CHẠM (v466 — CẢ PC & MOBILE) ==================== */
+/* ==================== HỆ THỐNG 5 BẢNG MÀU TOÀN DIỆN iOS 27 (NỀN · KÍNH · KHUNG · NÚT · CHỮ — v468) ==================== */
 html[data-banner-theme="sapphire"] {
+  --tkb-theme-bg: #f4f5fc;
+  --tkb-theme-bg-fade: rgba(244, 245, 252, 0.76);
+  --tkb-theme-bg-0: rgba(244, 245, 252, 0);
   --tkb-theme-hero: radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.45) 0%, transparent 50%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.25) 0%, transparent 45%), linear-gradient(100deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%);
   --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%);
-  --tkb-theme-shadow: rgba(59, 91, 219, 0.28);
+  --tkb-theme-shadow: rgba(59, 91, 219, 0.26);
   --tkb-theme-accent: #3b5bdb;
   --tkb-theme-accent-dark: #1e2a78;
-  --tkb-theme-soft: rgba(59, 91, 219, 0.12);
-  --tkb-theme-border: rgba(59, 91, 219, 0.28);
+  --tkb-theme-soft: #eef2ff;
+  --tkb-theme-border: rgba(59, 91, 219, 0.22);
+  --tkb-theme-ring: rgba(59, 91, 219, 0.16);
 }
 html[data-banner-theme="teal"] {
+  --tkb-theme-bg: #f2f9f8;
+  --tkb-theme-bg-fade: rgba(242, 249, 248, 0.76);
+  --tkb-theme-bg-0: rgba(242, 249, 248, 0);
   --tkb-theme-hero: radial-gradient(circle at 88% 15%, rgba(94, 234, 212, 0.36) 0%, transparent 50%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
   --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%);
-  --tkb-theme-shadow: rgba(15, 118, 110, 0.28);
+  --tkb-theme-shadow: rgba(15, 118, 110, 0.26);
   --tkb-theme-accent: #0f766e;
   --tkb-theme-accent-dark: #0f3d4c;
-  --tkb-theme-soft: rgba(15, 118, 110, 0.12);
-  --tkb-theme-border: rgba(15, 118, 110, 0.28);
+  --tkb-theme-soft: #ecfdf5;
+  --tkb-theme-border: rgba(15, 118, 110, 0.22);
+  --tkb-theme-ring: rgba(15, 118, 110, 0.16);
 }
 html[data-banner-theme="titanium"] {
+  --tkb-theme-bg: #f4f5f7;
+  --tkb-theme-bg-fade: rgba(244, 245, 247, 0.76);
+  --tkb-theme-bg-0: rgba(244, 245, 247, 0);
   --tkb-theme-hero: radial-gradient(circle at 88% 14%, rgba(96, 165, 250, 0.32) 0%, transparent 50%), radial-gradient(circle at 10% 92%, rgba(148, 163, 184, 0.20) 0%, transparent 45%), linear-gradient(100deg, #0f172a 0%, #1e293b 56%, #334155 100%);
   --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%);
-  --tkb-theme-shadow: rgba(15, 23, 42, 0.28);
+  --tkb-theme-shadow: rgba(15, 23, 42, 0.24);
   --tkb-theme-accent: #1e293b;
   --tkb-theme-accent-dark: #0f172a;
-  --tkb-theme-soft: rgba(30, 41, 59, 0.10);
-  --tkb-theme-border: rgba(30, 41, 59, 0.24);
+  --tkb-theme-soft: #eef0f4;
+  --tkb-theme-border: rgba(30, 41, 59, 0.20);
+  --tkb-theme-ring: rgba(30, 41, 59, 0.14);
 }
 html[data-banner-theme="aurora"] {
+  --tkb-theme-bg: #f6f5fd;
+  --tkb-theme-bg-fade: rgba(246, 245, 253, 0.76);
+  --tkb-theme-bg-0: rgba(246, 245, 253, 0);
   --tkb-theme-hero: radial-gradient(circle at 86% 16%, rgba(167, 139, 250, 0.42) 0%, transparent 48%), radial-gradient(circle at 14% 88%, rgba(56, 189, 248, 0.34) 0%, transparent 46%), linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #4f46e5 78%, #7c3aed 100%);
   --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%);
-  --tkb-theme-shadow: rgba(79, 70, 229, 0.28);
+  --tkb-theme-shadow: rgba(79, 70, 229, 0.26);
   --tkb-theme-accent: #4f46e5;
   --tkb-theme-accent-dark: #3730a3;
-  --tkb-theme-soft: rgba(79, 70, 229, 0.12);
-  --tkb-theme-border: rgba(79, 70, 229, 0.28);
+  --tkb-theme-soft: #f1edff;
+  --tkb-theme-border: rgba(79, 70, 229, 0.22);
+  --tkb-theme-ring: rgba(79, 70, 229, 0.16);
 }
 
-/* Áp dụng đồng loạt khi chọn 1 trong 4 theme mới (mặc định không set data-banner-theme nên giữ nguyên xanh Ocean Blue) */
+/* 1) Đồng bộ Nền toàn trang, các Section, Popup, Bottom Sheet & Lớp phủ mượt đầu/cuối trang theo đúng màu theme */
+html[data-banner-theme],
+html[data-banner-theme] body,
+html[data-banner-theme] body:not(.is-mobile-ui),
+html[data-banner-theme] body:not(.is-mobile-ui) .main-nav-bar,
+html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-bar,
+html[data-banner-theme] body:not(.is-mobile-ui) .workspace,
+html[data-banner-theme] body:not(.is-mobile-ui) .panel-center,
+html[data-banner-theme] #heroLanding,
+html[data-banner-theme] #pcTodaySection,
+html[data-banner-theme] #todayHomeCard,
+html[data-banner-theme] #freeTeachersSection,
+html[data-banner-theme] #freeScrollBody,
+html[data-banner-theme] #auditDutySection,
+html[data-banner-theme] #auditScrollBody,
+html[data-banner-theme] #examProctorSection,
+html[data-banner-theme] #substituteSection,
+html[data-banner-theme] #substituteFrame,
+html[data-banner-theme] .mp-sheet,
+html[data-banner-theme] .mobile-more-sheet,
+html[data-banner-theme] .mobile-more-panel,
+html[data-banner-theme] .mp-bul-card,
+html[data-banner-theme] .thc-pm-card,
+html[data-banner-theme] .sl-card,
+html[data-banner-theme] .mp-lv-card,
+html[data-banner-theme] .modal-card,
+html[data-banner-theme] .modal-card-lg,
+html[data-banner-theme] .modal-card-xl {
+  background: var(--tkb-theme-bg) !important;
+  background-color: var(--tkb-theme-bg) !important;
+}
+html[data-banner-theme] .topbar.mp-has-session::before {
+  background: linear-gradient(180deg, var(--tkb-theme-bg) 0%, var(--tkb-theme-bg) 56%, var(--tkb-theme-bg-fade) 80%, var(--tkb-theme-bg-0) 100%) !important;
+}
+html[data-banner-theme] body.is-mobile-ui::after {
+  background: linear-gradient(0deg, var(--tkb-theme-bg) 0%, var(--tkb-theme-bg) 44%, var(--tkb-theme-bg-fade) 74%, var(--tkb-theme-bg-0) 100%) !important;
+}
+
+/* 2) Đồng bộ Banner, Tab đang chọn, Nút chính & Tiêu đề Popup */
 html[data-banner-theme] #todayHomeCard .thc-hero-banner,
 html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-live,
 html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-soon,
@@ -16446,6 +16500,7 @@ html[data-banner-theme] #todayHomeCard .thc-hero-banner.tone-off {
 }
 html[data-banner-theme] .thc-command-card {
   box-shadow: 0 12px 30px var(--tkb-theme-shadow), 0 2px 8px rgba(15, 35, 70, 0.05) !important;
+  border-color: var(--tkb-theme-border) !important;
 }
 html[data-banner-theme] .thc-scope-btn.active,
 html[data-banner-theme] #todayHomeCard .thc-day-seg button.thc-day-btn.active,
@@ -16453,10 +16508,16 @@ html[data-banner-theme] #freeSubNavBar .free-subtab-btn.active,
 html[data-banner-theme] #auditStickyNavBar .free-subtab-btn.active,
 html[data-banner-theme] .seg-tabs .seg-tab.active,
 html[data-banner-theme] .pmv-tab-btn.active,
+html[data-banner-theme] .btn-primary,
+html[data-banner-theme] .thc-my-pin-btn,
+html[data-banner-theme] .thc-fe-btn.is-primary,
+html[data-banner-theme] .mm-install,
 html[data-banner-theme] body:not(.is-mobile-ui) .main-nav-tab.active,
 html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 48%), var(--tkb-theme-bar) !important;
-  box-shadow: 0 6px 16px var(--tkb-theme-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 48%), var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px var(--tkb-theme-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
 }
 html[data-banner-theme] .pmv-head,
 html[data-banner-theme] #freeTeachersSection .free-card-head,
@@ -16474,11 +16535,12 @@ html[data-banner-theme] .gqs-head,
 html[data-banner-theme] .mp-qtkb-head {
   background: var(--tkb-theme-bar) !important;
 }
+
+/* 3) Đồng bộ Khung, Nút phụ, Ô tìm kiếm (:focus), Kính Dock & Chữ điểm nhấn */
 html[data-banner-theme] .thc-hero-bul-btn,
 html[data-banner-theme] .thc-heff-btn {
   color: var(--tkb-theme-accent-dark) !important;
 }
-/* Đồng bộ toàn bộ màu chữ điểm nhấn, icon đang chọn, nút công cụ & danh sách PC theo đúng bảng màu theme (v467) */
 html[data-banner-theme] .topbar.mp-has-session .sess-topbar-select,
 html[data-banner-theme] .topbar.mp-has-session #btnMobileMoreTop,
 html[data-banner-theme] .thc-cmd-ico-btn,
@@ -16489,15 +16551,43 @@ html[data-banner-theme] .mobile-bottom-nav .mbn-item.active span:last-child,
 html[data-banner-theme] .thc-kpi-trio .thc-kpi-box.is-blue .thc-kpi-num,
 html[data-banner-theme] .entity-item.active .entity-name,
 html[data-banner-theme] .entity-item.active .entity-meta,
-html[data-banner-theme] .pc-theme-pop-item.is-active {
+html[data-banner-theme] .pc-theme-pop-item.is-active,
+html[data-banner-theme] .btn-soft,
+html[data-banner-theme] .thc-focus-strip.is-next,
+html[data-banner-theme] .thc-focus-strip.is-tmr {
   color: var(--tkb-theme-accent-dark) !important;
 }
 html[data-banner-theme] .thc-none-week-btn,
 html[data-banner-theme] .entity-item.active,
 html[data-banner-theme] .entity-item.active:hover,
-html[data-banner-theme] .pc-theme-pop-item.is-active {
+html[data-banner-theme] .pc-theme-pop-item.is-active,
+html[data-banner-theme] .thc-focus-ico {
   background: var(--tkb-theme-soft) !important;
   border-color: var(--tkb-theme-border) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] .thc-focus-strip.is-next,
+html[data-banner-theme] .thc-focus-strip.is-tmr {
+  background: linear-gradient(90deg, var(--tkb-theme-soft) 0%, #ffffff 100%) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .thc-kpi-trio,
+html[data-banner-theme] .thc-dash-tile,
+html[data-banner-theme] .thc-my-item,
+html[data-banner-theme] .thc-scope-bar,
+html[data-banner-theme] #todayHomeCard .thc-day-seg,
+html[data-banner-theme] .thc-cmd-ico-btn,
+html[data-banner-theme] .thc-cmd-tools .thc-wk-mini-btn,
+html[data-banner-theme] .thc-quick-tools-row,
+html[data-banner-theme] .free-card,
+html[data-banner-theme] .obs-section-card {
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] input:focus,
+html[data-banner-theme] select:focus,
+html[data-banner-theme] textarea:focus {
+  border-color: var(--tkb-theme-accent) !important;
+  box-shadow: 0 0 0 3px var(--tkb-theme-ring) !important;
 }
 html[data-banner-theme] .entity-item.active .entity-avatar,
 html[data-banner-theme] .mp-scroll-top-btn {
@@ -16506,7 +16596,7 @@ html[data-banner-theme] .mp-scroll-top-btn {
 }
 html[data-banner-theme] .mobile-bottom-nav .mbn-item.active,
 html[data-banner-theme] .mobile-bottom-nav .mbn-btn.active {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, var(--tkb-theme-soft) 100%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, var(--tkb-theme-soft) 100%) !important;
   box-shadow: 0 4px 12px var(--tkb-theme-shadow), inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px var(--tkb-theme-border) !important;
 }
 html[data-banner-theme] .thc-kpi-trio .thc-kpi-box.is-blue::after {

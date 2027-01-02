@@ -14,22 +14,27 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v467';
+  const WEB_UI_VERSION = 'v468';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   const BANNER_THEME_KEY = 'fet_banner_theme_v1';
   const BANNER_THEMES = [
-    { id: 'default', label: 'Ocean Blue (Mặc định)', grad: 'linear-gradient(135deg,#2563eb,#569ef8)' },
-    { id: 'sapphire', label: 'Midnight Sapphire', grad: 'linear-gradient(135deg,#1e2a78,#6366f1)' },
-    { id: 'teal', label: 'Deep Ocean Teal', grad: 'linear-gradient(135deg,#0f3d4c,#14b8a6)' },
-    { id: 'titanium', label: 'Space Titanium', grad: 'linear-gradient(135deg,#0f172a,#475569)' },
-    { id: 'aurora', label: 'Aurora Cobalt', grad: 'linear-gradient(135deg,#1d4ed8,#7c3aed)' }
+    { id: 'default', label: 'Ocean Blue (Mặc định)', grad: 'linear-gradient(135deg,#2563eb,#569ef8)', bg: '#f5f7fa' },
+    { id: 'sapphire', label: 'Midnight Sapphire', grad: 'linear-gradient(135deg,#1e2a78,#6366f1)', bg: '#f4f5fc' },
+    { id: 'teal', label: 'Deep Ocean Teal', grad: 'linear-gradient(135deg,#0f3d4c,#14b8a6)', bg: '#f2f9f8' },
+    { id: 'titanium', label: 'Space Titanium', grad: 'linear-gradient(135deg,#0f172a,#475569)', bg: '#f4f5f7' },
+    { id: 'aurora', label: 'Aurora Cobalt', grad: 'linear-gradient(135deg,#1d4ed8,#7c3aed)', bg: '#f6f5fd' }
   ];
 
   function applyBannerTheme(themeId, byUser) {
-    const valid = BANNER_THEMES.some((t) => t.id === themeId) ? themeId : 'default';
+    const tObj = BANNER_THEMES.find((t) => t.id === themeId) || BANNER_THEMES[0];
+    const valid = tObj.id;
     if (valid === 'default') document.documentElement.removeAttribute('data-banner-theme');
     else document.documentElement.setAttribute('data-banner-theme', valid);
+    try {
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', tObj.bg || '#f5f7fa');
+    } catch (_) {}
     try { localStorage.setItem(BANNER_THEME_KEY, valid); } catch (_) {}
     document.querySelectorAll('.tkb-theme-dot[data-theme-id], .pc-theme-pop-item[data-theme-id]').forEach((el) => {
       el.classList.toggle('is-active', el.getAttribute('data-theme-id') === valid);
@@ -40,7 +45,6 @@
     } catch (_) {}
     if (byUser) {
       if (global.CloudSync && typeof global.CloudSync.markDirty === 'function') global.CloudSync.markDirty();
-      const tObj = BANNER_THEMES.find((t) => t.id === valid);
       if (typeof global.showAppToast === 'function' && tObj) {
         global.showAppToast(`✓ Đã đổi giao diện: ${tObj.label}`);
       }

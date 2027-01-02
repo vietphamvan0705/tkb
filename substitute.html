@@ -2109,10 +2109,17 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.46),
         inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
     }
-    html[data-banner-theme="sapphire"] { --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%); --tkb-theme-shadow: rgba(59, 91, 219, 0.28); --tkb-theme-accent: #1e2a78; }
-    html[data-banner-theme="teal"] { --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%); --tkb-theme-shadow: rgba(15, 118, 110, 0.28); --tkb-theme-accent: #0f3d4c; }
-    html[data-banner-theme="titanium"] { --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%); --tkb-theme-shadow: rgba(15, 23, 42, 0.28); --tkb-theme-accent: #0f172a; }
-    html[data-banner-theme="aurora"] { --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%); --tkb-theme-shadow: rgba(79, 70, 229, 0.28); --tkb-theme-accent: #3730a3; }
+    html[data-banner-theme="sapphire"] { --tkb-theme-bg: #f4f5fc; --tkb-theme-bar: linear-gradient(90deg, #1e2a78 0%, #3b5bdb 54%, #6366f1 100%); --tkb-theme-shadow: rgba(59, 91, 219, 0.26); --tkb-theme-accent: #1e2a78; --tkb-theme-border: rgba(59, 91, 219, 0.24); --tkb-theme-soft: #eef2ff; }
+    html[data-banner-theme="teal"] { --tkb-theme-bg: #f2f9f8; --tkb-theme-bar: linear-gradient(90deg, #0f3d4c 0%, #0f766e 54%, #14b8a6 100%); --tkb-theme-shadow: rgba(15, 118, 110, 0.26); --tkb-theme-accent: #0f3d4c; --tkb-theme-border: rgba(15, 118, 110, 0.24); --tkb-theme-soft: #ecfdf5; }
+    html[data-banner-theme="titanium"] { --tkb-theme-bg: #f4f5f7; --tkb-theme-bar: linear-gradient(90deg, #0f172a 0%, #1e293b 56%, #334155 100%); --tkb-theme-shadow: rgba(15, 23, 42, 0.24); --tkb-theme-accent: #0f172a; --tkb-theme-border: rgba(30, 41, 59, 0.22); --tkb-theme-soft: #eef0f4; }
+    html[data-banner-theme="aurora"] { --tkb-theme-bg: #f6f5fd; --tkb-theme-bar: linear-gradient(90deg, #1d4ed8 0%, #4f46e5 58%, #7c3aed 100%); --tkb-theme-shadow: rgba(79, 70, 229, 0.26); --tkb-theme-accent: #3730a3; --tkb-theme-border: rgba(79, 70, 229, 0.24); --tkb-theme-soft: #f1edff; }
+    html[data-banner-theme],
+    html[data-banner-theme] body,
+    html[data-banner-theme] body.in-iframe { background: var(--tkb-theme-bg) !important; }
+    html[data-banner-theme] .board-card,
+    html[data-banner-theme] .toolbar-card,
+    html[data-banner-theme] .detail-card,
+    html[data-banner-theme] .sug-card { border-color: var(--tkb-theme-border) !important; }
     html[data-banner-theme] #teacher-select,
     html[data-banner-theme] #class-select { color: var(--tkb-theme-accent) !important; }
     #teacher-search:focus,
