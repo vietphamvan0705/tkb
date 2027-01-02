@@ -5434,12 +5434,12 @@
     };
     const heroEffStripHtml = todayFutureInfo.isFuture
       ? `<div class="thc-hero-eff-strip" role="status">
-          <span class="thc-heff-txt">${svgClock}<span>Áp dụng từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
+          <span class="thc-heff-txt">${svgClock}<span>Từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
         ? `<div class="thc-hero-eff-strip" role="status">
-            <span class="thc-heff-txt">${svgClock}<span>TKB cũ <strong>${escapeHtml(todayFutureInfo.effShort)}–${escapeHtml(todayFutureInfo.endVn)}</strong> (hết hiệu lực)</span></span>
+            <span class="thc-heff-txt">${svgClock}<span>TKB cũ <strong>${escapeHtml(todayFutureInfo.effShort)}–${escapeHtml(todayFutureInfo.endVn)}</strong></span></span>
             ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
           </div>`
         : '');
@@ -5518,20 +5518,37 @@
         </div>`
       : '';
 
+    const heroShortDate = String(slot.dateStr || '').replace(/\/\d{4}$/, '');
+    const heroCompactMain = String(heroCleanMain || '')
+      .replace(/^Hôm nay\s*[:•-]?\s*/i, '')
+      .trim();
+    const heroCompactSub = (() => {
+      let s = String(heroSubText || '')
+        .replace(/Không có tiết chính khóa\s*[•·-]?\s*/gi, '')
+        .replace(/Chưa có tiết chính khóa\s*[•·-]?\s*/gi, '')
+        .replace(/Thứ Hai/gi, 'T2').replace(/Thứ Ba/gi, 'T3').replace(/Thứ Tư/gi, 'T4')
+        .replace(/Thứ Năm/gi, 'T5').replace(/Thứ Sáu/gi, 'T6').replace(/Thứ Bảy/gi, 'T7')
+        .replace(/Chủ Nhật/gi, 'CN')
+        .replace(/\bphút\b/gi, 'p')
+        .replace(/,\s*\d{1,2}\/\d{1,2}\b/g, '')
+        .trim();
+      if (!s || heroCompactMain.toLowerCase().includes(s.toLowerCase())) return '';
+      return s;
+    })();
+    const heroStatusLine = heroCompactSub ? `${heroCompactMain} • ${heroCompactSub}` : heroCompactMain;
+
     const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-command-card${activeScope === 'school' ? ' has-kpi' : ''}">
           <div class="thc-hero-banner tone-${countdownTone}">
             <div class="thc-hero-top">
-              <div class="thc-hero-ico" title="Bấm xem nhanh Trực ban / lớp đang học" aria-hidden="true">${heroSvgIco}</div>
               <div class="thc-hero-left" title="Bấm xem nhanh Trực ban / lớp đang học">
-                <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
-                <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</span></div>
-                ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
+                <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(heroShortDate)} • ${escapeHtml(slot.timeStr)}</div>
+                <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(heroStatusLine)}</span></div>
               </div>
               <div class="thc-hero-actions">
                 <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
-                <button type="button" class="thc-hero-sync-btn" id="btnThcQuickSync" title="Làm mới dữ liệu Báo nghỉ, Dạy thay & Cloud">${svgSyncIco}<span>${escapeHtml(syncAgeLabel)}</span></button>
+                <button type="button" class="thc-hero-sync-btn is-icon-only" id="btnThcQuickSync" title="Làm mới dữ liệu (${escapeHtml(syncAgeLabel)})" aria-label="Làm mới dữ liệu">${svgSyncIco}</button>
               </div>
             </div>
             ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
@@ -5733,14 +5750,14 @@
       return;
     }
     if (!animCls && card.childElementCount > 0 && paneBodyHtml === _lastRenderedPaneBodyHtml && heroStaticSig === _lastRenderedHeroSig) {
+      const dtEl = card.querySelector('.thc-hero-date');
+      if (dtEl) dtEl.textContent = `${slot.dayName}, ${heroShortDate} • ${slot.timeStr}`;
       const stTxtEl = card.querySelector('.thc-hero-status-txt') || card.querySelector('.thc-hero-status');
-      if (stTxtEl) stTxtEl.textContent = `${slot.timeStr} • ${heroCleanMain}`;
-      const subEl = card.querySelector('.thc-hero-sub');
-      if (subEl && heroSubText) subEl.textContent = heroSubText;
+      if (stTxtEl) stTxtEl.textContent = heroStatusLine;
       const progEl = card.querySelector('.thc-hero-progress > span');
       if (progEl && typeof slot.progressPct === 'number') progEl.style.width = `${slot.progressPct}%`;
-      const syncLblEl = card.querySelector('#btnThcQuickSync > span');
-      if (syncLblEl) syncLblEl.textContent = syncAgeLabel;
+      const syncBtnEl = card.querySelector('#btnThcQuickSync');
+      if (syncBtnEl) syncBtnEl.title = `Làm mới dữ liệu (${syncAgeLabel})`;
       _lastRenderedHomeHtml = nextHomeHtml;
       return;
     }

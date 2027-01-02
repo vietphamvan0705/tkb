@@ -17083,3 +17083,69 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
     box-shadow: 0 1px 3px rgba(15, 35, 70, 0.05) !important;
   }
 }
+
+/* ===== v486: Tối giản Hero Banner xuống 2 dòng sắc nét + 1 hàng nút (Bản tin + icon Làm mới tròn) ===== */
+.thc-hero-banner {
+  padding: 11px 14px !important;
+}
+.thc-hero-top {
+  align-items: center !important;
+  gap: 10px !important;
+}
+.thc-hero-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+.thc-hero-date {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.86) !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.thc-hero-status {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  line-height: 1.25 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+.thc-hero-status-txt {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.thc-hero-actions {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.thc-hero-bul-btn {
+  height: 32px !important;
+  padding: 0 11px !important;
+  font-size: 12.2px !important;
+}
+.thc-hero-sync-btn.is-icon-only {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+}
+.thc-hero-sync-btn.is-icon-only svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+.thc-hero-eff-strip {
+  margin-top: 8px !important;
+  padding: 5px 9px !important;
+  border-radius: 11px !important;
+}
