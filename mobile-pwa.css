@@ -17450,3 +17450,43 @@ html[data-banner-theme] .mp-bul-footer button:not(.is-primary) {
 .thc-pm-input {
   border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
 }
+
+/* ===== v500: Hoàn thiện đồng bộ khung viền sắc nét & cỡ chữ dễ đọc cho Báo nghỉ, Sổ Dạy thay, Coi thi & bản PC ===== */
+.sl-box,
+.sl-cfg-card,
+.sl-card,
+.sl-chip:not(.active),
+.sl-tab:not(.active),
+.mp-lv-card,
+.mp-lv-item,
+.mp-lv-tab:not(.active),
+.mp-lv-pill:not(.active),
+.pmv-card,
+.pmv-slot-card,
+.pmv-tab-btn:not(.active),
+.modal-card,
+.modal-card-lg,
+.modal-card-xl,
+#proctoringSection .proc-card,
+#proctoringSection .proc-subtab-btn:not(.active),
+#proctoringSection .proc-setup-trigger {
+  border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.28)) !important;
+}
+.sl-item-title,
+.mp-lv-item-name,
+.pmv-card-title {
+  font-size: 14.5px !important;
+}
+/* Bản PC Desktop: làm rõ khung viền thẻ, thanh tab chính & ô chọn danh sách đồng bộ 5 theme */
+@media (min-width: 901px) {
+  body:not(.is-mobile-ui) .main-nav-tab:not(.active),
+  body:not(.is-mobile-ui) .panel-left,
+  body:not(.is-mobile-ui) .panel-right,
+  body:not(.is-mobile-ui) .export-sidebar,
+  body:not(.is-mobile-ui) .entity-item:not(.active) {
+    border-color: var(--tkb-theme-border, rgba(37, 99, 235, 0.24)) !important;
+  }
+  body:not(.is-mobile-ui) .entity-item .entity-name {
+    font-size: 13.8px !important;
+  }
+}
