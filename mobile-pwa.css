@@ -13281,3 +13281,109 @@ html, body, button, input, select, textarea,
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
 }
+
+/* ==================== Ô TÌM KIẾM CHUẨN iOS 27 LIQUID GLASS TRÊN TOÀN BỘ 5 TAB (v406 — CẢ PC & MOBILE) ==================== */
+.thc-quick-lookup-btn,
+.thc-search-trigger,
+.search-input-wrap,
+input[type="search"],
+input[inputmode="search"],
+.mp-search,
+.mp-dir-search,
+.mp-lv-search,
+.nm-search,
+#inpHeroSessionSearch,
+#inpObsTargetSearch,
+#inpGroupTeacherSearch,
+#inpFreeSubjSearch,
+#inpFreeTeacherSearch,
+#inpLiveTeachSearch,
+#inpProcTeaSearch,
+#inpProcSchedSearch,
+#inpProcFairSearch,
+#inpQfSearch,
+#tpSearchInput,
+#mpSearchInput,
+#mpDirSearchInput,
+#inpLvSearch {
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.74) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 4px 14px rgba(15, 35, 70, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 35, 70, 0.04) !important;
+  color: #0f172a !important;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.search-input-wrap input#searchInput {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  color: #0f172a !important;
+}
+.thc-quick-lookup-btn:active,
+.thc-search-trigger:active {
+  transform: scale(0.98) !important;
+}
+.search-input-wrap:focus-within,
+input[type="search"]:focus,
+input[inputmode="search"]:focus,
+.mp-search:focus,
+.mp-dir-search:focus,
+.mp-lv-search:focus,
+.nm-search:focus,
+#inpHeroSessionSearch:focus,
+#inpObsTargetSearch:focus,
+#inpGroupTeacherSearch:focus,
+#inpFreeSubjSearch:focus,
+#inpFreeTeacherSearch:focus,
+#inpLiveTeachSearch:focus,
+#inpProcTeaSearch:focus,
+#inpProcSchedSearch:focus,
+#inpProcFairSearch:focus,
+#inpQfSearch:focus,
+#tpSearchInput:focus,
+#mpSearchInput:focus,
+#mpDirSearchInput:focus,
+#inpLvSearch:focus {
+  outline: none !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(59, 130, 246, 0.58) !important;
+  box-shadow:
+    0 0 0 3.5px rgba(59, 130, 246, 0.16),
+    0 6px 18px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 #ffffff !important;
+}
+input[type="search"]::placeholder,
+input[inputmode="search"]::placeholder,
+.mp-search::placeholder,
+.mp-dir-search::placeholder,
+.mp-lv-search::placeholder,
+.nm-search::placeholder,
+.search-input-wrap input::placeholder {
+  color: #64748b !important;
+  opacity: 0.92 !important;
+}
+@media (max-width: 900px) {
+  input[type="search"],
+  input[inputmode="search"],
+  .mp-search,
+  .mp-dir-search,
+  .mp-lv-search,
+  .nm-search,
+  #inpObsTargetSearch,
+  #inpGroupTeacherSearch,
+  #inpFreeSubjSearch,
+  #inpFreeTeacherSearch,
+  #inpQfSearch,
+  #searchInput {
+    font-size: 16px !important;
+    min-height: 40px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
