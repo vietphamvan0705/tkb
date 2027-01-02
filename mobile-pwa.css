@@ -15592,3 +15592,96 @@ input[inputmode="search"]::placeholder,
     background-clip: content-box;
   }
 }
+
+/* ==================== ĐỒNG BỘ GIAO DIỆN PC (TKB-AllInOne.exe) CHUẨN iOS 27 LIQUID GLASS (v449) ==================== */
+@media (min-width: 901px) {
+  /* 1) Topbar PC: mảng xanh tối -> sáng dần từ trái sang phải + nút viên thuốc kính mờ */
+  body:not(.is-mobile-ui) .topbar {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 46%, #3b82f6 80%, #569ef8 100%) !important;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.22) !important;
+  }
+  body:not(.is-mobile-ui) .brand-tag {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  }
+  body:not(.is-mobile-ui) .topbar-flat-btn,
+  body:not(.is-mobile-ui) .topbar-settings-pill,
+  body:not(.is-mobile-ui) .topbar-mr-btn,
+  body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.13) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
+    color: #ffffff !important;
+    padding: 0 12px !important;
+    transition: background 0.14s ease, transform 0.12s ease, border-color 0.14s ease !important;
+  }
+  body:not(.is-mobile-ui) .topbar-flat-btn:hover,
+  body:not(.is-mobile-ui) .topbar-settings-pill:hover,
+  body:not(.is-mobile-ui) .topbar-mr-btn:hover,
+  body:not(.is-mobile-ui) .topbar-center #btnCloudSyncTop:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+    transform: translateY(-0.5px) !important;
+  }
+  body:not(.is-mobile-ui) .topbar-settings-pill.is-active {
+    background: #ffffff !important;
+    color: #1d4ed8 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16) !important;
+  }
+  body:not(.is-mobile-ui) .sess-topbar-wrap select {
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    color: #0f294d !important;
+    border: 1px solid rgba(255, 255, 255, 0.98) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff !important;
+    padding-left: 12px !important;
+    padding-right: 26px !important;
+  }
+
+  /* 2) Thanh Tab chính PC: thêm ánh thấu kính pha lê đồng bộ Mobile */
+  body:not(.is-mobile-ui) .main-nav-tab.active,
+  body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%),
+      linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+    box-shadow:
+      0 6px 16px rgba(37, 99, 235, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 0.48),
+      inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+  }
+
+  /* 3) Nền dịu mắt & thẻ kính mờ đồng bộ trên các Tab PC */
+  body:not(.is-mobile-ui) #freeTeachersSection,
+  body:not(.is-mobile-ui) #auditDutySection,
+  body:not(.is-mobile-ui) #substituteSection {
+    background:
+      radial-gradient(circle at 10% 8%, rgba(147, 197, 253, 0.24) 0%, transparent 42%),
+      radial-gradient(circle at 92% 90%, rgba(165, 243, 252, 0.18) 0%, transparent 40%),
+      linear-gradient(180deg, #dde7f4 0%, #e5eef8 100%) !important;
+  }
+  body:not(.is-mobile-ui) .free-card,
+  body:not(.is-mobile-ui) .obs-section-card {
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow:
+      0 10px 26px rgba(15, 35, 70, 0.08),
+      0 2px 6px rgba(15, 35, 70, 0.04),
+      inset 0 1.5px 0 #ffffff !important;
+  }
+
+  /* 4) Nút bấm chính trên PC bo viên thuốc thanh thoát, hover mượt */
+  body:not(.is-mobile-ui) .btn,
+  body:not(.is-mobile-ui) .btn-primary,
+  body:not(.is-mobile-ui) .btn-secondary,
+  body:not(.is-mobile-ui) .btn-outline,
+  body:not(.is-mobile-ui) .btn-ghost {
+    border-radius: 999px !important;
+    transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease !important;
+  }
+  body:not(.is-mobile-ui) .btn:hover:not(:disabled),
+  body:not(.is-mobile-ui) .btn-primary:hover:not(:disabled) {
+    transform: translateY(-0.5px) !important;
+  }
+}
