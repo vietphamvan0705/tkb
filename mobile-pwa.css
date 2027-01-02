@@ -14653,3 +14653,124 @@ input[inputmode="search"]::placeholder,
 .free-view-pill:active {
   transform: scale(0.97) !important;
 }
+
+/* ==================== TAB HÔM NAY ĐỈNH CAO iOS 27 SPATIAL LIQUID GLASS & CRYSTAL WIDGETS (v425) ==================== */
+/* 1) Banner Spatial Glass: 2 quầng sáng kính mờ đa lớp + viền ánh kính 3D */
+#todayHomeCard .thc-hero-banner {
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    0 14px 32px rgba(37, 99, 235, 0.24),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-live {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(125, 211, 252, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.18) 0%, transparent 44%),
+    linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #38bdf8 100%) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-soon,
+#todayHomeCard .thc-hero-banner.tone-break {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(186, 230, 253, 0.44) 0%, transparent 48%),
+    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.18) 0%, transparent 44%),
+    linear-gradient(90deg, #0284c7 0%, #0ea5e9 54%, #56b4f9 100%) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-off {
+  background:
+    radial-gradient(circle at 86% 14%, rgba(191, 219, 254, 0.44) 0%, transparent 48%),
+    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.20) 0%, transparent 44%),
+    linear-gradient(90deg, #3b6fd8 0%, #5b93f5 55%, #82b4fc 100%) !important;
+}
+#todayHomeCard .thc-hero-date {
+  letter-spacing: -0.02em !important;
+}
+
+/* 2) Thanh 3 KPI liền khối kiểu Apple Health: gạch nhấn bo tròn siêu mảnh dưới mỗi cột */
+.thc-kpi-trio {
+  padding: 8px 2px 10px !important;
+  box-shadow: 0 8px 24px rgba(15, 35, 70, 0.08), inset 0 1px 0 #ffffff !important;
+}
+.thc-kpi-trio .thc-kpi-box {
+  padding: 4px 6px 10px !important;
+}
+.thc-kpi-trio .thc-kpi-box::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 1px !important;
+  transform: translateX(-50%) !important;
+  width: 22px !important;
+  height: 2.5px !important;
+  border-radius: 999px !important;
+  background: rgba(59, 130, 246, 0.55) !important;
+}
+.thc-kpi-trio .thc-kpi-box.is-indigo::after {
+  background: rgba(99, 102, 241, 0.42) !important;
+}
+.thc-kpi-trio .thc-kpi-box.is-green::after {
+  background: rgba(16, 185, 129, 0.52) !important;
+}
+
+/* 3) 6 Quyển sổ Toàn trường: ánh pha lê radial cực dịu 6-8% theo nhóm + chấm pulse + dấu › mảnh */
+.thc-dash-tile {
+  position: relative !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 22px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile.is-leave {
+  background: radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-sublog {
+  background: radial-gradient(circle at 14% 16%, rgba(13, 148, 136, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-sub-today {
+  background: radial-gradient(circle at 14% 16%, rgba(37, 99, 235, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-free-tea {
+  background: radial-gradient(circle at 14% 16%, rgba(5, 150, 105, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-exam-tile {
+  background: radial-gradient(circle at 14% 16%, rgba(124, 58, 237, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-wkduty-tile {
+  background: radial-gradient(circle at 14% 16%, rgba(2, 132, 199, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
+}
+.thc-dash-tile.is-leave.is-has-new {
+  background: radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.11) 0%, transparent 58%), linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 245, 247, 0.92) 100%) !important;
+  border-color: rgba(225, 29, 72, 0.28) !important;
+}
+.thc-dash-tile::after,
+.thc-dash-tile.is-has-new::after {
+  display: block !important;
+  content: "›" !important;
+  position: absolute !important;
+  right: 13px !important;
+  bottom: 10px !important;
+  top: auto !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: rgba(100, 116, 139, 0.42) !important;
+  pointer-events: none !important;
+}
+.thc-dash-tile .thc-dt-sub {
+  padding-right: 12px !important;
+}
+@keyframes thcAlertDotPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.22); transform: scale(1); }
+  50% { box-shadow: 0 0 0 5px rgba(225, 29, 72, 0); transform: scale(1.08); }
+}
+.thc-alert-dot {
+  animation: thcAlertDotPulse 2.1s ease-in-out infinite !important;
+}
+
+/* 4) Thẻ Cá nhân đồng bộ độ nổi kính pha lê với 6 quyển sổ Toàn trường */
+.thc-my-item {
+  box-shadow: 0 7px 20px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+}
