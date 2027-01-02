@@ -3028,8 +3028,8 @@
         const mRows = rows.filter((r) => r.s !== 'C');
         const aRows = rows.filter((r) => r.s === 'C');
         return `
-          <div style="border:1px solid #dbe4f0;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.04);">
-            <div style="padding:7px 11px;background:linear-gradient(90deg,#1e40af 0%,#2563eb 65%,#3b82f6 100%);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="border:1px solid var(--tkb-theme-border,rgba(15,35,70,0.08));border-radius:16px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 4px 12px rgba(15,35,70,0.05);">
+            <div style="padding:7px 11px;background:var(--tkb-theme-bar,linear-gradient(90deg,#1e40af 0%,#2563eb 65%,#3b82f6 100%));display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <span style="color:#ffffff;font-size:12.5px;font-weight:700;">${DAY_SHORT[d] || `Thứ ${d + 2}`}</span>
               <span style="padding:1px 8px;border-radius:999px;background:rgba(255,255,255,0.22);color:#ffffff;font-size:11px;font-weight:700;">${rows.length} tiết</span>
             </div>
@@ -3043,32 +3043,32 @@
 
       const wkBtns = wkList.map((w) => {
         const act = Number(w.weekNum) === Number(wkRec.weekNum);
-        return `<button type="button" data-bg-wk="${w.weekNum}" style="padding:5px 12px;border-radius:999px;border:1px solid ${act ? '#2563eb' : '#cbd5e1'};background:${act ? 'linear-gradient(90deg,#2563eb,#3b82f6)' : '#ffffff'};color:${act ? '#ffffff' : '#334155'};font-size:11.5px;font-weight:700;cursor:pointer;">Tuần ${w.weekNum}</button>`;
+        return `<button type="button" data-bg-wk="${w.weekNum}" style="padding:5px 12px;border-radius:999px;border:1px solid ${act ? 'transparent' : 'var(--tkb-theme-border,#cbd5e1)'};background:${act ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#ffffff'};color:${act ? '#ffffff' : 'var(--tkb-theme-accent-dark,#334155)'};font-size:11.5px;font-weight:700;cursor:pointer;">Tuần ${w.weekNum}</button>`;
       }).join('');
 
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:500px;max-height:86vh;background:#ffffff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(15,23,42,0.28);">
-          <div style="padding:12px 14px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 65%,#60a5fa 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="width:100%;max-width:500px;max-height:86vh;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.28);border:1px solid rgba(255,255,255,0.94);">
+          <div style="padding:12px 14px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb 0%,#3b82f6 65%,#60a5fa 100%));color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div>
-              <div style="font-size:14.5px;font-weight:700;">📋 Báo giảng — ${escapeHtml(tRec.fullName || dispName || code)}</div>
+              <div style="font-size:14.5px;font-weight:700;">Báo giảng — ${escapeHtml(tRec.fullName || dispName || code)}</div>
               <div style="font-size:11.5px;opacity:0.94;margin-top:1px;">Tuần ${wkRec.weekNum} • ${(wkRec.rows || []).length} tiết (đồng bộ từ Tiến độ)</div>
             </div>
-            <button type="button" id="btnBgCloseX" style="width:30px;height:30px;border-radius:999px;border:none;background:rgba(255,255,255,0.24);color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+            <button type="button" id="btnBgCloseX" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          ${wkList.length > 1 ? `<div style="padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;flex-wrap:wrap;">${wkBtns}</div>` : ''}
-          <div style="padding:10px 12px;overflow-y:auto;flex:1;background:#f1f5f9;">${daysHtml}</div>
-          <div style="padding:8px 12px 10px;border-top:1px solid #e2e8f0;background:#ffffff;display:flex;flex-direction:column;gap:8px;">
+          ${wkList.length > 1 ? `<div style="padding:8px 12px;background:#ffffff;border-bottom:1px solid rgba(15,35,70,0.08);display:flex;gap:6px;flex-wrap:wrap;">${wkBtns}</div>` : ''}
+          <div style="padding:10px 12px;overflow-y:auto;flex:1;background:var(--tkb-theme-bg,#f5f7fa);">${daysHtml}</div>
+          <div style="padding:9px 12px 11px;border-top:1px solid rgba(15,35,70,0.08);background:#ffffff;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:700;color:#475569;">Kiểu xuất ảnh:</span>
-              <div style="display:inline-flex;gap:5px;background:#f1f5f9;padding:3px;border-radius:9px;border:1px solid #e2e8f0;">
-                <button type="button" data-bg-img-mode="card" style="height:26px;padding:0 10px;border-radius:7px;border:none;font-size:11.5px;font-weight:700;cursor:pointer;${curImgLayout === 'card' ? 'background:#0d9488;color:#ffffff;box-shadow:0 1px 4px rgba(13,148,136,0.28);' : 'background:transparent;color:#475569;'}">🗂️ Thẻ (2 cột)</button>
-                <button type="button" data-bg-img-mode="table" style="height:26px;padding:0 10px;border-radius:7px;border:none;font-size:11.5px;font-weight:700;cursor:pointer;${curImgLayout === 'table' ? 'background:#0d9488;color:#ffffff;box-shadow:0 1px 4px rgba(13,148,136,0.28);' : 'background:transparent;color:#475569;'}">📊 Bảng ngang</button>
+              <div style="display:inline-flex;gap:4px;background:var(--tkb-theme-bg,#f1f5f9);padding:3px;border-radius:999px;border:1px solid var(--tkb-theme-border,#e2e8f0);">
+                <button type="button" data-bg-img-mode="card" style="height:26px;padding:0 11px;border-radius:999px;border:none;font-size:11.5px;font-weight:700;cursor:pointer;${curImgLayout === 'card' ? 'background:var(--tkb-theme-bar,#0d9488);color:#ffffff;' : 'background:transparent;color:#475569;'}">Thẻ (2 cột)</button>
+                <button type="button" data-bg-img-mode="table" style="height:26px;padding:0 11px;border-radius:999px;border:none;font-size:11.5px;font-weight:700;cursor:pointer;${curImgLayout === 'table' ? 'background:var(--tkb-theme-bar,#0d9488);color:#ffffff;' : 'background:transparent;color:#475569;'}">Bảng ngang</button>
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
-              <button type="button" id="btnBgShareImg" style="height:36px;padding:0 10px;border-radius:10px;border:none;background:linear-gradient(90deg,#0d9488,#14b8a6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">🖼️ Gửi ảnh</button>
-              <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 10px;border-radius:10px;border:none;background:linear-gradient(90deg,#2563eb,#3b82f6);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">📤 Copy Zalo</button>
-              <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
+              <button type="button" id="btnBgShareImg" style="height:36px;padding:0 10px;border-radius:999px;border:none;background:linear-gradient(90deg,#059669,#10b981);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Gửi ảnh</button>
+              <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 10px;border-radius:999px;border:none;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Copy Zalo</button>
+              <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 15px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
             </div>
           </div>
         </div>
@@ -4384,16 +4384,13 @@
       const grades = ['ALL'].concat(['10', '11', '12'].filter((g) => gradesSet.has(g)));
 
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:520px;max-height:86dvh;background:#ffffff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 44px rgba(15,23,42,0.28);border:1px solid #cbd5e1;">
-          <div style="padding:10px 13px;background:linear-gradient(135deg,#1e40af,#2563eb);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div style="display:flex;align-items:flex-start;gap:8px;min-width:0;">
-              <span aria-hidden="true" style="font-size:16px;line-height:1.2;flex-shrink:0;">📋</span>
-              <div style="min-width:0;">
-                <div style="font-size:14px;font-weight:700;line-height:1.25;">Trực ban nhanh</div>
-                <div style="font-size:11.8px;color:#dbeafe;margin-top:1px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Đang học ${activeItems.length}/${activeItems.length + emptyNames.length} lớp</div>
-              </div>
+        <div style="width:100%;max-width:520px;max-height:86dvh;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.28);border:1px solid rgba(255,255,255,0.94);">
+          <div style="padding:12px 15px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%));color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-size:14.5px;font-weight:700;line-height:1.25;">Trực ban nhanh</div>
+              <div style="font-size:11.6px;color:rgba(255,255,255,0.9);margin-top:2px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Đang học ${activeItems.length}/${activeItems.length + emptyNames.length} lớp</div>
             </div>
-            <button type="button" id="btnCloseQuickDuty" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
+            <button type="button" id="btnCloseQuickDuty" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
           <div style="padding:8px 10px 6px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;flex-direction:column;gap:6px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -4718,19 +4715,19 @@
     }).join('');
 
     backdrop.innerHTML = `
-      <div style="width:100%;max-width:500px;max-height:84dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
-        <div style="padding:12px 15px;background:linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="width:100%;max-width:500px;max-height:84dvh;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
+        <div style="padding:12px 15px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%));color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="min-width:0;">
             <div style="font-size:14.5px;font-weight:700;line-height:1.25;">Lịch Trực ban tuần</div>
-            <div style="font-size:11.6px;color:#e0f2fe;margin-top:2px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
+            <div style="font-size:11.6px;color:rgba(255,255,255,0.9);margin-top:2px;">Phân công trực ban Sáng / Chiều từ Thứ Hai đến Thứ Bảy</div>
           </div>
           <button type="button" id="btnCloseWkDuty" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
         </div>
-        <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;background:#f5f7fa;">
+        <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;background:var(--tkb-theme-bg,#f5f7fa);">
           ${rowsHtml}
         </div>
         <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:grid;grid-template-columns:1fr auto;gap:8px;">
-          <button type="button" id="btnWkDutyGoTab" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(37,99,235,0.22);background:#eff6ff;color:#1d4ed8;font-size:12.4px;font-weight:700;cursor:pointer;">Mở tab Trực ban ›</button>
+          <button type="button" id="btnWkDutyGoTab" style="height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.22));background:var(--tkb-theme-soft,#eff6ff);color:var(--tkb-theme-accent-dark,#1d4ed8);font-size:12.4px;font-weight:700;cursor:pointer;">Mở tab Trực ban ›</button>
           <button type="button" id="btnWkDutyCloseFoot" style="height:38px;padding:0 18px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.4px;font-weight:700;cursor:pointer;">Đóng</button>
         </div>
       </div>

@@ -16788,7 +16788,8 @@ html[data-banner-theme] .mp-head,
 html[data-banner-theme] .app-dialog-head,
 html[data-banner-theme] .mr-head,
 html[data-banner-theme] .sess-hero-head,
-html[data-banner-theme] .mp-save-img-head {
+html[data-banner-theme] .mp-save-img-head,
+html[data-banner-theme] .sl-wk-block-head {
   background: var(--tkb-theme-bar) !important;
   color: #ffffff !important;
 }
