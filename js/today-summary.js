@@ -5434,12 +5434,12 @@
     };
     const heroEffStripHtml = todayFutureInfo.isFuture
       ? `<div class="thc-hero-eff-strip" role="status">
-          <span class="thc-heff-txt">${svgClock}<span>TKB áp dụng từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
+          <span class="thc-heff-txt"><span>TKB áp dụng từ <strong>${escapeHtml(shortVnDay(todayFutureInfo.effDayName))}, ${escapeHtml(todayFutureInfo.effShort)}</strong> (còn ${todayFutureInfo.daysLeft} ngày)</span></span>
           ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
         ? `<div class="thc-hero-eff-strip" role="status">
-            <span class="thc-heff-txt">${svgClock}<span>TKB cũ <strong>${escapeHtml(todayFutureInfo.effShort)}–${escapeHtml(todayFutureInfo.endVn)}</strong> (hết hiệu lực)</span></span>
+            <span class="thc-heff-txt"><span>TKB cũ <strong>${escapeHtml(todayFutureInfo.effShort)}–${escapeHtml(todayFutureInfo.endVn)}</strong> (hết hiệu lực)</span></span>
             ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back thc-heff-btn" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
           </div>`
         : '');

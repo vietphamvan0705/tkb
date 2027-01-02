@@ -17091,6 +17091,7 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
 .thc-hero-top {
   align-items: center !important;
   gap: 10px !important;
+  padding-left: 11px !important;
   padding-right: 6px !important;
 }
 .thc-hero-left {
