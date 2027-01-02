@@ -15774,3 +15774,79 @@ input[inputmode="search"]::placeholder,
   border: 1px solid rgba(15, 35, 70, 0.09) !important;
   box-shadow: 0 3px 10px rgba(15, 35, 70, 0.05), inset 0 1px 0 #ffffff !important;
 }
+
+/* ==================== ĐÁNH BÓNG 6 SỔ / POPUP + CHUYỂN ĐỘNG NATIVE iOS 27 GPU-ONLY (v458) ==================== */
+/* 1) Thẻ con bên trong Báo nghỉ GV, Sổ Dạy thay Web, Lịch thi, Menu ••• & Bottom Sheet: viền mảnh nổi khối đồng bộ #f5f7fa */
+.mp-lv-item,
+.mp-lv-digest-box,
+.mp-lv-group-summary,
+.mp-lv-fet-box,
+.mp-lv-lockbar,
+.pmv-card,
+.pmv-slot-card,
+.mm-item {
+  border-radius: 18px !important;
+  border-color: rgba(15, 35, 70, 0.08) !important;
+  box-shadow:
+    0 5px 16px rgba(15, 35, 70, 0.06),
+    0 1px 3px rgba(15, 35, 70, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+.mp-lv-btn,
+.mp-lv-act,
+.mp-lv-chip,
+.mp-lv-bulk-btn,
+.mp-lv-call-btn,
+.mp-lv-lock-btn,
+.mp-bul-footer button,
+.thc-pm-footer button {
+  border-radius: 999px !important;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.mp-lv-btn:active,
+.mp-lv-act:active,
+.mp-lv-chip:active,
+.mp-lv-bulk-btn:active,
+.mp-lv-call-btn:active,
+.mp-lv-lock-btn:active,
+.mp-bul-footer button:active,
+.thc-pm-footer button:active {
+  transform: scale(0.96) !important;
+}
+.mp-lv-item:active,
+.pmv-slot-card:active,
+.mm-item:active {
+  transform: scale(0.985) !important;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* 2) Chuyển tab mượt như app Native iPhone (GPU-only, KHÔNG gắn lên iframe #substituteSection để chống giật) */
+@keyframes ios27TabFadeIn {
+  from {
+    opacity: 0.72;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (max-width: 900px) {
+  #pcTodaySection:not([style*="display: none"]),
+  #freeTeachersSection:not([style*="display: none"]),
+  #auditDutySection:not([style*="display: none"]),
+  #examProctorSection:not([style*="display: none"]) {
+    animation: ios27TabFadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pcTodaySection,
+  #freeTeachersSection,
+  #auditDutySection,
+  #examProctorSection,
+  .modal-card,
+  .modal-card-lg,
+  .modal-card-xl {
+    animation: none !important;
+  }
+}
