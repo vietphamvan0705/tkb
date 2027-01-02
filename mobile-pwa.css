@@ -13747,3 +13747,86 @@ input[inputmode="search"]::placeholder,
 #freeResultContainer .free-view-pill.active .fv-svg-ico {
   color: #ffffff !important;
 }
+
+/* ==================== ĐỢT 2 iOS 27 LIQUID GLASS & SF SYMBOLS: BANNER, DỰ GIỜ, HỌP TỔ, GV TRỐNG (v410) ==================== */
+/* 1) Banner Hôm nay: vòng tròn kính mờ cho icon SF Symbols + nút Bản tin kính trắng tinh tế */
+.thc-hero-banner .thc-hero-ico {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.20) !important;
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.thc-hero-banner .thc-hero-bul-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid #ffffff !important;
+  color: #1d4ed8 !important;
+  border-radius: 999px !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff !important;
+  padding: 6px 12px !important;
+}
+.thc-hero-banner .thc-hero-bul-btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* 2) Tiêu đề Dự giờ & Họp Tổ: vòng tròn kính mờ trắng cho icon + nhãn TRỌNG TÂM kính mờ */
+.obs-hdr-ico {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.20) !important;
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.obs-focus-pill {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  letter-spacing: 0.4px !important;
+  text-shadow: none !important;
+}
+#groupFreeCard #btnSuggestAllDeptMeetings {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid #ffffff !important;
+  color: #0f766e !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* 3) Thanh Lọc nâng cao & checkbox Thời gian thực / Sau dạy thay: kính lỏng trắng thanh lịch */
+.ui-fold-sum-svg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+.ui-fold-sum-svg svg {
+  color: #2563eb !important;
+  flex-shrink: 0 !important;
+}
+#freeStickyFilterBar label,
+#auditCard1 .free-card-title > div:first-child label {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 8px rgba(15, 35, 70, 0.05) !important;
+}

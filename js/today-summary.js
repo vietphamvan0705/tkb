@@ -5315,17 +5315,25 @@
     const heroParts = String(heroMainText || '').match(/^((?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])\uFE0F?)\s*(.*)$/);
     const heroIconTxt = heroParts ? heroParts[1] : '📅';
     const heroCleanMain = heroParts && heroParts[2] ? heroParts[2] : heroMainText;
+    const heroSvgIco = /🌙|🌆/.test(heroIconTxt)
+      ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+      : (/🎉|🎊/.test(heroIconTxt)
+        ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>'
+        : (/🔔|⏱️|⏰|🟢/.test(heroIconTxt)
+          ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+          : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'));
+    const svgBulIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h4"/></svg>';
     const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-hero-banner tone-${countdownTone}">
           <div class="thc-hero-top">
-            <div class="thc-hero-ico" aria-hidden="true">${escapeHtml(heroIconTxt)}</div>
+            <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
             <div class="thc-hero-left">
               <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
               <div class="thc-hero-status">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
-            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">Bản tin</button>
+            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
           </div>
           ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
         </div>
