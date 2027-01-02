@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v423';
+  const WEB_UI_VERSION = 'v424';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -561,6 +561,7 @@
     const sheet = document.createElement('div');
     sheet.id = 'mobileMoreSheet';
     sheet.className = 'mobile-more-backdrop';
+    const mmSvg = (d) => `<span class="mm-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
     sheet.innerHTML = `
       <div class="mobile-more-panel" role="dialog" aria-modal="true" aria-label="Menu bổ sung">
         <div class="mobile-more-head">
@@ -568,18 +569,18 @@
           <button type="button" id="btnCloseMobileMore" aria-label="Đóng">✕</button>
         </div>
         <div class="mobile-more-grid">
-          <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave"><span>Báo nghỉ GV</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
-          <button type="button" class="mm-item mm-sublog-mgr" id="btnMoreSubLog" data-mm-action="sub-log"><span>Sổ Dạy thay</span><span class="mm-leave-badge mm-sublog-badge" id="mmSubLogBadge" style="display:none;">0</span></button>
-          <button type="button" class="mm-item" data-mm-action="monthly-report">Tổng hợp tháng / HK</button>
-          <button type="button" class="mm-item" data-mm-action="sync">Đồng bộ Cloud</button>
-          <button type="button" class="mm-item" data-mm-action="sessions">Quản lý Phiên TKB</button>
-          <button type="button" class="mm-item" data-mm-action="search">Tra cứu GV / Lớp</button>
-          <button type="button" class="mm-item" data-mm-tab="directory">Danh bạ &amp; Cài đặt</button>
-          <button type="button" class="mm-item" data-mm-action="hard-reload">Tải lại (F5)</button>
-          <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important;">Cài App lên màn hình chính</button>
+          <button type="button" class="mm-item mm-leave-mgr" id="btnMoreLeaveManager" data-mm-action="leave">${mmSvg('<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m10 14 4 4m0-4-4 4"/>')}<span>Báo nghỉ GV</span><span class="mm-leave-badge" id="mmLeavePendingBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item mm-sublog-mgr" id="btnMoreSubLog" data-mm-action="sub-log">${mmSvg('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/>')}<span>Sổ Dạy thay</span><span class="mm-leave-badge mm-sublog-badge" id="mmSubLogBadge" style="display:none;">0</span></button>
+          <button type="button" class="mm-item is-indigo" data-mm-action="monthly-report">${mmSvg('<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>')}<span>Tổng hợp tháng / HK</span></button>
+          <button type="button" class="mm-item is-blue" data-mm-action="sync">${mmSvg('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>')}<span>Đồng bộ Cloud</span></button>
+          <button type="button" class="mm-item is-sky" data-mm-action="sessions">${mmSvg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>')}<span>Quản lý Phiên TKB</span></button>
+          <button type="button" class="mm-item is-blue" data-mm-action="search">${mmSvg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>')}<span>Tra cứu GV / Lớp</span></button>
+          <button type="button" class="mm-item is-slate" data-mm-tab="directory">${mmSvg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>')}<span>Danh bạ &amp; Cài đặt</span></button>
+          <button type="button" class="mm-item is-green" data-mm-action="hard-reload">${mmSvg('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>')}<span>Tải lại (F5)</span></button>
+          <button type="button" class="mm-item mm-install" id="btnPwaInstallItem" data-mm-action="install" style="display:none;grid-column:1/-1;justify-content:center;background:linear-gradient(90deg,#2563eb,#3b82f6,#569ef8)!important;border:none!important;color:#fff!important;">Cài App lên màn hình chính</button>
         </div>
         <div class="mm-exam-pref-row">
-          <span class="mm-exam-pref-lbl">📝 Tab Lịch thi ở chân trang</span>
+          <span class="mm-exam-pref-lbl">${mmSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>')}<span>Tab Lịch thi ở chân trang</span></span>
           <div class="mm-exam-pref-acts">
             <button type="button" class="mm-exam-open-btn" id="btnMmOpenExamQuick" title="Mở nhanh Lịch thi &amp; Phân phòng">Mở ›</button>
             <button type="button" class="mm-exam-toggle-btn" id="btnMmToggleExamTab" aria-pressed="true">Đang hiện</button>

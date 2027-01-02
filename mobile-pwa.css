@@ -14487,3 +14487,169 @@ input[inputmode="search"]::placeholder,
     margin-top: 2px !important;
   }
 }
+
+/* ==================== MENU ••• CHUẨN iOS 27 SETTINGS SHEET + TAB TKB VIÊN THUỐC + SPRING MOTION (v424) ==================== */
+/* 1) Menu ••• (Tiện ích): đầu gradient + grabber + thẻ kính lỏng SF Symbols */
+.mobile-more-panel {
+  background: #f4f7fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  border-radius: 26px 26px 0 0 !important;
+  overflow: hidden !important;
+  padding: 0 0 calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  box-shadow: 0 -10px 36px rgba(15, 35, 70, 0.18) !important;
+}
+.mobile-more-head {
+  position: relative !important;
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  padding: 22px 14px 13px 16px !important;
+  margin: 0 !important;
+  border-bottom: none !important;
+  color: #ffffff !important;
+}
+.mobile-more-head::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 38px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.56) !important;
+}
+.mobile-more-head strong {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+}
+.mobile-more-head .mm-ver-tag {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+#btnCloseMobileMore {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 11px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #ffffff !important;
+}
+.mobile-more-grid {
+  padding: 12px 14px 8px !important;
+  gap: 8px !important;
+}
+.mobile-more-grid .mm-item {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.98) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.055), inset 0 1px 0 #ffffff !important;
+  color: #0f172a !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  padding: 10px 12px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+}
+.mm-ico {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  background: #eff6ff !important;
+  color: #2563eb !important;
+}
+.mm-item.mm-leave-mgr .mm-ico { background: #fff1f2 !important; color: #e11d48 !important; }
+.mm-item.mm-sublog-mgr .mm-ico { background: #f0fdfa !important; color: #0d9488 !important; }
+.mm-item.is-indigo .mm-ico { background: #f5f3ff !important; color: #7c3aed !important; }
+.mm-item.is-sky .mm-ico { background: #f0f9ff !important; color: #0284c7 !important; }
+.mm-item.is-green .mm-ico { background: #ecfdf5 !important; color: #059669 !important; }
+.mm-item.is-slate .mm-ico { background: #f1f5f9 !important; color: #475569 !important; }
+.mm-exam-pref-row {
+  margin: 4px 14px 0 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.98) !important;
+  border-radius: 18px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.05) !important;
+}
+.mm-exam-pref-lbl {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+.mm-exam-open-btn,
+.mm-exam-toggle-btn {
+  border-radius: 999px !important;
+}
+
+/* 2) Đồng bộ Tab TKB: khay chọn Lớp/GV & chip chọn nhanh kiểu kính lỏng viên thuốc */
+.mp-dir-seg,
+.mode-tabs {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+}
+.mp-dir-tab,
+.mode-tab,
+.mp-dir-chip,
+.entity-chip {
+  border-radius: 999px !important;
+}
+.mp-dir-tab.active,
+.mode-tab.active,
+.mp-dir-chip.active,
+.entity-chip.active {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+}
+
+/* 3) Chuyển động lò xo & phản hồi chạm iOS 27 (Spring Motion) */
+@keyframes ios27SheetRise {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ios27PaneFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mp-sheet,
+.mobile-more-panel,
+.mp-bul-card,
+.thc-pm-card,
+.sl-card,
+.mp-lv-card {
+  animation: ios27SheetRise 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.thc-scope-pane,
+.free-sub-panel.is-active,
+.audit-sub-panel.is-active {
+  animation: ios27PaneFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.mm-item,
+.thc-kpi-box,
+.thc-ptool-btn,
+.mobile-bottom-nav .mbn-item,
+.free-subtab-btn,
+.free-view-pill {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease !important;
+}
+.mm-item:active,
+.thc-kpi-box:active,
+.thc-ptool-btn:active,
+.mobile-bottom-nav .mbn-item:active,
+.free-subtab-btn:active,
+.free-view-pill:active {
+  transform: scale(0.97) !important;
+}
