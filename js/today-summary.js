@@ -3931,14 +3931,7 @@
       }).join('');
 
       const commonFreeWeekHtml = buildCommonFreeHtml(ctx, pinnedList, 'week', 0);
-      const wkFuture = getFutureTkbInfo(now);
-      const svgCalNote = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-      const wkCaptionHtml = wkFuture.isFuture
-        ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">${svgCalNote}</span><span>Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></span></div>`
-        : (wkFuture.isPast
-          ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">${svgCalNote}</span><span>Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</span></div>`
-          : '');
-      return `${focusStripHtml}${weekPillBarHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
+      return `${focusStripHtml}${weekPillBarHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }
 
     // Chế độ Hôm nay / Ngày mai

@@ -16999,3 +16999,87 @@ html[data-banner-theme] .group-tea-panel.mp-portal-panel .group-tea-row-meta {
 .thc-mwp-chip.is-stat:active {
   transform: scale(0.97);
 }
+
+/* ===== v485: Nâng cấp giao diện tổng thể iOS 27 Liquid Glass (Hero, 6 Sổ, Cá nhân, TKB & Trực ban) ===== */
+/* 1) Hero Command Card: ánh sáng kính tán xạ nhẹ (0ms GPU, 0px đổi chiều cao) & đổ bóng nổi khối */
+.thc-command-card {
+  box-shadow: 0 10px 26px rgba(15, 35, 70, 0.08), 0 1px 2px rgba(15, 35, 70, 0.04) !important;
+}
+.thc-hero-banner {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+.thc-hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(255, 255, 255, 0) 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+.thc-hero-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 6 ô Sổ Toàn trường: tách bạch rõ ô có việc cần duyệt vs ô bình thường */
+.thc-dash-tile .thc-dt-num.is-zero {
+  opacity: 0.72 !important;
+}
+.thc-dash-tile.is-has-new {
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.12), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile.is-sublog.is-has-new {
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.12), inset 0 1px 0 #ffffff !important;
+}
+.thc-dash-tile .thc-dt-title {
+  letter-spacing: -0.01em !important;
+}
+
+/* 2) Tab Cá nhân: gọn nhịp dọc & thẻ GV ghim có vạch nhấn dọc theo theme kiểu Apple Calendar */
+#todayHomeCard .thc-my-box > .thc-sec-body {
+  gap: 8px !important;
+}
+#todayHomeCard .thc-my-item {
+  border-left: 3.5px solid var(--tkb-theme-accent, #2563eb) !important;
+  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.055), inset 0 1px 0 #ffffff !important;
+}
+#todayHomeCard .thc-my-item.is-class-item {
+  border-left-color: #0d9488 !important;
+}
+
+/* 3) Tab TKB & Tab Trực ban trên Mobile: gọn thanh thoát, viền pastel dịu mắt */
+@media (max-width: 900px) {
+  #workspace .segmented-tabs {
+    gap: 7px !important;
+  }
+  #workspace .seg-tab {
+    min-height: 40px !important;
+    padding: 7px 12px !important;
+    border-radius: 14px !important;
+    font-size: 13.5px !important;
+  }
+  #workspace .studio-toolbar .btn,
+  #workspace .mobile-entity-bar button {
+    min-height: 38px !important;
+    border-radius: 14px !important;
+  }
+  #auditDutySection .duty-cell {
+    background: #ffffff !important;
+    border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.22)) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(15, 35, 70, 0.045), inset 0 1px 0 #ffffff !important;
+  }
+  #auditDutySection .duty-cell.is-checked {
+    background: #f0fdf4 !important;
+    border-color: rgba(22, 163, 74, 0.38) !important;
+  }
+  #auditDutySection .duty-cell .duty-tkb-jump,
+  #auditDutySection .duty-cell .mp-duty-call-btn {
+    border-radius: 999px !important;
+    background: rgba(248, 250, 252, 0.94) !important;
+    border: 1px solid rgba(15, 35, 70, 0.1) !important;
+    box-shadow: 0 1px 3px rgba(15, 35, 70, 0.05) !important;
+  }
+}
