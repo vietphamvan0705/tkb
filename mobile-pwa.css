@@ -16690,6 +16690,95 @@ html[data-banner-theme] .thc-kpi-trio .thc-kpi-box.is-blue::after {
   background: var(--tkb-theme-accent) !important;
 }
 
+/* ==================== BENTO iOS 27 & ĐỒNG BỘ 5 THEME CHO BÁO NGHỈ, SỔ DẠY THAY, BÁO CÁO & COI THI (v477) ==================== */
+/* 1) Sổ Dạy thay Web (.sl-*) & Báo nghỉ GV (.mp-lv-*): đồng bộ nền, thẻ Bento và nút viên thuốc */
+.sl-body,
+.mp-lv-body {
+  background: #f5f7fa !important;
+}
+.sl-box,
+.sl-cfg-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 5px 16px rgba(15, 35, 70, 0.055), inset 0 1px 0 #ffffff !important;
+}
+.sl-chip,
+.sl-act-btn,
+.sl-btn-sync,
+.sl-btn-journal,
+.sl-back-wk-btn,
+.sl-all-tog,
+.sl-filt-tog,
+.sl-grp-btn {
+  border-radius: 999px !important;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.sl-chip:active,
+.sl-act-btn:active,
+.sl-btn-sync:active,
+.sl-btn-journal:active {
+  transform: scale(0.95) !important;
+}
+
+/* 2) Tab Báo cáo & Tiện ích + Tab Coi thi (PC & Mobile): nền sáng thoáng & thẻ Bento sắc nét */
+#reportsUtilitiesSection,
+#proctoringSection {
+  background: #f5f7fa !important;
+}
+#reportsUtilitiesSection .rep-ios-card,
+#proctoringSection .free-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.08) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 24px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+#reportsUtilitiesSection .rep-ios-card button,
+#proctoringSection .proc-setup-trigger,
+#proctoringSection .proc-mode-tab {
+  border-radius: 999px !important;
+}
+
+/* 3) Đồng bộ 100% theo cả 5 bảng màu theme đang chọn */
+html[data-banner-theme] #reportsUtilitiesSection,
+html[data-banner-theme] #proctoringSection,
+html[data-banner-theme] .sl-body,
+html[data-banner-theme] .mp-lv-body {
+  background: var(--tkb-theme-bg) !important;
+}
+html[data-banner-theme] #reportsUtilitiesSection .rep-ios-card,
+html[data-banner-theme] #proctoringSection .free-card,
+html[data-banner-theme] .sl-box,
+html[data-banner-theme] .sl-cfg-card,
+html[data-banner-theme] .mp-lv-item,
+html[data-banner-theme] .pmv-card,
+html[data-banner-theme] .pmv-slot-card {
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .sl-chip.active,
+html[data-banner-theme] .sl-tab.active,
+html[data-banner-theme] .sl-btn-sync,
+html[data-banner-theme] .mp-lv-tab.active,
+html[data-banner-theme] #proctoringSection .proc-subtab-btn.active {
+  background: var(--tkb-theme-bar) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px var(--tkb-theme-shadow) !important;
+}
+html[data-banner-theme] .sl-chip:not(.active),
+html[data-banner-theme] .sl-back-wk-btn,
+html[data-banner-theme] .sl-btn-journal,
+html[data-banner-theme] .mp-lv-tab:not(.active),
+html[data-banner-theme] .mp-lv-pill:not(.active),
+html[data-banner-theme] #proctoringSection .proc-setup-trigger {
+  color: var(--tkb-theme-accent-dark) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] #reportsUtilitiesSection .rep-ios-card > div:first-child {
+  background: var(--tkb-theme-bar) !important;
+  color: #ffffff !important;
+}
+
 /* Bộ chọn 5 chấm màu giao diện trong Menu ••• (Mobile) & Popover Topbar (PC) */
 .mm-theme-row {
   margin: 10px 12px 2px !important;
