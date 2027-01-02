@@ -4807,12 +4807,12 @@
       const doneCnt = doneM ? Number(doneM[1]) : 0;
       const pct = Math.round((doneCnt / 4) * 100);
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:480px;max-height:84dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
-          <div style="padding:12px 15px;background:linear-gradient(90deg,#059669 0%,#10b981 55%,#34d399 100%);color:#ffffff;display:flex;flex-direction:column;gap:8px;">
+        <div style="width:100%;max-width:480px;max-height:84dvh;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));">
+          <div style="padding:12px 15px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%));color:#ffffff;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <div>
-                <div style="font-size:14.5px;font-weight:700;">Chốt TKB cuối tuần</div>
-                <div style="font-size:11.6px;color:#ecfdf5;margin-top:1px;">Tiến độ hoàn thành: ${doneCnt}/4 bước (${pct}%)</div>
+                <div style="font-size:15px;font-weight:700;">Chốt TKB cuối tuần</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.92);margin-top:2px;">Tiến độ hoàn thành: ${doneCnt}/4 bước (${pct}%)</div>
               </div>
               <button type="button" id="btnCloseWkModal" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
             </div>
@@ -4820,11 +4820,11 @@
               <div style="height:100%;width:${pct}%;border-radius:999px;background:#ffffff;transition:width 0.3s ease;"></div>
             </div>
           </div>
-          <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;background:#f5f7fa;">
+          <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;background:var(--tkb-theme-bg,#f5f7fa);">
             ${innerCardHtml.replace(/<div class="thc-sec-head[\s\S]*?<\/div>/, '')}
           </div>
           <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:flex;justify-content:flex-end;">
-            <button type="button" id="btnCloseWkModalFoot" style="height:36px;padding:0 20px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.4px;font-weight:700;cursor:pointer;">Đóng</button>
+            <button type="button" id="btnCloseWkModalFoot" style="height:36px;padding:0 20px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
@@ -4916,53 +4916,53 @@
       const isAtNext = !!(ns && curCol === ns.colIdx && curSess === ns.sessIdx && curPer === ns.periodIdx);
 
       backdrop.innerHTML = `
-        <div style="width:100%;max-width:520px;max-height:86dvh;background:#f5f7fa;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid rgba(255,255,255,0.94);">
-          <div style="padding:12px 15px;background:linear-gradient(90deg,#059669 0%,#10b981 55%,#34d399 100%);color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="width:100%;max-width:520px;max-height:86dvh;background:var(--tkb-theme-bg,#f5f7fa);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 48px rgba(15,35,70,0.26);border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));">
+          <div style="padding:12px 15px;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb 0%,#3b82f6 55%,#569ef8 100%));color:#ffffff;display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div style="min-width:0;">
-              <div style="font-size:14.5px;font-weight:700;line-height:1.25;">GV trống tiết</div>
-              <div style="font-size:11.6px;color:#ecfdf5;margin-top:2px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
-              ${stats && stats.hasSubOverlay ? '<div style="font-size:10.8px;color:#d1fae5;margin-top:1px;font-weight:600;">✓ Đã tính Dạy thay / Học bù / Đổi buổi</div>' : ''}
+              <div style="font-size:15px;font-weight:700;line-height:1.25;">GV trống tiết</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.92);margin-top:2px;">${escapeHtml(dayLbl)} • ${sessLbl} Tiết ${curPer + 1} • Trống ${allFree.length}/${stats ? stats.totalTeachers : 0} GV</div>
+              ${stats && stats.hasSubOverlay ? '<div style="font-size:11px;color:rgba(255,255,255,0.88);margin-top:1px;font-weight:600;">✓ Đã tính Dạy thay / Học bù / Đổi buổi</div>' : ''}
             </div>
             <button type="button" id="btnCloseQuickFree" style="width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.22);color:#fff;font-size:15px;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>
           </div>
-          <div style="padding:9px 11px 7px;background:#ffffff;border-bottom:1px solid rgba(15,35,70,0.08);display:flex;flex-direction:column;gap:6px;">
+          <div style="padding:10px 11px 8px;background:#ffffff;border-bottom:1px solid var(--tkb-theme-border,rgba(37,99,235,0.18));display:flex;flex-direction:column;gap:6px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" data-qf-sess="0" style="height:33px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 0 ? '#059669' : 'rgba(15,35,70,0.12)'};background:${curSess === 0 ? 'linear-gradient(90deg,#059669,#10b981)' : '#f8fafc'};color:${curSess === 0 ? '#ffffff' : '#065f46'};font-size:12px;font-weight:700;cursor:pointer;">Buổi Sáng</button>
-              <button type="button" data-qf-sess="1" style="height:33px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 1 ? '#d97706' : 'rgba(15,35,70,0.12)'};background:${curSess === 1 ? 'linear-gradient(90deg,#d97706,#f59e0b)' : '#f8fafc'};color:${curSess === 1 ? '#ffffff' : '#92400e'};font-size:12px;font-weight:700;cursor:pointer;">Buổi Chiều</button>
+              <button type="button" data-qf-sess="0" style="height:34px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 0 ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.22))'};background:${curSess === 0 ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#f8fafc'};color:${curSess === 0 ? '#ffffff' : 'var(--tkb-theme-accent-dark,#1d4ed8)'};font-size:12.5px;font-weight:700;cursor:pointer;">☀️ Buổi Sáng</button>
+              <button type="button" data-qf-sess="1" style="height:34px;padding:0 10px;border-radius:999px;border:1px solid ${curSess === 1 ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.22))'};background:${curSess === 1 ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#f8fafc'};color:${curSess === 1 ? '#ffffff' : 'var(--tkb-theme-accent-dark,#1d4ed8)'};font-size:12.5px;font-weight:700;cursor:pointer;">🌤️ Buổi Chiều</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
-              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qf-per="${pIdx}" style="height:31px;padding:0 2px;border-radius:999px;border:1px solid ${curPer === pIdx ? '#059669' : 'rgba(15,35,70,0.10)'};background:${curPer === pIdx ? '#059669' : '#f8fafc'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:11.6px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
+              ${[0, 1, 2, 3, 4].map((pIdx) => `<button type="button" data-qf-per="${pIdx}" style="height:32px;padding:0 2px;border-radius:999px;border:1px solid ${curPer === pIdx ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.20))'};background:${curPer === pIdx ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#f8fafc'};color:${curPer === pIdx ? '#ffffff' : '#334155'};font-size:12px;font-weight:700;cursor:pointer;">Tiết ${pIdx + 1}</button>`).join('')}
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-              <button type="button" id="btnQfCampus" style="height:32px;padding:0 8px;border-radius:999px;border:1px solid ${onlyOnCampus ? '#10b981' : 'rgba(15,35,70,0.10)'};background:${onlyOnCampus ? '#ecfdf5' : '#f8fafc'};color:${onlyOnCampus ? '#047857' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
-              <button type="button" id="btnQfAll" style="height:32px;padding:0 8px;border-radius:999px;border:1px solid ${!onlyOnCampus ? '#10b981' : 'rgba(15,35,70,0.10)'};background:${!onlyOnCampus ? '#ecfdf5' : '#f8fafc'};color:${!onlyOnCampus ? '#047857' : '#475569'};font-size:11.6px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
+              <button type="button" id="btnQfCampus" style="height:33px;padding:0 8px;border-radius:999px;border:1px solid ${onlyOnCampus ? 'var(--tkb-theme-accent,#2563eb)' : 'var(--tkb-theme-border,rgba(37,99,235,0.20))'};background:${onlyOnCampus ? 'var(--tkb-theme-soft,#eff6ff)' : '#f8fafc'};color:${onlyOnCampus ? 'var(--tkb-theme-accent-dark,#1d4ed8)' : '#475569'};font-size:12px;font-weight:700;cursor:pointer;">Có mặt buổi này (${onCampusCnt})</button>
+              <button type="button" id="btnQfAll" style="height:33px;padding:0 8px;border-radius:999px;border:1px solid ${!onlyOnCampus ? 'var(--tkb-theme-accent,#2563eb)' : 'var(--tkb-theme-border,rgba(37,99,235,0.20))'};background:${!onlyOnCampus ? 'var(--tkb-theme-soft,#eff6ff)' : '#f8fafc'};color:${!onlyOnCampus ? 'var(--tkb-theme-accent-dark,#1d4ed8)' : '#475569'};font-size:12px;font-weight:700;cursor:pointer;">Tất cả GV trống (${allFree.length})</button>
             </div>
             ${allSubjSet.length > 1 ? `<div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
-              <button type="button" data-qf-subj="" style="flex-shrink:0;height:28px;padding:0 11px;border-radius:999px;border:1px solid ${!selectedSubj ? '#2563eb' : 'rgba(15,35,70,0.10)'};background:${!selectedSubj ? '#2563eb' : '#f8fafc'};color:${!selectedSubj ? '#ffffff' : '#334155'};font-size:11.4px;font-weight:700;cursor:pointer;">Tất cả môn</button>
-              ${allSubjSet.map((s) => `<button type="button" data-qf-subj="${escapeHtml(s)}" style="flex-shrink:0;height:28px;padding:0 11px;border-radius:999px;border:1px solid ${selectedSubj === s ? '#2563eb' : 'rgba(15,35,70,0.10)'};background:${selectedSubj === s ? '#2563eb' : '#f8fafc'};color:${selectedSubj === s ? '#ffffff' : '#334155'};font-size:11.4px;font-weight:600;cursor:pointer;">${escapeHtml(s)}</button>`).join('')}
+              <button type="button" data-qf-subj="" style="flex-shrink:0;height:29px;padding:0 11px;border-radius:999px;border:1px solid ${!selectedSubj ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.20))'};background:${!selectedSubj ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#f8fafc'};color:${!selectedSubj ? '#ffffff' : '#334155'};font-size:11.8px;font-weight:700;cursor:pointer;">Tất cả môn</button>
+              ${allSubjSet.map((s) => `<button type="button" data-qf-subj="${escapeHtml(s)}" style="flex-shrink:0;height:29px;padding:0 11px;border-radius:999px;border:1px solid ${selectedSubj === s ? 'transparent' : 'var(--tkb-theme-border,rgba(37,99,235,0.20))'};background:${selectedSubj === s ? 'var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6))' : '#f8fafc'};color:${selectedSubj === s ? '#ffffff' : '#334155'};font-size:11.8px;font-weight:600;cursor:pointer;">${escapeHtml(s)}</button>`).join('')}
             </div>` : ''}
-            <input type="text" id="inpQfSearch" value="${escapeHtml(qText)}" placeholder="Tìm nhanh tên GV hoặc môn..." style="width:100%;height:35px;padding:0 13px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#f8fafc;font-size:16px;color:#0f172a;box-sizing:border-box;" />
+            <input type="text" id="inpQfSearch" value="${escapeHtml(qText)}" placeholder="Tìm nhanh tên GV hoặc môn..." style="width:100%;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.24));background:#f8fafc;font-size:16px;color:#0f172a;box-sizing:border-box;" />
           </div>
-          <div style="padding:10px 11px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:#f5f7fa;">
+          <div style="padding:10px 11px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--tkb-theme-bg,#f5f7fa);">
             ${subjKeys.length
               ? subjKeys.map((subj) => {
                   const arr = bySubj.get(subj);
-                  return `<div style="flex-shrink:0;border:1px solid rgba(15,35,70,0.08);border-radius:16px;overflow:hidden;background:#ffffff;box-shadow:0 4px 12px rgba(15,35,70,0.05);">
-                    <div style="padding:6px 11px;background:#ecfdf5;border-bottom:1px solid #d1fae5;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#065f46;">
+                  return `<div style="flex-shrink:0;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.22));border-radius:16px;overflow:hidden;background:#ffffff;box-shadow:0 4px 12px rgba(15,35,70,0.05);">
+                    <div style="padding:7px 12px;background:var(--tkb-theme-soft,#eff6ff);border-bottom:1px solid var(--tkb-theme-border,rgba(37,99,235,0.18));display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--tkb-theme-accent-dark,#1d4ed8);">
                       <span>${escapeHtml(subj)}</span>
                       <span>${arr.length} GV</span>
                     </div>
                     <div style="padding:8px 10px;background:#ffffff;display:flex;flex-wrap:wrap;gap:6px;">
-                      ${arr.map((t) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? 'rgba(15,35,70,0.12)' : 'rgba(15,35,70,0.07)'};background:${t.sessBusy > 0 ? '#ffffff' : '#f8fafc'};box-shadow:${t.sessBusy > 0 ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};color:${t.sessBusy > 0 ? '#0f172a' : '#475569'};font-size:11.8px;font-weight:600;line-height:1.2;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="padding:1px 6px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:10.2px;font-weight:700;">${t.sessBusy}t</span>` : ''}</span>`).join('')}
+                      ${arr.map((t) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid ${t.sessBusy > 0 ? 'var(--tkb-theme-border,rgba(37,99,235,0.24))' : 'rgba(15,35,70,0.10)'};background:${t.sessBusy > 0 ? '#ffffff' : '#f8fafc'};box-shadow:${t.sessBusy > 0 ? '0 1px 3px rgba(15,23,42,0.06)' : 'none'};color:${t.sessBusy > 0 ? '#0f172a' : '#475569'};font-size:12.2px;font-weight:600;line-height:1.2;">${escapeHtml(t.shortName)}${t.sessBusy > 0 ? ` <span style="padding:1px 6px;border-radius:999px;background:var(--tkb-theme-soft,#eff6ff);color:var(--tkb-theme-accent-dark,#1d4ed8);font-size:10.5px;font-weight:700;">${t.sessBusy} tiết</span>` : ''}</span>`).join('')}
                     </div>
                   </div>`;
                 }).join('')
-              : '<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">Không có GV trống phù hợp bộ lọc.</div>'}
+              : '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px;">Không có GV trống phù hợp bộ lọc.</div>'}
           </div>
           <div style="padding:10px 12px;background:#ffffff;border-top:1px solid rgba(15,35,70,0.08);display:flex;align-items:center;gap:7px;">
-            <button type="button" id="btnQfCopyList" style="height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(37,99,235,0.22);background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Chép DS</button>
-            <button type="button" id="btnQfGoFull" style="flex:1;height:36px;padding:0 10px;border-radius:999px;border:1px solid rgba(16,185,129,0.28);background:#ecfdf5;color:#047857;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mở tab GV trống ›</button>
-            <button type="button" id="btnQfCloseFoot" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">Đóng</button>
+            <button type="button" id="btnQfCopyList" style="height:37px;padding:0 13px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));background:var(--tkb-theme-soft,#eff6ff);color:var(--tkb-theme-accent-dark,#1d4ed8);font-size:12.2px;font-weight:700;cursor:pointer;white-space:nowrap;">Chép DS</button>
+            <button type="button" id="btnQfGoFull" style="flex:1;height:37px;padding:0 10px;border-radius:999px;border:1px solid transparent;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;font-size:12.2px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mở tab GV trống ›</button>
+            <button type="button" id="btnQfCloseFoot" style="height:37px;padding:0 14px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.22));background:#ffffff;color:#334155;font-size:12.2px;font-weight:700;cursor:pointer;">Đóng</button>
           </div>
         </div>
       `;
