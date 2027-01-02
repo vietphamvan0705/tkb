@@ -1792,7 +1792,7 @@
 
   function getFutureTkbInfo(refDate) {
     const eff = parseSessionEffDate();
-    if (!eff) return { isFuture: false, isPast: false, effDate: null, effVn: '', effShort: '', effDayName: '', daysLeft: 0, endVn: '', endShort: '' };
+    if (!eff) return { isFuture: false, isPast: false, effDate: null, effIso: '', effVn: '', effShort: '', effDayName: '', daysLeft: 0, endVn: '', endShort: '' };
     const base = refDate instanceof Date ? refDate : new Date();
     const refStart = new Date(base.getFullYear(), base.getMonth(), base.getDate());
     const effStart = new Date(eff.getFullYear(), eff.getMonth(), eff.getDate());
@@ -1823,6 +1823,7 @@
       isFuture: daysLeft > 0,
       isPast,
       effDate: effStart,
+      effIso: `${effStart.getFullYear()}-${String(effStart.getMonth() + 1).padStart(2, '0')}-${String(effStart.getDate()).padStart(2, '0')}`,
       effVn: formatDateVn(effStart),
       effShort: formatDateShortVn(effStart),
       effDayName: DAY_NAMES[effStart.getDay()] || '',
@@ -2429,14 +2430,22 @@
       .sort((a, b) => Number(a.weekNum || 0) - Number(b.weekNum || 0));
     if (!wkList.length) return null;
 
-    // Ưu tiên khớp CHÍNH XÁC theo ngày hiệu lực của phiên TKB đang mở (tránh lấy nhầm tuần cũ khi tuần hiện tại GV không có tiết)
+    // Ưu tiên khớp CHÍNH XÁC theo phiên TKB đang mở:
+    // - Nếu đang mở TKB tuần tương lai (isFuture) hoặc tuần cũ (isPast) -> lấy đúng tuần theo effIso của phiên TKB đang mở
+    // - Nếu đang mở TKB hiện hành -> lấy theo targetDate (tIso) để tự nhảy sang tuần mới khi 1 phiên TKB dùng nhiều tuần, fallback effIso
     const dt = targetDate instanceof Date ? targetDate : new Date();
     const tIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     const effInfo = getFutureTkbInfo(dt);
-    const primaryIso = (effInfo && effInfo.effIso) ? effInfo.effIso : tIso;
+    const effIso = (effInfo && effInfo.effIso) ? effInfo.effIso : '';
+    const primaryIso = (effInfo && (effInfo.isFuture || effInfo.isPast) && effIso) ? effIso : tIso;
 
     const hitByPrimary = wkList.find((w) => w.startDate && w.endDate && primaryIso >= w.startDate && primaryIso <= w.endDate);
     if (hitByPrimary) return hitByPrimary;
+
+    if (effIso && effIso !== primaryIso) {
+      const hitByEff = wkList.find((w) => w.startDate && w.endDate && effIso >= w.startDate && effIso <= w.endDate);
+      if (hitByEff) return hitByEff;
+    }
 
     // Fallback theo số tuần từ tên phiên TKB (VD: "TKB lan 19")
     const sessLbl = getActiveSessionLabel();

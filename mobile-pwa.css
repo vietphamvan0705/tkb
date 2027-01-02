@@ -16177,9 +16177,68 @@ input[inputmode="search"]::placeholder,
   gap: 10px !important;
 }
 @media (max-width: 900px) {
+  /* Khóa khít tuyệt đối 100dvh cho Toàn trường Hôm nay — tự co giãn 6 sổ theo 0/1/2 dòng cảnh báo, 0px giật cuộn (v465) */
+  body.is-mobile-ui:has(#pcTodaySection:not([style*="display: none"]) #todayHomeCard.is-school-view) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #pcTodaySection:has(#todayHomeCard.is-school-view) {
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
+  }
+  #todayHomeCard.is-school-view {
+    height: calc(100dvh - var(--mp-topbar-h, 62px) - 86px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - var(--mp-topbar-h, 62px) - 86px - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #todayHomeCard.is-school-view .thc-top-zone {
+    flex: 0 0 auto !important;
+  }
+  #todayHomeCard.is-school-view .thc-scope-pane-wrap {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+  }
+  #todayHomeCard.is-school-view .thc-notice-zone {
+    flex: 0 0 auto !important;
+  }
+  #todayHomeCard.is-school-view .thc-dash-grid {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
   #todayHomeCard.is-school-view .thc-dash-tile {
-    padding: 13px 13px 12px !important;
-    min-height: 106px !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 10px 12px 9px !important;
+    overflow: hidden !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-hero-banner {
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-command-card .thc-kpi-trio.is-docked {
+    padding: 6px 4px 8px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-dash-tile {
+    padding: 8px 11px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-dash-tile .thc-dt-ico {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 11px !important;
   }
 }
 
