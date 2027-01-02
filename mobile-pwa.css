@@ -15687,11 +15687,21 @@ input[inputmode="search"]::placeholder,
       inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
   }
 
-  /* 3) Nền trắng sáng Apple #f5f7fa & thẻ kính mờ đồng bộ trên các Tab PC */
+  /* 3) Nền trắng sáng Apple #f5f7fa & thẻ kính mờ đồng bộ trên cả 5 Tab PC (v455) */
+  body:not(.is-mobile-ui),
+  body:not(.is-mobile-ui) .main-nav-bar,
+  body:not(.is-mobile-ui).ui-compact .main-nav-bar,
+  body:not(.is-mobile-ui) .workspace,
+  body:not(.is-mobile-ui) .panel-center,
   body:not(.is-mobile-ui) #freeTeachersSection,
   body:not(.is-mobile-ui) #auditDutySection,
   body:not(.is-mobile-ui) #substituteSection {
     background: #f5f7fa !important;
+    background-color: #f5f7fa !important;
+  }
+  body:not(.is-mobile-ui) .main-nav-bar,
+  body:not(.is-mobile-ui).ui-compact .main-nav-bar {
+    border-bottom: 1px solid rgba(15, 35, 70, 0.06) !important;
   }
   body:not(.is-mobile-ui) .free-card,
   body:not(.is-mobile-ui) .obs-section-card {
@@ -15716,4 +15726,15 @@ input[inputmode="search"]::placeholder,
   body:not(.is-mobile-ui) .btn-primary:hover:not(:disabled) {
     transform: translateY(-0.5px) !important;
   }
+}
+
+/* Sắc nét ô tìm kiếm & chọn lọc trên nền trắng sáng Apple #f5f7fa (v455 — cả PC & Mobile) */
+.thc-search-trigger,
+.search-input-wrap,
+.mp-search,
+.mp-dir-search,
+.mp-lv-search {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 35, 70, 0.09) !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.05), inset 0 1px 0 #ffffff !important;
 }
