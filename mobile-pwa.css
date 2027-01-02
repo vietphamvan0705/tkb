@@ -17600,3 +17600,46 @@ html[data-banner-theme] .mp-bul-footer button:not(.is-primary) {
     min-height: 40px !important;
   }
 }
+
+/* ===== v504: Thanh chọn 6 chủ đề hình nền khóa iPhone đồng bộ 5 theme app ===== */
+.thc-wp-theme-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.24));
+}
+.thc-wp-theme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.thc-wp-theme-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--tkb-theme-accent-dark, #1d4ed8);
+}
+.thc-wp-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.thc-wp-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid rgba(15, 35, 70, 0.16);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: 0 3px 8px rgba(15, 35, 70, 0.16);
+  padding: 0;
+}
+.thc-wp-swatch.active {
+  transform: scale(1.12);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2.5px var(--tkb-theme-accent, #2563eb), 0 4px 12px rgba(15, 35, 70, 0.24);
+}

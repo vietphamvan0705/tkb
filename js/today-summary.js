@@ -8008,26 +8008,59 @@
     const g = canvas.getContext('2d');
 
     const themes = {
-      dark: {
-        bgTop: '#081020', bgMid: '#132245', bgBot: '#091120',
-        glow1: 'rgba(59, 130, 246, 0.24)', glow2: 'rgba(139, 92, 246, 0.18)',
-        cardBg: 'rgba(15, 23, 42, 0.84)', cardBorder: 'rgba(148, 163, 184, 0.28)',
-        headBg: 'rgba(30, 58, 138, 0.55)', headText: '#f8fafc', subText: '#93c5fd',
-        colText: '#94a3b8', emptyBg: 'rgba(255, 255, 255, 0.045)', emptyDot: 'rgba(148, 163, 184, 0.3)',
-        daySangBg: 'rgba(245, 158, 11, 0.22)', daySangTxt: '#fde68a',
-        dayChieuBg: 'rgba(99, 102, 241, 0.26)', dayChieuTxt: '#c7d2fe',
-        footText: 'rgba(226, 232, 240, 0.55)', dutyText: '#fde68a',
-        isDark: true
-      },
-      blue: {
-        bgTop: '#172554', bgMid: '#1d4ed8', bgBot: '#0f172a',
-        glow1: 'rgba(147, 197, 253, 0.26)', glow2: 'rgba(56, 189, 248, 0.2)',
-        cardBg: 'rgba(255, 255, 255, 0.96)', cardBorder: 'rgba(255, 255, 255, 0.9)',
-        headBg: '#eff6ff', headText: '#1e3a8a', subText: '#475569',
+      default: {
+        bgTop: '#0f2862', bgMid: '#1d4ed8', bgBot: '#0c234d',
+        glow1: 'rgba(96, 165, 250, 0.34)', glow2: 'rgba(56, 189, 248, 0.26)',
+        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
+        headBg: '#eff6ff', headText: '#1d4ed8', subText: '#475569',
         colText: '#64748b', emptyBg: '#f1f5f9', emptyDot: '#cbd5e1',
         daySangBg: '#fef3c7', daySangTxt: '#92400e',
-        dayChieuBg: '#e0e7ff', dayChieuTxt: '#3730a3',
-        footText: 'rgba(255, 255, 255, 0.72)', dutyText: '#b45309',
+        dayChieuBg: '#dbeafe', dayChieuTxt: '#1d4ed8',
+        footText: 'rgba(255, 255, 255, 0.78)', dutyText: '#b45309',
+        isDark: false
+      },
+      sapphire: {
+        bgTop: '#0b1138', bgMid: '#1e2a78', bgBot: '#11194f',
+        glow1: 'rgba(129, 140, 248, 0.34)', glow2: 'rgba(56, 189, 248, 0.24)',
+        cardBg: 'rgba(15, 23, 58, 0.84)', cardBorder: 'rgba(165, 180, 252, 0.32)',
+        headBg: 'rgba(49, 46, 129, 0.62)', headText: '#f8fafc', subText: '#c7d2fe',
+        colText: '#a5b4fc', emptyBg: 'rgba(255, 255, 255, 0.05)', emptyDot: 'rgba(165, 180, 252, 0.32)',
+        daySangBg: 'rgba(245, 158, 11, 0.24)', daySangTxt: '#fde68a',
+        dayChieuBg: 'rgba(99, 102, 241, 0.30)', dayChieuTxt: '#e0e7ff',
+        footText: 'rgba(224, 231, 255, 0.68)', dutyText: '#fde68a',
+        isDark: true
+      },
+      teal: {
+        bgTop: '#062630', bgMid: '#0f766e', bgBot: '#09353c',
+        glow1: 'rgba(94, 234, 212, 0.30)', glow2: 'rgba(56, 189, 248, 0.22)',
+        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
+        headBg: '#ecfdf5', headText: '#0f3d4c', subText: '#334155',
+        colText: '#64748b', emptyBg: '#f1f5f9', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangTxt: '#92400e',
+        dayChieuBg: '#ccfbf1', dayChieuTxt: '#0f766e',
+        footText: 'rgba(240, 253, 250, 0.80)', dutyText: '#b45309',
+        isDark: false
+      },
+      titanium: {
+        bgTop: '#090d16', bgMid: '#1e293b', bgBot: '#0f172a',
+        glow1: 'rgba(96, 165, 250, 0.26)', glow2: 'rgba(148, 163, 184, 0.20)',
+        cardBg: 'rgba(15, 23, 42, 0.86)', cardBorder: 'rgba(148, 163, 184, 0.30)',
+        headBg: 'rgba(30, 41, 59, 0.72)', headText: '#f8fafc', subText: '#cbd5e1',
+        colText: '#94a3b8', emptyBg: 'rgba(255, 255, 255, 0.045)', emptyDot: 'rgba(148, 163, 184, 0.30)',
+        daySangBg: 'rgba(245, 158, 11, 0.22)', daySangTxt: '#fde68a',
+        dayChieuBg: 'rgba(96, 165, 250, 0.24)', dayChieuTxt: '#bfdbfe',
+        footText: 'rgba(226, 232, 240, 0.62)', dutyText: '#fde68a',
+        isDark: true
+      },
+      aurora: {
+        bgTop: '#171c68', bgMid: '#4f46e5', bgBot: '#3b0764',
+        glow1: 'rgba(192, 132, 252, 0.34)', glow2: 'rgba(56, 189, 248, 0.28)',
+        cardBg: 'rgba(255, 255, 255, 0.95)', cardBorder: 'rgba(255, 255, 255, 0.92)',
+        headBg: '#f1edff', headText: '#3730a3', subText: '#475569',
+        colText: '#64748b', emptyBg: '#f3f4f6', emptyDot: '#cbd5e1',
+        daySangBg: '#fef3c7', daySangTxt: '#92400e',
+        dayChieuBg: '#ede9fe', dayChieuTxt: '#5b21b6',
+        footText: 'rgba(245, 243, 255, 0.80)', dutyText: '#b45309',
         isDark: false
       },
       light: {
@@ -8042,7 +8075,7 @@
         isDark: false
       }
     };
-    const th = themes[themeKey] || themes.dark;
+    const th = themes[themeKey] || themes.default;
 
     // Nền dọc mượt + vòng sáng trang trí nhẹ vùng đồng hồ
     const bgGrad = g.createLinearGradient(0, 0, W * 0.4, H);
@@ -8253,7 +8286,20 @@
     }
     document.getElementById('thcWallpaperBackdrop')?.remove();
 
-    let themeKey = 'dark';
+    const wpThemes = [
+      { id: 'default', label: 'Ocean Blue', grad: 'linear-gradient(135deg,#2563eb,#569ef8)' },
+      { id: 'sapphire', label: 'Midnight Sapphire', grad: 'linear-gradient(135deg,#1e2a78,#6366f1)' },
+      { id: 'teal', label: 'Deep Ocean Teal', grad: 'linear-gradient(135deg,#0f3d4c,#14b8a6)' },
+      { id: 'titanium', label: 'Space Titanium', grad: 'linear-gradient(135deg,#0f172a,#475569)' },
+      { id: 'aurora', label: 'Aurora Violet', grad: 'linear-gradient(135deg,#2563eb,#7c3aed)' },
+      { id: 'light', label: 'Sáng gọn', grad: 'linear-gradient(135deg,#dbeafe,#f8fafc)' }
+    ];
+    let savedAppTheme = 'default';
+    try { savedAppTheme = localStorage.getItem('fet_banner_theme_v1') || 'default'; } catch (_) {}
+    let themeKey = wpThemes.some((x) => x.id === savedAppTheme) ? savedAppTheme : 'default';
+    const curWpThemeObj = () => wpThemes.find((x) => x.id === themeKey) || wpThemes[0];
+    const nowWp = new Date();
+    const wpClockDateTxt = `${DAY_NAMES[nowWp.getDay()] || 'Thứ Hai'}, ${nowWp.getDate()} Tháng ${nowWp.getMonth() + 1}`;
     let curResult = null;
     const backdrop = document.createElement('div');
     backdrop.id = 'thcWallpaperBackdrop';
@@ -8271,17 +8317,21 @@
               ${teaOpts.map((t) => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`).join('')}
             </select>
           </div>
-          <div class="thc-pm-seg3" id="thcWpThemeSeg">
-            <button type="button" class="thc-pm-seg-btn active" data-theme="dark">🌙 Tối sang</button>
-            <button type="button" class="thc-pm-seg-btn" data-theme="blue">💙 Xanh dương</button>
-            <button type="button" class="thc-pm-seg-btn" data-theme="light">☀️ Sáng gọn</button>
+          <div class="thc-wp-theme-bar" id="thcWpThemeSeg">
+            <div class="thc-wp-theme-head">
+              <span class="thc-pm-lbl">Chủ đề hình nền</span>
+              <span class="thc-wp-theme-name" id="thcWpThemeName">${escapeHtml(curWpThemeObj().label)}</span>
+            </div>
+            <div class="thc-wp-swatches">
+              ${wpThemes.map((t) => `<button type="button" class="thc-wp-swatch${t.id === themeKey ? ' active' : ''}" data-theme="${t.id}" title="${escapeHtml(t.label)}" aria-label="${escapeHtml(t.label)}" style="background:${t.grad};"></button>`).join('')}
+            </div>
           </div>
           <div class="thc-wp-preview-stage">
             <div class="thc-wp-phone-frame">
               <img id="thcWpPreviewImg" alt="Xem trước hình nền khóa iPhone" />
               <div class="thc-wp-clock-ghost" aria-hidden="true">
-                <div class="thc-wp-clock-date">Thứ Bảy, 26 Tháng 12</div>
-                <div class="thc-wp-clock-time">07:05</div>
+                <div class="thc-wp-clock-date">${escapeHtml(wpClockDateTxt)}</div>
+                <div class="thc-wp-clock-time">07:15</div>
               </div>
             </div>
             <div class="thc-wp-hint">Đồng hồ minh họa vị trí trên màn hình khóa (không in vào ảnh xuất ra).</div>
@@ -8299,6 +8349,7 @@
     const selTea = backdrop.querySelector('#selThcWpTeacher');
     const imgEl = backdrop.querySelector('#thcWpPreviewImg');
     const clockGhost = backdrop.querySelector('.thc-wp-clock-ghost');
+    const themeNameEl = backdrop.querySelector('#thcWpThemeName');
     if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
 
     let curWpDataUrl = '';
@@ -8308,6 +8359,7 @@
       curWpDataUrl = curResult.canvas.toDataURL('image/png');
       imgEl.src = curWpDataUrl;
       clockGhost.classList.toggle('is-light-bg', themeKey === 'light');
+      if (themeNameEl) themeNameEl.textContent = curWpThemeObj().label;
       try {
         const ms = global.__TKB_MOBILE_SAVE__;
         curWpFile = (ms && ms.dataUrlToFileSync)
@@ -8320,10 +8372,10 @@
     backdrop.querySelector('#btnCloseWp')?.addEventListener('click', close);
     backdrop.querySelector('#btnWpDone')?.addEventListener('click', close);
     selTea.addEventListener('change', renderPreview);
-    backdrop.querySelectorAll('#thcWpThemeSeg .thc-pm-seg-btn').forEach((b) => {
+    backdrop.querySelectorAll('#thcWpThemeSeg .thc-wp-swatch').forEach((b) => {
       b.addEventListener('click', () => {
-        themeKey = b.dataset.theme || 'dark';
-        backdrop.querySelectorAll('#thcWpThemeSeg .thc-pm-seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        themeKey = b.dataset.theme || 'default';
+        backdrop.querySelectorAll('#thcWpThemeSeg .thc-wp-swatch').forEach((x) => x.classList.toggle('active', x === b));
         renderPreview();
       });
     });
