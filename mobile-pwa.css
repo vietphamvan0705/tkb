@@ -15336,3 +15336,72 @@ input[inputmode="search"]::placeholder,
     box-sizing: border-box !important;
   }
 }
+
+/* ==================== HOÀN THIỆN 100% iOS 27: TAB TKB STUDIO, HỘP THOẠI XÁC NHẬN & THẺ PHỤ TRỰC BAN (v438) ==================== */
+/* 1) Tab TKB (.seg-tabs, .studio-toolbar, .nav-stepper, .zoom-select) */
+.seg-tabs {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  box-shadow: 0 3px 10px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+}
+.seg-tabs .seg-tab {
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #334155 !important;
+}
+.seg-tabs .seg-tab.active {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
+}
+.seg-tabs .seg-tab.active .pill-count {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+.studio-toolbar {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+}
+.studio-toolbar .btn-icon-only,
+.studio-toolbar .zoom-select {
+  border-radius: 999px !important;
+}
+
+/* 2) Hộp thoại Thông báo / Xác nhận (#appDialogModal) chuẩn iOS 27 Alert Glass */
+#appDialogModal .app-dialog-card {
+  background: rgba(248, 251, 255, 0.94) !important;
+  backdrop-filter: blur(26px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  box-shadow: 0 20px 54px rgba(15, 35, 70, 0.24), inset 0 1px 0 #ffffff !important;
+  animation: ios27SheetRise 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#appDialogModal .app-dialog-head {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  color: #ffffff !important;
+  border-bottom: none !important;
+}
+#appDialogModal .app-dialog-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+}
+#appDialogModal .app-dialog-actions button {
+  border-radius: 999px !important;
+}
+
+/* 3) Thẻ phụ Trực ban (#auditCard4, #auditCardLiveTeach, #auditCardWeeklyDuty): đồng bộ pill & bo góc */
+#auditCard4 select,
+#auditCardLiveTeach select,
+#auditCardWeeklyDuty select,
+#auditDutySection .ui-fold-pill {
+  border-radius: 999px !important;
+}
