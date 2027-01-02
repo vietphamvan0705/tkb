@@ -2116,10 +2116,33 @@
     html[data-banner-theme],
     html[data-banner-theme] body,
     html[data-banner-theme] body.in-iframe { background: var(--tkb-theme-bg) !important; }
+    html[data-banner-theme] header,
+    html[data-banner-theme] .nav-tab.active,
+    html[data-banner-theme] .slot-btn.selected,
+    html[data-banner-theme] .sub-tab.active,
+    html[data-banner-theme] .pill-group .pill.active {
+      background: var(--tkb-theme-bar) !important;
+      border-color: transparent !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px var(--tkb-theme-shadow) !important;
+    }
     html[data-banner-theme] .board-card,
     html[data-banner-theme] .toolbar-card,
     html[data-banner-theme] .detail-card,
-    html[data-banner-theme] .sug-card { border-color: var(--tkb-theme-border) !important; }
+    html[data-banner-theme] .sug-card,
+    html[data-banner-theme] #detail-empty { border-color: var(--tkb-theme-border) !important; }
+    html[data-banner-theme] #btn-swap-session {
+      background: var(--tkb-theme-soft) !important;
+      border-color: var(--tkb-theme-border) !important;
+      color: var(--tkb-theme-accent) !important;
+    }
+    html[data-banner-theme] .pill-group .pill:not(.active),
+    html[data-banner-theme] .sub-tab:not(.active),
+    html[data-banner-theme] #detail-empty > div,
+    html[data-banner-theme] .card-title,
+    html[data-banner-theme] .sug-name,
+    html[data-banner-theme] .nav-arrow-btn,
+    html[data-banner-theme] #modal-teacher-title,
     html[data-banner-theme] #teacher-select,
     html[data-banner-theme] #class-select { color: var(--tkb-theme-accent) !important; }
     #teacher-search:focus,
