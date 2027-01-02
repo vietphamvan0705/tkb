@@ -14436,3 +14436,54 @@ input[inputmode="search"]::placeholder,
   color: #1e3a8a !important;
   text-shadow: none !important;
 }
+
+/* ==================== LÀM SẠCH & CĂN THẲNG HÀNG THẺ KẾT QUẢ GỢI Ý DỰ GIỜ TRÊN MOBILE (v422) ==================== */
+@media (max-width: 900px) {
+  #obsSuggestResultContainer {
+    background: transparent !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+    padding: 10px !important;
+  }
+  #obsSuggestResultContainer tbody {
+    gap: 8px !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 18px !important;
+    padding: 10px 12px !important;
+    gap: 4px !important;
+    box-shadow: 0 4px 12px rgba(15, 35, 70, 0.055), inset 0 1px 0 #ffffff !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card > td {
+    background: transparent !important;
+    border-bottom: none !important;
+    padding: 1px 0 !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card > td:nth-child(1)::before,
+  #obsSuggestResultContainer tbody tr.mp-obs-card > td:nth-child(2)::before {
+    display: none !important;
+    content: none !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card > td:nth-child(2) {
+    justify-content: flex-start !important;
+    align-items: center !important;
+    column-gap: 8px !important;
+    row-gap: 4px !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card .mp-obs-toggle-btn {
+    margin-left: auto !important;
+    border-radius: 999px !important;
+    padding: 4px 11px !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card:not(.is-collapsed) .mp-obs-toggle-btn {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+    border-color: rgba(59, 130, 246, 0.45) !important;
+    color: #ffffff !important;
+  }
+  #obsSuggestResultContainer tbody tr.mp-obs-card:not(.is-collapsed) > td:nth-child(n+3) {
+    border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+    padding-top: 6px !important;
+    margin-top: 2px !important;
+  }
+}
