@@ -13534,12 +13534,6 @@ input[inputmode="search"]::placeholder,
   border: 1px solid rgba(255, 255, 255, 0.85) !important;
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 35, 70, 0.06) !important;
 }
-.thc-dash-tile .thc-dt-ico.is-amber { background: #fff1f2 !important; color: #e11d48 !important; }
-.thc-dash-tile .thc-dt-ico.is-teal { background: #f0fdfa !important; color: #0d9488 !important; }
-.thc-dash-tile .thc-dt-ico.is-blue { background: #eff6ff !important; color: #2563eb !important; }
-.thc-dash-tile .thc-dt-ico.is-green { background: #ecfdf5 !important; color: #059669 !important; }
-.thc-dash-tile .thc-dt-ico.is-purple { background: #f5f3ff !important; color: #7c3aed !important; }
-.thc-dash-tile .thc-dt-ico.is-indigo { background: #f0f9ff !important; color: #0284c7 !important; }
 
 /* Phân cấp số liệu: số có dữ liệu đậm sắc nét, số 0 dịu xám, thông báo mới dạng viên thuốc đỏ tinh tế */
 .thc-dash-tile .thc-dt-num {
@@ -14038,42 +14032,7 @@ input[inputmode="search"]::placeholder,
   border-radius: 14px !important;
 }
 
-/* 3) Toàn bộ Popup / Bottom Sheet mở từ Tab Hôm nay chuẩn iOS 27 Liquid Glass Sheet */
-.mp-sheet,
-.mobile-more-sheet,
-.mp-bul-card,
-.thc-pm-card {
-  background: rgba(248, 251, 255, 0.92) !important;
-  backdrop-filter: blur(28px) saturate(195%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.96) !important;
-  border-radius: 28px 28px 0 0 !important;
-  box-shadow: 0 -10px 36px rgba(15, 35, 70, 0.16), inset 0 1px 0 #ffffff !important;
-}
-.mp-bul-card,
-.thc-pm-card {
-  border-radius: 26px !important;
-}
-.mp-sheet-head,
-.thc-pm-head,
-.mp-bul-head {
-  background: transparent !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-  color: #0f172a !important;
-}
-.mp-sheet-close,
-.thc-pm-close,
-.mp-bul-close {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 999px !important;
-  background: rgba(15, 23, 42, 0.07) !important;
-  border: none !important;
-  color: #334155 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
+/* 3) Toàn bộ nút trong Popup / Bottom Sheet mở từ Tab Hôm nay bo tròn viên thuốc */
 .mp-sheet button:not(.mp-sheet-close):not(.thc-pm-close):not(.mp-bul-close),
 .thc-pm-card button:not(.thc-pm-close),
 .mp-bul-card button:not(.mp-bul-close) {
@@ -14665,24 +14624,12 @@ input[inputmode="search"]::placeholder,
     inset 0 1px 0 rgba(255, 255, 255, 0.52),
     inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
 }
-#todayHomeCard .thc-hero-banner.tone-live {
-  background:
-    radial-gradient(circle at 86% 14%, rgba(125, 211, 252, 0.42) 0%, transparent 48%),
-    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.18) 0%, transparent 44%),
-    linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #38bdf8 100%) !important;
-}
 #todayHomeCard .thc-hero-banner.tone-soon,
 #todayHomeCard .thc-hero-banner.tone-break {
   background:
     radial-gradient(circle at 86% 14%, rgba(186, 230, 253, 0.44) 0%, transparent 48%),
     radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.18) 0%, transparent 44%),
     linear-gradient(90deg, #0284c7 0%, #0ea5e9 54%, #56b4f9 100%) !important;
-}
-#todayHomeCard .thc-hero-banner.tone-off {
-  background:
-    radial-gradient(circle at 86% 14%, rgba(191, 219, 254, 0.44) 0%, transparent 48%),
-    radial-gradient(circle at 12% 92%, rgba(255, 255, 255, 0.20) 0%, transparent 44%),
-    linear-gradient(90deg, #3b6fd8 0%, #5b93f5 55%, #82b4fc 100%) !important;
 }
 #todayHomeCard .thc-hero-date {
   letter-spacing: -0.02em !important;
@@ -14714,29 +14661,11 @@ input[inputmode="search"]::placeholder,
   background: rgba(16, 185, 129, 0.52) !important;
 }
 
-/* 3) 6 Quyển sổ Toàn trường: ánh pha lê radial cực dịu 6-8% theo nhóm + chấm pulse + dấu › mảnh */
+/* 3) 6 Quyển sổ Toàn trường: khung kính pha lê + trạng thái có mới + dấu › mảnh */
 .thc-dash-tile {
   position: relative !important;
   overflow: hidden !important;
   box-shadow: 0 8px 22px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
-}
-.thc-dash-tile.is-leave {
-  background: radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
-}
-.thc-dash-tile.is-sublog {
-  background: radial-gradient(circle at 14% 16%, rgba(13, 148, 136, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
-}
-.thc-dash-tile.is-sub-today {
-  background: radial-gradient(circle at 14% 16%, rgba(37, 99, 235, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
-}
-.thc-dash-tile.is-free-tea {
-  background: radial-gradient(circle at 14% 16%, rgba(5, 150, 105, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
-}
-.thc-dash-tile.is-exam-tile {
-  background: radial-gradient(circle at 14% 16%, rgba(124, 58, 237, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
-}
-.thc-dash-tile.is-wkduty-tile {
-  background: radial-gradient(circle at 14% 16%, rgba(2, 132, 199, 0.075) 0%, transparent 56%), rgba(255, 255, 255, 0.90) !important;
 }
 .thc-dash-tile.is-leave.is-has-new {
   background: radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.11) 0%, transparent 58%), linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 245, 247, 0.92) 100%) !important;
@@ -14762,10 +14691,6 @@ input[inputmode="search"]::placeholder,
 }
 .thc-dash-tile .thc-dt-sub {
   padding-right: 12px !important;
-}
-@keyframes thcAlertDotPulse {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.22); transform: scale(1); }
-  50% { box-shadow: 0 0 0 5px rgba(225, 29, 72, 0); transform: scale(1.08); }
 }
 .thc-alert-dot {
   animation: thcAlertDotPulse 2.1s ease-in-out infinite !important;
