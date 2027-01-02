@@ -10202,7 +10202,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .thc-hero-date {
     display: block !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: clamp(16px, 4.6vw, 19px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -10226,7 +10226,7 @@ body.mp-kb-open #pmvPresetWrap {
   .mp-qtkb-head strong,
   .sl-head-title strong,
   .brand-title-row h1 {
-    font-family: 'Quicksand', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     letter-spacing: 0.05px !important;
   }
   .thc-hero-status {
@@ -10573,7 +10573,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1.5px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #1e293b !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 13.5px !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 7px rgba(15, 23, 42, 0.06) !important;
@@ -10862,7 +10862,7 @@ body.mp-kb-open #pmvPresetWrap {
   }
   .mobile-bottom-nav .mbn-btn {
     position: relative !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease !important;
   }
@@ -10886,7 +10886,7 @@ body.mp-kb-open #pmvPresetWrap {
   #freeSubNavBar .free-subtab-btn,
   #auditStickyNavBar .free-subtab-btn {
     border-radius: 13px !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     box-shadow: 0 2px 7px rgba(15, 23, 42, 0.055) !important;
   }
@@ -10902,7 +10902,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid #cbd5e1 !important;
     background: #ffffff !important;
     color: #334155 !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.045) !important;
   }
@@ -10981,7 +10981,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-color: #bbf7d0 !important;
   }
   .thc-kpi-num {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: clamp(18px, 5vw, 22px) !important;
     font-weight: 700 !important;
     line-height: 1.1 !important;
@@ -11088,7 +11088,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid rgba(255, 255, 255, 0.28) !important;
   }
   .thc-dt-num {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: clamp(16px, 4.4vw, 19px) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -11097,7 +11097,7 @@ body.mp-kb-open #pmvPresetWrap {
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22) !important;
   }
   .thc-dash-tile .thc-dt-title {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 13.6px !important;
     font-weight: 700 !important;
     color: #ffffff !important;
@@ -11144,7 +11144,7 @@ body.mp-kb-open #pmvPresetWrap {
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
   }
   .thc-day-seg button {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     border-radius: 10px !important;
     min-height: 34px !important;
@@ -11159,7 +11159,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1px solid #93c5fd !important;
     background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
     color: #1d4ed8 !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     padding: 0 12px !important;
     box-shadow: 0 2px 7px rgba(37, 99, 235, 0.1) !important;
@@ -11188,14 +11188,14 @@ body.mp-kb-open #pmvPresetWrap {
     background: linear-gradient(90deg, #0d9488 0%, #14b8a6 65%, #2dd4bf 100%) !important;
   }
   .thc-my-name-btn {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
   }
 @media (max-width: 900px) {
   /* Đồng bộ tab Lịch thi sang tông Xanh Dương Sáng + cân bằng ngắt dòng mọi tab (v301) */
   .pmv-mode-btn,
   .pmv-tab-btn {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
   }
@@ -11290,7 +11290,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: 1.5px solid #2563eb !important;
     background: linear-gradient(90deg, #2563eb 0%, #3b82f6 68%, #60a5fa 100%) !important;
     color: #ffffff !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 12.2px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
@@ -11366,7 +11366,7 @@ body.mp-kb-open #pmvPresetWrap {
     gap: 8px !important;
   }
   .pmv-sub-title {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 14.5px !important;
     font-weight: 700 !important;
     line-height: 1.22 !important;
@@ -11455,7 +11455,7 @@ body.mp-kb-open #pmvPresetWrap {
     z-index: 10250 !important;
   }
   .pmv-sug-name {
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 13.5px !important;
     font-weight: 700 !important;
     color: #0f2942 !important;
@@ -11660,7 +11660,7 @@ body.mp-kb-open #pmvPresetWrap {
     border: none !important;
     border-radius: 12px !important;
     color: #ffffff !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-weight: 700 !important;
     min-height: 38px !important;
     padding: 0 8px !important;
@@ -11840,7 +11840,7 @@ body.mp-kb-open #pmvPresetWrap {
     padding: 6px 10px !important;
     background: linear-gradient(90deg, #eff6ff 0%, #f0f9ff 100%) !important;
     border-bottom: 1px solid #dbeafe !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 11.8px !important;
     font-weight: 700 !important;
     color: #1e40af !important;
@@ -11979,7 +11979,7 @@ body.mp-kb-open #pmvPresetWrap {
     background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #2dd4bf 100%) !important;
     border-bottom: none !important;
     color: #ffffff !important;
-    font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', sans-serif !important;
     font-size: 12px !important;
     font-weight: 700 !important;
     display: flex !important;
@@ -13032,8 +13032,23 @@ body.mp-kb-open #pmvPresetWrap {
   border-radius: 999px !important;
 }
 
-/* ==================== ĐỒNG BỘ VIÊN THUỐC TOÀN BỘ NÚT/KHUNG + MẢNG MÀU TỐI -> SÁNG DẦN TỪ TRÁI SANG PHẢI (v403 — CẢ PC & MOBILE) ==================== */
-/* 1) Mảng màu nền sáng dịu chuyển sắc từ trái sang phải (tối vừa -> sáng dần) cho tiêu đề, nút active & nút chính trên tất cả các tab */
+/* ==================== ĐỒNG BỘ VIÊN THUỐC TOÀN BỘ NÚT/KHUNG + MẢNG MÀU TỐI -> SÁNG DẦN + FONT SF PRO / BE VIETNAM PRO (v404 — CẢ PC & MOBILE) ==================== */
+/* 0) Font gốc iOS (SF Pro) trên iPhone/macOS & Be Vietnam Pro trên Windows/Android + số thẳng cột tabular-nums */
+html, body, button, input, select, textarea,
+.thc-hero, .thc-dash-tile, .thc-kpi-box, .free-subtab-btn, .free-view-pill, .btn {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Be Vietnam Pro', 'Segoe UI', Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+.thc-kpi-num,
+.thc-hero-time,
+#freeRealtimeClockBadge,
+#dutyRealtimeClockBadge,
+.free-view-pill .pill-num,
+.thc-dash-count {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 1) Mảng màu nền sáng dịu chuyển sắc từ trái sang phải (tối vừa -> sáng vừa đủ giữ tương phản chữ trắng rõ nét) */
 .thc-hero,
 .thc-scope-btn.active,
 .thc-scope-btn.is-personal.active,
@@ -13055,9 +13070,10 @@ body.mp-kb-open #pmvPresetWrap {
 .mp-lv-pill.active,
 .mp-lv-pill.active.is-blue,
 .mp-lv-btn.is-primary {
-  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 48%, #60a5fa 84%, #7dd3fc 100%) !important;
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
   border-color: rgba(59, 130, 246, 0.45) !important;
   color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
   box-shadow: 0 5px 15px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
 }
 #obsSuggestCard .obs-compact-header span,
@@ -13066,7 +13082,7 @@ body.mp-kb-open #pmvPresetWrap {
 #freeResultContainer .sticky-sub-header > div:first-child,
 #freeResultContainer .free-view-pill.active,
 #freeResultContainer .free-view-pill.active .pill-num,
-#auditCard1 .free-card-title > div:first-child span,
+#auditCard1 .free-card-title > div:first-child > span,
 #auditCard1 .duty-grade-head,
 #freeSubNavBar .free-subtab-btn.active,
 #auditStickyNavBar .free-subtab-btn.active,
@@ -13078,9 +13094,31 @@ body.mp-kb-open #pmvPresetWrap {
 .free-filter-row-top #freeRealtimeClockBadge .duty-hero-date {
   color: #eff6ff !important;
 }
+/* Bảo vệ màu chữ tối trên các badge/nút nền sáng nằm bên trong header gradient */
+#obsSuggestCard .obs-compact-header span[style*="background: #f59e0b"],
 #obsSuggestCard .obs-compact-header [style*="background: #f59e0b"] {
-  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%) !important;
+  background: linear-gradient(90deg, #fde047 0%, #facc15 100%) !important;
   color: #1e293b !important;
+  text-shadow: none !important;
+}
+.thc-hero .thc-hero-btn,
+.thc-scope-btn.active .thc-scope-badge,
+.thc-scope-btn.active .badge,
+#freeResultContainer .sticky-sub-header .free-count-pill,
+#freeResultContainer .sticky-sub-header span[style*="background: #fff"],
+#freeResultContainer .sticky-sub-header span[style*="background:#fff"] {
+  text-shadow: none !important;
+}
+#auditCard1 .free-card-title > div:first-child label {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+  text-shadow: none !important;
+}
+#freeResultContainer .free-view-pill.active .pill-num {
+  background: rgba(15, 23, 42, 0.20) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
 }
 /* Header Họp Tổ chuyên môn & nút xanh ngọc: chuyển sắc tối -> sáng dần từ trái sang phải */
 #groupFreeCard > div:first-child,
@@ -13088,23 +13126,26 @@ body.mp-kb-open #pmvPresetWrap {
 #btnExportGroupFreeExcel,
 #btnExportFreeMatrixExcel,
 #btnExportDutyExcel {
-  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 52%, #2dd4bf 100%) !important;
+  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #22c5b8 100%) !important;
   border-color: rgba(20, 184, 166, 0.45) !important;
   color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
 }
-/* Nút Mở / Ẩn Nhật ký Dự giờ & Lịch họp các Tổ CM: hổ phách chuyển sắc trái -> phải */
-.obs-log-toggle-pill,
-#btnSuggestAllDeptMeetings {
-  background: linear-gradient(90deg, #d97706 0%, #f59e0b 58%, #fbbf24 100%) !important;
-  border-color: rgba(245, 158, 11, 0.48) !important;
-  border-radius: 999px !important;
-}
-#btnSuggestAllDeptMeetings {
-  color: #1e293b !important;
-}
+/* Nút Mở / Ẩn Nhật ký Dự giờ & Lịch họp các Tổ CM */
 .obs-log-toggle-pill {
+  background: linear-gradient(90deg, #c2410c 0%, #d97706 55%, #f59e0b 100%) !important;
+  border-color: rgba(217, 119, 6, 0.48) !important;
+  border-radius: 999px !important;
   color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+}
+#btnSuggestAllDeptMeetings {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 60%, #fde047 100%) !important;
+  border-color: rgba(217, 119, 6, 0.42) !important;
+  border-radius: 999px !important;
+  color: #1e293b !important;
+  text-shadow: none !important;
 }
 
 /* 2) Chuyển toàn bộ nút, ô chọn, thanh tìm kiếm, dải cảnh báo & chip có thể sang hình viên thuốc (999px) */
