@@ -16283,3 +16283,40 @@ input[inputmode="search"]::placeholder,
 .thc-bul-chip.is-teal .thc-bul-chip-val { color: #0f766e !important; }
 .thc-bul-chip.is-purple .thc-bul-chip-val { color: #7c3aed !important; }
 .thc-bul-chip.is-muted .thc-bul-chip-val { color: #94a3b8 !important; }
+
+/* 4) Căn thẳng 2 mép thanh điều khiển PC khớp 100% với dải cảnh báo & 6 quyển sổ (v464) */
+.thc-cmd-pc-lbl {
+  display: none !important;
+}
+@media (min-width: 901px) {
+  .thc-cmd-bar {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .thc-cmd-bar .thc-scope-bar {
+    flex: 0 1 420px !important;
+    max-width: 420px !important;
+    margin: 0 !important;
+  }
+  .thc-cmd-tools {
+    margin-left: auto !important;
+    gap: 8px !important;
+  }
+  .thc-cmd-pc-lbl {
+    display: inline !important;
+    font-size: 12.6px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    white-space: nowrap !important;
+  }
+  .thc-cmd-ico-btn {
+    width: auto !important;
+    padding: 0 15px !important;
+    gap: 7px !important;
+  }
+  .thc-cmd-tools .thc-wk-mini-btn {
+    padding: 0 14px !important;
+    gap: 6px !important;
+  }
+}

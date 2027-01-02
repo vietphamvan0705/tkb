@@ -5504,9 +5504,11 @@
           ${activeScope === 'school' ? `<div class="thc-cmd-tools">
             <button type="button" class="thc-cmd-ico-btn" id="btnThcQuickLookup" title="Tìm nhanh GV / Lớp" aria-label="Tìm nhanh GV / Lớp">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+              <span class="thc-cmd-pc-lbl">Tìm nhanh GV / Lớp</span>
             </button>
             <button type="button" class="thc-wk-mini-btn${wkAllDone ? ' is-done' : ''}" id="btnThcOpenWkModal" title="Bảng kiểm Chốt TKB cuối tuần">
               <span class="thc-wk-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <span class="thc-cmd-pc-lbl">Chốt tuần</span>
               <strong>${wkDoneBadge}</strong>
             </button>
           </div>` : ''}
