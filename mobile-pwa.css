@@ -13396,3 +13396,197 @@ input[inputmode="search"]::placeholder,
     padding-right: 14px !important;
   }
 }
+
+/* ==================== TAB TOÀN TRƯỜNG CHUẨN APPLE iOS 27 WIDGET & SF SYMBOLS (v408 — CẢ PC & MOBILE) ==================== */
+/* 1) Thanh Tìm nhanh + Chốt tuần: icon nét mảnh tối giản */
+.thc-quick-lookup-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 14px !important;
+}
+.thc-ql-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #3b82f6 !important;
+  flex-shrink: 0 !important;
+}
+.thc-ql-txt {
+  flex: 1 1 auto !important;
+  text-align: left !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+.thc-wk-mini-btn {
+  gap: 5px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 4px 14px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+.thc-wk-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: #2563eb !important;
+}
+.thc-wk-mini-btn.is-done .thc-wk-ico {
+  color: #059669 !important;
+}
+
+/* 2) Gom 3 ô KPI thành 1 thanh kính lỏng liền khối chuẩn iOS 27 với vạch ngăn mảnh */
+.thc-kpi-trio {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 20px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
+  padding: 6px 2px !important;
+  overflow: hidden !important;
+}
+.thc-kpi-trio .thc-kpi-box,
+.thc-kpi-trio .thc-kpi-box.is-blue,
+.thc-kpi-trio .thc-kpi-box.is-indigo,
+.thc-kpi-trio .thc-kpi-box.is-green {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 6px !important;
+  position: relative !important;
+}
+.thc-kpi-trio .thc-kpi-box + .thc-kpi-box::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 18% !important;
+  bottom: 18% !important;
+  width: 1px !important;
+  background: rgba(15, 23, 42, 0.09) !important;
+}
+.thc-kpi-trio .thc-kpi-num {
+  font-size: 17.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: #0f172a !important;
+}
+.thc-kpi-trio .thc-kpi-lbl {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+  margin-top: 2px !important;
+}
+
+/* 3) 6 Quyển sổ chuẩn Apple Widget: sạch ruy-băng, icon vòng tròn SF Symbols, phân cấp số 0 vs có dữ liệu */
+.thc-dash-grid {
+  gap: 10px !important;
+}
+.thc-dash-tile,
+.thc-dash-tile.is-leave,
+.thc-dash-tile.is-sublog,
+.thc-dash-tile.is-sub-today,
+.thc-dash-tile.is-free-tea,
+.thc-dash-tile.is-exam-tile,
+.thc-dash-tile.is-wkduty-tile {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  padding: 13px 14px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease !important;
+}
+.thc-dash-tile:active {
+  transform: scale(0.97) !important;
+}
+/* Gỡ hẳn ruy-băng đỏ góc phải & viền hồng dày cũ */
+.thc-dash-tile::before,
+.thc-dash-tile::after,
+.thc-dash-tile.is-has-new::before,
+.thc-dash-tile.is-has-new::after {
+  display: none !important;
+  content: none !important;
+}
+.thc-dash-tile.is-has-new,
+.thc-dash-tile.is-leave.is-has-new,
+.thc-dash-tile.is-sublog.is-has-new,
+.thc-dash-tile.is-exam-tile.is-has-new {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 245, 246, 0.88) 100%) !important;
+  border: 1px solid rgba(225, 29, 72, 0.24) !important;
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.09), inset 0 1px 0 #ffffff !important;
+}
+/* Vòng tròn icon SF Symbols nét mảnh thanh lịch */
+.thc-dash-tile .thc-dt-ico {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 35, 70, 0.06) !important;
+}
+.thc-dash-tile .thc-dt-ico.is-amber { background: #fff1f2 !important; color: #e11d48 !important; }
+.thc-dash-tile .thc-dt-ico.is-teal { background: #f0fdfa !important; color: #0d9488 !important; }
+.thc-dash-tile .thc-dt-ico.is-blue { background: #eff6ff !important; color: #2563eb !important; }
+.thc-dash-tile .thc-dt-ico.is-green { background: #ecfdf5 !important; color: #059669 !important; }
+.thc-dash-tile .thc-dt-ico.is-purple { background: #f5f3ff !important; color: #7c3aed !important; }
+.thc-dash-tile .thc-dt-ico.is-indigo { background: #f0f9ff !important; color: #0284c7 !important; }
+
+/* Phân cấp số liệu: số có dữ liệu đậm sắc nét, số 0 dịu xám, thông báo mới dạng viên thuốc đỏ tinh tế */
+.thc-dash-tile .thc-dt-num {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: #0f172a !important;
+}
+.thc-dash-tile .thc-dt-num.is-zero {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+}
+.thc-dash-tile .thc-dt-num.is-alert-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #be123c !important;
+  background: #ffe4e6 !important;
+  border: 1px solid rgba(225, 29, 72, 0.22) !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+}
+.thc-alert-dot {
+  display: inline-block !important;
+  width: 6.5px !important;
+  height: 6.5px !important;
+  border-radius: 999px !important;
+  background: #e11d48 !important;
+  box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.18) !important;
+}
+.thc-dash-tile .thc-dt-title,
+.thc-dash-tile.is-has-new .thc-dt-title {
+  font-size: 13.8px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin-top: 8px !important;
+  letter-spacing: -0.01em !important;
+}
+.thc-dash-tile.is-has-new .thc-dt-title {
+  color: #9f1239 !important;
+}
+.thc-dash-tile .thc-dt-sub {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: #64748b !important;
+  margin-top: 2px !important;
+}

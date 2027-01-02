@@ -5344,11 +5344,13 @@
     const schoolSearchHtml = `
       <div class="thc-dash-top-row">
         <button type="button" class="thc-quick-lookup-btn" id="btnThcQuickLookup">
-          <span class="thc-ql-txt">🔍 Tìm nhanh GV / Lớp...</span>
+          <span class="thc-ql-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
+          <span class="thc-ql-txt">Tìm nhanh GV / Lớp...</span>
           <span class="thc-ql-chev">›</span>
         </button>
         <button type="button" class="thc-wk-mini-btn${wkAllDone ? ' is-done' : ''}" id="btnThcOpenWkModal" title="Bảng kiểm Chốt TKB cuối tuần">
-          <span>⚡ Chốt tuần</span>
+          <span class="thc-wk-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span>Chốt tuần</span>
           <strong>${wkDoneBadge}</strong>
         </button>
       </div>
@@ -5427,12 +5429,21 @@
       ? liveDuty.dutyNames.join(', ')
       : 'Phân công trực ban tuần';
 
+    const isSubZero = totalSubToday === 0 && todaySub.totalAllWeek === 0;
+    const isExamZero = upcomingExams.length === 0;
+    const svgIcoLeave = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m10 14 4 4m0-4-4 4"/></svg>';
+    const svgIcoSubLog = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
+    const svgIcoSub = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+    const svgIcoFree = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>';
+    const svgIcoExam = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>';
+    const svgIcoDuty = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
+
     const dash6GridHtml = `
       <div class="thc-dash-grid">
         <button type="button" class="thc-dash-tile is-leave${lvPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenLeave">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-amber">🗓️</span>
-            <span class="thc-dt-num">${lvPending > 0 ? `${lvPending} mới` : '0 mới'}</span>
+            <span class="thc-dt-ico is-amber" aria-hidden="true">${svgIcoLeave}</span>
+            <span class="thc-dt-num${lvPending > 0 ? ' is-alert-pill' : ' is-zero'}">${lvPending > 0 ? `<i class="thc-alert-dot"></i>${lvPending} mới` : '0 mới'}</span>
           </div>
           <div class="thc-dt-title">Báo nghỉ GV</div>
           <div class="thc-dt-sub">${escapeHtml(lvSubText)}</div>
@@ -5440,8 +5451,8 @@
 
         <button type="button" class="thc-dash-tile is-sublog${slPending > 0 ? ' is-has-new' : ''}" id="btnThcOpenSubLog">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-teal">📋</span>
-            <span class="thc-dt-num">${slPending > 0 ? `${slPending} mới` : '0 mới'}</span>
+            <span class="thc-dt-ico is-teal" aria-hidden="true">${svgIcoSubLog}</span>
+            <span class="thc-dt-num${slPending > 0 ? ' is-alert-pill' : ' is-zero'}">${slPending > 0 ? `<i class="thc-alert-dot"></i>${slPending} mới` : '0 mới'}</span>
           </div>
           <div class="thc-dt-title">Sổ Dạy thay Web</div>
           <div class="thc-dt-sub">${escapeHtml(slSubText)}</div>
@@ -5449,8 +5460,8 @@
 
         <button type="button" class="thc-dash-tile is-sub-today" id="btnThcOpenSub">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-blue">🔄</span>
-            <span class="thc-dt-num">${escapeHtml(subTileNum)}</span>
+            <span class="thc-dt-ico is-blue" aria-hidden="true">${svgIcoSub}</span>
+            <span class="thc-dt-num${isSubZero ? ' is-zero' : ''}">${escapeHtml(subTileNum)}</span>
           </div>
           <div class="thc-dt-title">Lịch Dạy thay</div>
           <div class="thc-dt-sub">${escapeHtml(subTileSub)}</div>
@@ -5458,7 +5469,7 @@
 
         <button type="button" class="thc-dash-tile is-free-tea" id="btnThcOpenFreeTea">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-green">👨‍🏫</span>
+            <span class="thc-dt-ico is-green" aria-hidden="true">${svgIcoFree}</span>
             <span class="thc-dt-num">${escapeHtml(freeTileNum)}</span>
           </div>
           <div class="thc-dt-title">${escapeHtml(freeTileTitle)}</div>
@@ -5467,8 +5478,8 @@
 
         <button type="button" class="thc-dash-tile is-exam-tile${hasTodayExam ? ' is-has-new' : ''}" id="btnThcOpenExamPopup">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-purple">📝</span>
-            <span class="thc-dt-num">${escapeHtml(examTileNum)}</span>
+            <span class="thc-dt-ico is-purple" aria-hidden="true">${svgIcoExam}</span>
+            <span class="thc-dt-num${isExamZero ? ' is-zero' : ''}">${escapeHtml(examTileNum)}</span>
           </div>
           <div class="thc-dt-title">Lịch thi sắp tới</div>
           <div class="thc-dt-sub">${escapeHtml(examTileSub)}</div>
@@ -5476,7 +5487,7 @@
 
         <button type="button" class="thc-dash-tile is-wkduty-tile" id="btnThcOpenWkDuty">
           <div class="thc-dt-top">
-            <span class="thc-dt-ico is-indigo">🛡️</span>
+            <span class="thc-dt-ico is-indigo" aria-hidden="true">${svgIcoDuty}</span>
             <span class="thc-dt-num">T2–T7</span>
           </div>
           <div class="thc-dt-title">Trực ban tuần</div>
