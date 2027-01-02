@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v417';
+  const WEB_UI_VERSION = 'v418';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -795,7 +795,7 @@
     btn.id = 'btnMobileShareTkb';
     btn.className = 'btn btn-sm btn-primary mobile-share-inline';
     btn.title = 'Chia sẻ ảnh TKB trực tiếp sang Zalo hoặc ứng dụng khác';
-    btn.innerHTML = '📤 Chia sẻ ảnh';
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Chia sẻ ảnh</span>';
     btn.addEventListener('click', shareCurrentCanvasPng);
 
     if (toolbar) {

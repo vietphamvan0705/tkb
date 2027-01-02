@@ -14329,3 +14329,58 @@ input[inputmode="search"]::placeholder,
   justify-content: center !important;
   flex-shrink: 0 !important;
 }
+
+/* ==================== ADAPTIVE BANNER HƯỚNG A (3 NHỊP XANH iOS 27) + ĐỒNG BỘ TAB TKB & TRỰC BAN (v418) ==================== */
+/* 1) Banner Hôm nay đổi sắc xanh tinh tế theo trạng thái thực tế */
+#todayHomeCard .thc-hero-banner.tone-live {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #38bdf8 100%) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-soon,
+#todayHomeCard .thc-hero-banner.tone-break {
+  background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 54%, #56b4f9 100%) !important;
+}
+#todayHomeCard .thc-hero-banner.tone-off {
+  background: linear-gradient(90deg, #3b6fd8 0%, #5b93f5 55%, #82b4fc 100%) !important;
+}
+/* Chấm Live Activity nhịp thở nhẹ khi đang trong tiết học */
+@keyframes thcLivePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0.72); opacity: 1; }
+  50% { box-shadow: 0 0 0 5px rgba(110, 231, 183, 0); opacity: 0.85; }
+}
+.thc-hero-live-dot {
+  display: inline-block !important;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: #6ee7b7 !important;
+  margin-right: 6px !important;
+  vertical-align: middle !important;
+  animation: thcLivePulse 2s ease-in-out infinite !important;
+}
+
+/* 2) Đồng bộ tiêu đề & thẻ kính lỏng ở Tab Trực ban / Kiểm tra / Phòng học */
+.audit-title-svg {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+.audit-title-svg svg {
+  color: #2563eb !important;
+  flex-shrink: 0 !important;
+}
+#auditDutySection .free-card {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+#btnMobileShareTkb {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}

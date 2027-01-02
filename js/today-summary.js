@@ -5358,7 +5358,7 @@
             <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
             <div class="thc-hero-left">
               <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
-              <div class="thc-hero-status">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</div>
+              <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
             <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
