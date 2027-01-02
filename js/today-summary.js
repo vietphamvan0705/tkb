@@ -3508,10 +3508,37 @@
   function buildPersonalFocusBannerHtml(ctx, pinnedList, currentSlot) {
     if (!ctx || !Array.isArray(pinnedList) || !pinnedList.length) return '';
     const todayRange = getFutureTkbInfo(new Date());
-    if (todayRange.isFuture || todayRange.isPast) return '';
+    if (todayRange.isPast) return '';
     const primaryKey = pinnedList.find((k) => !String(k).startsWith(CLASS_PIN_PREFIX)) || pinnedList[0];
     const parsed = parsePinKey(primaryKey);
     const isCls = parsed.kind === 'class';
+    const svgNextIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const svgTmrIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+    // Khi đang xem trước TKB tuần sau: hiện tóm tắt 1 chạm ngày học / coi thi đầu tiên của GV ghim chính
+    if (todayRange.isFuture) {
+      const info = isCls ? resolveClassEntry(ctx, parsed.code) : resolveTeacherEntry(ctx, parsed.code);
+      let firstDayTxt = '';
+      for (let d = 1; d <= 6; d++) {
+        const sch = isCls
+          ? buildClassDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true })
+          : buildTeacherDaySchedule(ctx, parsed.code, d, null, 'future', { ignoreSub: true });
+        if (sch && sch.total > 0) {
+          const segs = [];
+          if (sch.sang.length) segs.push(`Sáng ${formatPeriodsCompactRange(sch.sang)}`);
+          if (sch.chieu.length) segs.push(`Chiều ${formatPeriodsCompactRange(sch.chieu)}`);
+          firstDayTxt = `${DAY_NAMES[d]}: <strong>${sch.total} tiết</strong> (${segs.join(', ')})`;
+          break;
+        }
+      }
+      const examBlk = isCls ? { count: 0 } : buildInlineTeacherExamsHtml(info.code, null, null);
+      const examPart = examBlk.count > 0 ? ` • <strong>${examBlk.count} buổi thi</strong>` : '';
+      if (!firstDayTxt && !examPart) return '';
+      return `<button type="button" class="thc-focus-strip is-tmr" id="btnThcFocusTomorrow">
+        <span class="thc-focus-ico" aria-hidden="true">${svgTmrIco}</span>
+        <span class="thc-focus-txt">Tuần tới (${escapeHtml(todayRange.effShort)}): ${firstDayTxt || 'Chưa có tiết'}${examPart}</span>
+        <span class="thc-focus-arr">›</span>
+      </button>`;
+    }
     const now = new Date();
     const nowMins = now.getHours() * 60 + now.getMinutes();
     const todayDow = now.getDay();
@@ -3534,7 +3561,8 @@
           const leftM = Math.max(1, timing.end - nowMins);
           const verb = isCls ? 'Đang học' : 'Đang dạy';
           return `<button type="button" class="thc-focus-strip is-live" data-open-cls="${escapeHtml(nowItem.primaryClass || '')}">
-            <span class="thc-focus-txt">🔴 ${verb} <strong>${escapeHtml(nowItem.pLabel)} ${nowItem.sessLbl}</strong> • ${escapeHtml(nowItem.text)} <em>(còn ${formatDurationVi(leftM)})</em></span>
+            <span class="thc-focus-live-dot" aria-hidden="true"></span>
+            <span class="thc-focus-txt">${verb} <strong>${escapeHtml(nowItem.pLabel)} ${nowItem.sessLbl}</strong> • ${escapeHtml(nowItem.text)} <em>(còn ${formatDurationVi(leftM)})</em></span>
             <span class="thc-focus-arr">›</span>
           </button>`;
         }
@@ -3542,7 +3570,8 @@
         if (nextItem) {
           const waitM = Math.max(1, nextItem.startMins - nowMins);
           return `<button type="button" class="thc-focus-strip is-next" data-open-cls="${escapeHtml(nextItem.primaryClass || '')}">
-            <span class="thc-focus-txt">🔔 Tiếp theo <strong>${escapeHtml(nextItem.startHm)} • ${escapeHtml(nextItem.pLabel)} ${nextItem.sessLbl}</strong> — ${escapeHtml(nextItem.text)} <em>(${formatDurationVi(waitM)} nữa)</em></span>
+            <span class="thc-focus-ico" aria-hidden="true">${svgNextIco}</span>
+            <span class="thc-focus-txt">Tiếp theo <strong>${escapeHtml(nextItem.startHm)} • ${escapeHtml(nextItem.pLabel)} ${nextItem.sessLbl}</strong> — ${escapeHtml(nextItem.text)} <em>(${formatDurationVi(waitM)} nữa)</em></span>
             <span class="thc-focus-arr">›</span>
           </button>`;
         }
@@ -3569,7 +3598,8 @@
         ? `<strong>${tmrSch.total} tiết</strong> (${segs.join(', ')})`
         : 'Trống tiết';
       return `<button type="button" class="thc-focus-strip is-tmr" id="btnThcFocusTomorrow">
-        <span class="thc-focus-txt">🌅 Mai (${escapeHtml(DAY_NAMES[tmrDow])}): ${schedTxt}${escapeHtml(extraTxt)}</span>
+        <span class="thc-focus-ico" aria-hidden="true">${svgTmrIco}</span>
+        <span class="thc-focus-txt">Mai (${escapeHtml(DAY_NAMES[tmrDow])}): ${schedTxt}${escapeHtml(extraTxt)}</span>
         <span class="thc-focus-arr">›</span>
       </button>`;
     }
@@ -5351,6 +5381,10 @@
           ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
           : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'));
     const svgBulIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h4"/></svg>';
+    const svgSyncIco = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+    if (!global.__thcLastSyncTs) global.__thcLastSyncTs = Date.now();
+    const syncDiffMin = Math.max(0, Math.floor((Date.now() - global.__thcLastSyncTs) / 60000));
+    const syncAgeLabel = syncDiffMin <= 0 ? 'Vừa xong' : (syncDiffMin < 60 ? `${syncDiffMin}p trước` : 'Làm mới');
     const heroTopZoneHtml = `
       <div class="thc-top-zone">
         <div class="thc-hero-banner tone-${countdownTone}">
@@ -5358,10 +5392,13 @@
             <div class="thc-hero-ico" aria-hidden="true">${heroSvgIco}</div>
             <div class="thc-hero-left">
               <div class="thc-hero-date">${escapeHtml(slot.dayName)}, ${escapeHtml(slot.dateStr)}</div>
-              <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</div>
+              <div class="thc-hero-status">${countdownTone === 'live' ? '<i class="thc-hero-live-dot" aria-hidden="true"></i>' : ''}<span class="thc-hero-status-txt">${escapeHtml(slot.timeStr)} • ${escapeHtml(heroCleanMain)}</span></div>
               ${heroSubText ? `<div class="thc-hero-sub">${escapeHtml(heroSubText)}</div>` : ''}
             </div>
-            <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
+            <div class="thc-hero-actions">
+              <button type="button" class="thc-hero-bul-btn" id="btnThcDailyBulletin">${svgBulIco}<span>Bản tin</span></button>
+              <button type="button" class="thc-hero-sync-btn" id="btnThcQuickSync" title="Làm mới dữ liệu Báo nghỉ, Dạy thay & Cloud">${svgSyncIco}<span>${escapeHtml(syncAgeLabel)}</span></button>
+            </div>
           </div>
           ${typeof slot.progressPct === 'number' ? `<div class="thc-hero-progress" aria-hidden="true"><span style="width:${slot.progressPct}%"></span></div>` : ''}
         </div>
@@ -5566,12 +5603,14 @@
       return;
     }
     if (!animCls && card.childElementCount > 0 && paneBodyHtml === _lastRenderedPaneBodyHtml && heroStaticSig === _lastRenderedHeroSig) {
-      const stEl = card.querySelector('.thc-hero-status');
-      if (stEl) stEl.textContent = `${slot.timeStr} • ${heroCleanMain}`;
+      const stTxtEl = card.querySelector('.thc-hero-status-txt') || card.querySelector('.thc-hero-status');
+      if (stTxtEl) stTxtEl.textContent = `${slot.timeStr} • ${heroCleanMain}`;
       const subEl = card.querySelector('.thc-hero-sub');
       if (subEl && heroSubText) subEl.textContent = heroSubText;
       const progEl = card.querySelector('.thc-hero-progress > span');
       if (progEl && typeof slot.progressPct === 'number') progEl.style.width = `${slot.progressPct}%`;
+      const syncLblEl = card.querySelector('#btnThcQuickSync > span');
+      if (syncLblEl) syncLblEl.textContent = syncAgeLabel;
       _lastRenderedHomeHtml = nextHomeHtml;
       return;
     }
@@ -6030,11 +6069,44 @@
     if (bulletinBtn) {
       bulletinBtn.addEventListener('click', () => openDailyBulletinModal(0));
     }
+    const quickSyncBtn = card.querySelector('#btnThcQuickSync');
+    if (quickSyncBtn) {
+      quickSyncBtn.addEventListener('click', async () => {
+        if (quickSyncBtn.classList.contains('is-spinning')) return;
+        quickSyncBtn.classList.add('is-spinning');
+        const lbl = quickSyncBtn.querySelector('span');
+        if (lbl) lbl.textContent = 'Đang tải...';
+        try {
+          const jobs = [];
+          if (global.LeavePlanner && typeof global.LeavePlanner.refreshFromCloud === 'function') {
+            jobs.push(Promise.resolve(global.LeavePlanner.refreshFromCloud({ silent: true })).catch(() => {}));
+          }
+          if (global.SubLogPortal && typeof global.SubLogPortal.refreshFromCloud === 'function') {
+            jobs.push(Promise.resolve(global.SubLogPortal.refreshFromCloud({ silent: true })).catch(() => {}));
+          }
+          if (global.CloudSync && typeof global.CloudSync.pullLatest === 'function') {
+            jobs.push(Promise.resolve(global.CloudSync.pullLatest({ silent: true })).catch(() => {}));
+          }
+          if (jobs.length) await Promise.allSettled(jobs);
+        } catch (_) {}
+        global.__thcLastSyncTs = Date.now();
+        setTimeout(() => {
+          quickSyncBtn.classList.remove('is-spinning');
+          _lastRenderedHomeHtml = '';
+          renderHomeCard();
+          if (typeof global.showToast === 'function') global.showToast('Đã cập nhật dữ liệu mới nhất', 'success');
+        }, 320);
+      });
+    }
     card.querySelectorAll('[data-thc-alert-tab]').forEach((ab) => {
       ab.addEventListener('click', () => {
         const targetTab = ab.dataset.thcAlertTab;
         if (targetTab === 'leave-today' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
           global.LeavePlanner.openModal('list', 'this');
+          return;
+        }
+        if (targetTab === 'leave-pending' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+          global.LeavePlanner.openModal('list');
           return;
         }
         if (targetTab === 'sub-log-today' && global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
@@ -6118,6 +6190,10 @@
             const targetTab = ab.dataset.thcAlertTab;
             if (targetTab === 'leave-today' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
               global.LeavePlanner.openModal('list', 'this');
+              return;
+            }
+            if (targetTab === 'leave-pending' && global.LeavePlanner && typeof global.LeavePlanner.openModal === 'function') {
+              global.LeavePlanner.openModal('list');
               return;
             }
             if (targetTab === 'sub-log-today' && global.SubLogPortal && typeof global.SubLogPortal.openModal === 'function') {
@@ -6324,19 +6400,38 @@
       }
     } catch (_) {}
 
+    // 3d. Kiểm tra đơn báo nghỉ mới chờ duyệt (kể cả tuần tới) nếu chưa hiện ở mục 3b
+    try {
+      const hasLeaveAlert = items.some((x) => x.tab === 'leave-today');
+      if (!hasLeaveAlert && global.LeavePlanner && typeof global.LeavePlanner.getSummary === 'function') {
+        const lvs = global.LeavePlanner.getSummary();
+        if (lvs && lvs.pendingCount > 0) {
+          items.push({
+            tab: 'leave-pending',
+            tone: 'red',
+            text: `${lvs.pendingCount} đơn báo nghỉ mới chờ duyệt`
+          });
+        }
+      }
+    } catch (_) {}
+
     // 4. File Tiến độ GD có mục mới chưa nạp trong thư mục app
     if (_homeTiendoHint && _homeTiendoHint.newCount > 0) {
       items.push({
         tab: 'substitute',
         tone: 'blue',
-        text: `📥 Có ${_homeTiendoHint.newCount} mục mới từ Tiến độ GD (Tuần ${_homeTiendoHint.week})`
+        text: `Có ${_homeTiendoHint.newCount} mục mới từ Tiến độ GD (Tuần ${_homeTiendoHint.week})`
       });
     }
 
     if (!items.length) return '';
+    // Ưu tiên việc đỏ (khẩn) lên đầu, giới hạn tối đa 2 dòng gọn trên màn hình chính
+    const toneRank = { red: 0, amber: 1, blue: 2 };
+    items.sort((a, b) => (toneRank[a.tone] ?? 9) - (toneRank[b.tone] ?? 9));
+    const topItems = items.slice(0, 2);
     return `
       <div class="thc-action-alerts">
-        ${items.map((it) => `<button type="button" class="thc-alert-row tone-${it.tone || 'blue'}" data-thc-alert-tab="${it.tab}"><span class="thc-alert-dot" aria-hidden="true"></span><span class="thc-alert-txt">${escapeHtml(it.text)}</span><span class="thc-alert-arr">›</span></button>`).join('')}
+        ${topItems.map((it) => `<button type="button" class="thc-alert-row tone-${it.tone || 'blue'}" data-thc-alert-tab="${it.tab}"><span class="thc-alert-dot" aria-hidden="true"></span><span class="thc-alert-txt">${escapeHtml(it.text)}</span><span class="thc-alert-arr">›</span></button>`).join('')}
       </div>
     `;
   }
