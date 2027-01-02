@@ -13076,11 +13076,10 @@ html, body, button, input, select, textarea,
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important;
   box-shadow: 0 5px 15px rgba(37, 99, 235, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
 }
-#obsSuggestCard .obs-compact-header span,
-#obsSuggestCard .obs-compact-header strong,
-#obsSuggestCard .obs-compact-header > div > span:first-child,
-#groupFreeCard > div:first-child span,
-#groupFreeCard > div:first-child strong,
+#obsSuggestCard .obs-compact-header > div span,
+#obsSuggestCard .obs-compact-header > div strong,
+#groupFreeCard > div:first-child > div:first-child span,
+#groupFreeCard > div:first-child > div:first-child strong,
 #freeStickyFilterBar .free-filter-row-top #freeRealtimeClockBadge,
 #freeStickyFilterBar .free-filter-row-top #freeRealtimeClockBadge span,
 #freeResultContainer .sticky-sub-header > div:first-child,
@@ -13088,7 +13087,7 @@ html, body, button, input, select, textarea,
 #freeResultContainer .free-view-pill.active .pill-num,
 #auditCard1 .free-card-title > div:first-child > span,
 #auditCard1 .duty-grade-head,
-#auditCard1 .duty-grade-head span,
+#auditCard1 .duty-grade-head > span:not(.duty-grade-cnt),
 #freeSubNavBar .free-subtab-btn.active,
 #auditStickyNavBar .free-subtab-btn.active,
 #freeSubNavBar .free-subtab-btn.active .free-subtab-label,
@@ -14215,13 +14214,15 @@ input[inputmode="search"]::placeholder,
   background: rgba(255, 255, 255, 0.56) !important;
   pointer-events: none !important;
 }
-.mp-sheet-head strong,
-.mp-sheet-head span,
-.thc-pm-head strong,
+.mp-sheet-head > strong,
+.mp-sheet-head > span,
+.mp-sheet-head > div > strong,
+.mp-sheet-head > div > span,
 .thc-pm-head > strong,
-.mp-bul-head strong,
+.thc-pm-head > span,
 .mp-bul-head > strong,
-.sl-head strong,
+.mp-bul-head > span,
+.sl-head > strong,
 .sl-head-title strong,
 .mp-lv-head strong,
 .mp-lv-head .mp-lv-head-title {
@@ -14387,4 +14388,51 @@ input[inputmode="search"]::placeholder,
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
+}
+
+/* ==================== RÀ SOÁT & BẢO VỆ TƯƠNG PHẢN MÀU CHỮ TOÀN DIỆN TRÊN MỌI NÚT NỀN SÁNG (v420) ==================== */
+#groupFreeCard #btnSuggestAllDeptMeetings,
+#groupFreeCard #btnSuggestAllDeptMeetings span,
+#groupFreeCard #btnSuggestAllDeptMeetings svg {
+  color: #0f766e !important;
+  text-shadow: none !important;
+}
+#todayHomeCard .thc-hero-banner .thc-hero-bul-btn,
+#todayHomeCard .thc-hero-banner .thc-hero-bul-btn span,
+#todayHomeCard .thc-hero-banner .thc-hero-bul-btn svg {
+  color: #1d4ed8 !important;
+  text-shadow: none !important;
+}
+#auditCard1 .free-card-title > div:first-child label,
+#auditCard1 .free-card-title > div:first-child label span {
+  color: #0f766e !important;
+  text-shadow: none !important;
+}
+#auditCard1 .duty-grade-head .duty-grade-cnt,
+#auditCard1 .duty-grade-head .duty-grade-cnt span {
+  color: #1d4ed8 !important;
+  text-shadow: none !important;
+}
+#groupFreeCard > div:first-child .proc-mini-menu > summary {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f766e !important;
+  border: 1px solid #ffffff !important;
+  text-shadow: none !important;
+}
+#groupFreeCard > div:first-child .proc-mini-menu-pop button.btn-soft,
+#groupFreeCard > div:first-child .proc-mini-menu-pop button.btn-soft span {
+  color: #1d4ed8 !important;
+  text-shadow: none !important;
+}
+.thc-personal-tools .thc-ptool-btn,
+.thc-personal-tools .thc-ptool-btn span:not(.thc-pt-ico) {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+.mp-sheet-head button.btn-soft,
+.mp-sheet-head button.btn-soft span,
+.thc-pm-head button.btn-soft,
+.thc-pm-head button.btn-soft span {
+  color: #1e3a8a !important;
+  text-shadow: none !important;
 }
