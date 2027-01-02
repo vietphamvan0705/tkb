@@ -1111,9 +1111,9 @@
         session: '', period: '',
         isLoadingTkb: true,
         badgeText: 'Đang tải',
-        countdownText: '⏱️ Đang cập nhật lịch học hôm nay...',
-        heroMain: '⏱️ Đang cập nhật lịch học...',
-        heroSub: 'Đang đồng bộ dữ liệu theo TKB hiện hành',
+        countdownText: 'Đang tải TKB...',
+        heroMain: 'Đang tải TKB...',
+        heroSub: '',
         countdownTone: 'off'
       };
     }
