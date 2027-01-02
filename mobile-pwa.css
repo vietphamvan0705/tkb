@@ -14929,3 +14929,50 @@ input[inputmode="search"]::placeholder,
   background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
   box-shadow: 0 3px 8px rgba(109, 40, 217, 0.24) !important;
 }
+
+/* ==================== CHÂN TRANG & TOPBAR SIÊU KÍNH LỎNG iOS 27 TRUE LIQUID GLASS (v428) ==================== */
+@media (max-width: 900px) {
+  .mobile-bottom-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(240, 247, 255, 0.28) 100%) !important;
+    backdrop-filter: blur(22px) saturate(235%) brightness(1.05) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(235%) brightness(1.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow:
+      0 14px 36px rgba(15, 35, 70, 0.16),
+      0 2px 8px rgba(15, 35, 70, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.36) !important;
+  }
+  .mobile-bottom-nav .mbn-item {
+    color: #334155 !important;
+  }
+  .mobile-bottom-nav .mbn-item .mbn-ico {
+    color: #475569 !important;
+  }
+  .mobile-bottom-nav .mbn-item.active,
+  .mobile-bottom-nav .mbn-btn.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(219, 234, 254, 0.48) 100%) !important;
+    border: none !important;
+    box-shadow:
+      0 4px 12px rgba(37, 99, 235, 0.16),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 0 0 0 1px rgba(59, 130, 246, 0.24) !important;
+  }
+  .mobile-bottom-nav .mbn-item.active .mbn-ico {
+    color: #1d4ed8 !important;
+  }
+  .mobile-bottom-nav .mbn-item.active span:last-child {
+    color: #1d4ed8 !important;
+  }
+  /* Đồng bộ độ trong suốt kính lỏng cho viên thuốc Topbar trên đỉnh */
+  .topbar.mp-has-session .sess-topbar-wrap select,
+  .topbar.mp-has-session #btnMobileTopMore {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(242, 248, 255, 0.38) 100%) !important;
+    backdrop-filter: blur(22px) saturate(225%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(225%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.84) !important;
+    box-shadow:
+      0 8px 22px rgba(15, 35, 70, 0.10),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+}
