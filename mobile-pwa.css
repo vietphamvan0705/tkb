@@ -13590,3 +13590,160 @@ input[inputmode="search"]::placeholder,
   color: #64748b !important;
   margin-top: 2px !important;
 }
+
+/* ==================== ĐỒNG BỘ SF SYMBOLS & LIQUID GLASS TOÀN APP: DOCK, SUBTABS, CÁ NHÂN, DỰ GIỜ (v409) ==================== */
+/* 1) Thanh Dock 5 tab dưới cùng: icon SVG nét mảnh chuẩn Apple iOS 27 */
+.mobile-bottom-nav .mbn-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #64748b !important;
+  transition: color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.mobile-bottom-nav .mbn-item.active .mbn-ico {
+  color: #2563eb !important;
+  transform: translateY(-1px) scale(1.06) !important;
+}
+.mobile-bottom-nav .mbn-item.active span:last-child {
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+
+/* 2) Cụm nút phân hệ Dự giờ | Họp Tổ | GV trống & Trực ban | Kiểm tra | Phòng học: vòng tròn SF Symbols */
+#freeSubNavBar .free-subtab-ico,
+#auditStickyNavBar .free-subtab-ico {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #eff6ff !important;
+  color: #2563eb !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 35, 70, 0.05) !important;
+}
+#freeSubNavBar .free-subtab-ico.is-ico-teal,
+#auditStickyNavBar .free-subtab-ico.is-ico-teal {
+  background: #f0fdfa !important;
+  color: #0d9488 !important;
+}
+#freeSubNavBar .free-subtab-ico.is-ico-indigo,
+#auditStickyNavBar .free-subtab-ico.is-ico-indigo {
+  background: #f0f9ff !important;
+  color: #0284c7 !important;
+}
+#freeSubNavBar .free-subtab-btn.active .free-subtab-ico,
+#auditStickyNavBar .free-subtab-btn.active .free-subtab-ico {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow: none !important;
+}
+
+/* 3) Thanh thông báo TKB áp dụng & Ribbon Dự giờ: kính lỏng sạch sẽ + icon vòng tròn nét mảnh */
+.thc-future-banner .thc-fb-ico,
+.mp-future-tab-ribbon .mp-ftr-ico {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  background: #eff6ff !important;
+  color: #2563eb !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.thc-future-banner .thc-fb-btn,
+.mp-future-tab-ribbon .mp-ftr-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.mp-future-tab-ribbon {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 5px 16px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+  color: #334155 !important;
+}
+.mp-future-tab-ribbon .mp-ftr-txt,
+.mp-future-tab-ribbon .mp-ftr-txt strong {
+  color: #1e3a8a !important;
+}
+
+/* 4) 3 nút tiện ích cuối tab Cá nhân (Nhắc lớp | Lịch iPhone | Hình nền): viên thuốc kính lỏng trắng tinh tế */
+.thc-personal-tools .thc-ptool-btn,
+.thc-personal-tools #btnThcClassNotes,
+.thc-personal-tools #btnThcExportIcs,
+.thc-personal-tools #btnThcWallpaper {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(18px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 999px !important;
+  color: #0f172a !important;
+  text-shadow: none !important;
+  box-shadow: 0 5px 14px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 6px 10px !important;
+}
+.thc-pt-ico {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.thc-pt-ico.is-amber { background: #fffbeb !important; color: #d97706 !important; }
+.thc-pt-ico.is-blue { background: #eff6ff !important; color: #2563eb !important; }
+.thc-pt-ico.is-purple { background: #f5f3ff !important; color: #7c3aed !important; }
+
+/* 5) Nhật ký Dự giờ & 3 nút lọc GV trống: nền kính lỏng sạch sẽ + icon SVG nét mảnh */
+#obsLogDetails,
+#obsLogDetails .obs-log-summary-bar {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 5px 16px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+}
+.obs-log-title-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+.obs-log-ico {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: #fffbeb !important;
+  color: #d97706 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+#freeResultContainer .free-view-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#freeResultContainer .free-view-pill .fv-svg-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #2563eb !important;
+  flex-shrink: 0 !important;
+}
+#freeResultContainer .free-view-pill.active .fv-svg-ico {
+  color: #ffffff !important;
+}

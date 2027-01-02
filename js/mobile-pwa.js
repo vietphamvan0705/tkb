@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v408';
+  const WEB_UI_VERSION = 'v409';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -511,12 +511,12 @@
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Điều hướng nhanh trên điện thoại');
     nav.innerHTML = `
-      <button type="button" class="mbn-item" data-mbn-tab="today"><span class="mbn-ico">⚡</span><span>Hôm nay</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="export"><span class="mbn-ico">🖼️</span><span>TKB</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="free"><span class="mbn-ico">🔍</span><span>Dự giờ</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="audit"><span class="mbn-ico">📋</span><span>Trực ban</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="substitute"><span class="mbn-ico">🔄</span><span>Dạy thay</span></button>
-      <button type="button" class="mbn-item" data-mbn-tab="exam"><span class="mbn-ico">📝</span><span>Lịch thi</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="today"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span>Hôm nay</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="export"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 14h6"/></svg></span><span>TKB</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="free"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span><span>Dự giờ</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="audit"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Trực ban</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="substitute"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><span>Dạy thay</span></button>
+      <button type="button" class="mbn-item" data-mbn-tab="exam"><span class="mbn-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span><span>Lịch thi</span></button>
     `;
     document.body.appendChild(nav);
 
@@ -903,10 +903,10 @@
         const m = cur.match(/\((\d+)\s*lượt/i);
         if (m) {
           obsSum.dataset.desktopLabel = cur;
-          const shortTxt = `📒 Nhật ký Dự giờ (${m[1]})`;
+          const shortTxt = `Nhật ký Dự giờ (${m[1]})`;
           if (cur !== shortTxt) obsSum.textContent = shortTxt;
         }
-      } else if (obsSum.dataset.desktopLabel && /^📒 Nhật ký Dự giờ \(\d+\)$/.test(cur)) {
+      } else if (obsSum.dataset.desktopLabel && /^(?:📒\s*)?Nhật ký Dự giờ \(\d+\)$/.test(cur)) {
         obsSum.textContent = obsSum.dataset.desktopLabel;
       }
     }
@@ -946,18 +946,30 @@
       if (!txtNode) return;
       const cur = txtNode.textContent;
       if (isMob) {
+        const ensurePillSvg = (svgHtml) => {
+          if (!pill.querySelector('.fv-svg-ico')) {
+            const sp = document.createElement('span');
+            sp.className = 'fv-svg-ico';
+            sp.setAttribute('aria-hidden', 'true');
+            sp.innerHTML = svgHtml;
+            pill.prepend(sp);
+          }
+        };
         if (/Có mặt buổi này & trống tiết\s*(\S+)/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
           const m = cur.match(/trống tiết\s*(\S+)/i);
-          const next = `✅ Có mặt & trống Tiết ${m ? m[1] : ''} `;
+          ensurePillSvg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>');
+          const next = `Có mặt & trống Tiết ${m ? m[1] : ''} `;
           if (cur !== next) txtNode.textContent = next;
         } else if (/Chi tiết tiết trống cả buổi/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
-          const next = '📅 Trống cả buổi ';
+          ensurePillSvg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>');
+          const next = 'Trống cả buổi ';
           if (cur !== next) txtNode.textContent = next;
         } else if (/Nghỉ dạy cả buổi/i.test(cur)) {
           pill.dataset.desktopPillTxt = cur;
-          const next = '🌙 Nghỉ cả buổi ';
+          ensurePillSvg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>');
+          const next = 'Nghỉ cả buổi ';
           if (cur !== next) txtNode.textContent = next;
         }
       } else if (pill.dataset.desktopPillTxt && txtNode.textContent !== pill.dataset.desktopPillTxt) {
@@ -2358,9 +2370,9 @@
       el.className = 'mp-future-tab-ribbon';
       el.setAttribute('role', 'status');
       el.innerHTML = `
-        <span class="mp-ftr-ico" aria-hidden="true">⏳</span>
+        <span class="mp-ftr-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <span class="mp-ftr-txt"><strong>${escapeQuickHtml(t.label)}</strong> đang đọc theo TKB tuần tới (từ <strong>${escapeQuickHtml(effSt.effVn)}</strong>)</span>
-        ${sw ? `<button type="button" class="mp-ftr-btn" data-mp-ftr-sid="${escapeQuickHtml(sw.id)}">↩ Bản ${escapeQuickHtml(sw.effShort || 'hiện hành')}</button>` : ''}
+        ${sw ? `<button type="button" class="mp-ftr-btn" data-mp-ftr-sid="${escapeQuickHtml(sw.id)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Bản ${escapeQuickHtml(sw.effShort || 'hiện hành')}</span></button>` : ''}
       `;
       if (!old) host.prepend(el);
       const btn = el.querySelector('[data-mp-ftr-sid]');

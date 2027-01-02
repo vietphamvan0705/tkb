@@ -5115,10 +5115,13 @@
     } catch (_) {}
 
     const clsNotesCnt = Object.values(loadClassLessonNotes()).filter((v) => v && String(v.text || '').trim()).length;
+    const svgPtNote = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const svgPtCal = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+    const svgPtImg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
     const personalToolsHtml = `<div class="thc-personal-tools">
-          <button type="button" class="thc-ptool-btn${clsNotesCnt ? ' has-badge' : ''}" id="btnThcClassNotes">📝 Nhắc lớp${clsNotesCnt ? ` (${clsNotesCnt})` : ''}</button>
-          <button type="button" class="thc-ptool-btn" id="btnThcExportIcs">📅 Lịch iPhone</button>
-          <button type="button" class="thc-ptool-btn" id="btnThcWallpaper">🖼️ Hình nền</button>
+          <button type="button" class="thc-ptool-btn${clsNotesCnt ? ' has-badge' : ''}" id="btnThcClassNotes"><span class="thc-pt-ico is-amber" aria-hidden="true">${svgPtNote}</span><span>Nhắc lớp${clsNotesCnt ? ` (${clsNotesCnt})` : ''}</span></button>
+          <button type="button" class="thc-ptool-btn" id="btnThcExportIcs"><span class="thc-pt-ico is-blue" aria-hidden="true">${svgPtCal}</span><span>Lịch iPhone</span></button>
+          <button type="button" class="thc-ptool-btn" id="btnThcWallpaper"><span class="thc-pt-ico is-purple" aria-hidden="true">${svgPtImg}</span><span>Hình nền</span></button>
         </div>`;
 
     const _colSetNow = getCollapsedPinsSet();
@@ -5287,23 +5290,25 @@
       ? `<span class="thc-scope-badge is-urgent">${schoolUrgentCount}</span>`
       : '';
 
+    const svgClock = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const svgBackArr = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
     const futureBannerHtml = todayFutureInfo.isFuture
       ? `<div class="thc-future-banner" role="status">
-          <span class="thc-fb-ico" aria-hidden="true">⏳</span>
+          <span class="thc-fb-ico" aria-hidden="true">${svgClock}</span>
           <div class="thc-fb-txt">
             <strong>TKB áp dụng từ ${escapeHtml(todayFutureInfo.effDayName)}, ${escapeHtml(todayFutureInfo.effVn)}</strong>
             <span>Chưa hiệu lực hôm nay (còn ${todayFutureInfo.daysLeft} ngày)</span>
           </div>
-          ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
+          ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
         </div>`
       : (todayFutureInfo.isPast
         ? `<div class="thc-future-banner" role="status">
-            <span class="thc-fb-ico" aria-hidden="true">🕰️</span>
+            <span class="thc-fb-ico" aria-hidden="true">${svgClock}</span>
             <div class="thc-fb-txt">
               <strong>Đang xem TKB cũ (${escapeHtml(todayFutureInfo.effShort)} – ${escapeHtml(todayFutureInfo.endVn)})</strong>
               <span>Đã hết hiệu lực (có bản TKB mới hơn)</span>
             </div>
-            ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">↩ Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</button>` : ''}
+            ${switchTodaySess ? `<button type="button" class="thc-fb-btn is-back" data-thc-switch-sess="${escapeHtml(switchTodaySess.id)}">${svgBackArr}<span>Bản ${escapeHtml(switchTodaySess.effShort || 'hôm nay')}</span></button>` : ''}
           </div>`
         : '');
 
