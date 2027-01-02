@@ -3686,6 +3686,10 @@
       return parts.length ? `<div class="thc-cf-note">Đã trừ giờ bận: ${parts.join(', ')}</div>` : '';
     };
 
+    const svgSunSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const svgPmSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    const svgUsersHdr = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>';
+
     if (viewMode === 'week') {
       const rows = [];
       for (let d = 1; d <= 6; d++) {
@@ -3696,15 +3700,15 @@
           desc = '<span class="thc-cf-pill is-full">Cả ngày</span>';
         } else {
           const ps = [];
-          if (freeS.length) ps.push(`<span class="thc-cf-pill${freeS.length === 5 ? ' is-full' : ''}">☀️ ${formatPeriodsCompactRange(freeS)}</span>`);
-          if (freeC.length) ps.push(`<span class="thc-cf-pill${freeC.length === 5 ? ' is-full' : ''}">🌤️ ${formatPeriodsCompactRange(freeC)}</span>`);
+          if (freeS.length) ps.push(`<span class="thc-cf-pill is-am${freeS.length === 5 ? ' is-full' : ''}">${svgSunSm}<span>Sáng: ${formatPeriodsCompactRange(freeS)}</span></span>`);
+          if (freeC.length) ps.push(`<span class="thc-cf-pill is-pm${freeC.length === 5 ? ' is-full' : ''}">${svgPmSm}<span>Chiều: ${formatPeriodsCompactRange(freeC)}</span></span>`);
           desc = ps.join('');
         }
         rows.push(`<div class="thc-cf-week-row"><span class="thc-cf-day">T${d + 1}</span><div class="thc-cf-pills">${desc}</div></div>`);
       }
       if (!rows.length) return '';
       return `<div class="thc-common-free-box is-week">
-        <div class="thc-cf-head">🤝 Giờ rảnh chung (${pairLabel})</div>
+        <div class="thc-cf-head">${svgUsersHdr}<span>Giờ rảnh chung (${pairLabel})</span></div>
         <div class="thc-cf-week-list">${rows.join('')}</div>
         ${buildExcludedNote()}
       </div>`;
@@ -3811,9 +3815,9 @@
           : `<div class="thc-my-none">Tuần này không có tiết.</div>`;
         let cntText = 'Trống';
         if (totalWeek > 0) {
-          if (doneWeek >= totalWeek) cntText = `✓ Xong ${totalWeek}/${totalWeek}`;
-          else if (doneWeek > 0) cntText = `${isCls ? 'Đã học' : 'Đã dạy'} ${doneWeek}/${totalWeek}t`;
-          else cntText = `${totalWeek} tiết/tuần`;
+          if (doneWeek >= totalWeek) cntText = `✓ ${totalWeek}/${totalWeek}t`;
+          else if (doneWeek > 0) cntText = `${doneWeek}/${totalWeek}t`;
+          else cntText = `${totalWeek} tiết`;
         }
         const examBlk = isCls ? { count: 0, html: '' } : buildInlineTeacherExamsHtml(info.code, null, null);
         const svgExamSm = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>';
@@ -3836,7 +3840,7 @@
               <span class="thc-my-cnt ${totalWeek > 0 ? 'has' : ''}">${escapeHtml(cntText)}</span>
               ${examCntBadge}
               ${bgBtnHtml}
-              <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch">📤</button>
+              <button type="button" class="thc-my-share" data-share-pin="${escapeHtml(pinKey)}" title="Gửi nhanh lịch tuần qua Zalo" aria-label="Gửi nhanh lịch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
               <button type="button" class="thc-my-toggle" data-toggle-pin="${escapeHtml(pinKey)}" title="${isColWk ? 'Mở chi tiết' : 'Thu gọn'}" aria-label="${isColWk ? 'Mở chi tiết' : 'Thu gọn'}">${isColWk ? '▸' : '▾'}</button>
               <button type="button" class="thc-my-unpin" data-unpin-key="${escapeHtml(pinKey)}" aria-label="Bỏ ghim">✕</button>
             </div>
@@ -3848,10 +3852,11 @@
 
       const commonFreeWeekHtml = buildCommonFreeHtml(ctx, pinnedList, 'week', 0);
       const wkFuture = getFutureTkbInfo(now);
+      const svgCalNote = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
       const wkCaptionHtml = wkFuture.isFuture
-        ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">📅</span><span>Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></span></div>`
+        ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">${svgCalNote}</span><span>Đang xem lịch cả tuần áp dụng từ <strong>${escapeHtml(wkFuture.effDayName)}, ${escapeHtml(wkFuture.effVn)}</strong></span></div>`
         : (wkFuture.isPast
-          ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">🕰️</span><span>Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</span></div>`
+          ? `<div class="thc-week-eff-note"><span class="thc-wen-ico" aria-hidden="true">${svgCalNote}</span><span>Đang xem lịch cả tuần cũ (<strong>${escapeHtml(wkFuture.effShort)} – ${escapeHtml(wkFuture.endVn)}</strong>)</span></div>`
           : '');
       return `${focusStripHtml}${wkCaptionHtml}<div class="thc-my-list">${itemsHtml}</div>${commonFreeWeekHtml}`;
     }

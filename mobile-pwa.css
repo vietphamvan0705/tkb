@@ -14058,3 +14058,78 @@ input[inputmode="search"]::placeholder,
 .mp-bul-card button:not(.mp-bul-close) {
   border-radius: 999px !important;
 }
+
+/* ==================== HOÀN THIỆN TAB CÁ NHÂN: ĐỦ TÊN GV, ICON LỊCH & THẺ GIỜ RẢNH CHUNG iOS 27 (v414) ==================== */
+.thc-my-item-head {
+  gap: 5px !important;
+  padding-left: 10px !important;
+  padding-right: 9px !important;
+}
+.thc-my-name-btn {
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+}
+.thc-my-cnt {
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.thc-my-share,
+.thc-my-toggle,
+.thc-my-unpin {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  padding: 0 !important;
+}
+.thc-week-eff-note {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 4px 12px rgba(15, 35, 70, 0.06), inset 0 1px 0 #ffffff !important;
+  color: #334155 !important;
+}
+.thc-week-eff-note .thc-wen-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: #2563eb !important;
+}
+.thc-common-free-box {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 18px rgba(15, 35, 70, 0.07), inset 0 1px 0 #ffffff !important;
+  overflow: hidden !important;
+}
+.thc-common-free-box .thc-cf-head {
+  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 58%, #22c5b8 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 10px 14px !important;
+}
+.thc-common-free-box .thc-cf-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  border-radius: 999px !important;
+}
+.thc-common-free-box .thc-cf-pill.is-am:not(.is-full) {
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+.thc-common-free-box .thc-cf-pill.is-pm:not(.is-full) {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+.thc-common-free-box .thc-cf-pill.is-full {
+  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+}
