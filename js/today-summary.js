@@ -3068,10 +3068,11 @@
                 <button type="button" data-bg-img-mode="table" style="height:26px;padding:0 11px;border-radius:999px;border:none;font-size:11.5px;font-weight:700;cursor:pointer;${curImgLayout === 'table' ? 'background:var(--tkb-theme-bar,#0d9488);color:#ffffff;' : 'background:transparent;color:#475569;'}">Bảng ngang</button>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;">
-              <button type="button" id="btnBgShareImg" style="height:36px;padding:0 10px;border-radius:999px;border:none;background:linear-gradient(90deg,#059669,#10b981);color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Gửi ảnh</button>
-              <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 10px;border-radius:999px;border:none;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Copy Zalo</button>
-              <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 15px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;">
+              <button type="button" id="btnBgShareImg" style="height:36px;padding:0 8px;border-radius:999px;border:none;background:linear-gradient(90deg,#059669,#10b981);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">Gửi ảnh</button>
+              <button type="button" id="btnBgWallpaper" style="height:36px;padding:0 8px;border-radius:999px;border:1px solid var(--tkb-theme-border,rgba(37,99,235,0.26));background:var(--tkb-theme-soft,#eff6ff);color:var(--tkb-theme-accent-dark,#1d4ed8);font-size:12px;font-weight:700;cursor:pointer;">🖼️ Hình nền</button>
+              <button type="button" id="btnBgCopyZalo" style="height:36px;padding:0 8px;border-radius:999px;border:none;background:var(--tkb-theme-bar,linear-gradient(90deg,#2563eb,#3b82f6));color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">Copy Zalo</button>
+              <button type="button" id="btnBgCloseFoot" style="height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(15,35,70,0.12);background:#ffffff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">Đóng</button>
             </div>
           </div>
         </div>
@@ -3100,6 +3101,10 @@
 
       backdrop.querySelector('#btnBgCloseX')?.addEventListener('click', () => backdrop.remove());
       backdrop.querySelector('#btnBgCloseFoot')?.addEventListener('click', () => backdrop.remove());
+      backdrop.querySelector('#btnBgWallpaper')?.addEventListener('click', () => {
+        backdrop.remove();
+        openWallpaperModal(code, { mode: 'baogiang', weekNum: curWkNum });
+      });
       backdrop.querySelectorAll('[data-bg-wk]').forEach((b) => {
         b.addEventListener('click', () => {
           curWkNum = Number(b.getAttribute('data-bg-wk'));
@@ -8358,7 +8363,309 @@
     return { canvas, filename: fname, displayName: info.displayName };
   }
 
-  function openWallpaperModal(defaultTeacher) {
+  function createBaoGiangWallpaperCanvas(ctx, teacherCode, themeKey, weekNumOpt) {
+    const isClassTarget = String(teacherCode || '').startsWith(CLASS_PIN_PREFIX);
+    const rawCode = isClassTarget ? String(teacherCode).slice(CLASS_PIN_PREFIX.length) : teacherCode;
+    const info = isClassTarget ? resolveClassEntry(ctx, rawCode) : resolveTeacherEntry(ctx, rawCode);
+    const W = 1290;
+    const H = 2796;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const g = canvas.getContext('2d');
+    const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+    const themes = {
+      default: {
+        bgTop: '#0f2862', bgMid: '#1d4ed8', bgBot: '#0c234d',
+        glow1: 'rgba(96, 165, 250, 0.36)', glow2: 'rgba(56, 189, 248, 0.28)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#1d4ed8', headGrad2: '#3b82f6', headText: '#ffffff', subText: 'rgba(255, 255, 255, 0.92)',
+        dayBarBg: '#eff6ff', dayBarTxt: '#1d4ed8', textMain: '#0f172a', textSub: '#475569', sep: '#e2e8f0',
+        ppctTxt: '#1d4ed8', footText: 'rgba(255, 255, 255, 0.84)', isDark: false
+      },
+      sapphire: {
+        bgTop: '#0b1138', bgMid: '#1e2a78', bgBot: '#11194f',
+        glow1: 'rgba(129, 140, 248, 0.36)', glow2: 'rgba(56, 189, 248, 0.26)',
+        cardBg: 'rgba(15, 23, 58, 0.90)', cardBorder: 'rgba(165, 180, 252, 0.42)',
+        headGrad1: '#1e2a78', headGrad2: '#4f46e5', headText: '#ffffff', subText: 'rgba(224, 231, 255, 0.92)',
+        dayBarBg: 'rgba(79, 70, 229, 0.34)', dayBarTxt: '#e0e7ff', textMain: '#f8fafc', textSub: '#cbd5e1', sep: 'rgba(165, 180, 252, 0.16)',
+        ppctTxt: '#a5b4fc', footText: 'rgba(224, 231, 255, 0.80)', isDark: true
+      },
+      teal: {
+        bgTop: '#062630', bgMid: '#0f766e', bgBot: '#09353c',
+        glow1: 'rgba(94, 234, 212, 0.32)', glow2: 'rgba(56, 189, 248, 0.24)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#0f3d4c', headGrad2: '#14b8a6', headText: '#ffffff', subText: 'rgba(240, 253, 250, 0.92)',
+        dayBarBg: '#ecfdf5', dayBarTxt: '#0f3d4c', textMain: '#0f172a', textSub: '#334155', sep: '#e2e8f0',
+        ppctTxt: '#0f766e', footText: 'rgba(240, 253, 250, 0.86)', isDark: false
+      },
+      titanium: {
+        bgTop: '#090d16', bgMid: '#1e293b', bgBot: '#0f172a',
+        glow1: 'rgba(96, 165, 250, 0.28)', glow2: 'rgba(148, 163, 184, 0.22)',
+        cardBg: 'rgba(15, 23, 42, 0.90)', cardBorder: 'rgba(148, 163, 184, 0.38)',
+        headGrad1: '#0f172a', headGrad2: '#334155', headText: '#ffffff', subText: 'rgba(226, 232, 240, 0.90)',
+        dayBarBg: 'rgba(51, 65, 85, 0.56)', dayBarTxt: '#e2e8f0', textMain: '#f8fafc', textSub: '#cbd5e1', sep: 'rgba(148, 163, 184, 0.16)',
+        ppctTxt: '#93c5fd', footText: 'rgba(226, 232, 240, 0.76)', isDark: true
+      },
+      aurora: {
+        bgTop: '#171c68', bgMid: '#4f46e5', bgBot: '#3b0764',
+        glow1: 'rgba(192, 132, 252, 0.36)', glow2: 'rgba(56, 189, 248, 0.30)',
+        cardBg: 'rgba(255, 255, 255, 0.97)', cardBorder: 'rgba(255, 255, 255, 0.96)',
+        headGrad1: '#2563eb', headGrad2: '#7c3aed', headText: '#ffffff', subText: 'rgba(245, 243, 255, 0.92)',
+        dayBarBg: '#f1edff', dayBarTxt: '#3730a3', textMain: '#0f172a', textSub: '#475569', sep: '#e2e8f0',
+        ppctTxt: '#5b21b6', footText: 'rgba(245, 243, 255, 0.86)', isDark: false
+      },
+      light: {
+        bgTop: '#dbeafe', bgMid: '#eef2ff', bgBot: '#e2e8f0',
+        glow1: 'rgba(59, 130, 246, 0.16)', glow2: 'rgba(245, 158, 11, 0.14)',
+        cardBg: '#ffffff', cardBorder: '#bfdbfe',
+        headGrad1: '#2563eb', headGrad2: '#569ef8', headText: '#ffffff', subText: 'rgba(255, 255, 255, 0.92)',
+        dayBarBg: '#eff6ff', dayBarTxt: '#1d4ed8', textMain: '#0f172a', textSub: '#475569', sep: '#e2e8f0',
+        ppctTxt: '#1d4ed8', footText: '#334155', isDark: false
+      }
+    };
+    const th = themes[themeKey] || themes.default;
+
+    const bgGrad = g.createLinearGradient(0, 0, W * 0.4, H);
+    bgGrad.addColorStop(0, th.bgTop);
+    bgGrad.addColorStop(0.52, th.bgMid);
+    bgGrad.addColorStop(1, th.bgBot);
+    g.fillStyle = bgGrad;
+    g.fillRect(0, 0, W, H);
+
+    const r1 = g.createRadialGradient(W * 0.2, H * 0.14, 40, W * 0.2, H * 0.14, 560);
+    r1.addColorStop(0, th.glow1); r1.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r1; g.fillRect(0, 0, W, H);
+    const r2 = g.createRadialGradient(W * 0.85, H * 0.82, 40, W * 0.85, H * 0.82, 580);
+    r2.addColorStop(0, th.glow2); r2.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r2; g.fillRect(0, 0, W, H);
+
+    const fitText = (text, maxW) => {
+      let s = String(text || '');
+      if (g.measureText(s).width <= maxW) return s;
+      while (s.length > 2 && g.measureText(`${s}…`).width > maxW) s = s.slice(0, -1);
+      return `${s}…`;
+    };
+
+    const tRec = !isClassTarget ? findSyncedBaoGiangTeacher(info.code, info.displayName) : null;
+    const wkList = tRec ? Object.values(tRec.weeks || {}).filter((w) => w && Array.isArray(w.rows) && w.rows.length > 0).sort((a, b) => Number(b.weekNum || 0) - Number(a.weekNum || 0)) : [];
+    const wkRec = (weekNumOpt != null ? wkList.find((w) => Number(w.weekNum) === Number(weekNumOpt)) : null)
+      || (tRec ? pickBaoGiangWeek(tRec, new Date()) : null)
+      || wkList[0]
+      || null;
+
+    const DAY_FULL = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const byDay = new Map();
+    const allRows = wkRec && Array.isArray(wkRec.rows) ? wkRec.rows : [];
+    allRows.forEach((r) => {
+      const d = Number(r.d) || 0;
+      if (!byDay.has(d)) byDay.set(d, []);
+      byDay.get(d).push(r);
+    });
+    const dayKeys = Array.from(byDay.keys()).sort((a, b) => a - b);
+    dayKeys.forEach((d) => {
+      const arr = byDay.get(d) || [];
+      arr.sort((a, b) => {
+        const sa = a.s === 'C' ? 1 : 0;
+        const sb = b.s === 'C' ? 1 : 0;
+        if (sa !== sb) return sa - sb;
+        return (Number(a.p) || 0) - (Number(b.p) || 0);
+      });
+    });
+
+    const cardX = 52;
+    const cardW = W - 104;
+    const headH = 148;
+    const padX = 28;
+    const safeTop = 830;
+    const safeBot = 2475;
+    const maxBodyH = 1445;
+
+    // Tự co giãn chiều cao từng dòng theo tổng số tiết & số ngày để luôn vừa khít 1 màn hình khóa iPhone
+    const totalItems = allRows.length;
+    const totalDays = dayKeys.length;
+    const dayHdrH = totalItems > 18 ? 42 : (totalItems > 12 ? 48 : 54);
+    const dayGap = totalItems > 18 ? 10 : 14;
+    const availForRows = Math.max(240, maxBodyH - totalDays * (dayHdrH + dayGap) - 36);
+    const rowH = totalItems > 0
+      ? Math.max(54, Math.min(88, Math.floor(availForRows / totalItems)))
+      : 160;
+    const bodyH = totalItems > 0
+      ? totalDays * (dayHdrH + dayGap) + totalItems * rowH + 28
+      : 220;
+    const cardH = Math.min(safeBot - safeTop, headH + bodyH);
+    const cardY = Math.max(safeTop, Math.round(safeTop + Math.max(0, (safeBot - safeTop - cardH) * 0.32)));
+
+    g.save();
+    g.shadowColor = 'rgba(0, 0, 0, 0.30)';
+    g.shadowBlur = 44;
+    g.shadowOffsetY = 18;
+    drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
+    g.fillStyle = th.cardBg;
+    g.fill();
+    g.restore();
+
+    g.save();
+    drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
+    g.clip();
+
+    const hGrad = g.createLinearGradient(cardX, cardY, cardX + cardW, cardY + headH);
+    hGrad.addColorStop(0, th.headGrad1);
+    hGrad.addColorStop(1, th.headGrad2);
+    g.fillStyle = hGrad;
+    g.fillRect(cardX, cardY, cardW, headH);
+
+    const teaDisp = (tRec && tRec.fullName) || info.displayName;
+    g.fillStyle = th.headText;
+    g.font = `700 42px ${fontFamily}`;
+    g.textBaseline = 'middle';
+    g.textAlign = 'left';
+    g.fillText(fitText(`BÁO GIẢNG • ${teaDisp}`, cardW - 280), cardX + 34, cardY + 54);
+
+    const pillW = 200;
+    const pillH = 52;
+    const pillX = cardX + cardW - 34 - pillW;
+    const pillY = cardY + 28;
+    drawRoundedRectCanvas(g, pillX, pillY, pillW, pillH, 26);
+    g.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    g.fill();
+    g.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = '#ffffff';
+    g.font = `700 27px ${fontFamily}`;
+    g.textAlign = 'center';
+    g.fillText(wkRec ? `Tuần ${wkRec.weekNum} • ${totalItems}t` : 'Chưa có', pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+    const dateSpan = (wkRec && wkRec.startDate && wkRec.endDate)
+      ? `${wkRec.startDate.split('-').reverse().join('/')} – ${wkRec.endDate.split('-').reverse().join('/')}`
+      : 'Đồng bộ từ Tiến độ Giảng dạy';
+    g.fillStyle = th.subText;
+    g.font = `600 26px ${fontFamily}`;
+    g.textAlign = 'left';
+    g.fillText(`THPT Sáng Sơn  •  ${dateSpan}`, cardX + 34, cardY + 108);
+
+    if (!wkRec || !totalItems) {
+      g.fillStyle = th.textSub;
+      g.font = `700 32px ${fontFamily}`;
+      g.textAlign = 'center';
+      g.fillText(
+        isClassTarget ? 'Hình nền Báo giảng chỉ áp dụng cho Giáo viên.' : 'Chưa có dữ liệu Báo giảng đồng bộ cho GV này.',
+        cardX + cardW / 2,
+        cardY + headH + 110
+      );
+    } else {
+      const clsPal = th.isDark ? [
+        { bg: 'rgba(14, 165, 233, 0.30)', fg: '#bae6fd' },
+        { bg: 'rgba(234, 179, 8, 0.28)',  fg: '#fef08a' },
+        { bg: 'rgba(16, 185, 129, 0.30)', fg: '#a7f3d0' },
+        { bg: 'rgba(244, 63, 94, 0.28)',  fg: '#fecdd3' },
+        { bg: 'rgba(168, 85, 247, 0.30)', fg: '#e9d5ff' },
+        { bg: 'rgba(249, 115, 22, 0.30)', fg: '#fed7aa' }
+      ] : [
+        { bg: '#fef08a', fg: '#713f12' },
+        { bg: '#bbf7d0', fg: '#14532d' },
+        { bg: '#bae6fd', fg: '#0c4a6e' },
+        { bg: '#fecdd3', fg: '#881337' },
+        { bg: '#e9d5ff', fg: '#581c87' },
+        { bg: '#fed7aa', fg: '#7c2d12' }
+      ];
+      const cMap = new Map();
+      const getClsCol = (cName) => {
+        const k = String(cName || '').trim().toUpperCase();
+        if (!cMap.has(k)) cMap.set(k, clsPal[cMap.size % clsPal.length]);
+        return cMap.get(k);
+      };
+
+      const fsDay = dayHdrH >= 48 ? 27 : 24;
+      const fsPill = rowH >= 68 ? 24 : 21;
+      const fsLesson = rowH >= 74 ? 28 : (rowH >= 62 ? 25 : 22);
+      const pillSlotW = 198;
+      let curY = cardY + headH + 14;
+
+      dayKeys.forEach((d) => {
+        const rows = byDay.get(d) || [];
+        if (curY + dayHdrH > cardY + cardH - 12) return;
+        drawRoundedRectCanvas(g, cardX + padX, curY, cardW - padX * 2, dayHdrH, 14);
+        g.fillStyle = th.dayBarBg;
+        g.fill();
+        g.fillStyle = th.dayBarTxt;
+        g.font = `700 ${fsDay}px ${fontFamily}`;
+        g.textAlign = 'left';
+        g.textBaseline = 'middle';
+        g.fillText(DAY_FULL[d] || `Thứ ${d + 2}`, cardX + padX + 18, curY + dayHdrH / 2);
+        g.textAlign = 'right';
+        g.font = `700 ${fsDay - 3}px ${fontFamily}`;
+        g.fillText(`${rows.length} tiết`, cardX + cardW - padX - 18, curY + dayHdrH / 2);
+        curY += dayHdrH + 4;
+
+        rows.forEach((r, idx) => {
+          if (curY + rowH > cardY + cardH - 10) return;
+          const midY = curY + rowH / 2;
+          const cCol = getClsCol(r.c);
+          const pH = Math.min(rowH - 12, 46);
+          drawRoundedRectCanvas(g, cardX + padX + 4, midY - pH / 2, pillSlotW, pH, 13);
+          g.fillStyle = cCol.bg;
+          g.fill();
+          g.fillStyle = cCol.fg;
+          g.font = `700 ${fsPill}px ${fontFamily}`;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          const sessTag = r.s === 'C' ? 'C' : 'S';
+          g.fillText(fitText(`${sessTag} T${r.p} • ${r.c || ''}`, pillSlotW - 14), cardX + padX + 4 + pillSlotW / 2, midY + 1);
+
+          const textX = cardX + padX + pillSlotW + 20;
+          const textMaxW = cardX + cardW - padX - 10 - textX;
+          const ppctPrefix = r.n ? `[T.${r.n}${r.t ? `/${r.t}` : ''}] ` : '';
+          const lessonBody = `${r.l || '(Chưa có tên bài)'}${r.nt ? ` (${r.nt})` : ''}`;
+
+          g.textAlign = 'left';
+          if (ppctPrefix) {
+            g.font = `700 ${fsLesson - 1}px ${fontFamily}`;
+            g.fillStyle = th.ppctTxt;
+            const pw = g.measureText(ppctPrefix).width;
+            g.fillText(ppctPrefix, textX, midY + 1);
+            g.fillStyle = th.textMain;
+            g.font = `600 ${fsLesson}px ${fontFamily}`;
+            g.fillText(fitText(lessonBody, Math.max(80, textMaxW - pw)), textX + pw, midY + 1);
+          } else {
+            g.fillStyle = th.textMain;
+            g.font = `600 ${fsLesson}px ${fontFamily}`;
+            g.fillText(fitText(lessonBody, textMaxW), textX, midY + 1);
+          }
+
+          curY += rowH;
+          if (idx < rows.length - 1) {
+            g.strokeStyle = th.sep;
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.moveTo(cardX + padX + 8, curY);
+            g.lineTo(cardX + cardW - padX - 8, curY);
+            g.stroke();
+          }
+        });
+        curY += dayGap - 4;
+      });
+    }
+
+    g.restore();
+    drawRoundedRectCanvas(g, cardX, cardY, cardW, cardH, 44);
+    g.strokeStyle = th.cardBorder;
+    g.lineWidth = 2.5;
+    g.stroke();
+
+    g.fillStyle = th.footText;
+    g.font = `700 24px ${fontFamily}`;
+    g.textAlign = 'center';
+    g.fillText(wkRec ? `THPT SÁNG SƠN  •  BÁO GIẢNG TUẦN ${wkRec.weekNum}` : 'THPT SÁNG SƠN  •  BÁO GIẢNG CÁ NHÂN', W / 2, Math.min(2560, cardY + cardH + 54));
+
+    const wkSlug = wkRec ? ` Tuan ${wkRec.weekNum}` : '';
+    const fname = `Hinh nen Bao giang${wkSlug} ${safeFileSlugNoUnderscore(compactShortTeacher(teaDisp, ctx))}.png`;
+    return { canvas, filename: fname, displayName: teaDisp };
+  }
+
+  function openWallpaperModal(defaultTeacher, opts) {
     const ctx = getActiveTimetableContext();
     if (!ctx) {
       notifyUser('Chưa có dữ liệu TKB. Hãy mở hoặc đồng bộ 1 phiên TKB trước.', 'Hình nền khóa', 'warn');
@@ -8382,6 +8689,8 @@
     let savedAppTheme = 'default';
     try { savedAppTheme = localStorage.getItem('fet_banner_theme_v1') || 'default'; } catch (_) {}
     let themeKey = wpThemes.some((x) => x.id === savedAppTheme) ? savedAppTheme : 'default';
+    let wpMode = (opts && opts.mode === 'baogiang') ? 'baogiang' : 'tkb';
+    let selectedBgWeek = (opts && opts.weekNum != null) ? Number(opts.weekNum) : null;
     const curWpThemeObj = () => wpThemes.find((x) => x.id === themeKey) || wpThemes[0];
     const nowWp = new Date();
     const wpClockDateTxt = `${DAY_NAMES[nowWp.getDay()] || 'Thứ Hai'}, ${nowWp.getDate()} Tháng ${nowWp.getMonth() + 1}`;
@@ -8396,6 +8705,10 @@
           <button type="button" class="thc-pm-close" id="btnCloseWp" aria-label="Đóng">✕</button>
         </div>
         <div class="thc-pm-body">
+          <div class="thc-wp-mode-seg" id="thcWpModeSeg">
+            <button type="button" class="thc-wp-mode-btn${wpMode === 'tkb' ? ' active' : ''}" data-wp-mode="tkb">📅 Lịch TKB</button>
+            <button type="button" class="thc-wp-mode-btn${wpMode === 'baogiang' ? ' active' : ''}" data-wp-mode="baogiang">📋 Báo giảng tuần</button>
+          </div>
           <div class="thc-pm-field">
             <label class="thc-pm-lbl" for="selThcWpTeacher">Giáo viên / Lớp học</label>
             <select id="selThcWpTeacher" class="thc-pm-select">
@@ -8410,6 +8723,7 @@
               })()}
             </select>
           </div>
+          <div id="thcWpBgWeekWrap" class="thc-wp-bg-weeks" style="display:none;"></div>
           <div class="thc-wp-theme-bar" id="thcWpThemeSeg">
             <div class="thc-wp-theme-head">
               <span class="thc-pm-lbl">Chủ đề hình nền</span>
@@ -8443,12 +8757,46 @@
     const imgEl = backdrop.querySelector('#thcWpPreviewImg');
     const clockGhost = backdrop.querySelector('.thc-wp-clock-ghost');
     const themeNameEl = backdrop.querySelector('#thcWpThemeName');
+    const bgWeekWrap = backdrop.querySelector('#thcWpBgWeekWrap');
     if (defaultTeacher && teaOpts.some((t) => t.code === defaultTeacher)) selTea.value = defaultTeacher;
+
+    const refreshBgWeekChips = () => {
+      if (!bgWeekWrap) return;
+      if (wpMode !== 'baogiang' || String(selTea.value || '').startsWith(CLASS_PIN_PREFIX)) {
+        bgWeekWrap.style.display = 'none';
+        bgWeekWrap.innerHTML = '';
+        return;
+      }
+      const infoSel = resolveTeacherEntry(ctx, selTea.value);
+      const tRec = findSyncedBaoGiangTeacher(infoSel.code, infoSel.displayName);
+      const wks = tRec ? Object.values(tRec.weeks || {}).filter((w) => w && Array.isArray(w.rows) && w.rows.length > 0).sort((a, b) => Number(b.weekNum || 0) - Number(a.weekNum || 0)) : [];
+      if (wks.length <= 1) {
+        bgWeekWrap.style.display = 'none';
+        bgWeekWrap.innerHTML = '';
+        selectedBgWeek = wks[0] ? Number(wks[0].weekNum) : null;
+        return;
+      }
+      if (!wks.some((w) => Number(w.weekNum) === Number(selectedBgWeek))) {
+        const defW = pickBaoGiangWeek(tRec, new Date()) || wks[0];
+        selectedBgWeek = Number(defW.weekNum);
+      }
+      bgWeekWrap.style.display = 'flex';
+      bgWeekWrap.innerHTML = wks.map((w) => `<button type="button" class="thc-wp-wk-chip${Number(w.weekNum) === Number(selectedBgWeek) ? ' active' : ''}" data-wp-bg-wk="${w.weekNum}">Tuần ${w.weekNum}</button>`).join('');
+      bgWeekWrap.querySelectorAll('[data-wp-bg-wk]').forEach((wb) => {
+        wb.addEventListener('click', () => {
+          selectedBgWeek = Number(wb.dataset.wpBgWk);
+          renderPreview();
+        });
+      });
+    };
 
     let curWpDataUrl = '';
     let curWpFile = null;
     const renderPreview = () => {
-      curResult = createLockWallpaperCanvas(ctx, selTea.value, themeKey);
+      refreshBgWeekChips();
+      curResult = wpMode === 'baogiang'
+        ? createBaoGiangWallpaperCanvas(ctx, selTea.value, themeKey, selectedBgWeek)
+        : createLockWallpaperCanvas(ctx, selTea.value, themeKey);
       curWpDataUrl = curResult.canvas.toDataURL('image/png');
       imgEl.src = curWpDataUrl;
       clockGhost.classList.toggle('is-light-bg', themeKey === 'light');
@@ -8464,7 +8812,14 @@
     const close = () => backdrop.remove();
     backdrop.querySelector('#btnCloseWp')?.addEventListener('click', close);
     backdrop.querySelector('#btnWpDone')?.addEventListener('click', close);
-    selTea.addEventListener('change', renderPreview);
+    selTea.addEventListener('change', () => { selectedBgWeek = null; renderPreview(); });
+    backdrop.querySelectorAll('#thcWpModeSeg .thc-wp-mode-btn').forEach((mb) => {
+      mb.addEventListener('click', () => {
+        wpMode = mb.dataset.wpMode === 'baogiang' ? 'baogiang' : 'tkb';
+        backdrop.querySelectorAll('#thcWpModeSeg .thc-wp-mode-btn').forEach((x) => x.classList.toggle('active', x === mb));
+        renderPreview();
+      });
+    });
     backdrop.querySelectorAll('#thcWpThemeSeg .thc-wp-swatch').forEach((b) => {
       b.addEventListener('click', () => {
         themeKey = b.dataset.theme || 'default';

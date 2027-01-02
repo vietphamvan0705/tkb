@@ -17701,3 +17701,51 @@ html[data-banner-theme] input[type="checkbox"] {
 .thc-cell.is-busy.cls-hue-7 { background: #c7d2fe !important; border-color: #818cf8 !important; border-left: 3.5px solid #4f46e5 !important; }
 .thc-cell.is-busy.cls-hue-7 .thc-cell-cls { color: #312e81 !important; }
 .thc-cell.is-busy.cls-hue-7 .thc-cell-subj { color: #4338ca !important; }
+
+/* ===== v509: Thanh chuyển chế độ Hình nền TKB / Báo giảng tuần & chip chọn tuần ===== */
+.thc-wp-mode-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.24));
+}
+.thc-wp-mode-btn {
+  height: 34px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 12.8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.thc-wp-mode-btn.active {
+  background: var(--tkb-theme-bar, linear-gradient(90deg, #2563eb, #3b82f6));
+  color: #ffffff;
+  box-shadow: 0 3px 10px var(--tkb-theme-shadow, rgba(37, 99, 235, 0.24));
+}
+.thc-wp-bg-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.thc-wp-wk-chip {
+  height: 29px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tkb-theme-border, rgba(37, 99, 235, 0.24));
+  background: #ffffff;
+  color: var(--tkb-theme-accent-dark, #1d4ed8);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.thc-wp-wk-chip.active {
+  background: var(--tkb-theme-bar, linear-gradient(90deg, #2563eb, #3b82f6));
+  border-color: transparent;
+  color: #ffffff;
+}
