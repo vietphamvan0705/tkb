@@ -16505,6 +16505,10 @@ html[data-banner-theme] #freeSubNavBar .free-subtab-btn.active,
 html[data-banner-theme] #auditStickyNavBar .free-subtab-btn.active,
 html[data-banner-theme] .obs-audit-switch-btn.active,
 html[data-banner-theme] .seg-tabs .seg-tab.active,
+html[data-banner-theme] .segmented-tabs .seg-tab.active,
+html[data-banner-theme] .grade-pill.active,
+html[data-banner-theme] .proc-mode-tab.active,
+html[data-banner-theme] .entity-chip.active,
 html[data-banner-theme] .mode-tabs .mode-tab.active,
 html[data-banner-theme] .mode-tab.active,
 html[data-banner-theme] #btnMobileToggleExports,
@@ -16518,11 +16522,13 @@ html[data-banner-theme] #auditCard1 .duty-grade-pill.active,
 html[data-banner-theme] .duty-grade-pill.active,
 html[data-banner-theme] .mp-lv-pill.active,
 html[data-banner-theme] .mp-lv-btn.is-primary,
+html[data-banner-theme] .thc-pm-btn.is-full,
 html[data-banner-theme] .pmv-tab-btn.active,
 html[data-banner-theme] .btn-primary,
 html[data-banner-theme] .thc-my-pin-btn,
 html[data-banner-theme] .thc-fe-btn.is-primary,
 html[data-banner-theme] .mm-install,
+html[data-banner-theme] .thc-my-ava.is-tea,
 html[data-banner-theme] body:not(.is-mobile-ui) .main-nav-tab.active,
 html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 48%), var(--tkb-theme-bar) !important;
@@ -16532,6 +16538,11 @@ html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active 
 }
 html[data-banner-theme] .studio-toolbar #btnToggleTkbTodayHighlight,
 html[data-banner-theme] .mp-future-tab-ribbon button,
+html[data-banner-theme] .mp-future-tab-ribbon .mp-ftr-ico,
+html[data-banner-theme] .mp-future-tab-ribbon .mp-ftr-txt strong,
+html[data-banner-theme] .thc-week-eff-note .thc-wen-ico,
+html[data-banner-theme] .thc-wk-ico,
+html[data-banner-theme] .link-btn,
 html[data-banner-theme] .mobile-entity-bar button,
 html[data-banner-theme] #obsSuggestResultContainer .obs-detail-toggle-btn,
 html[data-banner-theme] #freeResultContainer .free-view-pill:not(.active),
@@ -16539,6 +16550,22 @@ html[data-banner-theme] #freeResultContainer .free-view-pill:not(.active) .fv-sv
 html[data-banner-theme] #freeTeachersSection .free-card-body > button,
 html[data-banner-theme] #freeTeachersSection [id*="FilterToggle"],
 html[data-banner-theme] #freeTeachersSection [id*="filterToggle"] {
+  color: var(--tkb-theme-accent-dark) !important;
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .segmented-tabs-wrap,
+html[data-banner-theme] .segmented-tabs,
+html[data-banner-theme] .mobile-entity-bar,
+html[data-banner-theme] .mp-future-tab-ribbon,
+html[data-banner-theme] .thc-week-eff-note {
+  border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] .mp-future-tab-ribbon .mp-ftr-ico {
+  background: var(--tkb-theme-soft) !important;
+}
+html[data-banner-theme] .thc-my-cnt.has,
+html[data-banner-theme] .thc-my-cnt {
+  background: var(--tkb-theme-soft) !important;
   color: var(--tkb-theme-accent-dark) !important;
   border-color: var(--tkb-theme-border) !important;
 }
