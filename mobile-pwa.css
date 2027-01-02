@@ -15066,3 +15066,71 @@ input[inputmode="search"]::placeholder,
     box-shadow: 0 6px 18px rgba(15, 35, 70, 0.075), inset 0 1px 0 #ffffff !important;
   }
 }
+
+/* ==================== AUTO-FIT CHIỀU CAO VỪA KHÍT MÀN HÌNH CHO TAB TOÀN TRƯỜNG (MOBILE, v431) ==================== */
+@media (max-width: 900px) {
+  #todayHomeCard.is-school-view {
+    min-height: calc(100dvh - var(--mp-topbar-h, 54px) - 80px - env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(7px, 1.1dvh, 11px) !important;
+    padding-bottom: 4px !important;
+    box-sizing: border-box !important;
+  }
+  #todayHomeCard.is-school-view .thc-top-zone {
+    flex-shrink: 0 !important;
+    gap: clamp(7px, 1.1dvh, 10px) !important;
+  }
+  #todayHomeCard.is-school-view .thc-scope-pane-wrap {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: clamp(7px, 1.1dvh, 10px) !important;
+    min-height: 0 !important;
+  }
+  #todayHomeCard.is-school-view .thc-dash-top-row,
+  #todayHomeCard.is-school-view .thc-notice-zone,
+  #todayHomeCard.is-school-view .thc-kpi-trio {
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #todayHomeCard.is-school-view .thc-dash-grid {
+    flex: 1 1 auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(92px, 1fr)) !important;
+    gap: clamp(7px, 1.15dvh, 10px) !important;
+    align-content: stretch !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  #todayHomeCard.is-school-view .thc-dash-tile {
+    height: 100% !important;
+    min-height: 92px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: clamp(10px, 1.45dvh, 14px) 13px !important;
+  }
+  #todayHomeCard.is-school-view .thc-dash-tile .thc-dt-title {
+    margin-top: auto !important;
+    padding-top: 6px !important;
+  }
+  /* Khi có thêm thông báo mới (.thc-notice-zone) + thanh TKB áp dụng: tự động siết nhẹ nhịp dọc để vẫn vừa khít 1 màn hình */
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) {
+    gap: 7px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-top-zone,
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-scope-pane-wrap {
+    gap: 7px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-hero-banner {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  #todayHomeCard.is-school-view:has(.thc-notice-zone) .thc-kpi-trio {
+    padding-top: 6px !important;
+    padding-bottom: 8px !important;
+  }
+}

@@ -5555,6 +5555,9 @@
       futureBannerHtml
     ].join('|');
 
+    card.classList.toggle('is-school-view', activeScope === 'school');
+    card.classList.toggle('is-personal-view', activeScope !== 'school');
+
     const nextHomeHtml = `
       ${heroTopZoneHtml}
       <div class="thc-scope-pane-wrap${animCls}">${paneBodyHtml}</div>
