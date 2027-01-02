@@ -14,7 +14,7 @@
   }
 
   const SEEN_SW_KEY = 'tkb_pwa_seen_cache_v1';
-  const WEB_UI_VERSION = 'v441';
+  const WEB_UI_VERSION = 'v442';
   global.MobilePwaVersion = WEB_UI_VERSION;
 
   // ==================== BỘ LƯU & CHIA SẺ FILE / ẢNH CHUẨN IPHONE & ANDROID (KHÔNG HIỆN HỘP THOẠI WINDOWS) ====================
@@ -2928,24 +2928,42 @@
     });
     document.body.appendChild(btn);
 
-    const updateVis = (evt) => {
+    let visRaf = 0;
+    let visShown = false;
+    let pendingTarget = null;
+    const runUpdateVis = () => {
+      visRaf = 0;
       if (global.innerWidth > 900) {
-        btn.classList.remove('is-show');
+        if (visShown) {
+          visShown = false;
+          btn.classList.remove('is-show');
+        }
         return;
       }
-      const target = evt && evt.target;
+      const target = pendingTarget;
       if (target && target !== document && target !== global && typeof target.scrollTop === 'number') {
         lastScrollHost = target;
       }
-      const hasOpenOverlay = Boolean(
-        document.querySelector('.tz-backdrop.open, .mp-backdrop.open, .mobile-more-backdrop.open, .pmv-backdrop.open, #quickNotesBackdrop, #globalQuickSearchBackdrop')
-      );
-      const winY = global.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const winY = global.scrollY || document.documentElement.scrollTop || 0;
       const hostY = (lastScrollHost && typeof lastScrollHost.scrollTop === 'number') ? lastScrollHost.scrollTop : 0;
-      btn.classList.toggle('is-show', !hasOpenOverlay && Math.max(winY, hostY) > 320);
+      const maxY = winY > hostY ? winY : hostY;
+      let shouldShow = false;
+      if (maxY > 320) {
+        const hasOpenOverlay = Boolean(
+          document.querySelector('.tz-backdrop.open, .mp-backdrop.open, .mobile-more-backdrop.open, .pmv-backdrop.open, #quickNotesBackdrop, #globalQuickSearchBackdrop')
+        );
+        shouldShow = !hasOpenOverlay;
+      }
+      if (shouldShow !== visShown) {
+        visShown = shouldShow;
+        btn.classList.toggle('is-show', shouldShow);
+      }
+    };
+    const updateVis = (evt) => {
+      pendingTarget = evt && evt.target ? evt.target : null;
+      if (!visRaf) visRaf = requestAnimationFrame(runUpdateVis);
     };
 
-    global.addEventListener('scroll', updateVis, { passive: true });
     document.addEventListener('scroll', updateVis, { passive: true, capture: true });
     global.addEventListener('resize', updateVis, { passive: true });
   }
@@ -4869,21 +4887,31 @@ ${slotArr.map((s) => `    <Not_Available_Time>
       setInterval(syncSky, 5 * 60 * 1000);
     })();
 
-    // iOS 27 Auto-Minimize Liquid Dock khi cuộn xuống dài & tự bung lên khi vuốt ngược lên
+    // iOS 27 Auto-Minimize Liquid Dock (tối ưu 60fps: rAF throttle & chỉ toggle trực tiếp trên #mobileBottomNav, không làm repaint cả body)
     (function wireAutoMinimizeDock() {
       if (global.innerWidth > 900) return;
       let lastY = 0;
       let lastTgt = null;
+      let isMin = false;
+      let dockRaf = 0;
+      let pendingEvtTgt = null;
+      const setDockMin = (flag) => {
+        if (flag === isMin) return;
+        isMin = flag;
+        const navEl = document.getElementById('mobileBottomNav');
+        if (navEl) navEl.classList.toggle('is-dock-min', flag);
+      };
       const getY = (tgt) => {
         if (tgt && tgt !== document && tgt !== global && typeof tgt.scrollTop === 'number') return tgt.scrollTop;
         return global.scrollY || document.documentElement.scrollTop || 0;
       };
-      const onScroll = (e) => {
+      const processScroll = () => {
+        dockRaf = 0;
         if (global.innerWidth > 900) {
-          document.body.classList.remove('mp-dock-min');
+          setDockMin(false);
           return;
         }
-        const tgt = e && e.target ? e.target : document;
+        const tgt = pendingEvtTgt || document;
         if (tgt && tgt !== document && tgt !== global) {
           if (tgt.closest && tgt.closest('.mp-backdrop, .mobile-more-backdrop, .mp-bulletin-backdrop, .thc-personal-modal')) return;
         }
@@ -4895,18 +4923,22 @@ ${slotArr.map((s) => `    <Not_Available_Time>
         }
         const dy = curY - lastY;
         if (curY < 36) {
-          document.body.classList.remove('mp-dock-min');
+          setDockMin(false);
         } else if (dy > 14 && curY > 70) {
-          document.body.classList.add('mp-dock-min');
+          setDockMin(true);
         } else if (dy < -10) {
-          document.body.classList.remove('mp-dock-min');
+          setDockMin(false);
         }
         lastY = curY;
+      };
+      const onScroll = (e) => {
+        pendingEvtTgt = e && e.target ? e.target : document;
+        if (!dockRaf) dockRaf = requestAnimationFrame(processScroll);
       };
       global.addEventListener('scroll', onScroll, { passive: true, capture: true });
       document.addEventListener('click', (e) => {
         if (e.target && e.target.closest && e.target.closest('.mobile-bottom-nav')) {
-          document.body.classList.remove('mp-dock-min');
+          setDockMin(false);
         }
       }, true);
     })();

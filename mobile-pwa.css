@@ -10297,6 +10297,7 @@ body.mp-kb-open #pmvPresetWrap {
     border-color: #1d4ed8 !important;
     color: #ffffff !important;
     box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28) !important;
+    transition: none !important;
   }
   .thc-scope-badge.is-personal {
     background: #eff6ff !important;
@@ -15275,14 +15276,18 @@ input[inputmode="search"]::placeholder,
     margin-bottom: 0 !important;
     min-height: 36px !important;
     padding: 7px 14px !important;
-    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease !important;
+    transition: transform 0.12s ease !important;
   }
   body:not(.is-mobile-ui) .main-nav-tab:hover:not(.active) {
     background: rgba(239, 246, 255, 0.85) !important;
     color: #1d4ed8 !important;
   }
   body:not(.is-mobile-ui) .main-nav-tab.active,
-  body:not(.is-mobile-ui).ui-compact .main-nav-tab.active {
+  body:not(.is-mobile-ui) .main-nav-tab.active:hover,
+  body:not(.is-mobile-ui) .main-nav-tab.active:focus,
+  body:not(.is-mobile-ui).ui-compact .main-nav-tab.active,
+  body:not(.is-mobile-ui).ui-compact .main-nav-tab.active:hover,
+  body:not(.is-mobile-ui).ui-compact .main-nav-tab.active:focus {
     border-radius: 999px !important;
     margin-bottom: 0 !important;
     min-height: 36px !important;
@@ -15291,6 +15296,7 @@ input[inputmode="search"]::placeholder,
     color: #ffffff !important;
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+    transition: none !important;
   }
 }
 
@@ -15367,12 +15373,16 @@ input[inputmode="search"]::placeholder,
   border: none !important;
   background: transparent !important;
   color: #334155 !important;
+  transition: none !important;
 }
-.seg-tabs .seg-tab.active {
+.seg-tabs .seg-tab.active,
+.seg-tabs .seg-tab.active:hover,
+.seg-tabs .seg-tab.active:focus {
   background: linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
   color: #ffffff !important;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.16) !important;
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
+  transition: none !important;
 }
 .seg-tabs .seg-tab.active .pill-count {
   background: rgba(255, 255, 255, 0.24) !important;
@@ -15470,4 +15480,62 @@ input[inputmode="search"]::placeholder,
 .entity-item.active {
   background: linear-gradient(90deg, rgba(37, 99, 235, 0.12) 0%, rgba(96, 165, 250, 0.08) 100%) !important;
   border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+/* ==================== TỐI ƯU 60FPS SAFARI IPHONE: GPU COMPOSITOR LAYER & GIẢM TẢI BLUR KHI CUỘN (v442) ==================== */
+@media (max-width: 900px) {
+  /* 1) Tách Dock & Topbar lên GPU layer riêng + dùng blur(16px) chuẩn mượt 60fps trên WebKit */
+  .mobile-bottom-nav {
+    backdrop-filter: blur(16px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(190%) !important;
+    transform: translate3d(0, 0, 0) !important;
+    will-change: transform, opacity !important;
+    contain: layout style !important;
+  }
+  .mobile-bottom-nav.is-dock-min,
+  body.mp-dock-min .mobile-bottom-nav {
+    transform: translate3d(0, 18px, 0) scale(0.92) !important;
+    opacity: 0.72 !important;
+  }
+  .topbar.mp-has-session {
+    transform: translate3d(0, 0, 0) !important;
+  }
+  .topbar.mp-has-session .sess-topbar-wrap select,
+  .topbar.mp-has-session #btnMobileTopMore {
+    backdrop-filter: blur(14px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(185%) !important;
+  }
+  /* 2) Gỡ hoàn toàn backdrop-filter trên mọi thành phần nằm trong luồng cuộn (không ảnh hưởng thẩm mỹ) */
+  .thc-scope-bar,
+  .thc-day-seg,
+  .thc-search-trigger,
+  .search-input-wrap,
+  input[type="search"],
+  input[inputmode="search"],
+  .mp-search,
+  .mp-dir-search,
+  .mp-lv-search,
+  .nm-search,
+  .mp-dir-seg,
+  .mode-tabs,
+  .seg-tabs,
+  .studio-toolbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* 3) Cô lập repaint cho từng thẻ độc lập & bật cuộn quán tính mượt trên Safari */
+  .thc-hero-banner,
+  .thc-kpi-trio,
+  .thc-dash-tile,
+  .thc-my-item,
+  .obs-section-card,
+  #auditDutySection .free-card {
+    contain: layout style !important;
+  }
+  #freeScrollBody,
+  #auditScrollBody,
+  .mp-sheet-body,
+  .thc-pm-body {
+    -webkit-overflow-scrolling: touch !important;
+  }
 }
