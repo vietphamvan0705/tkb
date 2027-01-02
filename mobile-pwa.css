@@ -15559,3 +15559,88 @@ input[inputmode="search"]::placeholder,
     contain: layout style !important;
   }
 }
+
+/* ==================== NÂNG CẤP LIQUID GLASS iOS 27 ĐÍCH THỰC: AMBIENT SKY MESH + THẤU KÍNH PHA LÊ (0% TẢI GPU THÊM, v444) ==================== */
+/* 1) Nền môi trường Ambient Sky Mesh cực dịu để Topbar & Dock kính lỏng khúc xạ có chiều sâu tự nhiên */
+@media (max-width: 900px) {
+  html, body,
+  html[data-sky-phase="morning"] body,
+  html[data-sky-phase="afternoon"] body,
+  html[data-sky-phase="evening"] body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(147, 197, 253, 0.34) 0%, transparent 46%),
+      radial-gradient(circle at 90% 88%, rgba(165, 243, 252, 0.28) 0%, transparent 44%),
+      linear-gradient(180deg, #dde7f4 0%, #e5eef8 52%, #dce7f3 100%) !important;
+    background-attachment: scroll !important;
+  }
+  #freeTeachersSection,
+  #auditDutySection,
+  #substituteSection {
+    background: transparent !important;
+  }
+  /* Viền khúc xạ pha lê 2 lớp cho Dock & Topbar nổi */
+  .mobile-bottom-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(238, 246, 255, 0.34) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.86) !important;
+    box-shadow:
+      0 14px 34px rgba(15, 35, 70, 0.14),
+      0 2px 6px rgba(15, 35, 70, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(59, 130, 246, 0.12) !important;
+  }
+  .mobile-bottom-nav .mbn-item.active,
+  .mobile-bottom-nav .mbn-btn.active {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(219, 234, 254, 0.56) 54%, rgba(191, 219, 254, 0.44) 100%) !important;
+    box-shadow:
+      0 4px 12px rgba(37, 99, 235, 0.16),
+      inset 0 1.5px 0 #ffffff,
+      inset 0 -1px 0 rgba(37, 99, 235, 0.14),
+      inset 0 0 0 1px rgba(59, 130, 246, 0.22) !important;
+  }
+}
+
+/* 2) Ánh thấu kính pha lê (Liquid Lens Sheen) cho khay chuyển & nút đang chọn trên cả Mobile và PC */
+.thc-scope-bar,
+#todayHomeCard .thc-day-seg,
+.seg-tabs,
+.pmv-tabs-wrap {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 254, 0.88) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    0 5px 16px rgba(15, 35, 70, 0.07),
+    inset 0 1.5px 0 #ffffff,
+    inset 0 -1px 0 rgba(15, 35, 70, 0.04) !important;
+}
+.thc-scope-btn.active,
+#todayHomeCard .thc-day-seg button.thc-day-btn.active,
+#freeSubNavBar .free-subtab-btn.active,
+#auditStickyNavBar .free-subtab-btn.active,
+.seg-tabs .seg-tab.active,
+.pmv-tab-btn.active {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 48%),
+    linear-gradient(90deg, #2563eb 0%, #3b82f6 52%, #569ef8 100%) !important;
+  box-shadow:
+    0 6px 16px rgba(37, 99, 235, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.14) !important;
+}
+
+/* 3) Viền khúc xạ ánh sáng 2 lớp tinh tế cho Thanh KPI & 6 Quyển sổ Toàn trường */
+.thc-kpi-trio,
+.thc-dash-tile,
+.thc-my-item {
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 10px 26px rgba(15, 35, 70, 0.082),
+    0 2px 6px rgba(15, 35, 70, 0.04),
+    inset 0 1.5px 0 #ffffff,
+    inset 0 -1px 0 rgba(59, 130, 246, 0.07) !important;
+}
+#pcTodaySection {
+  background:
+    radial-gradient(circle at 10% 8%, rgba(147, 197, 253, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 92% 90%, rgba(165, 243, 252, 0.22) 0%, transparent 40%),
+    linear-gradient(180deg, #dde7f4 0%, #e5eef8 100%) !important;
+}
