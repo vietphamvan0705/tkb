@@ -2990,35 +2990,48 @@
         if (!byDay.has(d)) byDay.set(d, []);
         byDay.get(d).push(r);
       });
+      const bgClsPalette = [
+        { bg: '#fef08a', bd: '#facc15', fg: '#713f12' },
+        { bg: '#bbf7d0', bd: '#4ade80', fg: '#14532d' },
+        { bg: '#bae6fd', bd: '#38bdf8', fg: '#0c4a6e' },
+        { bg: '#fecdd3', bd: '#fb7185', fg: '#881337' },
+        { bg: '#e9d5ff', bd: '#c084fc', fg: '#581c87' },
+        { bg: '#fed7aa', bd: '#fb923c', fg: '#7c2d12' },
+        { bg: '#99f6e4', bd: '#2dd4bf', fg: '#134e4a' },
+        { bg: '#c7d2fe', bd: '#818cf8', fg: '#312e81' }
+      ];
+      const pickBgClsCol = (cName) => {
+        const k = String(cName || '').trim().toUpperCase();
+        let h = 0;
+        for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+        return bgClsPalette[h % bgClsPalette.length];
+      };
       const renderModalSession = (grpRows, isAft) => {
         if (!grpRows.length) return '';
-        const hdBg = isAft ? '#fff7ed' : '#eff6ff';
-        const hdColor = isAft ? '#c2410c' : '#1d4ed8';
-        const hdBorder = isAft ? '#f97316' : '#3b82f6';
-        const sStyle = isAft
-          ? 'background:#ffedd5;color:#c2410c;border:1px solid #fed7aa;'
-          : 'background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;';
+        const hdBg = isAft ? '#fff7ed' : 'var(--tkb-theme-soft,#eff6ff)';
+        const hdColor = isAft ? '#c2410c' : 'var(--tkb-theme-accent-dark,#1d4ed8)';
+        const hdBorder = isAft ? '#f97316' : 'var(--tkb-theme-accent,#2563eb)';
         return `
-          <div style="margin-bottom:${isAft ? '0' : '8px'};">
-            <div style="padding:4px 9px;border-radius:7px;background:${hdBg};border-left:3px solid ${hdBorder};color:${hdColor};font-size:11.5px;font-weight:700;margin-bottom:6px;">${isAft ? '🌤️ Buổi Chiều' : '☀️ Buổi Sáng'} (${grpRows.length} tiết)</div>
-            <div style="display:flex;flex-direction:column;gap:6px;padding-left:2px;">
-              ${grpRows.map((r, rIdx) => {
+          <div style="margin-bottom:${isAft ? '0' : '10px'};">
+            <div style="padding:5px 10px;border-radius:999px;background:${hdBg};border-left:3.5px solid ${hdBorder};color:${hdColor};font-size:12px;font-weight:700;margin-bottom:7px;display:inline-flex;align-items:center;gap:5px;">${isAft ? '🌤️ Buổi Chiều' : '☀️ Buổi Sáng'} • ${grpRows.length} tiết</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${grpRows.map((r) => {
                 const kCls = r.k === 'cdht'
                   ? 'background:#fef3c7;color:#92400e;'
                   : (r.k === 'ontn' ? 'background:#f3e8ff;color:#6b21a8;' : 'background:#dcfce7;color:#166534;');
                 const kLbl = r.k === 'cdht' ? 'CĐHT' : (r.k === 'ontn' ? 'Ôn TN' : 'Chính');
-                const isLast = rIdx === grpRows.length - 1;
-                return `<div style="display:grid;grid-template-columns:56px 1fr;gap:8px;align-items:start;${isLast ? '' : 'padding-bottom:6px;border-bottom:1px dashed #eef2f7;'}">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-                    <span style="display:inline-block;width:100%;text-align:center;padding:2px 4px;border-radius:7px;font-size:10.5px;font-weight:700;${sStyle}">Tiết ${r.p}</span>
-                    <span style="font-size:11.5px;font-weight:700;color:#0f172a;">${escapeHtml(r.c)}</span>
+                const cPal = pickBgClsCol(r.c);
+                return `<div style="display:grid;grid-template-columns:64px 1fr;gap:9px;align-items:center;padding:7px 9px;border-radius:13px;background:#f8fafc;border:1px solid rgba(15,35,70,0.08);">
+                  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 4px;border-radius:10px;background:${cPal.bg};border:1px solid ${cPal.bd};color:${cPal.fg};">
+                    <span style="font-size:10.5px;font-weight:700;opacity:0.86;line-height:1.1;">Tiết ${r.p}</span>
+                    <span style="font-size:12.5px;font-weight:700;line-height:1.15;">${escapeHtml(r.c)}</span>
                   </div>
                   <div style="min-width:0;">
-                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
-                      <span style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;${kCls}">${kLbl}</span>
-                      ${r.n ? `<span style="font-size:11px;font-weight:700;color:#2563eb;">Tiết ${r.n}${r.t ? `/${r.t}` : ''}</span>` : ''}
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                      <span style="padding:1.5px 7px;border-radius:999px;font-size:10.5px;font-weight:700;${kCls}">${kLbl}</span>
+                      ${r.n ? `<span style="font-size:11.5px;font-weight:700;color:var(--tkb-theme-accent-dark,#1d4ed8);">Tiết ${r.n}${r.t ? `/${r.t}` : ''}</span>` : ''}
                     </div>
-                    <div style="font-size:12px;line-height:1.38;color:#1e293b;font-weight:500;">${escapeHtml(r.l || '(Chưa có tên bài)')}${r.nt ? ` <em style="color:#64748b;">(${escapeHtml(r.nt)})</em>` : ''}</div>
+                    <div style="font-size:13px;line-height:1.42;color:#0f172a;font-weight:500;">${escapeHtml(r.l || '(Chưa có tên bài)')}${r.nt ? ` <em style="color:#64748b;">(${escapeHtml(r.nt)})</em>` : ''}</div>
                   </div>
                 </div>`;
               }).join('')}
