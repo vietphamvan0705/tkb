@@ -16511,7 +16511,6 @@ html[data-banner-theme] #btnMobileToggleExports,
 html[data-banner-theme] #obsSuggestCard .obs-compact-header,
 html[data-banner-theme] #btnObsSuggestRun,
 html[data-banner-theme] .free-filter-row-top #freeRealtimeClockBadge,
-html[data-banner-theme] #freeResultContainer .sticky-sub-header,
 html[data-banner-theme] #freeResultContainer .free-view-pill.active,
 html[data-banner-theme] #auditCard1 .free-card-title > div:first-child,
 html[data-banner-theme] #auditCard1 .duty-grade-head,
@@ -16534,9 +16533,39 @@ html[data-banner-theme] body:not(.is-mobile-ui).ui-compact .main-nav-tab.active 
 html[data-banner-theme] .studio-toolbar #btnToggleTkbTodayHighlight,
 html[data-banner-theme] .mp-future-tab-ribbon button,
 html[data-banner-theme] .mobile-entity-bar button,
-html[data-banner-theme] #obsSuggestResultContainer .obs-detail-toggle-btn {
+html[data-banner-theme] #obsSuggestResultContainer .obs-detail-toggle-btn,
+html[data-banner-theme] #freeResultContainer .free-view-pill:not(.active),
+html[data-banner-theme] #freeResultContainer .free-view-pill:not(.active) .fv-svg-ico,
+html[data-banner-theme] #freeTeachersSection .free-card-body > button,
+html[data-banner-theme] #freeTeachersSection [id*="FilterToggle"],
+html[data-banner-theme] #freeTeachersSection [id*="filterToggle"] {
   color: var(--tkb-theme-accent-dark) !important;
   border-color: var(--tkb-theme-border) !important;
+}
+html[data-banner-theme] #freeResultContainer .sticky-sub-header {
+  background: transparent !important;
+  color: #0f172a !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  border-color: rgba(15, 35, 70, 0.08) !important;
+}
+html[data-banner-theme] #freeResultContainer .sticky-sub-header span[style*="background"],
+html[data-banner-theme] #freeResultContainer .sticky-sub-header .badge {
+  background: var(--tkb-theme-soft) !important;
+  color: var(--tkb-theme-accent-dark) !important;
+}
+html[data-banner-theme] .thc-common-free-box .thc-cf-head,
+html[data-banner-theme] #groupFreeCard > div:first-child {
+  background: var(--tkb-theme-bar) !important;
+  color: #ffffff !important;
+}
+html[data-banner-theme] .thc-common-free-box .thc-cf-head *,
+html[data-banner-theme] #groupFreeCard > div:first-child > div:first-child span {
+  color: #ffffff !important;
+}
+html[data-banner-theme] #btnSuggestAllDeptMeetings {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--tkb-theme-accent-dark) !important;
 }
 html[data-banner-theme] .pmv-head,
 html[data-banner-theme] #freeTeachersSection .free-card-head,
