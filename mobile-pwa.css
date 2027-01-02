@@ -15278,3 +15278,54 @@ input[inputmode="search"]::placeholder,
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
   }
 }
+
+/* ==================== MỞ RỘNG CHIỀU NGANG TAB DỰ GIỜ & TRỰC BAN KHỚP 100% MÉP TAB HÔM NAY & DOCK (MOBILE, v435) ==================== */
+@media (max-width: 900px) {
+  #freeTeachersSection,
+  #auditDutySection {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+  }
+  #freeTeachersSection .free-reconfigured-wrap,
+  #auditDutySection .audit-layout-shell,
+  #freeScrollBody,
+  #auditScrollBody,
+  .free-sub-panel[data-free-panel],
+  .audit-sub-panel[data-audit-panel],
+  #freeSubNavBar,
+  #auditStickyNavBar {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #freeSubNavBar,
+  #auditStickyNavBar {
+    padding: 8px !important;
+  }
+  #obsSuggestCard,
+  #obsLogDetails,
+  #groupFreeCard,
+  #freeStickyFilterBar,
+  #auditCard1,
+  #auditCard2,
+  .mp-future-tab-ribbon {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  /* Đổi khung trống "Hôm nay nghỉ học" ở Trực ban từ nét đứt sang nét liền dịu mắt */
+  #dutyResultContainer [style*="dashed"],
+  #freeResultContainer [style*="dashed"] {
+    border-style: solid !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    border-radius: 18px !important;
+    background: #f8fafc !important;
+  }
+}
